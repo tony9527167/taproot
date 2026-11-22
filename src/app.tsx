@@ -6,7 +6,10 @@ export function App() {
   return (
     <div class="app-shell" data-theme="dark">
       <aside class="sidebar">
-        <h1>Taproot</h1>
+        <h1 class="brand">
+          <img src="/favicon.svg" alt="Taproot Logo" />
+          <span>Taproot</span>
+        </h1>
 
         <nav aria-label="main navigation">
           <ul class="menu">

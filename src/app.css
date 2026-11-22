@@ -23,6 +23,18 @@
   border-right: 1px solid var(--color-base-300);
 }
 
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+}
+
 .main-content {
   grid-area: main;
   min-width: 0;
