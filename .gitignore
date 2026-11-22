@@ -27,4 +27,8 @@ dist-ssr
 
 .DS_Store
 
+# Git pre-commit hooks
+!.husky/
+
+# Miscllaneous
 .*

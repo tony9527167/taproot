@@ -21,6 +21,10 @@ dictionaryDefinitions:
   - name: taproot
     path: ./dictionaries/taproot.dic
 
+files:
+  - 'src/**/*.{ts,tsx,css}'
+  - '*.{md,json,ts,js.yaml}'
+
 ignorePaths:
   - /dist/**
   - /node_modules/**
