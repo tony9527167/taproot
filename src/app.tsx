@@ -1,7 +1,12 @@
 import { useState } from 'preact/hooks';
+
 import { OverviewView } from './views/OverviewView';
 import { AssetsView } from './views/AssetsView';
 import { SettingsView } from './views/SettingsView';
+import { type LanguagePreference } from './i18n';
+import { useLanguage } from './language';
+import { useThemePreference } from './useThemePreference';
+import { type ThemePreference } from './theme';
 
 import './app.css';
 
@@ -16,43 +21,53 @@ export function App() {
   const [activeView, setActiveView] = useState<View>('overview');
   const ActiveView = views[activeView];
 
-  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
-
+  const { themePreference, setThemePreference, theme } = useThemePreference();
+  const { languagePreference, setLanguagePreference, t } = useLanguage();
   const thisYear = new Date().getFullYear();
 
   return (
     <div class="app-shell" data-theme={theme}>
       <aside class="sidebar">
         <h1 class="brand">
-          <img src="/favicon.svg" alt="Taproot Logo" />
+          <img src="/favicon.svg" alt="" />
           <span>Taproot</span>
         </h1>
 
-        <label class="theme-switch">
-          <span>Dark mode</span>
-          <input
-            type="checkbox"
-            class="toggle toggle-primary"
-            checked={theme === 'dark'}
-            onChange={(e) => setTheme(e.currentTarget.checked ? 'dark' : 'light')}
-          />
-        </label>
+        <div class="preference-switches">
+          <label class="theme-switch">
+            <span>{t.theme}</span>
+            <select class="select select-xs" value={themePreference} onChange={(e) => setThemePreference(e.currentTarget.value as ThemePreference)}>
+              <option value="system">{t.auto}</option>
+              <option value="light">{t.light}</option>
+              <option value="dark">{t.dark}</option>
+            </select>
+          </label>
 
-        <nav aria-label="main navigation">
+          <label class="language-switch">
+            <span>{t.language}</span>
+            <select class="select select-xs" value={languagePreference} onChange={(e) => setLanguagePreference(e.currentTarget.value as LanguagePreference)}>
+              <option value="system">{t.system}</option>
+              <option value="en">English</option>
+              <option value="zh-CN">简体中文</option>
+            </select>
+          </label>
+        </div>
+
+        <nav aria-label={t.mainNavigation}>
           <ul class="menu">
             <li>
               <button type="button" aria-current={activeView == 'overview' ? 'page' : undefined} onClick={() => setActiveView('overview')}>
-                Overview
+                {t.overview}
               </button>
             </li>
             <li>
               <button type="button" aria-current={activeView == 'assets' ? 'page' : undefined} onClick={() => setActiveView('assets')}>
-                Assets
+                {t.assets}
               </button>
             </li>
             <li>
               <button type="button" aria-current={activeView == 'settings' ? 'page' : undefined} onClick={() => setActiveView('settings')}>
-                Settings
+                {t.settings}
               </button>
             </li>
           </ul>
@@ -64,8 +79,10 @@ export function App() {
       </main>
 
       <footer class="page-footer">
-        <p>&copy; {thisYear} Taproot. All rights reserved.</p>
-        <p>version 2026.12</p>
+        <p>
+          &copy; {thisYear} Taproot. {t.allRightsReserved}
+        </p>
+        <p>{t.version} 2026.12</p>
       </footer>
     </div>
   );

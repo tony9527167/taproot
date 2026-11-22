@@ -94,15 +94,28 @@
   letter-spacing: -0.04em;
 }
 
-.sidebar .theme-switch {
+.sidebar .preference-switches {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.sidebar .theme-switch,
+.sidebar .language-switch {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
   font-size: 0.75rem;
   color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  margin: 0 16px 24px;
-  cursor: pointer;
+}
+
+.sidebar .theme-switch .select {
+  width: 5.25rem;
+}
+
+.sidebar .language-switch .select {
+  width: 6rem;
 }
 
 .sidebar .menu {

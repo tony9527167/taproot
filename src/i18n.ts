@@ -1,0 +1,84 @@
+const KEY_LANGUAGE_PREFERENCE = 'taproot.language';
+
+export type Language = 'en' | 'zh-CN';
+export type LanguagePreference = 'system' | Language;
+
+export function readLanguagePreference(): LanguagePreference {
+  try {
+    const saved = localStorage.getItem(KEY_LANGUAGE_PREFERENCE);
+    return saved === 'en' || saved === 'zh-CN' ? saved : 'system';
+  } catch {
+    return 'system';
+  }
+}
+
+export function saveLanguagePreference(language: LanguagePreference) {
+  try {
+    localStorage.setItem(KEY_LANGUAGE_PREFERENCE, language);
+  } catch {
+    // Keep the in-memory preference when storage is unavailable.
+  }
+}
+
+export function resolveLanguage(preference: LanguagePreference): Language {
+  if (preference !== 'system') {
+    return preference;
+  }
+
+  for (const tag of navigator.languages) {
+    const locale = new Intl.Locale(tag);
+
+    if (locale.language === 'en') {
+      return 'en';
+    }
+
+    if (locale.language === 'zh' && locale.maximize().script === 'Hans') {
+      return 'zh-CN';
+    }
+  }
+
+  return 'en'; // Default fallback
+}
+
+const en = {
+  overview: 'Overview',
+  assets: 'Assets',
+  settings: 'Settings',
+  theme: 'Theme',
+  language: 'Language',
+  system: 'System',
+  auto: 'Auto',
+
+  light: 'Light',
+  dark: 'Dark',
+  mainNavigation: 'Main navigation',
+  addAsset: 'Add asset',
+  totalNetWorth: 'Total net worth',
+  allRightsReserved: 'All rights reserved.',
+  version: 'Version',
+};
+
+type Messages = Record<keyof typeof en, string>;
+
+const zhCN: Messages = {
+  overview: '概览',
+  assets: '资产',
+  settings: '设置',
+  theme: '主题',
+  language: '语言',
+  system: '跟随系统',
+  auto: '自动',
+
+  light: '浅色',
+  dark: '深色',
+  mainNavigation: '主导航',
+  addAsset: '添加资产',
+  totalNetWorth: '总净资产',
+  allRightsReserved: '保留所有权利。',
+  version: '版本',
+};
+
+export const messages: Record<Language, Messages> = {
+  en,
+  'zh-CN': zhCN,
+};
