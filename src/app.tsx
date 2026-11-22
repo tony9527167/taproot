@@ -1,6 +1,21 @@
+import { useState } from 'preact/hooks';
+import { OverviewView } from './views/OverviewView';
+import { AssetsView } from './views/AssetsView';
+import { SettingsView } from './views/SettingsView';
+
 import './app.css';
 
+const views = {
+  overview: OverviewView,
+  assets: AssetsView,
+  settings: SettingsView,
+};
+type View = keyof typeof views;
+
 export function App() {
+  const [activeView, setActiveView] = useState<View>('overview');
+  const ActiveView = views[activeView];
+
   const thisYear = new Date().getFullYear();
 
   return (
@@ -14,40 +29,26 @@ export function App() {
         <nav aria-label="main navigation">
           <ul class="menu">
             <li>
-              <button type="button" aria-current="page">
-                Net Worth
+              <button type="button" aria-current={activeView == 'overview' ? 'page' : undefined} onClick={() => setActiveView('overview')}>
+                Overview
               </button>
             </li>
             <li>
-              <button type="button">Assets</button>
+              <button type="button" aria-current={activeView == 'assets' ? 'page' : undefined} onClick={() => setActiveView('assets')}>
+                Assets
+              </button>
             </li>
             <li>
-              <button type="button">Settings</button>
+              <button type="button" aria-current={activeView == 'settings' ? 'page' : undefined} onClick={() => setActiveView('settings')}>
+                Settings
+              </button>
             </li>
           </ul>
         </nav>
       </aside>
 
       <main class="main-content">
-        <header class="page-header">
-          <div>
-            <h2>Net Worth</h2>
-            <p>Your wealth at a glance</p>
-          </div>
-
-          <button class="btn btn-primary" type="button" disabled>
-            + Add asset
-          </button>
-        </header>
-
-        <section class="card bg-base-200 border border-base-300">
-          <div class="card-body">
-            <p class="text-base-content/65">Total net worth</p>
-            <p class="net-worth-value font-bold">
-              10,000,000,000,000 <span class="text-xl text-base-content/65">USD</span>
-            </p>
-          </div>
-        </section>
+        <ActiveView />
       </main>
 
       <footer class="page-footer">
