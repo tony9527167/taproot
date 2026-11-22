@@ -1,25 +1,4 @@
-import { useState } from 'preact/hooks';
 import './app.css';
-
-export function AppDemo() {
-  const [count, setCount] = useState(0);
-
-  return (
-    <>
-      <section id="center">
-        <div>
-          <h1>Taproot</h1>
-          <p>
-            Edit <code>src/app.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button type="button" class="counter" onClick={() => setCount((count) => count + 1)}>
-          Count is {count}
-        </button>
-      </section>
-    </>
-  );
-}
 
 export function App() {
   const thisYear = new Date().getFullYear();
@@ -70,7 +49,7 @@ export function App() {
 
       <footer class="page-footer">
         <p>&copy; {thisYear} Taproot. All rights reserved.</p>
-        <p class="app-version">version 2026.12</p>
+        <p>version 2026.12</p>
       </footer>
     </div>
   );
