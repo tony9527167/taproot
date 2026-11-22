@@ -29,7 +29,7 @@ export function App() {
     <div class="app-shell" data-theme={theme}>
       <aside class="sidebar">
         <h1 class="brand">
-          <img src="/favicon.svg" alt="" />
+          <img src="/logo.svg" alt="taproot logo" />
           <span>Taproot</span>
         </h1>
 
