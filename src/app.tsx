@@ -16,15 +16,27 @@ export function App() {
   const [activeView, setActiveView] = useState<View>('overview');
   const ActiveView = views[activeView];
 
+  const [theme, setTheme] = useState<'light' | 'dark'>('dark');
+
   const thisYear = new Date().getFullYear();
 
   return (
-    <div class="app-shell" data-theme="dark">
+    <div class="app-shell" data-theme={theme}>
       <aside class="sidebar">
         <h1 class="brand">
           <img src="/favicon.svg" alt="Taproot Logo" />
           <span>Taproot</span>
         </h1>
+
+        <label class="theme-switch">
+          <span>Dark mode</span>
+          <input
+            type="checkbox"
+            class="toggle toggle-primary"
+            checked={theme === 'dark'}
+            onChange={(e) => setTheme(e.currentTarget.checked ? 'dark' : 'light')}
+          />
+        </label>
 
         <nav aria-label="main navigation">
           <ul class="menu">

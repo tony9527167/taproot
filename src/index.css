@@ -1,6 +1,8 @@
 @import 'tailwindcss';
 @plugin 'daisyui' {
-  themes: dark --default;
+  themes:
+    dark --default,
+    light;
 }
 
 [data-theme='dark'] {

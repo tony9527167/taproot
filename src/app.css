@@ -64,7 +64,7 @@
 
 .page-header p {
   margin: 6px 0 0;
-  color: #a1a1aa;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
   font-size: 1.125rem;
 }
 
@@ -83,15 +83,26 @@
   gap: 8px 24px;
   padding: 16px 28px;
   border-top: 1px solid var(--color-base-300);
-  color: #a1a1aa;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
   font-size: 0.875rem;
 }
 
 .sidebar h1 {
-  margin: 0 16px 40px;
+  margin: 0 16px 24px;
   font-size: 1.875rem;
   font-weight: 700;
   letter-spacing: -0.04em;
+}
+
+.sidebar .theme-switch {
+  font-size: 0.75rem;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 0 16px 24px;
+  cursor: pointer;
 }
 
 .sidebar .menu {
