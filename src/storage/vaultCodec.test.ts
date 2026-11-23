@@ -1,0 +1,108 @@
+import { describe, expect, it } from 'vitest';
+import type { Asset } from '../models/asset';
+import { decodeVaultPayload, encodeVaultPayload } from './vaultCodec';
+
+const asset: Asset = {
+  id: '550e8400-e29b-41d4-a716-446655440000',
+  type: 'cash',
+  value: 9007199254740993n,
+  currency: 'USD',
+  currencyScale: 2,
+  quantity: 9223372036854775807n,
+  quantityScale: 18,
+  unitType: 'unit',
+  symbol: '',
+  note: 'blah blah',
+};
+
+function payload(overrides: Record<string, unknown> = {}): string {
+  return JSON.stringify({
+    schemaVersion: 1,
+    assets: [{ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString(), ...overrides }],
+  });
+}
+
+describe('vault codec', () => {
+  it('round trips an empty vault', () => {
+    expect(decodeVaultPayload(encodeVaultPayload([]))).toEqual([]);
+  });
+
+  it('preserves large integers, scales, Unicode and empty text exactly', () => {
+    const unicodeAsset = { ...asset, note: 'Savings 💰' };
+    const json = encodeVaultPayload([unicodeAsset]);
+    expect(JSON.parse(json).assets[0].value).toBe('9007199254740993');
+    expect(decodeVaultPayload(json)).toEqual([unicodeAsset]);
+  });
+
+  it('preserves zero and the maximum amount scale', () => {
+    const zero = { ...asset, value: 0n, quantity: 0n, currencyScale: 9 };
+    expect(decodeVaultPayload(encodeVaultPayload([zero]))).toEqual([zero]);
+  });
+
+  it('preserves custom identifiers and a market valuation timestamp', () => {
+    const custom: Asset = { ...asset, type: 'custom:rewards', currency: 'custom:points', unitType: 'custom:tola' };
+    const market: Asset = { ...asset, type: 'securities', valuationAtUnixMs: 1795392000000 };
+    for (const value of [custom, market]) {
+      expect(decodeVaultPayload(encodeVaultPayload([value]))).toEqual([value]);
+    }
+  });
+
+  it.each(['{', 'null', '[]', '{}', '{"schemaVersion":2,"assets":[]}', '{"schemaVersion":1,"assets":{}}', '{"schemaVersion":1,"assets":[null]}'])(
+    'rejects an invalid payload: %s',
+    (json) => expect(() => decodeVaultPayload(json)).toThrow()
+  );
+
+  describe.each(['value', 'quantity'])('%s', (field) => {
+    it.each([1, null, '', '-1', '1.0', '1e3', '+1', '01', ' 1', '9223372036854775808', '9'.repeat(100)])('rejects an invalid integer: %s', (value) =>
+      expect(() => decodeVaultPayload(payload({ [field]: value }))).toThrow(field)
+    );
+  });
+
+  it.each([
+    ['id', 'invalid'],
+    ['type', 'unknown'],
+    ['type', 'custom: '],
+    ['currency', 'usd'],
+    ['currency', 'custom:'],
+    ['unitType', 'unknown'],
+    ['unitType', 'custom:\t'],
+    ['currencyScale', 10],
+    ['currencyScale', -1],
+    ['quantityScale', 19],
+    ['quantityScale', 0.5],
+    ['quantityScale', '0'],
+    ['symbol', null],
+    ['note', 1],
+    ['valuationAtUnixMs', null],
+    ['valuationAtUnixMs', -1],
+    ['valuationAtUnixMs', Number.MAX_SAFE_INTEGER + 1],
+  ])('rejects invalid field %s = %s', (field, value) => {
+    expect(() => decodeVaultPayload(payload({ [field]: value }))).toThrow(String(field));
+  });
+
+  it.each(Object.keys(asset))('rejects a missing required field: %s', (field) => {
+    const parsed = JSON.parse(payload());
+    delete parsed.assets[0][field];
+    expect(() => decodeVaultPayload(JSON.stringify(parsed))).toThrow(field);
+  });
+
+  it('requires a timestamp for market assets', () => {
+    expect(() => decodeVaultPayload(payload({ type: 'crypto' }))).toThrow('valuationAtUnixMs');
+  });
+
+  it('rejects duplicate UUIDs regardless of casing on encode and decode', () => {
+    const duplicate = { ...asset, id: asset.id.toUpperCase() };
+    expect(() => encodeVaultPayload([asset, duplicate])).toThrow('duplicate');
+    const parsed = JSON.parse(payload());
+    parsed.assets.push({ ...parsed.assets[0], id: duplicate.id });
+    expect(() => decodeVaultPayload(JSON.stringify(parsed))).toThrow('duplicate');
+  });
+
+  it('rejects invalid in-memory values without mutating input', () => {
+    const invalid = Object.freeze({ ...asset, value: -1n });
+    expect(() => encodeVaultPayload([invalid])).toThrow('value');
+    expect(invalid.value).toBe(-1n);
+    expect(() => encodeVaultPayload([{ ...asset, currencyScale: 10 }])).toThrow('currencyScale');
+    expect(() => encodeVaultPayload([{ ...asset, type: 'custom:' }])).toThrow('type');
+  });
+});
