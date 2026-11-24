@@ -48,6 +48,9 @@ const en = {
   language: 'Language',
   system: 'System',
   auto: 'Auto',
+  loading: 'Loading …',
+  vaultLoadFailed: 'Failed to load vault',
+  vaultLocked: 'This vault is encrypted. Password unlock is not available yet.',
 
   light: 'Light',
   dark: 'Dark',
@@ -68,6 +71,9 @@ const zhCN: Messages = {
   language: '语言',
   system: '跟随系统',
   auto: '自动',
+  loading: '正在加载…',
+  vaultLoadFailed: '无法加载资产库',
+  vaultLocked: '此资产库已加密，密码解锁功能尚未接入。',
 
   light: '浅色',
   dark: '深色',

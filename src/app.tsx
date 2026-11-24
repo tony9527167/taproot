@@ -7,6 +7,7 @@ import { type LanguagePreference } from './i18n';
 import { useLanguage } from './language';
 import { useThemePreference } from './useThemePreference';
 import { type ThemePreference } from './theme';
+import { useVault } from './useVault';
 
 import './app.css';
 
@@ -23,6 +24,9 @@ export function App() {
 
   const { themePreference, setThemePreference, theme } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
+
+  const vault = useVault();
+
   const thisYear = new Date().getFullYear();
 
   return (
@@ -75,7 +79,16 @@ export function App() {
       </aside>
 
       <main class="main-content">
-        <ActiveView />
+        {vault.status === 'loading' && <p role="status">{t.loading}</p>}
+        {vault.status === 'error' && (
+          <p role="alert">
+            {t.vaultLoadFailed}: {vault.message}
+          </p>
+        )}
+
+        {vault.status === 'locked' && <p>{t.vaultLocked}</p>}
+
+        {vault.status === 'ready' && <ActiveView />}
       </main>
 
       <footer class="page-footer">
