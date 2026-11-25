@@ -7,6 +7,10 @@ export function useThemePreference() {
   const theme = themePreference === 'system' ? systemTheme : themePreference;
 
   useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+  }, [theme]);
+
+  useEffect(() => {
     saveThemePreference(themePreference);
   }, [themePreference]);
 

@@ -130,15 +130,18 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
       {assets.length === 0 ? (
         <p>{t.noAssets}</p>
       ) : (
-        <ul class="flex flex-col gap-3 mt-4">
+        <ul class="mt-6 divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
           {assets.map((asset) => (
-            <li key={asset.id} class="card bg-base-200 border border-base-300">
-              <div class="card-body">
-                <p class="font-bold">
-                  {formatAmount(asset.value, asset.currencyScale)} {asset.currency}
-                </p>
-                {asset.note && <p class="whitespace-pre-wrap break-words">{asset.note}</p>}
+            <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
+              <div class="min-w-0 flex-1">
+                <p class="font-medium">{t.cash}</p>
+                {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
               </div>
+
+              <p class="ml-auto text-right tabular-nums">
+                <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
+                <span class="block text-xs text-base-content/65">{asset.currency}</span>
+              </p>
             </li>
           ))}
         </ul>

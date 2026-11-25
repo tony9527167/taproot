@@ -21,7 +21,7 @@ export function App() {
   const [activeView, setActiveView] = useState<View>(ViewOverview);
   const [addAssetRequested, setAddAssetRequested] = useState(false);
 
-  const { themePreference, setThemePreference, theme } = useThemePreference();
+  const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
 
   const { state: vaultState, savingVault, saveVaultError, saveAssets } = useVault();
@@ -29,7 +29,7 @@ export function App() {
   const thisYear = new Date().getFullYear();
 
   return (
-    <div class="app-shell" data-theme={theme}>
+    <div class="app-shell">
       <aside class="sidebar">
         <h1 class="brand">
           <img src="/logo.svg" alt="taproot logo" />
