@@ -53,7 +53,7 @@ export function validateStoredVaultEnvelope(value: unknown): StoredVaultEnvelope
   return { envelopeVersion: 1, revision: source.revision, encryption: { name: 'none' }, payload: source.payload };
 }
 
-export function openPlainVault(value: unknown): Asset[] {
+export function readPlainVaultAssets(value: unknown): Asset[] {
   const envelope = validateStoredVaultEnvelope(value);
   if (!('payload' in envelope)) throw new Error('Encrypted vault requires password unlock.');
   return decodeVaultPayload(envelope.payload);
@@ -206,7 +206,7 @@ async function seal(key: CryptoKey, assets: readonly Asset[], metadata: Metadata
   return { envelope, session: new VaultSession(key, validatedAssets, metadata) };
 }
 
-export async function createVault(password: string, assets: readonly Asset[] = []): Promise<SealedVault> {
+export async function createEncryptedVault(password: string, assets: readonly Asset[] = []): Promise<SealedVault> {
   // Fail on invalid assets before doing expensive key derivation.
   encodeVaultPayload(assets);
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));

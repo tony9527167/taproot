@@ -13,11 +13,14 @@ dictionaries:
   - node
   - bash
   - vscode
+  - my-ts
   - taproot
 
 dictionaryDefinitions:
   - name: vscode
     path: ./dictionaries/vscode.dic
+  - name: my-ts
+    path: ./dictionaries/my-ts.dic
   - name: taproot
     path: ./dictionaries/taproot.dic
 

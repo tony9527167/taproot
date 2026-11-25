@@ -1,9 +1,9 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import type { Asset } from '../models/asset';
 import { decryptPayload, encryptPayload, deriveVaultKey } from './vaultCrypto';
-import { createVault, decodeBase64, encodeBase64, sealVault, unlockVault, validateVaultEnvelope, VAULT_KDF_ITERATIONS } from './vaultEnvelope';
+import { createEncryptedVault, decodeBase64, encodeBase64, sealVault, unlockVault, validateVaultEnvelope, VAULT_KDF_ITERATIONS } from './vaultEnvelope';
 import type { SealedVault } from './vaultEnvelope';
-import { createPlainVault, openPlainVault, savePlainVault, validateStoredVaultEnvelope } from './vaultEnvelope';
+import { createPlainVault, readPlainVaultAssets, savePlainVault, validateStoredVaultEnvelope } from './vaultEnvelope';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -26,7 +26,7 @@ describe('plain vault envelopes', () => {
       const envelope = createPlainVault([asset]);
       expect(envelope.encryption.name).toBe('none');
       expect(envelope.revision).toBe(0);
-      expect(openPlainVault(JSON.parse(JSON.stringify(envelope)))).toEqual([asset]);
+      expect(readPlainVaultAssets(JSON.parse(JSON.stringify(envelope)))).toEqual([asset]);
       expect(spy).not.toHaveBeenCalled();
     } finally {
       spy.mockRestore();
@@ -34,7 +34,7 @@ describe('plain vault envelopes', () => {
   });
 
   it('supports an empty default vault', () => {
-    expect(openPlainVault(createPlainVault())).toEqual([]);
+    expect(readPlainVaultAssets(createPlainVault())).toEqual([]);
   });
 
   it('prepares a candidate with the next revision without changing the previous envelope', () => {
@@ -42,11 +42,11 @@ describe('plain vault envelopes', () => {
     const edited = { ...asset, value: 9223372036854775807n };
     const candidate = savePlainVault(original, [edited]);
     expect(candidate.revision).toBe(1);
-    expect(openPlainVault(candidate)).toEqual([edited]);
+    expect(readPlainVaultAssets(candidate)).toEqual([edited]);
     expect(original.revision).toBe(0);
-    expect(openPlainVault(original)).toEqual([asset]);
+    expect(readPlainVaultAssets(original)).toEqual([asset]);
     expect(() => savePlainVault(original, [{ ...asset, value: -1n }])).toThrow();
-    expect(openPlainVault(original)).toEqual([asset]);
+    expect(readPlainVaultAssets(original)).toEqual([asset]);
   });
 
   it.each([
@@ -60,7 +60,7 @@ describe('plain vault envelopes', () => {
     { ciphertext: '' },
     { encryption: { name: 'unknown' } },
   ])('rejects malformed plain envelopes %j', (overrides) => {
-    expect(() => openPlainVault({ ...createPlainVault(), ...overrides })).toThrow();
+    expect(() => readPlainVaultAssets({ ...createPlainVault(), ...overrides })).toThrow();
   });
 
   it('rejects revision overflow', () => {
@@ -85,12 +85,12 @@ describe('Base64', () => {
 describe('vault envelopes', () => {
   let created: SealedVault;
   beforeAll(async () => {
-    created = await createVault(password, [asset]);
+    created = await createEncryptedVault(password, [asset]);
   });
 
   it('recognizes encrypted storage and never opens or saves it as plain', () => {
     expect(validateStoredVaultEnvelope(created.envelope)).toEqual(created.envelope);
-    expect(() => openPlainVault(created.envelope)).toThrow('password');
+    expect(() => readPlainVaultAssets(created.envelope)).toThrow('password');
     expect(() => savePlainVault(created.envelope, [])).toThrow('password');
     expect(() => validateStoredVaultEnvelope({ ...created.envelope, payload: '{}' })).toThrow('plaintext');
   });
@@ -131,7 +131,7 @@ describe('vault envelopes', () => {
   });
 
   it('creates independent salts and supports empty vaults', async () => {
-    const empty = await createVault(password);
+    const empty = await createEncryptedVault(password);
     expect(empty.envelope.kdf.salt).not.toBe(created.envelope.kdf.salt);
     expect((await unlockVault(password, empty.envelope)).assets).toEqual([]);
   });

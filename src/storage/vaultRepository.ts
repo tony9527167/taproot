@@ -5,7 +5,7 @@ const DB_VERSION = 1;
 const STORE_NAME = 'vaults';
 const VAULT_KEY = 'primary';
 
-export function load(): Promise<StoredVaultEnvelope | null> {
+export function loadVaultEnvelope(): Promise<StoredVaultEnvelope | null> {
   return transaction('readonly', (store) => {
     const request = store.get(VAULT_KEY);
     return () => {
@@ -15,7 +15,7 @@ export function load(): Promise<StoredVaultEnvelope | null> {
   });
 }
 
-export async function create(envelope: StoredVaultEnvelope): Promise<void> {
+export async function createVaultEnvelope(envelope: StoredVaultEnvelope): Promise<void> {
   const candidate = validateStoredVaultEnvelope(envelope);
   if (candidate.revision !== 0) {
     throw new Error('A new vault must start at revision 0.');
@@ -27,7 +27,7 @@ export async function create(envelope: StoredVaultEnvelope): Promise<void> {
   });
 }
 
-export async function save(envelope: StoredVaultEnvelope, expectedRevision: number): Promise<void> {
+export async function saveVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevision: number): Promise<void> {
   const candidate = validateStoredVaultEnvelope(envelope);
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= Number.MAX_SAFE_INTEGER) {
     throw new Error('Invalid expected revision.');

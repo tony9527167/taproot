@@ -1,7 +1,12 @@
+import type { Asset } from '../models/asset';
+import { formatUsdTotal } from '../finance/usdTotal';
 import { useLanguage } from '../language';
+import { defaultCurrency } from '../configs';
 
-export function OverviewView() {
+export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[]; onAddAsset: () => void }) {
   const { t } = useLanguage();
+  const total = formatUsdTotal(assets);
+
   return (
     <>
       <header class="page-header">
@@ -9,7 +14,7 @@ export function OverviewView() {
           <h2>{t.overview}</h2>
         </div>
 
-        <button class="btn btn-primary" type="button" disabled>
+        <button class="btn btn-primary" type="button" onClick={onAddAsset}>
           + {t.addAsset}
         </button>
       </header>
@@ -18,7 +23,13 @@ export function OverviewView() {
         <div class="card-body">
           <p class="text-base-content/65">{t.totalNetWorth}</p>
           <p class="net-worth-value font-bold">
-            10,000,000,000,000 <span class="text-xl text-base-content/65">USD</span>
+            {total === null ? (
+              t.totalUnavailable
+            ) : (
+              <>
+                {total} <span class="text-xl text-base-content/65">{defaultCurrency}</span>
+              </>
+            )}
           </p>
         </div>
       </section>

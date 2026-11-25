@@ -7,25 +7,24 @@ import { type LanguagePreference } from './i18n';
 import { useLanguage } from './language';
 import { useThemePreference } from './useThemePreference';
 import { type ThemePreference } from './theme';
-import { useVault } from './useVault';
+import { useVault, VaultStateError, VaultStateLoading, VaultStateLocked, VaultStateReady } from './useVault';
 
 import './app.css';
 
-const views = {
-  overview: OverviewView,
-  assets: AssetsView,
-  settings: SettingsView,
-};
-type View = keyof typeof views;
+const ViewOverview = 'overview';
+const ViewAssets = 'assets';
+const ViewSettings = 'settings';
+
+type View = typeof ViewOverview | typeof ViewAssets | typeof ViewSettings;
 
 export function App() {
-  const [activeView, setActiveView] = useState<View>('overview');
-  const ActiveView = views[activeView];
+  const [activeView, setActiveView] = useState<View>(ViewOverview);
+  const [addAssetRequested, setAddAssetRequested] = useState(false);
 
   const { themePreference, setThemePreference, theme } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
 
-  const vault = useVault();
+  const { state: vaultState, savingVault, saveVaultError, saveAssets } = useVault();
 
   const thisYear = new Date().getFullYear();
 
@@ -60,17 +59,26 @@ export function App() {
         <nav aria-label={t.mainNavigation}>
           <ul class="menu">
             <li>
-              <button type="button" aria-current={activeView == 'overview' ? 'page' : undefined} onClick={() => setActiveView('overview')}>
+              <button type="button" aria-current={activeView == ViewOverview ? true : undefined} onClick={() => setActiveView(ViewOverview)}>
                 {t.overview}
               </button>
             </li>
+
             <li>
-              <button type="button" aria-current={activeView == 'assets' ? 'page' : undefined} onClick={() => setActiveView('assets')}>
+              <button
+                type="button"
+                aria-current={activeView == ViewAssets ? true : undefined}
+                onClick={() => {
+                  setAddAssetRequested(false);
+                  setActiveView(ViewAssets);
+                }}
+              >
                 {t.assets}
               </button>
             </li>
+
             <li>
-              <button type="button" aria-current={activeView == 'settings' ? 'page' : undefined} onClick={() => setActiveView('settings')}>
+              <button type="button" aria-current={activeView == ViewSettings ? true : undefined} onClick={() => setActiveView(ViewSettings)}>
                 {t.settings}
               </button>
             </li>
@@ -79,16 +87,41 @@ export function App() {
       </aside>
 
       <main class="main-content">
-        {vault.status === 'loading' && <p role="status">{t.loading}</p>}
-        {vault.status === 'error' && (
+        {vaultState.status === VaultStateLoading && <p role="status">{t.loading}</p>}
+
+        {vaultState.status === VaultStateError && (
           <p role="alert">
-            {t.vaultLoadFailed}: {vault.message}
+            {t.vaultLoadFailed}: {vaultState.message}
           </p>
         )}
 
-        {vault.status === 'locked' && <p>{t.vaultLocked}</p>}
+        {vaultState.status === VaultStateLocked && <p role="status">{t.vaultLocked}</p>}
 
-        {vault.status === 'ready' && <ActiveView />}
+        {vaultState.status === VaultStateReady && (
+          <>
+            {activeView === ViewOverview && (
+              <OverviewView
+                assets={vaultState.assets}
+                onAddAsset={() => {
+                  setAddAssetRequested(true);
+                  setActiveView(ViewAssets);
+                }}
+              />
+            )}
+
+            {activeView === ViewAssets && (
+              <AssetsView
+                initiallyEditing={addAssetRequested}
+                assets={vaultState.assets}
+                savingVault={savingVault}
+                saveVaultError={saveVaultError}
+                saveAssets={saveAssets}
+              />
+            )}
+
+            {activeView === ViewSettings && <SettingsView />}
+          </>
+        )}
       </main>
 
       <footer class="page-footer">
