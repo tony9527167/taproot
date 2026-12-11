@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  PROJECT_NAME: taproot
+  PROJECT_NAME: taproot-web-app
 
 jobs:
   check:
@@ -36,7 +36,6 @@ jobs:
 
   deploy:
     needs: check
-    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
