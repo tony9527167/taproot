@@ -1,3 +1,5 @@
+import { TaprootLimitsV1 } from '../limitsV1';
+
 export interface VaultEnvelopeV1 {
   envelopeVersion: 1;
   revision: number;
@@ -46,7 +48,7 @@ export async function deriveVaultKey(password: string, salt: Uint8Array<ArrayBuf
     throw new Error('Salt must contain 16 bytes.');
   }
 
-  if (!Number.isSafeInteger(iterations) || iterations <= 0) {
+  if (!Number.isSafeInteger(iterations) || iterations < TaprootLimitsV1.minPBKDF2Iterations) {
     throw new Error('Iterations must be a positive integer.');
   }
 

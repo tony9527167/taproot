@@ -1,3 +1,4 @@
+import { TaprootLimitsV1 } from '../limitsV1';
 import type { Asset } from '../models/asset';
 import * as currencies from '../models/assetCurrency';
 import * as assetTypes from '../models/assetType';
@@ -42,21 +43,20 @@ function identifier<T extends string>(value: unknown, builtins: readonly T[], pa
 }
 
 function integer(value: unknown, path: string): bigint {
-  if (typeof value !== 'string' || value.length > 19 || !/^(0|[1-9][0-9]*)$/.test(value)) {
+  if (typeof value !== 'string' || value.length > TaprootLimitsV1.maxInt64.toString().length || !/^(0|[1-9][0-9]*)$/.test(value)) {
     throw new Error(`${path}: expected a nonnegative integer encoded as a decimal string.`);
   }
 
   const result = BigInt(value);
-  const MAX_INT64 = 9223372036854775807n;
-  if (result > MAX_INT64) {
+  if (result > TaprootLimitsV1.maxInt64) {
     throw new Error(`${path}: exceeds the Int64 maximum.`);
   }
   return result;
 }
 
-function scale(value: unknown, maximum: number, path: string): number {
-  if (typeof value !== 'number' || !Number.isInteger(value) || value < 0 || value > maximum) {
-    throw new Error(`${path}: expected an integer from 0 to ${maximum}.`);
+function scale(value: unknown, minimum: number, maximum: number, path: string): number {
+  if (typeof value !== 'number' || !Number.isInteger(value) || value < minimum || value > maximum) {
+    throw new Error(`${path}: expected an integer from ${minimum} to ${maximum}.`);
   }
   return value;
 }
@@ -76,9 +76,9 @@ function decodeAsset(value: unknown, index: number): Asset {
     type: identifier(source.type, Object.values(assetTypes), `${path}.type`),
     value: integer(source.value, `${path}.value`),
     currency: identifier(source.currency, Object.values(currencies), `${path}.currency`),
-    currencyScale: scale(source.currencyScale, 9, `${path}.currencyScale`),
+    currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),
     quantity: integer(source.quantity, `${path}.quantity`),
-    quantityScale: scale(source.quantityScale, 18, `${path}.quantityScale`),
+    quantityScale: scale(source.quantityScale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale, `${path}.quantityScale`),
     unitType: identifier(source.unitType, Object.values(units), `${path}.unitType`),
     symbol: text(source.symbol, `${path}.symbol`),
     note: text(source.note, `${path}.note`),

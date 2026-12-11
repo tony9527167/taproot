@@ -3,7 +3,8 @@ import { decodeVaultPayload, encodeVaultPayload } from './vaultCodec';
 import { decryptPayload, deriveVaultKey, encryptPayload } from './vaultCrypto';
 import type { VaultEnvelopeV1 } from './vaultCrypto';
 
-// Starting policy; benchmark supported browsers before release.
+// Web-specific policy; intentionally differs from TaprootLimitsV1.
+// Preserve existing encrypted-envelope compatibility; benchmark before release.
 export const VAULT_KDF_ITERATIONS = 600_000;
 export const MAX_VAULT_KDF_ITERATIONS = 2_000_000;
 export const MAX_VAULT_CIPHERTEXT_BYTES = 16 * 1024 * 1024;

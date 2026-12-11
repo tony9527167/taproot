@@ -83,8 +83,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
           <fieldset class="card-body gap-4" disabled={savingVault}>
             <legend class="sr-only">{t.cash}</legend>
             <p>{t.cash}</p>
-            <label class="flex flex-col gap-2">
-              <span>
+            <label class="fieldset">
+              <span class="fieldset-label text-base-content">
                 {t.assetValue} ({defaultCurrency})
               </span>
               <input
@@ -100,15 +100,18 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 }}
               />
             </label>
+
             {invalidAmount && (
               <p id="asset-amount-error" role="alert">
                 {t.invalidAmount}
               </p>
             )}
-            <label class="flex flex-col gap-2">
-              <span>{t.assetNote}</span>
-              <textarea class="textarea w-full" value={note} onInput={(event) => setNote(event.currentTarget.value)} />
+
+            <label class="fieldset">
+              <span class="fieldset-label text-base-content">{t.assetNote}</span>
+              <textarea class="textarea w-full" rows={3} value={note} onInput={(event) => setNote(event.currentTarget.value)} />
             </label>
+
             <div class="flex gap-2">
               <button class="btn btn-primary" type="submit">
                 {savingVault ? t.savingAsset : t.saveAsset}

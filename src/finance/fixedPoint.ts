@@ -1,8 +1,8 @@
-const MAX_INT64 = 9223372036854775807n;
+import { TaprootLimitsV1 } from '../limitsV1';
 
-function validateScale(scale: number, maxScale: number): void {
-  if (!Number.isInteger(scale) || scale < 0 || scale > maxScale) {
-    throw new Error(`Currency scale must be an integer from 0 to ${maxScale}.`);
+function validateScale(scale: number, minScale: number, maxScale: number): void {
+  if (!Number.isInteger(scale) || scale < minScale || scale > maxScale) {
+    throw new Error(`Currency scale must be an integer from ${minScale} to ${maxScale}.`);
   }
 }
 
@@ -14,26 +14,26 @@ function validateScale(scale: number, maxScale: number): void {
  * Reject values exceeding the Int64 bound.
  */
 export function parseAmount(input: string, scale: number): bigint {
-  return parseFixedPoint(input, scale, 9);
+  return parseFixedPoint(input, scale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale);
 }
 
 export function formatAmount(value: bigint, scale: number): string {
-  return formatFixedPoint(value, scale, 9);
+  return formatFixedPoint(value, scale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale);
 }
 
 export function parseQuantity(input: string, scale: number): bigint {
-  return parseFixedPoint(input, scale, 18);
+  return parseFixedPoint(input, scale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale);
 }
 
 export function formatQuantity(value: bigint, scale: number): string {
-  return formatFixedPoint(value, scale, 18);
+  return formatFixedPoint(value, scale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale);
 }
 
-function parseFixedPoint(input: string, scale: number, maxScale: number): bigint {
-  validateScale(scale, maxScale);
+function parseFixedPoint(input: string, scale: number, minScale: number, maxScale: number): bigint {
+  validateScale(scale, minScale, maxScale);
 
   const text = input.trim();
-  if (text.length > 32 || !/^[0-9]+(?:\.[0-9]+)?$/.test(text)) {
+  if (text.length > TaprootLimitsV1.maxMoneyProcessingCharacters || !/^[0-9]+(?:\.[0-9]+)?$/.test(text)) {
     throw new Error('Enter a valid nonnegative decimal amount.');
   }
 
@@ -44,17 +44,17 @@ function parseFixedPoint(input: string, scale: number, maxScale: number): bigint
 
   const value = BigInt(whole + fraction.padEnd(scale, '0'));
 
-  if (value > MAX_INT64) {
+  if (value > TaprootLimitsV1.maxInt64) {
     throw new Error('Amount exceeds the supported integer value.');
   }
 
   return value;
 }
 
-function formatFixedPoint(value: bigint, scale: number, maxScale: number): string {
-  validateScale(scale, maxScale);
+function formatFixedPoint(value: bigint, scale: number, minScale: number, maxScale: number): string {
+  validateScale(scale, minScale, maxScale);
 
-  if (value < 0n || value > MAX_INT64) {
+  if (value < 0n || value > TaprootLimitsV1.maxInt64) {
     throw new Error('Amount is outside the supported range.');
   }
 
