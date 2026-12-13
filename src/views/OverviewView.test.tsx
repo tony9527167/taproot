@@ -20,7 +20,7 @@ afterEach(() => {
   container.remove();
 });
 
-it('shows separate currency summaries while keeping the USD total unavailable', () => {
+it('shows currency summaries and a converted USD total with the rate date', () => {
   const asset: Asset = {
     id: 'usd',
     type: 'cash',
@@ -38,7 +38,9 @@ it('shows separate currency summaries while keeping the USD total unavailable', 
     render(<OverviewView assets={[asset, { ...asset, id: 'yen', currency: 'JPY', currencyScale: 0, value: 100n }]} onAddAsset={() => {}} />, container)
   );
 
-  expect(container.textContent).toContain(messages.en.totalUnavailable);
+  expect(container.textContent).not.toContain(messages.en.totalUnavailable);
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('124.07');
+  expect(container.querySelector('time')!.dateTime).toBe('2026-04-30');
   expect(container.querySelectorAll('tbody tr')).toHaveLength(2);
   expect(container.querySelector('tbody tr')!.textContent).toContain('JPY');
   expect(container.querySelector('tbody tr')!.textContent).toContain('100');

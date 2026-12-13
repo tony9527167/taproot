@@ -99,8 +99,9 @@ const en = {
   cancel: 'Cancel',
   confirm: 'Confirm',
   noAssets: 'No assets yet.',
-  totalUnavailable: 'Total unavailable: currency conversion is not supported yet.',
+  totalUnavailable: 'Total unavailable: an exchange rate is missing.',
   totalNetWorth: 'Total net worth',
+  exchangeRateSnapshot: 'Bundled exchange rates dated',
   allRightsReserved: 'All rights reserved.',
   version: 'Version',
 };
@@ -166,8 +167,9 @@ const zhCN: Messages = {
   cancel: '取消',
   confirm: '确认',
   noAssets: '暂无资产。',
-  totalUnavailable: '暂时无法计算总额：尚不支持币种转换。',
+  totalUnavailable: '暂时无法计算总额：缺少汇率。',
   totalNetWorth: '总净资产',
+  exchangeRateSnapshot: '内置汇率日期',
   allRightsReserved: '保留所有权利。',
   version: '版本',
 };

@@ -2,6 +2,7 @@ import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import type { Asset } from '../models/asset';
 import { formatUsdTotal } from '../finance/usdTotal';
 import { useLanguage } from '../language';
+import { exchangeRateDate } from '../finance/exchange-rates';
 import { defaultCurrency } from '../configs';
 
 export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[]; onAddAsset: () => void }) {
@@ -33,6 +34,11 @@ export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[];
               </>
             )}
           </p>
+          {assets.some((asset) => asset.currency !== defaultCurrency) && (
+            <p class="text-sm text-base-content/65">
+              {t.exchangeRateSnapshot} <time dateTime={exchangeRateDate}>{exchangeRateDate}</time>
+            </p>
+          )}
         </div>
       </section>
       {groups.length > 0 && (
