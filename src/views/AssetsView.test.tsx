@@ -162,6 +162,48 @@ describe('cash asset entry', () => {
     expect(container.querySelector('[role="status"]')?.textContent).toBe(messages.en.assetDeleted);
   });
 
+  it('duplicates into a new asset without changing the original and allows cancellation', async () => {
+    await draw();
+    fill('123.45', 'Original savings');
+    await submit();
+    const original = { ...saveAssets.mock.calls[0][0][0] };
+    saveAssets.mockClear();
+    await act(async () => {
+      render(<AssetsView assets={[original]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+    function duplicate() {
+      act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+      fill('999.99', 'Unsaved edit');
+      act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+      expect(container.querySelector('h3')!.textContent).toBe(messages.en.addAsset);
+      expect(container.querySelector('input')!.value).toBe('123.45');
+      expect(container.querySelector('textarea')!.value).toBe('Original savings');
+      expect(saveAssets).not.toHaveBeenCalled();
+    }
+    duplicate();
+    act(() => {
+      const cancel = Array.from(container.querySelectorAll<HTMLButtonElement>('form button')).find((button) => button.textContent === messages.en.cancel)!;
+      cancel.click();
+    });
+    expect(container.querySelector('dialog')).toBeNull();
+    expect(saveAssets).not.toHaveBeenCalled();
+    expect(container.querySelectorAll('li')).toHaveLength(1);
+
+    duplicate();
+    fill('234.56', 'Copied savings');
+    saveAssets.mockResolvedValueOnce(false);
+    await submit();
+    expect(container.querySelector('input')!.value).toBe('234.56');
+    expect(container.querySelector('textarea')!.value).toBe('Copied savings');
+    await submit();
+    const result = saveAssets.mock.lastCall![0];
+    expect(result).toHaveLength(2);
+    expect(result[0]).toEqual(original);
+    expect(result[1]).toEqual({ ...original, id: expect.any(String), value: 23456n, note: 'Copied savings' });
+    expect(result[1].id).not.toBe(original.id);
+    expect(container.querySelector('dialog')).toBeNull();
+  });
+
   it('blocks duplicate submissions while persistence is pending', async () => {
     let finish!: (value: boolean) => void;
     saveAssets.mockReturnValue(

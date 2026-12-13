@@ -1,4 +1,4 @@
-import { Info, Trash2 } from 'lucide-preact';
+import { Copy, Info, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -20,6 +20,9 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
   const { t } = useLanguage();
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
+
+  const [duplicateSource, setDuplicateSource] = useState<Asset | null>(null);
+  const creatingAsset = editingAsset === 'new' || duplicateSource !== null;
 
   const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
   const [deleted, setDeleted] = useState(false);
@@ -49,6 +52,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
   }
 
   function openForm(asset: Asset | 'new') {
+    setDuplicateSource(null);
     setEditingAsset(asset);
     setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
     setNote(asset === 'new' ? '' : asset.note);
@@ -98,8 +102,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
               symbol: '',
               note,
             }
-          : { ...editingAsset, value, note };
-      const nextAssets = editingAsset === 'new' ? [...assets, asset] : assets.map((existing) => (existing.id === asset.id ? asset : existing));
+          : { ...editingAsset, id: duplicateSource ? globalThis.crypto.randomUUID() : editingAsset.id, value, note };
+      const nextAssets = creatingAsset ? [...assets, asset] : assets.map((existing) => (existing.id === asset.id ? asset : existing));
       if (await saveAssets(nextAssets)) {
         setAmount('');
         setNote('');
@@ -132,9 +136,9 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
         >
           <div class="modal-box bg-base-200">
             <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
-              {editingAsset === 'new' ? t.addAsset : t.assetDetails}
+              {creatingAsset ? t.addAsset : t.assetDetails}
             </h3>
-            <form onSubmit={submit} aria-label={editingAsset === 'new' ? t.addAsset : t.assetDetails}>
+            <form onSubmit={submit} aria-label={creatingAsset ? t.addAsset : t.assetDetails}>
               <fieldset class="flex flex-col gap-4" disabled={savingVault}>
                 <legend class="sr-only">{t.cash}</legend>
                 <p>{t.cash}</p>
@@ -169,7 +173,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 </label>
 
                 <div class="modal-action items-center">
-                  {editingAsset !== 'new' && (
+                  {!creatingAsset && editingAsset !== null && (
                     <button
                       class="btn btn-ghost btn-square btn-sm mr-auto text-error"
                       type="button"
@@ -181,6 +185,23 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                       }}
                     >
                       <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                  {!creatingAsset && editingAsset !== null && (
+                    <button
+                      class="btn btn-ghost btn-square btn-sm"
+                      type="button"
+                      aria-label={t.duplicateAsset}
+                      title={t.duplicateAsset}
+                      onClick={() => {
+                        if (submitting.current) return;
+                        setDuplicateSource(editingAsset);
+                        setAmount(formatAmount(editingAsset.value, editingAsset.currencyScale));
+                        setNote(editingAsset.note);
+                        setInvalidAmount(false);
+                      }}
+                    >
+                      <Copy size={16} aria-hidden="true" />
                     </button>
                   )}
                   <button class="btn btn-primary" type="submit">
