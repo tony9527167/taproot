@@ -57,6 +57,30 @@ describe('cash asset entry', () => {
     expect(container.querySelector('form')).not.toBeNull();
   });
 
+  it('opens a labeled modal and closes it with Escape', async () => {
+    await draw();
+    const dialog = container.querySelector('dialog')!;
+    expect(dialog.open).toBe(true);
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(messages.en.addAsset);
+    act(() => {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    });
+    expect(container.querySelector('dialog')).toBeNull();
+    expect(saveAssets).not.toHaveBeenCalled();
+  });
+
+  it('keeps the modal open when Escape is pressed during saving', async () => {
+    await act(async () => {
+      render(<AssetsView assets={[]} savingVault={true} saveVaultError="" saveAssets={saveAssets} initiallyEditing />, container);
+    });
+    const dialog = container.querySelector('dialog')!;
+    act(() => {
+      dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
+    });
+    expect(dialog.open).toBe(true);
+    expect(container.querySelector('fieldset')!.disabled).toBe(true);
+  });
+
   it('saves exact USD values and clears the form only on success', async () => {
     await draw();
     fill('90071992547409.93');
@@ -102,6 +126,42 @@ describe('cash asset entry', () => {
     expect(container.textContent).toContain('Storage full');
   });
 
+  it('requires confirmation and preserves assets when deletion fails', async () => {
+    await draw();
+    fill('123.45');
+    await submit();
+    const assets = [...saveAssets.mock.calls[0][0]];
+    const other = { ...assets[0], id: 'other-asset', note: 'Keep me' };
+    assets.push(other);
+    saveAssets.mockClear();
+    await act(async () => {
+      render(<AssetsView assets={assets} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+    const openDelete = () => {
+      act(() => container.querySelector<HTMLButtonElement>(`li button[aria-label="${messages.en.assetDetails}"]`)!.click());
+      expect(container.querySelector('li button[aria-label="' + messages.en.deleteAsset + '"]')).toBeNull();
+      const removeButton = container.querySelector<HTMLButtonElement>(`dialog button[aria-label="${messages.en.deleteAsset}"]`)!;
+      expect(removeButton.classList.contains('btn-sm')).toBe(true);
+      act(() => removeButton.click());
+    };
+    openDelete();
+    expect(saveAssets).not.toHaveBeenCalled();
+    expect(container.querySelector('dialog')!.open).toBe(true);
+    act(() => container.querySelector<HTMLButtonElement>('dialog button')!.click());
+    expect(container.querySelector('dialog')).toBeNull();
+    expect(saveAssets).not.toHaveBeenCalled();
+
+    openDelete();
+    saveAssets.mockResolvedValueOnce(false);
+    await act(async () => container.querySelector<HTMLButtonElement>('dialog .btn-error')!.click());
+    expect(container.querySelector('dialog')!.open).toBe(true);
+    expect(container.querySelectorAll('li')).toHaveLength(2);
+    await act(async () => container.querySelector<HTMLButtonElement>('dialog .btn-error')!.click());
+    expect(saveAssets).toHaveBeenLastCalledWith([other]);
+    expect(container.querySelector('dialog')).toBeNull();
+    expect(container.querySelector('[role="status"]')?.textContent).toBe(messages.en.assetDeleted);
+  });
+
   it('blocks duplicate submissions while persistence is pending', async () => {
     let finish!: (value: boolean) => void;
     saveAssets.mockReturnValue(
@@ -144,6 +204,33 @@ describe('cash asset entry', () => {
     const stored = await loadVaultEnvelope();
     expect(readPlainVaultAssets(stored)[0]).toMatchObject({ value: 12345n, note: 'Persisted savings' });
 
+    const editButton = () => container.querySelector<HTMLButtonElement>('li button')!;
+    act(() => editButton().click());
+    expect(container.querySelector('input')!.value).toBe('123.45');
+    expect(container.querySelector('textarea')!.value).toBe('Persisted savings');
+
+    fill('999.99', 'Canceled draft');
+    act(() => {
+      const cancel = Array.from(container.querySelectorAll('form button')).find((button) => button.textContent === messages.en.cancel)!;
+      (cancel as HTMLButtonElement).click();
+    });
+    expect(container.querySelector('form')).toBeNull();
+    expect(container.querySelector('li')?.textContent).toContain('Persisted savings');
+    expect(readPlainVaultAssets(await loadVaultEnvelope())[0].value).toBe(12345n);
+
+    act(() => editButton().click());
+    expect(container.querySelector('input')!.value).toBe('123.45');
+    fill('234.56', 'Updated savings');
+    await submit();
+    await vi.waitFor(() => expect(container.querySelector('form')).toBeNull());
+    const updatedAssets = readPlainVaultAssets(await loadVaultEnvelope());
+    expect(updatedAssets).toHaveLength(1);
+    expect(updatedAssets[0]).toMatchObject({
+      ...readPlainVaultAssets(stored)[0],
+      value: 23456n,
+      note: 'Updated savings',
+    });
+
     act(() => render(null, container));
     await act(async () => {
       render(<Harness />, container);
@@ -151,10 +238,10 @@ describe('cash asset entry', () => {
 
     await vi.waitFor(() => {
       const spans = container.querySelectorAll('li p.text-right > span');
-      expect(spans[0]?.textContent).toBe('123.45');
+      expect(spans[0]?.textContent).toBe('234.56');
       expect(spans[1]?.textContent).toBe('USD');
     });
 
-    expect(container.querySelector('li')?.textContent).toContain('Persisted savings');
+    expect(container.querySelector('li')?.textContent).toContain('Updated savings');
   });
 });

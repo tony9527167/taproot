@@ -1,4 +1,5 @@
-import { useRef, useState } from 'preact/hooks';
+import { Info, Trash2 } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { formatAmount, parseAmount } from '../finance/fixedPoint';
@@ -17,20 +18,65 @@ interface AssetsViewProps {
 
 export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false }: AssetsViewProps) {
   const { t } = useLanguage();
-  const [editing, setEditing] = useState(initiallyEditing);
+
+  const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
+
+  const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
+  const [deleted, setDeleted] = useState(false);
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);
   const submitting = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (editingAsset === null && deletingAsset === null) return;
+    const previousFocus = document.activeElement;
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => {
+      modal?.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [editingAsset, deletingAsset]);
+
+  function closeForm() {
+    if (!savingVault && !submitting.current) {
+      setEditingAsset(null);
+      setDeletingAsset(null);
+    }
+  }
+
+  function openForm(asset: Asset | 'new') {
+    setEditingAsset(asset);
+    setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
+    setNote(asset === 'new' ? '' : asset.note);
+    setInvalidAmount(false);
+    setSaved(false);
+    setDeleted(false);
+  }
+
+  async function deleteAsset() {
+    if (!deletingAsset || savingVault || submitting.current) return;
+    submitting.current = true;
+    try {
+      if (await saveAssets(assets.filter((asset) => asset.id !== deletingAsset.id))) {
+        setDeletingAsset(null);
+        setDeleted(true);
+      }
+    } finally {
+      submitting.current = false;
+    }
+  }
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (savingVault || submitting.current) return;
+    if (editingAsset === null || savingVault || submitting.current) return;
     setSaved(false);
     let value: bigint;
     try {
-      value = parseAmount(amount, 2);
+      value = parseAmount(amount, editingAsset === 'new' ? 2 : editingAsset.currencyScale);
     } catch {
       setInvalidAmount(true);
       return;
@@ -38,22 +84,26 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
     setInvalidAmount(false);
     submitting.current = true;
     try {
-      const asset: Asset = {
-        id: globalThis.crypto.randomUUID(),
-        type: AssetTypeCash,
-        value,
-        currency: AssetCurrencyUSD,
-        currencyScale: 2,
-        quantity: 1n,
-        quantityScale: 0,
-        unitType: AssetUnitTypeUnit,
-        symbol: '',
-        note,
-      };
-      if (await saveAssets([...assets, asset])) {
+      const asset: Asset =
+        editingAsset === 'new'
+          ? {
+              id: globalThis.crypto.randomUUID(),
+              type: AssetTypeCash,
+              value,
+              currency: AssetCurrencyUSD,
+              currencyScale: 2,
+              quantity: 1n,
+              quantityScale: 0,
+              unitType: AssetUnitTypeUnit,
+              symbol: '',
+              note,
+            }
+          : { ...editingAsset, value, note };
+      const nextAssets = editingAsset === 'new' ? [...assets, asset] : assets.map((existing) => (existing.id === asset.id ? asset : existing));
+      if (await saveAssets(nextAssets)) {
         setAmount('');
         setNote('');
-        setEditing(false);
+        setEditingAsset(null);
         setSaved(true);
       }
     } finally {
@@ -65,69 +115,129 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
     <>
       <header class="page-header">
         <h2>{t.assets}</h2>
-        <button
-          class="btn btn-primary"
-          type="button"
-          disabled={savingVault}
-          onClick={() => {
-            setEditing(true);
-            setSaved(false);
-          }}
-        >
+        <button class="btn btn-primary" type="button" disabled={savingVault} onClick={() => openForm('new')}>
           + {t.addAsset}
         </button>
       </header>
 
-      {editing && (
-        <form class="card bg-base-200 border border-base-300" onSubmit={submit} aria-label={t.addAsset}>
-          <fieldset class="card-body gap-4" disabled={savingVault}>
-            <legend class="sr-only">{t.cash}</legend>
-            <p>{t.cash}</p>
-            <label class="fieldset">
-              <span class="fieldset-label text-base-content">
-                {t.assetValue} ({defaultCurrency})
-              </span>
-              <input
-                class="input w-full"
-                type="text"
-                inputMode="decimal"
-                value={amount}
-                aria-invalid={invalidAmount}
-                aria-describedby={invalidAmount ? 'asset-amount-error' : undefined}
-                onInput={(event) => {
-                  setAmount(event.currentTarget.value);
-                  setInvalidAmount(false);
-                }}
-              />
-            </label>
+      {editingAsset !== null && (
+        <dialog
+          ref={dialog}
+          class="modal modal-middle"
+          aria-labelledby="asset-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeForm();
+          }}
+        >
+          <div class="modal-box bg-base-200">
+            <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
+              {editingAsset === 'new' ? t.addAsset : t.assetDetails}
+            </h3>
+            <form onSubmit={submit} aria-label={editingAsset === 'new' ? t.addAsset : t.assetDetails}>
+              <fieldset class="flex flex-col gap-4" disabled={savingVault}>
+                <legend class="sr-only">{t.cash}</legend>
+                <p>{t.cash}</p>
+                <label class="fieldset">
+                  <span class="fieldset-label text-base-content">
+                    {t.assetValue} ({editingAsset === 'new' ? defaultCurrency : editingAsset.currency})
+                  </span>
+                  <input
+                    autoFocus
+                    class="input w-full"
+                    type="text"
+                    inputMode="decimal"
+                    value={amount}
+                    aria-invalid={invalidAmount}
+                    aria-describedby={invalidAmount ? 'asset-amount-error' : undefined}
+                    onInput={(event) => {
+                      setAmount(event.currentTarget.value);
+                      setInvalidAmount(false);
+                    }}
+                  />
+                </label>
 
-            {invalidAmount && (
-              <p id="asset-amount-error" role="alert">
-                {t.invalidAmount}
+                {invalidAmount && (
+                  <p id="asset-amount-error" role="alert">
+                    {t.invalidAmount}
+                  </p>
+                )}
+
+                <label class="fieldset">
+                  <span class="fieldset-label text-base-content">{t.assetNote}</span>
+                  <textarea class="textarea w-full" rows={3} value={note} onInput={(event) => setNote(event.currentTarget.value)} />
+                </label>
+
+                <div class="modal-action items-center">
+                  {editingAsset !== 'new' && (
+                    <button
+                      class="btn btn-ghost btn-square btn-sm mr-auto text-error"
+                      type="button"
+                      aria-label={t.deleteAsset}
+                      title={t.deleteAsset}
+                      onClick={() => {
+                        setDeletingAsset(editingAsset);
+                        setEditingAsset(null);
+                      }}
+                    >
+                      <Trash2 size={16} aria-hidden="true" />
+                    </button>
+                  )}
+                  <button class="btn btn-primary" type="submit">
+                    {savingVault ? t.savingAsset : t.saveAsset}
+                  </button>
+                  <button class="btn" type="button" onClick={closeForm}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </fieldset>
+
+              {saveVaultError && (
+                <p class="mt-4" role="alert">
+                  {t.assetSaveFailed}: {saveVaultError}
+                </p>
+              )}
+            </form>
+          </div>
+        </dialog>
+      )}
+      {deletingAsset !== null && (
+        <dialog
+          ref={dialog}
+          class="modal modal-middle"
+          aria-labelledby="delete-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            closeForm();
+          }}
+        >
+          <div class="modal-box bg-base-200">
+            <h3 id="delete-dialog-title" class="text-lg font-semibold">
+              {t.deleteAsset}
+            </h3>
+            <p class="mt-4">{t.deleteAssetConfirmation}</p>
+            {saveVaultError && (
+              <p class="mt-4" role="alert">
+                {t.assetDeleteFailed}: {saveVaultError}
               </p>
             )}
-
-            <label class="fieldset">
-              <span class="fieldset-label text-base-content">{t.assetNote}</span>
-              <textarea class="textarea w-full" rows={3} value={note} onInput={(event) => setNote(event.currentTarget.value)} />
-            </label>
-
-            <div class="flex gap-2">
-              <button class="btn btn-primary" type="submit">
-                {savingVault ? t.savingAsset : t.saveAsset}
-              </button>
-              <button class="btn" type="button" onClick={() => setEditing(false)}>
+            <div class="modal-action">
+              <button autoFocus class="btn" type="button" disabled={savingVault} onClick={closeForm}>
                 {t.cancel}
               </button>
+              <button class="btn btn-error" type="button" disabled={savingVault} onClick={() => void deleteAsset()}>
+                {savingVault ? t.deletingAsset : t.confirm}
+              </button>
             </div>
-          </fieldset>
-        </form>
+          </div>
+        </dialog>
       )}
-      {saveVaultError && (
+      {editingAsset === null && deletingAsset === null && saveVaultError && (
         <p role="alert">
           {t.assetSaveFailed}: {saveVaultError}
         </p>
       )}
+      {deleted && <p role="status">{t.assetDeleted}</p>}
       {saved && <p role="status">{t.assetSaved}</p>}
 
       {assets.length === 0 ? (
@@ -145,6 +255,17 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
                 <span class="block text-xs text-base-content/65">{asset.currency}</span>
               </p>
+
+              <button
+                class="btn btn-ghost btn-square"
+                type="button"
+                aria-label={t.assetDetails}
+                title={t.assetDetails}
+                disabled={savingVault}
+                onClick={() => openForm(asset)}
+              >
+                <Info size={18} aria-hidden="true" />
+              </button>
             </li>
           ))}
         </ul>
