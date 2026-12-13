@@ -3,6 +3,7 @@
 ## Coding style
 
 - Format CSS, JavaScript and HTML with Prettier (`esbenp.prettier-vscode`) before saving.
+- Keep tests readable for humans: use blank lines between setup, actions, and assertions, and between test cases, lifecycle hooks, and helper functions. Keep closely related statements together; follow the existing `*.test.ts` style in `*.test.tsx` files as well.
 
 ## Design and interaction
 

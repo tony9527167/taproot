@@ -78,6 +78,8 @@ export function SearchableSelect<Value extends string>({
             setQuery('');
           }}
           onKeyDown={(event) => {
+            // Let the input method handle candidate confirmation and navigation.
+            if (event.isComposing || event.keyCode === 229) return;
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
               event.preventDefault();
               setOpen(true);

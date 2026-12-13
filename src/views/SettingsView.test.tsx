@@ -8,21 +8,28 @@ import { exportBackup, importBackup, parseBackup } from '../storage/vaultBackup'
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 vi.mock('../storage/vaultBackup', () => ({ exportBackup: vi.fn(), importBackup: vi.fn(), parseBackup: vi.fn(), MAX_BACKUP_BYTES: 1024 }));
+
 const saveAssets = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
+
 beforeEach(() => {
   vi.resetAllMocks();
   vi.mocked(parseBackup).mockReturnValue({ envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: '{}' });
   saveAssets.mockResolvedValue(true);
+
   container = document.createElement('div');
   document.body.append(container);
+
   act(() => render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
 });
+
 afterEach(() => {
   act(() => render(null, container));
   container.remove();
+
   vi.restoreAllMocks();
 });
+
 function password(value: string, index = 0) {
   act(() => {
     const input = container.querySelectorAll<HTMLInputElement>('input[type="password"]')[index];
@@ -30,6 +37,7 @@ function password(value: string, index = 0) {
     input.dispatchEvent(new Event('input', { bubbles: true }));
   });
 }
+
 async function click(label: string) {
   await act(async () => {
     Array.from((container.querySelector('dialog') ?? container).querySelectorAll('button'))
@@ -37,55 +45,78 @@ async function click(label: string) {
       .click();
   });
 }
+
 function file() {
   act(() => {
     const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
+
     Object.defineProperty(input, 'files', { configurable: true, value: [{ size: 2, text: async () => '{}' }] });
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
+
 it('shows only Data actions until Export opens a cancellable password modal', async () => {
   expect(container.textContent).toContain(messages.en.data);
   expect(container.querySelector('input[type="password"]')).toBeNull();
+
   await click(messages.en.exportData);
+
   expect(container.querySelector('dialog')!.open).toBe(true);
   expect(container.querySelectorAll('input[type="password"]')).toHaveLength(1);
+
   password('secret');
   act(() => {
     container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
   });
+
   expect(container.querySelector('dialog')).toBeNull();
   expect(exportBackup).not.toHaveBeenCalled();
+
   await click(messages.en.exportData);
+
   expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.value).toBe('');
 });
+
 it.each(['', 'password'])('exports with optional password %j', async (value) => {
   vi.mocked(exportBackup).mockResolvedValue('backup');
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:backup');
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
+
   await click(messages.en.exportData);
   password(value);
   await click(messages.en.exportData);
+
   expect(exportBackup).toHaveBeenCalledWith([], value);
   await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
 });
+
 it('imports plaintext without a password, allows cancellation and retries failed saves', async () => {
   vi.mocked(importBackup).mockResolvedValue([]);
+
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
   expect(container.querySelector('input[type="password"]')).toBeNull();
   expect(saveAssets).not.toHaveBeenCalled();
+
   await click(messages.en.cancel);
+
   expect(saveAssets).not.toHaveBeenCalled();
+
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
   saveAssets.mockResolvedValueOnce(false);
   await click(messages.en.restoreBackup);
+
   expect(container.textContent).toContain(messages.en.restoreConfirmation);
+
   await click(messages.en.restoreBackup);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
+
   expect(saveAssets).toHaveBeenLastCalledWith([]);
 });
+
 it('asks for a password only for encrypted files and retains the prompt on failure', async () => {
   vi.mocked(parseBackup).mockReturnValue({
     envelopeVersion: 1,
@@ -94,74 +125,112 @@ it('asks for a password only for encrypted files and retains the prompt on failu
     kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: 600000, salt: '' },
     ciphertext: '',
   });
+
   vi.mocked(importBackup).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue([]);
+
   file();
   await vi.waitFor(() => expect(container.querySelector('input[type="password"]')).not.toBeNull());
+
   password('wrong');
   await click(messages.en.importData);
   await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.backupFailed));
+
   expect(saveAssets).not.toHaveBeenCalled();
+
   password('correct');
   await click(messages.en.importData);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
   expect(container.querySelector('input[type="password"]')).toBeNull();
 });
+
 it('rejects invalid files without saving', async () => {
   vi.mocked(parseBackup).mockImplementation(() => {
     throw new Error('Invalid backup');
   });
+
   file();
   await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.backupFailed));
+
   expect(saveAssets).not.toHaveBeenCalled();
 });
 
 it('exposes the residential region setting and sends changes to the app', async () => {
   const onHomeRegionChange = vi.fn();
+
   await act(async () => {
     render(
       <SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} homeRegion="HK" onHomeRegionChange={onHomeRegionChange} />,
       container
     );
   });
+
   const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.homeRegion))!;
+
   expect(row.querySelector('svg')).not.toBeNull();
   expect(row.textContent).toContain('HK');
   expect(container.querySelector('input[type="search"]')).toBeNull();
-  act(() => row.click());
+
+  act(() => {
+    row.focus();
+    row.click();
+  });
+
   expect(container.querySelector('dialog')!.open).toBe(true);
+
   const selected = container.querySelector('button[aria-pressed="true"]')!;
+
   expect(selected.textContent).toContain('🇭🇰');
   expect(selected.textContent).toContain('HK');
   expect(selected.textContent).toContain('HKD');
+
   const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+
   function search(query: string) {
     act(() => {
       input.value = query;
       input.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
+
   search('no such region');
+
   expect(container.textContent).toContain(messages.en.noRegionsFound);
+
   search('中国');
+
   expect(container.querySelector('dialog ul')!.textContent).toContain('CNY');
   expect(onHomeRegionChange).not.toHaveBeenCalled();
+
   act(() => {
     container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
   });
+
   expect(container.querySelector('dialog')).toBeNull();
+  expect(document.activeElement).toBe(row);
   expect(onHomeRegionChange).not.toHaveBeenCalled();
-  act(() => row.click());
+
+  act(() => {
+    row.focus();
+    row.click();
+  });
+
   const searchInput = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+
   act(() => {
     searchInput.value = 'jpy';
     searchInput.dispatchEvent(new Event('input', { bubbles: true }));
   });
+
   const regions = container.querySelectorAll<HTMLButtonElement>('dialog li button');
+
   expect(regions).toHaveLength(1);
   expect(regions[0].textContent).toContain('🇯🇵');
   expect(regions[0].textContent).toContain('JP');
   expect(regions[0].textContent).toContain('JPY');
+
   act(() => regions[0].click());
+
   expect(onHomeRegionChange).toHaveBeenLastCalledWith('JP');
   expect(container.querySelector('dialog')).toBeNull();
 });
