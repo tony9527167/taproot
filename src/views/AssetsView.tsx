@@ -1,3 +1,4 @@
+import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import { CurrencyInput } from '../components/CurrencyInput';
 import { Copy, Info, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -21,6 +22,8 @@ interface AssetsViewProps {
 
 export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false, newAssetCurrency = defaultCurrency }: AssetsViewProps) {
   const { t } = useLanguage();
+  const [grouping, setGrouping] = useState<'none' | 'currency'>('none');
+  const groups = grouping === 'currency' ? groupAssetsByCurrency(assets) : [{ currency: null, assets, total: '' }];
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
 
@@ -283,32 +286,62 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
       {assets.length === 0 ? (
         <p>{t.noAssets}</p>
       ) : (
-        <ul class="mt-6 divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-          {assets.map((asset) => (
-            <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
-              <div class="min-w-0 flex-1">
-                <p class="font-medium">{t.cash}</p>
-                {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
-              </div>
-
-              <p class="ml-auto text-right tabular-nums">
-                <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
-                <span class="block text-xs text-base-content/65">{asset.currency}</span>
-              </p>
-
+        <div class="mt-6">
+          <div role="group" aria-label={t.groupBy} class="mb-4 flex gap-1 rounded-[10px] border border-base-300 bg-base-200 p-1">
+            {(['none', 'currency'] as const).map((mode) => (
               <button
-                class="btn btn-ghost btn-square"
+                key={mode}
                 type="button"
-                aria-label={t.assetDetails}
-                title={t.assetDetails}
-                disabled={savingVault}
-                onClick={() => openForm(asset)}
+                aria-pressed={grouping === mode}
+                class={`min-w-0 flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${grouping === mode ? 'bg-primary/35 text-base-content' : 'text-base-content/65 hover:bg-base-300'}`}
+                onClick={() => setGrouping(mode)}
               >
-                <Info size={18} aria-hidden="true" />
+                {mode === 'currency' ? t.byCurrency : t.allAssets}
               </button>
-            </li>
+            ))}
+          </div>
+          {groups.map((group) => (
+            <section key={group.currency ?? 'all'} class="mb-6">
+              {group.currency !== null && (
+                <h3 class="mb-2 flex flex-wrap items-center justify-between gap-2 font-semibold">
+                  <span>
+                    {group.currency} <span class="text-sm font-normal text-base-content/65">({group.assets.length})</span>
+                  </span>
+                  <span class="tabular-nums">
+                    <span class="mr-2 text-sm font-normal text-base-content/65">{t.subtotal}</span>
+                    {group.total} {group.currency}
+                  </span>
+                </h3>
+              )}
+              <ul aria-label={group.currency ?? t.assets} class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+                {group.assets.map((asset) => (
+                  <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
+                    <div class="min-w-0 flex-1">
+                      <p class="font-medium">{t.cash}</p>
+                      {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
+                    </div>
+
+                    <p class="ml-auto text-right tabular-nums">
+                      <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
+                      <span class="block text-xs text-base-content/65">{asset.currency}</span>
+                    </p>
+
+                    <button
+                      class="btn btn-ghost btn-square"
+                      type="button"
+                      aria-label={t.assetDetails}
+                      title={t.assetDetails}
+                      disabled={savingVault}
+                      onClick={() => openForm(asset)}
+                    >
+                      <Info size={18} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
     </>
   );

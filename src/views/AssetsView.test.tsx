@@ -82,6 +82,51 @@ describe('cash asset entry', () => {
     expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
   });
 
+  it('groups assets by currency with exact subtotals and preserves detail actions', async () => {
+    await draw();
+    fill('123.45');
+    await submit();
+
+    const original = saveAssets.mock.lastCall![0][0];
+    const yen = { ...original, id: 'yen', currency: 'JPY' as const, currencyScale: 0, value: 100n };
+    const fractional = { ...original, id: 'fractional', currencyScale: 3, value: 5n };
+
+    await act(async () => {
+      render(<AssetsView assets={[original, yen, fractional]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+
+    const grouping = container.querySelector('[role="group"]')!;
+    const buttons = grouping.querySelectorAll('button');
+
+    expect(grouping.getAttribute('aria-label')).toBe(messages.en.groupBy);
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('true');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('false');
+
+    act(() => buttons[1].click());
+
+    expect(buttons[0].getAttribute('aria-pressed')).toBe('false');
+    expect(buttons[1].getAttribute('aria-pressed')).toBe('true');
+
+    expect(container.querySelectorAll('ul')).toHaveLength(2);
+    expect(container.querySelector('ul[aria-label="USD"]')!.querySelectorAll('li')).toHaveLength(2);
+    expect(container.textContent).toContain('123.455 USD');
+    expect(container.textContent).toContain('100 JPY');
+
+    act(() => container.querySelector<HTMLButtonElement>('ul[aria-label="JPY"] li button')!.click());
+
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('100');
+    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.deleteAsset}"]`)!.click());
+    await act(async () => container.querySelector<HTMLButtonElement>('dialog .btn-error')!.click());
+
+    expect(saveAssets).toHaveBeenLastCalledWith([original, fractional]);
+
+    act(() => buttons[0].click());
+
+    expect(container.querySelectorAll('ul')).toHaveLength(1);
+  });
+
   it('opens a labeled modal and closes it with Escape', async () => {
     await draw();
 

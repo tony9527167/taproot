@@ -1,3 +1,4 @@
+import { formatAssetTotal } from './currencyGroups';
 import type { Asset } from '../models/asset';
 import { AssetCurrencyUSD } from '../models/assetCurrency';
 
@@ -7,10 +8,5 @@ export function formatUsdTotal(assets: readonly Asset[]): string | null {
     return null;
   }
 
-  const scale = assets.reduce((maximum, asset) => Math.max(maximum, asset.currencyScale), 2);
-  const total = assets.reduce((sum, asset) => sum + asset.value * 10n ** BigInt(scale - asset.currencyScale), 0n);
-
-  // Aggregate totals may exceed the per-asset Int64 bound. Keep them as bigint.
-  const digits = total.toString().padStart(scale + 1, '0');
-  return `${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
+  return formatAssetTotal(assets, 2);
 }

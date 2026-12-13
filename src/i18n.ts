@@ -43,6 +43,11 @@ export function resolveLanguage(preference: LanguagePreference): Language {
 const en = {
   overview: 'Overview',
   assets: 'Assets',
+  byCurrency: 'By currency',
+  groupBy: 'Group by',
+  allAssets: 'All',
+  assetCount: 'Asset count',
+  subtotal: 'Subtotal',
   settings: 'Settings',
   languageAndRegion: 'Language and region',
   homeRegion: 'Residential region',
@@ -105,6 +110,11 @@ type Messages = Record<keyof typeof en, string>;
 const zhCN: Messages = {
   overview: '概览',
   assets: '资产',
+  byCurrency: '按币种汇总',
+  groupBy: '分组方式',
+  allAssets: '全部',
+  assetCount: '资产数量',
+  subtotal: '小计',
   settings: '设置',
   languageAndRegion: '语言与地区',
   homeRegion: '居住地区',

@@ -1,3 +1,4 @@
+import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import type { Asset } from '../models/asset';
 import { formatUsdTotal } from '../finance/usdTotal';
 import { useLanguage } from '../language';
@@ -6,6 +7,7 @@ import { defaultCurrency } from '../configs';
 export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[]; onAddAsset: () => void }) {
   const { t } = useLanguage();
   const total = formatUsdTotal(assets);
+  const groups = groupAssetsByCurrency(assets);
 
   return (
     <>
@@ -33,6 +35,37 @@ export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[];
           </p>
         </div>
       </section>
+      {groups.length > 0 && (
+        <section class="mt-6" aria-labelledby="currency-summary-title">
+          <h3 id="currency-summary-title" class="mb-3 text-lg font-semibold">
+            {t.byCurrency}
+          </h3>
+          <div class="overflow-x-auto rounded-box border border-base-300 bg-base-200">
+            <table class="table">
+              <thead>
+                <tr>
+                  <th scope="col">{t.currency}</th>
+                  <th scope="col" class="text-right">
+                    {t.assetCount}
+                  </th>
+                  <th scope="col" class="text-right">
+                    {t.subtotal}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {groups.map((group) => (
+                  <tr key={group.currency}>
+                    <th scope="row">{group.currency}</th>
+                    <td class="text-right tabular-nums">{group.assets.length}</td>
+                    <td class="text-right tabular-nums">{group.total}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
     </>
   );
 }
