@@ -1,10 +1,24 @@
+import { SearchableSelect } from '../components/SearchableSelect';
+import type { AssetType } from '../models/assetType';
+import type { AssetUnitType } from '../models/assetUnitType';
+import {
+  builtinAssetTypes,
+  builtinAssetUnits,
+  assetTypeName,
+  assetUnitName,
+  requiresQuantity,
+  requiresValuation,
+  defaultAssetUnit,
+} from '../models/assetMetadata';
+import { parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
+import { validateAsset } from '../finance/validateAsset';
 import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import { CurrencyInput } from '../components/CurrencyInput';
 import { Copy, Info, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
-import { formatAmount, parseAmount } from '../finance/fixedPoint';
+import { formatAmount, parseAmount, formatQuantity } from '../finance/fixedPoint';
 import { AssetTypeCash } from '../models/assetType';
 import type { AssetCurrency, BuiltinAssetCurrency } from '../models/assetCurrency';
 import { defaultCurrencyScale } from '../models/currency';
@@ -21,7 +35,7 @@ interface AssetsViewProps {
 }
 
 export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false, newAssetCurrency = defaultCurrency }: AssetsViewProps) {
-  const { t } = useLanguage();
+  const { t, language = 'en' } = useLanguage();
   const [grouping, setGrouping] = useState<'none' | 'currency'>('none');
   const groups = grouping === 'currency' ? groupAssetsByCurrency(assets) : [{ currency: null, assets, total: '' }];
 
@@ -36,6 +50,16 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
   const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency));
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
+  const [assetType, setAssetType] = useState<AssetType>(AssetTypeCash);
+  const [quantity, setQuantity] = useState('1');
+  const [unitType, setUnitType] = useState<AssetUnitType>(AssetUnitTypeUnit);
+  const [symbol, setSymbol] = useState('');
+  const [valuation, setValuation] = useState(() => valuationInput(Date.now()));
+  const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
+  const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
+  const types: readonly AssetType[] = assetType.startsWith('custom:') ? [assetType, ...builtinAssetTypes] : builtinAssetTypes;
+  const units: readonly AssetUnitType[] = unitType.startsWith('custom:') ? [unitType, ...builtinAssetUnits] : builtinAssetUnits;
+
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);
   const submitting = useRef(false);
@@ -66,9 +90,19 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
     setEditingAsset(asset);
     setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
     setNote(asset === 'new' ? '' : asset.note);
+    loadMetadata(asset === 'new' ? undefined : asset);
     setInvalidAmount(false);
     setSaved(false);
     setDeleted(false);
+  }
+
+  function loadMetadata(asset?: Asset) {
+    setAssetType(asset?.type ?? AssetTypeCash);
+    setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
+    setUnitType(asset?.unitType ?? AssetUnitTypeUnit);
+    setSymbol(asset?.symbol ?? '');
+    setValuation(valuationInput(asset?.valuationAtUnixMs ?? Date.now()));
+    setFieldError(null);
   }
 
   async function deleteAsset() {
@@ -96,23 +130,59 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
       return;
     }
     setInvalidAmount(false);
+    setFieldError(null);
+    let parsedQuantity: ReturnType<typeof parseAssetQuantity>;
+    let valuationAtUnixMs = original?.valuationAtUnixMs;
+    try {
+      parsedQuantity = parseAssetQuantity(quantity, original);
+    } catch {
+      setFieldError({ field: 'quantity', message: t.invalidQuantity });
+      return;
+    }
+    if (requiresQuantity(assetType) && parsedQuantity.quantity === 0n) {
+      setFieldError({ field: 'quantity', message: t.positiveQuantityRequired });
+      return;
+    }
+    if (requiresValuation(assetType)) {
+      try {
+        valuationAtUnixMs = parseValuationInput(valuation, original?.valuationAtUnixMs);
+      } catch {
+        setFieldError({ field: 'valuation', message: t.invalidValuationTime });
+        return;
+      }
+    }
     submitting.current = true;
     try {
       const asset: Asset =
         editingAsset === 'new'
           ? {
               id: globalThis.crypto.randomUUID(),
-              type: AssetTypeCash,
+              type: assetType,
               value,
               currency,
               currencyScale,
-              quantity: 1n,
-              quantityScale: 0,
-              unitType: AssetUnitTypeUnit,
-              symbol: '',
+              ...parsedQuantity,
+              unitType,
+              symbol,
               note,
             }
-          : { ...editingAsset, id: duplicateSource ? globalThis.crypto.randomUUID() : editingAsset.id, value, currency, currencyScale, note };
+          : {
+              ...editingAsset,
+              id: duplicateSource ? globalThis.crypto.randomUUID() : editingAsset.id,
+              type: assetType,
+              value,
+              currency,
+              currencyScale,
+              ...parsedQuantity,
+              unitType,
+              symbol,
+              note,
+            };
+      if (valuationAtUnixMs !== undefined) asset.valuationAtUnixMs = valuationAtUnixMs;
+      if (validateAsset(asset).length) {
+        setFieldError({ field: 'asset', message: t.assetValidationFailed });
+        return;
+      }
       const nextAssets = creatingAsset ? [...assets, asset] : assets.map((existing) => (existing.id === asset.id ? asset : existing));
       if (await saveAssets(nextAssets)) {
         setAmount('');
@@ -144,14 +214,29 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
             closeForm();
           }}
         >
-          <div class="modal-box bg-base-200">
+          <div class="modal-box w-11/12 max-w-4xl bg-base-200">
             <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
               {creatingAsset ? t.addAsset : t.assetDetails}
             </h3>
             <form onSubmit={submit} aria-label={creatingAsset ? t.addAsset : t.assetDetails}>
-              <fieldset class="flex flex-col gap-4" disabled={savingVault}>
-                <legend class="sr-only">{t.cash}</legend>
-                <p>{t.cash}</p>
+              <fieldset class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2" disabled={savingVault}>
+                <legend class="sr-only">{t.assetDetails}</legend>
+                <SearchableSelect
+                  label={t.assetType}
+                  value={assetType}
+                  displayValue={assetTypeName(assetType, language)}
+                  emptyMessage={t.noAssetTypesFound}
+                  options={types.map((type) => ({
+                    value: type,
+                    label: assetTypeName(type, language),
+                    searchText: `${type} ${assetTypeName(type, 'en')} ${assetTypeName(type, 'zh-CN')}`,
+                  }))}
+                  onChange={(type) => {
+                    setAssetType(type);
+                    if (!original) setUnitType(defaultAssetUnit(type));
+                    setFieldError(null);
+                  }}
+                />
                 <CurrencyInput
                   value={currency}
                   onChange={(next) => {
@@ -182,17 +267,87 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 </label>
 
                 {invalidAmount && (
-                  <p id="asset-amount-error" role="alert">
+                  <p id="asset-amount-error" class="sm:col-span-2" role="alert">
                     {t.invalidAmount.replace('{scale}', String(currencyScale))}
                   </p>
                 )}
 
-                <label class="fieldset">
+                {requiresValuation(assetType) && (
+                  <>
+                    <label class="fieldset">
+                      <span class="fieldset-label text-base-content">{t.valuationTime}</span>
+                      <input
+                        class="input w-full"
+                        type="text"
+                        placeholder="YYYY-MM-DD HH:mm:ss"
+                        autoComplete="off"
+                        value={valuation}
+                        aria-invalid={fieldError?.field === 'valuation'}
+                        aria-describedby={fieldError?.field === 'valuation' ? 'asset-field-error' : undefined}
+                        onInput={(event) => {
+                          setValuation(event.currentTarget.value);
+                          setFieldError(null);
+                        }}
+                      />
+                    </label>
+                    <p class="text-sm text-base-content/65 sm:col-span-2">{t.marketValueHint}</p>
+                  </>
+                )}
+                <details
+                  key={requiresQuantity(assetType) ? 'required' : 'optional'}
+                  open={requiresQuantity(assetType) || assetType === 'other'}
+                  class="rounded-box border border-base-300 p-3 sm:col-span-2"
+                >
+                  <summary class="cursor-pointer font-medium">{requiresQuantity(assetType) ? t.quantity : t.assetMetadata}</summary>
+                  <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
+                    <label class="fieldset">
+                      <span class="fieldset-label text-base-content">{t.assetSymbol}</span>
+                      <input class="input w-full" type="text" value={symbol} onInput={(event) => setSymbol(event.currentTarget.value)} />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label text-base-content">{t.quantity}</span>
+                      <input
+                        class="input w-full"
+                        type="text"
+                        inputMode="decimal"
+                        value={quantity}
+                        aria-invalid={fieldError?.field === 'quantity'}
+                        aria-describedby={fieldError?.field === 'quantity' ? 'asset-field-error' : 'asset-quantity-hint'}
+                        onInput={(event) => {
+                          setQuantity(event.currentTarget.value);
+                          setFieldError(null);
+                        }}
+                      />
+                    </label>
+                    <SearchableSelect
+                      label={t.unitType}
+                      value={unitType}
+                      displayValue={assetUnitName(unitType, language)}
+                      emptyMessage={t.noUnitsFound}
+                      options={units.map((unit) => ({
+                        value: unit,
+                        label: assetUnitName(unit, language),
+                        searchText: `${unit} ${assetUnitName(unit, 'en')} ${assetUnitName(unit, 'zh-CN')}`,
+                      }))}
+                      onChange={setUnitType}
+                    />
+                    <p id="asset-quantity-hint" class="text-sm text-base-content/65 sm:col-span-3">
+                      {t.quantityValueHint}
+                    </p>
+                  </div>
+                </details>
+                {fieldError && (
+                  <p id="asset-field-error" class="sm:col-span-2" role="alert">
+                    {fieldError.message}
+                  </p>
+                )}
+
+                <label class="fieldset sm:col-span-2">
                   <span class="fieldset-label text-base-content">{t.assetNote}</span>
                   <textarea class="textarea w-full" rows={3} value={note} onInput={(event) => setNote(event.currentTarget.value)} />
                 </label>
 
-                <div class="modal-action items-center">
+                <div class="modal-action mt-1 items-center sm:col-span-2">
                   {!creatingAsset && editingAsset !== null && (
                     <button
                       class="btn btn-ghost btn-square btn-sm mr-auto text-error"
@@ -220,6 +375,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                         setCurrencyScale(editingAsset.currencyScale);
                         setAmount(formatAmount(editingAsset.value, editingAsset.currencyScale));
                         setNote(editingAsset.note);
+                        loadMetadata(editingAsset);
                         setInvalidAmount(false);
                       }}
                     >
@@ -317,7 +473,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 {group.assets.map((asset) => (
                   <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">{t.cash}</p>
+                      <p class="font-medium">{assetTypeName(asset.type, language)}</p>
+                      {asset.symbol && <p class="text-sm text-base-content/65">{asset.symbol}</p>}
                       {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
                     </div>
 

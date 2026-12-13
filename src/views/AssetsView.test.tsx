@@ -3,6 +3,9 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { builtinAssetTypes } from '../models/assetMetadata';
+import { valuationInput } from '../finance/assetForm';
+import { decodeVaultPayload, encodeVaultPayload } from '../storage/vaultCodec';
 import { AssetsView } from './AssetsView';
 import { messages } from '../i18n';
 import { useVault } from '../useVault';
@@ -38,6 +41,11 @@ async function draw() {
   act(() => container.querySelector<HTMLButtonElement>('button')!.click());
 }
 
+function selectInput(label: string): HTMLInputElement {
+  const element = Array.from(container.querySelectorAll('label')).find((element) => element.textContent?.trim() === label)!;
+  return document.getElementById(element.htmlFor) as HTMLInputElement;
+}
+
 function fill(amount: string, note = 'Savings') {
   act(() => {
     const input = container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
@@ -70,7 +78,7 @@ describe('cash asset entry', () => {
       render(<AssetsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} initiallyEditing newAssetCurrency="JPY" />, container);
     });
 
-    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    expect(selectInput(messages.en.currency).value).toBe('JPY');
 
     fill('123');
     await submit();
@@ -79,7 +87,7 @@ describe('cash asset entry', () => {
 
     act(() => container.querySelector<HTMLButtonElement>('button')!.click());
 
-    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    expect(selectInput(messages.en.currency).value).toBe('JPY');
   });
 
   it('groups assets by currency with exact subtotals and preserves detail actions', async () => {
@@ -115,7 +123,7 @@ describe('cash asset entry', () => {
     act(() => container.querySelector<HTMLButtonElement>('ul[aria-label="JPY"] li button')!.click());
 
     expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('100');
-    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    expect(selectInput(messages.en.currency).value).toBe('JPY');
 
     act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.deleteAsset}"]`)!.click());
     await act(async () => container.querySelector<HTMLButtonElement>('dialog .btn-error')!.click());
@@ -186,13 +194,13 @@ describe('cash asset entry', () => {
     await draw();
 
     act(() => {
-      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      const select = selectInput(messages.en.currency);
       select.value = currency;
       select.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     act(() => {
-      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      selectInput(messages.en.currency).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
 
     fill(amount);
@@ -204,7 +212,7 @@ describe('cash asset entry', () => {
   it('searches currency names, handles no matches and selects with the keyboard', async () => {
     await draw();
 
-    const input = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    const input = selectInput(messages.en.currency);
 
     function search(query: string) {
       act(() => {
@@ -253,13 +261,13 @@ describe('cash asset entry', () => {
     fill('123.45');
 
     act(() => {
-      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      const select = selectInput(messages.en.currency);
       select.value = 'JPY';
       select.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     act(() => {
-      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      selectInput(messages.en.currency).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
 
     await submit();
@@ -284,7 +292,7 @@ describe('cash asset entry', () => {
 
     act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
 
-    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    expect(selectInput(messages.en.currency).value).toBe('JPY');
 
     await submit();
 
@@ -298,13 +306,13 @@ describe('cash asset entry', () => {
 
     act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
     act(() => {
-      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      const select = selectInput(messages.en.currency);
       select.value = 'KWD';
       select.dispatchEvent(new Event('input', { bubbles: true }));
     });
 
     act(() => {
-      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+      selectInput(messages.en.currency).dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
     });
 
     fill('1.234');
@@ -540,5 +548,151 @@ describe('cash asset entry', () => {
     });
 
     expect(container.querySelector('li')?.textContent).toContain('Updated savings');
+  });
+});
+
+function choose(label: string, query: string) {
+  const picker = selectInput(label);
+  act(() => {
+    picker.value = query;
+    picker.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  act(() => {
+    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+  });
+}
+
+function field(label: string, value: string) {
+  act(() => {
+    const element = Array.from(container.querySelectorAll('label')).find((element) => element.textContent?.trim() === label)!;
+    const input = element.querySelector('input')!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+}
+
+describe('asset types and metadata', () => {
+  it.each(builtinAssetTypes)('creates and round trips a %s asset with its correct label', async (type) => {
+    await draw();
+    choose(messages.en.assetType, type);
+    fill('123.45');
+    await submit();
+
+    const asset = saveAssets.mock.lastCall![0][0];
+
+    expect(asset.type).toBe(type);
+    expect(asset.value).toBe(12345n);
+    expect(decodeVaultPayload(encodeVaultPayload([asset]))).toEqual([asset]);
+    if (type === 'securities' || type === 'crypto') {
+      expect(asset.valuationAtUnixMs).toBeGreaterThan(0);
+    } else {
+      expect(asset.valuationAtUnixMs).toBeUndefined();
+    }
+
+    act(() => render(<AssetsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+
+    expect(container.querySelector('li .font-medium')!.textContent).toBe(messages.en[type]);
+  });
+
+  it('searches type names in both languages without changing the saved type until selection', async () => {
+    await draw();
+    const picker = selectInput(messages.en.assetType);
+
+    act(() => {
+      picker.value = '房产';
+      picker.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    expect(container.querySelectorAll('[role="option"]')).toHaveLength(1);
+    expect(container.querySelector('[role="option"]')!.textContent).toContain(messages.en.realEstate);
+
+    act(() => {
+      picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    fill('10');
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0].type).toBe('cash');
+  });
+
+  it('requires positive property quantity and preserves an invalid draft', async () => {
+    await draw();
+    choose(messages.en.assetType, 'realEstate');
+    fill('100');
+    field(messages.en.quantity, '0');
+    await submit();
+
+    expect(saveAssets).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.positiveQuantityRequired);
+
+    field(messages.en.quantity, '52.123456789');
+    choose(messages.en.unitType, 'sqMeter');
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'realEstate', value: 10000n, quantity: 52123456789n, quantityScale: 9, unitType: 'sqMeter' });
+  });
+
+  it('requires a valid market valuation time', async () => {
+    await draw();
+    choose(messages.en.assetType, 'securities');
+    fill('100');
+    field(messages.en.valuationTime, '');
+    await submit();
+
+    expect(saveAssets).not.toHaveBeenCalled();
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.invalidValuationTime);
+
+    const time = 1797141000000;
+    field(messages.en.valuationTime, valuationInput(time));
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'securities', valuationAtUnixMs: time, unitType: 'share' });
+  });
+
+  it('preserves metadata and stored precision when editing and duplicating a market asset', async () => {
+    const original = {
+      id: '550e8400-e29b-41d4-a716-446655440000',
+      type: 'securities' as const,
+      value: 123456789n,
+      currency: 'USD' as const,
+      currencyScale: 6,
+      quantity: 123456789012345678n,
+      quantityScale: 18,
+      unitType: 'custom:lot' as const,
+      symbol: 'AAPL',
+      note: 'Keep',
+      valuationAtUnixMs: 1797141000123,
+    };
+
+    act(() => render(<AssetsView assets={[original]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+    act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0]).toEqual(original);
+
+    act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+    field(messages.en.assetSymbol, 'UNSAVED');
+    act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][1]).toEqual({ ...original, id: expect.any(String) });
+    expect(saveAssets.mock.lastCall![0][1].id).not.toBe(original.id);
+  });
+
+  it('retains type, quantity, unit, symbol and valuation drafts after persistence fails', async () => {
+    saveAssets.mockResolvedValueOnce(false);
+    await draw();
+    choose(messages.en.assetType, 'commodities');
+    fill('100');
+    field(messages.en.quantity, '12.345678901');
+    field(messages.en.assetSymbol, 'GOLD');
+    await submit();
+
+    expect(container.querySelector('form')).not.toBeNull();
+    expect(selectInput(messages.en.assetType).value).toBe(messages.en.commodities);
+
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'commodities', quantity: 12345678901n, quantityScale: 9, unitType: 'gram', symbol: 'GOLD' });
   });
 });
