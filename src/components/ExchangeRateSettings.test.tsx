@@ -25,7 +25,7 @@ afterEach(() => {
 
 function edit() {
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
-  click(messages.en.editExchangeRate);
+  click(messages.en.edit);
 }
 
 function click(label: string) {
@@ -101,13 +101,13 @@ it('validates rates and confirms deletion before restoring bundled values', () =
 
   act(() =>
     Array.from(container.querySelectorAll('button'))
-      .find((button) => button.textContent === messages.en.deleteExchangeRate)!
+      .find((button) => button.textContent === messages.en.delete)!
       .click()
   );
 
   expect(save).not.toHaveBeenCalled();
 
-  click(messages.en.deleteExchangeRate);
+  click(messages.en.delete);
 
   expect(save).toHaveBeenCalledWith({});
 });
@@ -135,7 +135,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
   expect(container.querySelector('dialog dl')!.textContent).toContain('USD');
-  expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.details);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
   expect(container.textContent).toContain(messages.en.bundledRateReadOnly);
   expect(container.querySelector('form')).toBeNull();
@@ -143,7 +143,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
 });
 
 it('adds a rate using a searchable currency picker and a live conversion preview', () => {
-  click(messages.en.addExchangeRate);
+  click(messages.en.add);
   input('input[inputmode="decimal"]', '86.0123456789');
 
   expect(container.textContent).toContain('USD 100 = EUR 86.0123456789');
@@ -171,9 +171,9 @@ it('preserves search and restores row focus when returning from details', () => 
   input('input[type="search"]', 'EUR');
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
 
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
 
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.backToExchangeRates}"]`)!.click());
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
 
   expect(container.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('EUR');
   expect(document.activeElement).toBe(container.querySelector('[data-rate-code="EUR"]'));
@@ -182,7 +182,7 @@ it('preserves search and restores row focus when returning from details', () => 
 it('preserves the editor draft when a deletion is canceled', () => {
   edit();
   input('input[inputmode="decimal"]', '92.123');
-  click(messages.en.deleteExchangeRate);
+  click(messages.en.delete);
   click(messages.en.cancel);
 
   expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('92.123');
@@ -194,28 +194,28 @@ it('keeps delete confirmation open after a storage failure and allows retry', ()
     throw new Error('Storage full');
   });
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
-  click(messages.en.deleteExchangeRate);
-  click(messages.en.deleteExchangeRate);
+  click(messages.en.delete);
+  click(messages.en.delete);
 
   expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.exchangeRateSaveFailed);
   expect(container.querySelector('dialog')).not.toBeNull();
 
-  click(messages.en.deleteExchangeRate);
+  click(messages.en.delete);
 
   expect(save).toHaveBeenLastCalledWith({});
   expect(container.querySelector('dialog')).toBeNull();
 });
 
 it('opens Add rate as a modal over the list and restores focus on close', () => {
-  const add = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.addExchangeRate)!;
+  const add = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.add)!;
   add.focus();
-  click(messages.en.addExchangeRate);
+  click(messages.en.add);
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
   expect(container.querySelector('dialog form')).not.toBeNull();
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
 
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.closeDialog}"]`)!.click());
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.close}"]`)!.click());
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(document.activeElement).toBe(add);
@@ -226,13 +226,13 @@ it('keeps the originating detail visible after saving from the Edit rate modal',
   edit();
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
 
   input('input[inputmode="decimal"]', '90');
   submit();
 
   expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
   expect(save).toHaveBeenCalledWith({ EUR: '90' });
 });
 
@@ -244,7 +244,7 @@ it('dismisses the editor with Escape without saving or leaving the detail', () =
   });
 
   expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
   expect(save).not.toHaveBeenCalled();
 });
 
@@ -259,7 +259,7 @@ it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and 
 
   act(() => {
     if (method === 'escape') container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
-    else if (method === 'close') container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.closeDialog}"]`)!.click();
+    else if (method === 'close') container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.close}"]`)!.click();
     else
       Array.from(container.querySelectorAll('dialog button'))
         .find((button) => button.textContent === messages.en.cancel)!

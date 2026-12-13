@@ -67,7 +67,7 @@ async function submit() {
 }
 
 it('adds a custom type in a modal with a generated stable ID', async () => {
-  await click(messages.en.addAssetType);
+  await click(messages.en.add);
   field(messages.en.metadataName, 'Venture investment');
   await submit();
 
@@ -95,7 +95,7 @@ it('blocks deletion when a type is referenced', async () => {
   ]);
   await clickRow('Private loan');
 
-  expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.deleteAssetType)!.disabled).toBe(true);
+  expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.delete)!.disabled).toBe(true);
   expect(container.textContent).toContain(messages.en.assetTypeInUse.replace('{count}', '1'));
   expect(save).not.toHaveBeenCalled();
 });
@@ -103,14 +103,14 @@ it('blocks deletion when a type is referenced', async () => {
 it('confirms deletion and preserves edits when cancellation returns to the form', async () => {
   await clickRow('Private loan');
   field(messages.en.metadataName, 'Draft name');
-  await click(messages.en.deleteAssetType);
+  await click(messages.en.delete);
   await click(messages.en.cancel);
 
   expect(container.querySelector<HTMLInputElement>('input[type="text"]')!.value).toBe('Draft name');
   expect(save).not.toHaveBeenCalled();
 
-  await click(messages.en.deleteAssetType);
-  await click(messages.en.deleteAssetType);
+  await click(messages.en.delete);
+  await click(messages.en.delete);
 
   expect(save).toHaveBeenCalledWith([]);
 });

@@ -28,7 +28,7 @@ export function OverviewView({
         </div>
 
         <button class="btn btn-primary" type="button" onClick={onAddAsset}>
-          + {t.addAsset}
+          + {t.add}
         </button>
       </header>
 

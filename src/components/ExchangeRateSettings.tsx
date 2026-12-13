@@ -155,22 +155,17 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
     <>
       <header class="page-header">
         <div class="flex min-w-0 items-center gap-3">
-          <button
-            class="btn btn-ghost btn-square"
-            type="button"
-            aria-label={detail ? t.backToExchangeRates : t.backToSettings}
-            onClick={() => (detail ? setDetail(null) : onBack())}
-          >
+          <button class="btn btn-ghost btn-square" type="button" aria-label={t.back} onClick={() => (detail ? setDetail(null) : onBack())}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <h2 ref={heading} tabIndex={-1}>
-            {detail ? t.exchangeRateDetails : t.exchangeRates}
+            {detail ? t.details : t.exchangeRates}
           </h2>
         </div>
         {!detail && (
           <button class="btn btn-primary" type="button" onClick={() => openEditor(null)}>
             <Plus size={18} aria-hidden="true" />
-            {t.addExchangeRate}
+            {t.add}
           </button>
         )}
       </header>
@@ -201,7 +196,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
           ) : (
             <div class="flex flex-wrap justify-center gap-3">
               <button class="btn" type="button" onClick={() => openEditor(detail)}>
-                {t.editExchangeRate}
+                {t.edit}
               </button>
               <button
                 class="btn btn-ghost text-error"
@@ -212,7 +207,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                 }}
               >
                 <Trash2 size={16} aria-hidden="true" />
-                {t.deleteExchangeRate}
+                {t.delete}
               </button>
             </div>
           )}
@@ -254,15 +249,9 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
           <div class="modal-box w-full max-w-md bg-base-200">
             <div class="mb-4 flex items-center justify-between gap-3">
               <h3 id="rate-dialog-title" class="text-lg font-semibold">
-                {modal === 'readonly'
-                  ? t.exchangeRateDetails
-                  : modal === 'delete' || confirmDelete
-                    ? t.deleteExchangeRate
-                    : originalCode
-                      ? t.editExchangeRate
-                      : t.addExchangeRate}
+                {modal === 'readonly' ? t.details : modal === 'delete' || confirmDelete ? t.delete : originalCode ? t.edit : t.add}
               </h3>
-              <button class="btn btn-ghost btn-sm btn-square shrink-0" type="button" aria-label={t.closeDialog} onClick={closeModal}>
+              <button class="btn btn-ghost btn-sm btn-square shrink-0" type="button" aria-label={t.close} onClick={closeModal}>
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
@@ -296,7 +285,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
               </>
             ) : modal === 'delete' || confirmDelete ? (
               <>
-                <p>{t.deleteExchangeRateConfirmation.replace('{code}', (modal === 'editor' ? originalCode : detail) ?? '')}</p>
+                <p>{t.deleteConfirmation.replace('{code}', (modal === 'editor' ? originalCode : detail) ?? '')}</p>
                 {error && (
                   <p class="mt-4" role="alert">
                     {error}
@@ -307,7 +296,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                     {t.cancel}
                   </button>
                   <button class="btn btn-error" type="button" onClick={() => persist(true)}>
-                    {t.deleteExchangeRate}
+                    {t.delete}
                   </button>
                 </div>
               </>
@@ -378,14 +367,14 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                         setConfirmDelete(true);
                       }}
                     >
-                      {t.deleteExchangeRate}
+                      {t.delete}
                     </button>
                   )}
                   <button class="btn" type="button" onClick={closeModal}>
                     {t.cancel}
                   </button>
                   <button class="btn btn-primary" type="submit">
-                    {t.saveExchangeRate}
+                    {t.save}
                   </button>
                 </div>
               </form>

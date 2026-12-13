@@ -212,7 +212,7 @@ export function AssetsView({
       <header class="page-header">
         <h2>{t.assets}</h2>
         <button class="btn btn-primary" type="button" disabled={savingVault} onClick={() => openForm('new')}>
-          + {t.addAsset}
+          + {t.add}
         </button>
       </header>
 
@@ -228,11 +228,11 @@ export function AssetsView({
         >
           <div class="modal-box w-11/12 max-w-4xl bg-base-200">
             <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
-              {creatingAsset ? t.addAsset : t.assetDetails}
+              {creatingAsset ? t.add : t.details}
             </h3>
-            <form onSubmit={submit} aria-label={creatingAsset ? t.addAsset : t.assetDetails}>
+            <form onSubmit={submit} aria-label={creatingAsset ? t.add : t.details}>
               <fieldset class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2" disabled={savingVault}>
-                <legend class="sr-only">{t.assetDetails}</legend>
+                <legend class="sr-only">{t.details}</legend>
                 <SearchableSelect
                   label={t.assetType}
                   value={assetType}
@@ -364,8 +364,8 @@ export function AssetsView({
                     <button
                       class="btn btn-ghost btn-square btn-sm mr-auto text-error"
                       type="button"
-                      aria-label={t.deleteAsset}
-                      title={t.deleteAsset}
+                      aria-label={t.delete}
+                      title={t.delete}
                       onClick={() => {
                         setDeletingAsset(editingAsset);
                         setEditingAsset(null);
@@ -378,8 +378,8 @@ export function AssetsView({
                     <button
                       class="btn btn-ghost btn-square btn-sm"
                       type="button"
-                      aria-label={t.duplicateAsset}
-                      title={t.duplicateAsset}
+                      aria-label={t.duplicate}
+                      title={t.duplicate}
                       onClick={() => {
                         if (submitting.current) return;
                         setDuplicateSource(editingAsset);
@@ -395,7 +395,7 @@ export function AssetsView({
                     </button>
                   )}
                   <button class="btn btn-primary" type="submit">
-                    {savingVault ? t.savingAsset : t.saveAsset}
+                    {savingVault ? t.saving : t.save}
                   </button>
                   <button class="btn" type="button" onClick={closeForm}>
                     {t.cancel}
@@ -424,9 +424,9 @@ export function AssetsView({
         >
           <div class="modal-box bg-base-200">
             <h3 id="delete-dialog-title" class="text-lg font-semibold">
-              {t.deleteAsset}
+              {t.delete}
             </h3>
-            <p class="mt-4">{t.deleteAssetConfirmation}</p>
+            <p class="mt-4">{t.deleteConfirmation}</p>
             {saveVaultError && (
               <p class="mt-4" role="alert">
                 {t.assetDeleteFailed}: {saveVaultError}
@@ -437,7 +437,7 @@ export function AssetsView({
                 {t.cancel}
               </button>
               <button class="btn btn-error" type="button" disabled={savingVault} onClick={() => void deleteAsset()}>
-                {savingVault ? t.deletingAsset : t.confirm}
+                {savingVault ? t.deleting : t.confirm}
               </button>
             </div>
           </div>
@@ -498,8 +498,8 @@ export function AssetsView({
                     <button
                       class="btn btn-ghost btn-square"
                       type="button"
-                      aria-label={t.assetDetails}
-                      title={t.assetDetails}
+                      aria-label={t.details}
+                      title={t.details}
                       disabled={savingVault}
                       onClick={() => openForm(asset)}
                     >

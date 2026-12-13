@@ -130,7 +130,7 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
     <>
       <header class="page-header">
         <div class="flex items-center gap-3">
-          <button class="btn btn-ghost btn-square" type="button" aria-label={t.backToSettings} onClick={onBack}>
+          <button class="btn btn-ghost btn-square" type="button" aria-label={t.back} onClick={onBack}>
             <ArrowLeft size={20} aria-hidden="true" />
           </button>
           <h2 ref={heading} tabIndex={-1}>
@@ -139,7 +139,7 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
         </div>
         <button class="btn btn-primary" type="button" disabled={saving} onClick={() => open('new')}>
           <Plus size={18} aria-hidden="true" />
-          {t.addAssetType}
+          {t.add}
         </button>
       </header>
       <label class="input mb-6 flex w-full items-center gap-2">
@@ -183,9 +183,9 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
           <div class="modal-box w-11/12 max-w-xl bg-base-200">
             <div class="mb-4 flex items-center justify-between gap-3">
               <h3 id="type-dialog-title" class="text-lg font-semibold">
-                {confirmDelete ? t.deleteAssetType : readOnly ? t.assetType : editing === 'new' ? t.addAssetType : t.editAssetType}
+                {confirmDelete ? t.delete : readOnly ? t.assetType : editing === 'new' ? t.add : t.edit}
               </h3>
-              <button class="btn btn-ghost btn-sm btn-square" type="button" aria-label={t.closeDialog} disabled={saving} onClick={close}>
+              <button class="btn btn-ghost btn-sm btn-square" type="button" aria-label={t.close} disabled={saving} onClick={close}>
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
@@ -232,7 +232,7 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
                     {t.cancel}
                   </button>
                   <button class="btn btn-error" type="button" disabled={saving || usage > 0} onClick={() => void persist(true)}>
-                    {t.deleteAssetType}
+                    {t.delete}
                   </button>
                 </div>
               </>
@@ -303,14 +303,14 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
                           setConfirmDelete(true);
                         }}
                       >
-                        {t.deleteAssetType}
+                        {t.delete}
                       </button>
                     )}
                     <button class="btn" type="button" onClick={close}>
                       {t.cancel}
                     </button>
                     <button class="btn btn-primary" type="submit">
-                      {saving ? t.savingAsset : t.saveAssetType}
+                      {saving ? t.saving : t.save}
                     </button>
                   </div>
                 </fieldset>

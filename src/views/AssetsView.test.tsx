@@ -125,7 +125,7 @@ describe('cash asset entry', () => {
     expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('100');
     expect(selectInput(messages.en.currency).value).toBe('JPY');
 
-    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.deleteAsset}"]`)!.click());
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.delete}"]`)!.click());
     await act(async () => container.querySelector<HTMLButtonElement>('dialog .btn-error')!.click());
 
     expect(saveAssets).toHaveBeenLastCalledWith([original, fractional]);
@@ -141,7 +141,7 @@ describe('cash asset entry', () => {
     const dialog = container.querySelector('dialog')!;
 
     expect(dialog.open).toBe(true);
-    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(messages.en.addAsset);
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(messages.en.add);
 
     act(() => {
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
@@ -299,7 +299,7 @@ describe('cash asset entry', () => {
     expect(saveAssets.mock.lastCall![0][0]).toEqual(original);
 
     act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
-    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicate}"]`)!.click());
     await submit();
 
     expect(saveAssets.mock.lastCall![0][1]).toMatchObject({ currency: 'JPY', currencyScale: 2, value: original.value });
@@ -364,11 +364,11 @@ describe('cash asset entry', () => {
     });
 
     const openDelete = () => {
-      act(() => container.querySelector<HTMLButtonElement>(`li button[aria-label="${messages.en.assetDetails}"]`)!.click());
+      act(() => container.querySelector<HTMLButtonElement>(`li button[aria-label="${messages.en.details}"]`)!.click());
 
-      expect(container.querySelector('li button[aria-label="' + messages.en.deleteAsset + '"]')).toBeNull();
+      expect(container.querySelector('li button[aria-label="' + messages.en.delete + '"]')).toBeNull();
 
-      const removeButton = container.querySelector<HTMLButtonElement>(`dialog button[aria-label="${messages.en.deleteAsset}"]`)!;
+      const removeButton = container.querySelector<HTMLButtonElement>(`dialog button[aria-label="${messages.en.delete}"]`)!;
 
       expect(removeButton.classList.contains('btn-sm')).toBe(true);
 
@@ -416,9 +416,9 @@ describe('cash asset entry', () => {
 
       fill('999.99', 'Unsaved edit');
 
-      act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+      act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicate}"]`)!.click());
 
-      expect(container.querySelector('h3')!.textContent).toBe(messages.en.addAsset);
+      expect(container.querySelector('h3')!.textContent).toBe(messages.en.add);
       expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
       expect(container.querySelector('textarea')!.value).toBe('Original savings');
       expect(saveAssets).not.toHaveBeenCalled();
@@ -672,7 +672,7 @@ describe('asset types and metadata', () => {
 
     act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
     field(messages.en.assetSymbol, 'UNSAVED');
-    act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+    act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.duplicate}"]`)!.click());
     await submit();
 
     expect(saveAssets.mock.lastCall![0][1]).toEqual({ ...original, id: expect.any(String) });

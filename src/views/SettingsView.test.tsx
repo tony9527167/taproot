@@ -107,11 +107,11 @@ it('imports plaintext without a password, allows cancellation and retries failed
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
 
   saveAssets.mockResolvedValueOnce(false);
-  await click(messages.en.restoreBackup);
+  await click(messages.en.replace);
 
   expect(container.textContent).toContain(messages.en.restoreConfirmation);
 
-  await click(messages.en.restoreBackup);
+  await click(messages.en.replace);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
 
   expect(saveAssets).toHaveBeenLastCalledWith([], []);
@@ -247,7 +247,7 @@ it('opens a dedicated rates page and restores focus when returning to Settings',
   expect(container.textContent).not.toContain(messages.en.exportData);
   expect(container.querySelector('dialog')).toBeNull();
 
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.backToSettings}"]`)!.click());
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
   expect(document.activeElement?.textContent).toContain(messages.en.exchangeRates);
@@ -269,7 +269,7 @@ it('previews custom definitions and restores them with assets only after confirm
   expect(container.querySelector('dialog')!.textContent).toContain(`${messages.en.assetTypes}: 1`);
   expect(saveAssets).not.toHaveBeenCalled();
 
-  await click(messages.en.restoreBackup);
+  await click(messages.en.replace);
 
   expect(saveAssets).toHaveBeenCalledWith([], [type]);
 });
@@ -287,7 +287,7 @@ it('opens asset type management from Metadata and restores entry focus on return
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.assetTypes);
 
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.backToSettings}"]`)!.click());
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
   expect(document.activeElement?.textContent).toContain(messages.en.assetTypes);

@@ -375,7 +375,7 @@ export function SettingsView({
                       {t.cancel}
                     </button>
                     <button class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'} type="submit" disabled={action === 'import' && !password}>
-                      {action === 'export' ? t.exportData : action === 'confirm' ? t.restoreBackup : t.importData}
+                      {action === 'export' ? t.exportData : action === 'confirm' ? t.replace : t.importData}
                     </button>
                   </div>
                 </fieldset>
