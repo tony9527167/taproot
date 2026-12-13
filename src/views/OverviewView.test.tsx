@@ -53,3 +53,19 @@ it('omits currency summaries for an empty portfolio', () => {
   expect(container.querySelector('table')).toBeNull();
   expect(container.textContent).toContain('0.00');
 });
+
+it('applies custom rates and restores the bundled total when overrides are removed', () => {
+  const assets: Asset[] = [
+    { id: 'eur', type: 'cash', value: 8000n, currency: 'EUR', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'unit', symbol: '', note: '' },
+  ];
+
+  act(() => render(<OverviewView assets={assets} rates={{ EUR: '80' }} customRateCodes={['EUR']} onAddAsset={() => {}} />, container));
+
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('100.00');
+  expect(container.textContent).toContain(messages.en.customRatesApplied);
+
+  act(() => render(<OverviewView assets={assets} onAddAsset={() => {}} />, container));
+
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('93.35');
+  expect(container.textContent).not.toContain(messages.en.customRatesApplied);
+});

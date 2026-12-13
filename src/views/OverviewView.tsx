@@ -5,9 +5,19 @@ import { useLanguage } from '../language';
 import { exchangeRateDate } from '../finance/exchange-rates';
 import { defaultCurrency } from '../configs';
 
-export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[]; onAddAsset: () => void }) {
+export function OverviewView({
+  assets,
+  onAddAsset,
+  rates,
+  customRateCodes = [],
+}: {
+  assets: readonly Asset[];
+  onAddAsset: () => void;
+  rates?: Readonly<Record<string, string>>;
+  customRateCodes?: readonly string[];
+}) {
   const { t } = useLanguage();
-  const total = formatUsdTotal(assets);
+  const total = formatUsdTotal(assets, rates);
   const groups = groupAssetsByCurrency(assets);
 
   return (
@@ -36,6 +46,7 @@ export function OverviewView({ assets, onAddAsset }: { assets: readonly Asset[];
           </p>
           {assets.some((asset) => asset.currency !== defaultCurrency) && (
             <p class="text-sm text-base-content/65">
+              {assets.some((asset) => customRateCodes.includes(asset.currency)) && <span>{t.customRatesApplied} </span>}
               {t.exchangeRateSnapshot} <time dateTime={exchangeRateDate}>{exchangeRateDate}</time>
             </p>
           )}

@@ -1,12 +1,16 @@
+import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
+import type { CustomExchangeRates } from '../finance/customExchangeRates';
 import { RegionPicker } from '../components/RegionPicker';
 import { regionFlag, type HomeRegion } from '../homeRegion';
-import { Download, Upload, ChevronRight, Globe } from 'lucide-preact';
+import { Download, Upload, ChevronRight, Globe, ArrowLeftRight } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { exportBackup, importBackup, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 
 interface SettingsViewProps {
+  customRates?: CustomExchangeRates;
+  onSaveRates?: (rates: CustomExchangeRates) => void;
   homeRegion?: HomeRegion;
   onHomeRegionChange?: (region: HomeRegion) => void;
   assets: readonly Asset[];
@@ -17,8 +21,26 @@ interface SettingsViewProps {
 
 type Action = 'region' | 'export' | 'import' | 'confirm' | null;
 
-export function SettingsView({ assets, savingVault, saveVaultError, saveAssets, homeRegion = 'US', onHomeRegionChange }: SettingsViewProps) {
+export function SettingsView({
+  assets,
+  savingVault,
+  saveVaultError,
+  saveAssets,
+  homeRegion = 'US',
+  onHomeRegionChange,
+  customRates = {},
+  onSaveRates,
+}: SettingsViewProps) {
   const { t } = useLanguage();
+  const [showRates, setShowRates] = useState(false);
+  const ratesButton = useRef<HTMLButtonElement>(null);
+  const restoreRatesFocus = useRef(false);
+  useEffect(() => {
+    if (!showRates && restoreRatesFocus.current) {
+      ratesButton.current?.focus();
+      restoreRatesFocus.current = false;
+    }
+  }, [showRates]);
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
@@ -124,6 +146,19 @@ export function SettingsView({ assets, savingVault, saveVaultError, saveAssets, 
     }
   }
 
+  if (showRates && onSaveRates) {
+    return (
+      <ExchangeRateSettings
+        rates={customRates}
+        onSave={onSaveRates}
+        onBack={() => {
+          restoreRatesFocus.current = true;
+          setShowRates(false);
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <header class="page-header">
@@ -152,6 +187,27 @@ export function SettingsView({ assets, savingVault, saveVaultError, saveAssets, 
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
+        </section>
+      )}
+      {onSaveRates && (
+        <section class="mb-6" aria-labelledby="rates-section-title">
+          <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
+            {t.metadata}
+          </h3>
+          <button
+            ref={ratesButton}
+            type="button"
+            disabled={busy || savingVault}
+            class="flex w-full items-center gap-3 rounded-box border border-base-300 bg-base-200 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+            onClick={() => setShowRates(true)}
+          >
+            <ArrowLeftRight size={20} aria-hidden="true" />
+            <span class="flex-1">{t.exchangeRates}</span>
+            <span class="text-sm text-base-content/65">
+              {Object.keys(customRates).length} {t.customRates}
+            </span>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
         </section>
       )}
       <section aria-labelledby="data-title">

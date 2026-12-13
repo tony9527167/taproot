@@ -1,0 +1,358 @@
+import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, Trash2, X } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLanguage } from '../language';
+import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../models/currency';
+import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import { regionCurrencies, regionFlag } from '../homeRegion';
+import { exchangeRateDate, exchangeRates } from '../finance/exchange-rates';
+import { validExchangeRate, type CustomExchangeRates } from '../finance/customExchangeRates';
+import { SearchableSelect } from './SearchableSelect';
+
+/** Group decimal strings for display without passing their precision through Number. */
+function displayRate(rate: string, language: string): string {
+  const [whole, fraction] = rate.split('.');
+  const formatter = new Intl.NumberFormat(language);
+  const separator = formatter.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
+  return formatter.format(BigInt(whole)) + (fraction ? separator + fraction : '');
+}
+
+function currencyFlag(code: BuiltinAssetCurrency): string {
+  const region = Object.entries(regionCurrencies).find(([, currency]) => currency === code)?.[0];
+  return region ? regionFlag(region as keyof typeof regionCurrencies) : code === 'CNH' ? regionFlag('CN') : '🌐';
+}
+
+interface ExchangeRateSettingsProps {
+  rates: CustomExchangeRates;
+  onSave: (rates: CustomExchangeRates) => void;
+  onBack: () => void;
+}
+
+export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSettingsProps) {
+  const { t, language = 'en' } = useLanguage();
+  const [query, setQuery] = useState('');
+  const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
+  const [modal, setModal] = useState<'editor' | 'delete' | null>(null);
+  const [originalCode, setOriginalCode] = useState<BuiltinAssetCurrency | null>(null);
+  const [code, setCode] = useState<BuiltinAssetCurrency>('EUR');
+  const [draft, setDraft] = useState('');
+  const [error, setError] = useState('');
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const returnCode = useRef<BuiltinAssetCurrency | null>(null);
+  const names = new Intl.DisplayNames([language], { type: 'currency' });
+  const filtered = builtinCurrencies.filter((currency) => matchesCurrencySearch(currency, query, names.of(currency)));
+  const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
+  // Overrides replace their built-in row; a currency appears in exactly one section.
+  const fiatCodes = filtered.filter((currency) => rates[currency] === undefined);
+  const currentRate = detail ? (rates[detail] ?? exchangeRates[detail]!) : '';
+
+  useEffect(() => {
+    if (!modal) return;
+    const previous = document.activeElement;
+    const element = dialog.current;
+    element?.showModal();
+    return () => {
+      element?.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+    };
+  }, [modal]);
+
+  useEffect(() => {
+    if (detail) heading.current?.focus();
+    else if (returnCode.current) document.querySelector<HTMLButtonElement>(`[data-rate-code="${returnCode.current}"]`)?.focus();
+    else heading.current?.focus();
+  }, [detail]);
+
+  function closeModal() {
+    setModal(null);
+    setConfirmDelete(false);
+    setError('');
+  }
+
+  function openEditor(currency: BuiltinAssetCurrency | null) {
+    setOriginalCode(currency);
+    setCode(currency ?? 'EUR');
+    setDraft(currency ? (rates[currency] ?? '') : '');
+    setError('');
+    setConfirmDelete(false);
+    setModal('editor');
+  }
+
+  function persist(deleting = false) {
+    const value = draft.trim();
+    if (!deleting && !validExchangeRate(value)) {
+      setError(t.invalidExchangeRate);
+      return;
+    }
+    const next = { ...rates };
+    if (deleting) {
+      const deletingCode = modal === 'editor' ? originalCode : detail;
+      if (!deletingCode) return;
+      delete next[deletingCode];
+    } else {
+      // Changing the currency moves the override rather than leaving the old one behind.
+      if (originalCode && originalCode !== code) delete next[originalCode];
+      next[code] = value;
+    }
+    try {
+      onSave(next);
+      closeModal();
+      if (detail) {
+        // Keep the editor's originating detail visible after saving.
+        setDetail(deleting ? null : code);
+      }
+    } catch {
+      setError(t.exchangeRateSaveFailed);
+    }
+  }
+
+  function section(title: string, codes: BuiltinAssetCurrency[], id: string) {
+    if (!codes.length) return null;
+    return (
+      <section aria-labelledby={id} class="mb-6">
+        <h3 id={id} class="mb-2 text-sm font-semibold text-base-content/65">
+          {title}
+        </h3>
+        <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+          {codes.map((currency) => (
+            <li key={currency}>
+              <button
+                type="button"
+                data-rate-code={currency}
+                class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
+                onClick={() => {
+                  returnCode.current = currency;
+                  setDetail(currency);
+                }}
+              >
+                <span aria-hidden="true" class="w-10 shrink-0 text-center text-3xl">
+                  {currencyFlag(currency)}
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block font-semibold">{names.of(currency)}</span>
+                  <span class="block text-sm text-base-content/65">{currency}</span>
+                </span>
+                <span class="max-w-[45%] text-right font-semibold tabular-nums wrap-anywhere">
+                  {displayRate(rates[currency] ?? exchangeRates[currency]!, language)}
+                </span>
+                <ChevronRight size={16} class="shrink-0 text-base-content/50" aria-hidden="true" />
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
+
+  return (
+    <>
+      <header class="page-header">
+        <div class="flex min-w-0 items-center gap-3">
+          <button
+            class="btn btn-ghost btn-square"
+            type="button"
+            aria-label={detail ? t.backToExchangeRates : t.backToSettings}
+            onClick={() => (detail ? setDetail(null) : onBack())}
+          >
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <h2 ref={heading} tabIndex={-1}>
+            {detail ? t.exchangeRateDetails : t.exchangeRates}
+          </h2>
+        </div>
+        {!detail && (
+          <button class="btn btn-primary" type="button" onClick={() => openEditor(null)}>
+            <Plus size={18} aria-hidden="true" />
+            {t.addExchangeRate}
+          </button>
+        )}
+      </header>
+      {detail ? (
+        <>
+          <dl class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
+            <div class="flex items-center justify-between gap-4 p-4">
+              <dt>{t.currency}</dt>
+              <dd class="text-right">
+                <span aria-hidden="true">{currencyFlag(detail)} </span>
+                <span class="font-semibold">{detail}</span>
+                <span class="block text-sm text-base-content/65">{names.of(detail)}</span>
+              </dd>
+            </div>
+            <div class="flex items-start justify-between gap-4 p-4">
+              <dt>{t.exchangeRateValue}</dt>
+              <dd class="min-w-0 text-right text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(currentRate, language)}</dd>
+            </div>
+          </dl>
+          <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
+            USD 100 = {detail} {displayRate(currentRate, language)}
+          </p>
+          {rates[detail] === undefined ? (
+            <p class="flex items-center justify-center gap-2 text-sm text-base-content/65">
+              <LockKeyhole size={16} aria-hidden="true" />
+              {t.bundledRateReadOnly}
+            </p>
+          ) : (
+            <div class="flex flex-wrap justify-center gap-3">
+              <button class="btn" type="button" onClick={() => openEditor(detail)}>
+                {t.editExchangeRate}
+              </button>
+              <button
+                class="btn btn-ghost text-error"
+                type="button"
+                onClick={() => {
+                  setError('');
+                  setModal('delete');
+                }}
+              >
+                <Trash2 size={16} aria-hidden="true" />
+                {t.deleteExchangeRate}
+              </button>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <label class="input mb-3 flex w-full items-center gap-2">
+            <Search size={18} aria-hidden="true" />
+            <span class="sr-only">{t.searchCurrencies}</span>
+            <input type="search" value={query} placeholder={t.searchCurrencies} onInput={(event) => setQuery(event.currentTarget.value)} />
+            {query && (
+              <button class="btn btn-ghost btn-xs btn-square" type="button" aria-label={t.clearSearch} onClick={() => setQuery('')}>
+                <X size={16} aria-hidden="true" />
+              </button>
+            )}
+          </label>
+          <p class="mb-3 text-right text-sm font-medium text-base-content/65">{t.exchangeRateBase}</p>
+          {section(t.customRate, customCodes, 'custom-rates-title')}
+          <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', exchangeRateDate)}</p>
+          {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}
+          {!filtered.length && (
+            <p role="status" class="py-8 text-center text-base-content/65">
+              {t.noExchangeRatesFound}
+            </p>
+          )}
+        </>
+      )}
+      {modal && (
+        <dialog
+          ref={dialog}
+          class="modal modal-middle"
+          aria-labelledby="rate-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (confirmDelete) setConfirmDelete(false);
+            else closeModal();
+          }}
+        >
+          <div class="modal-box w-full max-w-md bg-base-200">
+            <div class="mb-4 flex items-center justify-between gap-3">
+              <h3 id="rate-dialog-title" class="text-lg font-semibold">
+                {modal === 'delete' || confirmDelete ? t.deleteExchangeRate : originalCode ? t.editExchangeRate : t.addExchangeRate}
+              </h3>
+              <button class="btn btn-ghost btn-sm btn-square shrink-0" type="button" aria-label={t.closeDialog} onClick={closeModal}>
+                <X size={18} aria-hidden="true" />
+              </button>
+            </div>
+            {modal === 'delete' || confirmDelete ? (
+              <>
+                <p>{t.deleteExchangeRateConfirmation.replace('{code}', (modal === 'editor' ? originalCode : detail) ?? '')}</p>
+                {error && (
+                  <p class="mt-4" role="alert">
+                    {error}
+                  </p>
+                )}
+                <div class="modal-action">
+                  <button autoFocus class="btn" type="button" onClick={() => (confirmDelete ? setConfirmDelete(false) : closeModal())}>
+                    {t.cancel}
+                  </button>
+                  <button class="btn btn-error" type="button" onClick={() => persist(true)}>
+                    {t.deleteExchangeRate}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  persist();
+                }}
+              >
+                <div class="rounded-box border border-base-300 bg-base-100 p-4">
+                  <SearchableSelect
+                    label={t.currency}
+                    value={code}
+                    onChange={(currency) => {
+                      setCode(currency);
+                      setError('');
+                    }}
+                    displayValue={`${code} · ${names.of(code)}`}
+                    emptyMessage={t.noCurrenciesFound}
+                    options={builtinCurrencies
+                      .filter((currency) => currency !== 'USD')
+                      .map((currency) => ({
+                        value: currency,
+                        label: currency,
+                        description: names.of(currency),
+                        searchText: currencySearchNames(currency).join(' '),
+                      }))}
+                  />
+                  <label class="fieldset mt-4">
+                    <span class="fieldset-label text-base-content">{t.exchangeRateValue}</span>
+                    <input
+                      autoFocus
+                      class="input w-full text-right text-xl font-semibold tabular-nums"
+                      type="text"
+                      inputMode="decimal"
+                      placeholder="100.0"
+                      value={draft}
+                      aria-invalid={!!error}
+                      aria-describedby="rate-hint rate-error"
+                      onInput={(event) => {
+                        setDraft(event.currentTarget.value);
+                        setError('');
+                      }}
+                    />
+                  </label>
+                </div>
+                <p id="rate-hint" class="mt-3 text-sm text-base-content/65">
+                  {t.exchangeRateBaseHint}
+                </p>
+                {validExchangeRate(draft.trim()) && (
+                  <p class="mt-2 text-center font-medium tabular-nums wrap-anywhere">
+                    USD 100 = {code} {displayRate(draft.trim(), language)}
+                  </p>
+                )}
+                {rates[code] !== undefined && code !== originalCode && <p class="mt-3 text-sm text-base-content/65">{t.replaceExchangeRateHint}</p>}
+                <p class="mt-3 text-sm text-base-content/65">{t.exchangeRateStorageHint}</p>
+                <p id="rate-error" class="mt-3" role={error ? 'alert' : undefined}>
+                  {error}
+                </p>
+                <div class="modal-action flex-wrap">
+                  {originalCode && (
+                    <button
+                      class="btn btn-ghost text-error mr-auto"
+                      type="button"
+                      onClick={() => {
+                        setError('');
+                        setConfirmDelete(true);
+                      }}
+                    >
+                      {t.deleteExchangeRate}
+                    </button>
+                  )}
+                  <button class="btn" type="button" onClick={closeModal}>
+                    {t.cancel}
+                  </button>
+                  <button class="btn btn-primary" type="submit">
+                    {t.saveExchangeRate}
+                  </button>
+                </div>
+              </form>
+            )}
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}

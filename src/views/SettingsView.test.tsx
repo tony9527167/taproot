@@ -234,3 +234,21 @@ it('exposes the residential region setting and sends changes to the app', async 
   expect(onHomeRegionChange).toHaveBeenLastCalledWith('JP');
   expect(container.querySelector('dialog')).toBeNull();
 });
+
+it('opens a dedicated rates page and restores focus when returning to Settings', () => {
+  act(() =>
+    render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} customRates={{}} onSaveRates={() => {}} />, container)
+  );
+  const ratesButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.exchangeRates))!;
+
+  act(() => ratesButton.click());
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
+  expect(container.textContent).not.toContain(messages.en.exportData);
+  expect(container.querySelector('dialog')).toBeNull();
+
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.backToSettings}"]`)!.click());
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
+  expect(document.activeElement?.textContent).toContain(messages.en.exchangeRates);
+});
