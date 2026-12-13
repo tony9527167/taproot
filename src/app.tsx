@@ -29,7 +29,7 @@ export function App() {
   const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
 
-  const { state: vaultState, savingVault, saveVaultError, saveAssets } = useVault();
+  const { state: vaultState, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes } = useVault();
 
   const thisYear = new Date().getFullYear();
 
@@ -118,6 +118,7 @@ export function App() {
 
             {activeView === ViewAssets && (
               <AssetsView
+                customAssetTypes={vaultState.customAssetTypes}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
                 assets={vaultState.assets}
@@ -129,6 +130,8 @@ export function App() {
 
             {activeView === ViewSettings && (
               <SettingsView
+                customAssetTypes={vaultState.customAssetTypes}
+                onSaveAssetTypes={saveCustomAssetTypes}
                 customRates={customRates}
                 onSaveRates={(rates) => {
                   saveCustomRates(rates);

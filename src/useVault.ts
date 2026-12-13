@@ -1,3 +1,5 @@
+import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
+import { decodeVaultDocument } from './storage/vaultCodec';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { Asset } from './models/asset';
@@ -19,6 +21,7 @@ type VaultState =
       status: typeof VaultStateReady;
       envelope: PlainVaultEnvelopeV1;
       assets: Asset[];
+      customAssetTypes: CustomAssetType[];
     }
   //
   | {
@@ -60,7 +63,7 @@ export async function loadInitialVaultState(): Promise<VaultState> {
   return {
     status: VaultStateReady,
     envelope,
-    assets: readPlainVaultAssets(envelope),
+    ...decodeVaultDocument(envelope.payload),
   };
 }
 
@@ -105,7 +108,7 @@ export function useVault() {
     };
   }, []);
 
-  async function saveAssets(assets: readonly Asset[]): Promise<boolean> {
+  async function saveAssets(assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[]): Promise<boolean> {
     const current = currentState.current;
     if (!mounted.current || current.status !== VaultStateReady || saveInProgress.current) {
       return false;
@@ -116,7 +119,7 @@ export function useVault() {
     setSaveVaultError('');
 
     try {
-      const candidate = savePlainVault(current.envelope, assets);
+      const candidate = savePlainVault(current.envelope, assets, customAssetTypes);
       const savedAssets = readPlainVaultAssets(candidate);
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
@@ -125,6 +128,7 @@ export function useVault() {
           status: VaultStateReady,
           envelope: candidate,
           assets: savedAssets,
+          customAssetTypes: decodeVaultDocument(candidate.payload).customAssetTypes,
         };
         currentState.current = nextState;
         setState(nextState);
@@ -141,5 +145,17 @@ export function useVault() {
     }
   }
 
-  return { state, savingVault, saveVaultError, saveAssets };
+  async function saveCustomAssetTypes(types: readonly CustomAssetType[]): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) return false;
+    try {
+      assertUnusedAssetTypes(current.assets, current.customAssetTypes, types);
+    } catch (error) {
+      setSaveVaultError(error instanceof Error ? error.message : 'Cannot delete asset type.');
+      return false;
+    }
+    return saveAssets(current.assets, types);
+  }
+
+  return { state, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes };
 }

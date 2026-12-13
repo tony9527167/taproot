@@ -1,3 +1,4 @@
+import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { AssetType } from '../models/assetType';
 import type { AssetUnitType } from '../models/assetUnitType';
@@ -27,6 +28,7 @@ import { defaultCurrency } from '../configs';
 
 interface AssetsViewProps {
   assets: readonly Asset[];
+  customAssetTypes?: readonly CustomAssetType[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
   savingVault: boolean;
@@ -34,7 +36,15 @@ interface AssetsViewProps {
   saveAssets: (assets: readonly Asset[]) => Promise<boolean>;
 }
 
-export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false, newAssetCurrency = defaultCurrency }: AssetsViewProps) {
+export function AssetsView({
+  assets,
+  customAssetTypes = [],
+  savingVault,
+  saveVaultError,
+  saveAssets,
+  initiallyEditing = false,
+  newAssetCurrency = defaultCurrency,
+}: AssetsViewProps) {
   const { t, language = 'en' } = useLanguage();
   const [grouping, setGrouping] = useState<'none' | 'currency'>('none');
   const groups = grouping === 'currency' ? groupAssetsByCurrency(assets) : [{ currency: null, assets, total: '' }];
@@ -57,7 +67,9 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
   const [valuation, setValuation] = useState(() => valuationInput(Date.now()));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
-  const types: readonly AssetType[] = assetType.startsWith('custom:') ? [assetType, ...builtinAssetTypes] : builtinAssetTypes;
+  const types: readonly AssetType[] = [
+    ...new Set<AssetType>([...builtinAssetTypes, ...customAssetTypes.map((type) => type.id), ...(assetType.startsWith('custom:') ? [assetType] : [])]),
+  ];
   const units: readonly AssetUnitType[] = unitType.startsWith('custom:') ? [unitType, ...builtinAssetUnits] : builtinAssetUnits;
 
   const [invalidAmount, setInvalidAmount] = useState(false);
@@ -224,16 +236,16 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 <SearchableSelect
                   label={t.assetType}
                   value={assetType}
-                  displayValue={assetTypeName(assetType, language)}
+                  displayValue={assetTypeName(assetType, language, customAssetTypes)}
                   emptyMessage={t.noAssetTypesFound}
                   options={types.map((type) => ({
                     value: type,
-                    label: assetTypeName(type, language),
-                    searchText: `${type} ${assetTypeName(type, 'en')} ${assetTypeName(type, 'zh-CN')}`,
+                    label: assetTypeName(type, language, customAssetTypes),
+                    searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.displayDescription ?? ''}`,
                   }))}
                   onChange={(type) => {
                     setAssetType(type);
-                    if (!original) setUnitType(defaultAssetUnit(type));
+                    if (!original) setUnitType(defaultAssetUnit(type, customAssetTypes));
                     setFieldError(null);
                   }}
                 />
@@ -295,7 +307,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 )}
                 <details
                   key={requiresQuantity(assetType) ? 'required' : 'optional'}
-                  open={requiresQuantity(assetType) || assetType === 'other'}
+                  open={requiresQuantity(assetType) || assetType === 'other' || assetType.startsWith('custom:')}
                   class="rounded-box border border-base-300 p-3 sm:col-span-2"
                 >
                   <summary class="cursor-pointer font-medium">{requiresQuantity(assetType) ? t.quantity : t.assetMetadata}</summary>
@@ -473,7 +485,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                 {group.assets.map((asset) => (
                   <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
                     <div class="min-w-0 flex-1">
-                      <p class="font-medium">{assetTypeName(asset.type, language)}</p>
+                      <p class="font-medium">{assetTypeName(asset.type, language, customAssetTypes)}</p>
                       {asset.symbol && <p class="text-sm text-base-content/65">{asset.symbol}</p>}
                       {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
                     </div>

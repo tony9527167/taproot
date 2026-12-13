@@ -206,3 +206,69 @@ describe('useVault saving', () => {
     expect(saveVaultEnvelope).toHaveBeenCalledTimes(1);
   });
 });
+
+it('saves custom metadata atomically, preserves it on asset edits, and blocks referenced deletions', async () => {
+  const type = {
+    id: 'custom:loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Private loan',
+    displayDescription: '',
+    defaultUnitType: 'unit' as const,
+  };
+  vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([{ ...asset, type: type.id }], [type]));
+  await mount();
+
+  await act(async () => {
+    expect(await vault.saveCustomAssetTypes([])).toBe(false);
+  });
+
+  expect(saveVaultEnvelope).not.toHaveBeenCalled();
+  expect(vault.state).toMatchObject({ customAssetTypes: [type] });
+
+  const renamed = { ...type, displayName: 'Renamed loan' };
+  vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
+  await act(async () => {
+    expect(await vault.saveCustomAssetTypes([renamed])).toBe(false);
+  });
+
+  expect(vault.state).toMatchObject({ customAssetTypes: [type], assets: [{ ...asset, type: type.id }] });
+
+  await act(async () => {
+    expect(await vault.saveCustomAssetTypes([renamed])).toBe(true);
+  });
+  await act(async () => {
+    expect(await vault.saveAssets([])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ customAssetTypes: [renamed], assets: [] });
+
+  await act(async () => {
+    expect(await vault.saveCustomAssetTypes([])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ customAssetTypes: [], assets: [] });
+});
+
+it('keeps both assets and definitions unchanged when a replacement import fails', async () => {
+  await mount();
+  const type = {
+    id: 'custom:loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Private loan',
+    displayDescription: '',
+    defaultUnitType: 'unit' as const,
+  };
+  vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
+
+  await act(async () => {
+    expect(await vault.saveAssets([{ ...asset, type: type.id }], [type])).toBe(false);
+  });
+
+  expect(vault.state).toMatchObject({ assets: [asset], customAssetTypes: [] });
+
+  await act(async () => {
+    expect(await vault.saveAssets([{ ...asset, type: type.id }], [type])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ assets: [{ ...asset, type: type.id }], customAssetTypes: [type] });
+});

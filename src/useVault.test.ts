@@ -27,7 +27,7 @@ describe('initial vault loading', () => {
     vi.mocked(createVaultEnvelope).mockResolvedValue();
     const envelope = createPlainVault();
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [] });
+    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [], customAssetTypes: [] });
     expect(createVaultEnvelope).toHaveBeenCalledExactlyOnceWith(envelope);
   });
 
@@ -35,7 +35,7 @@ describe('initial vault loading', () => {
     const envelope = { ...createPlainVault([asset]), revision: 7 };
     vi.mocked(loadVaultEnvelope).mockResolvedValue(envelope);
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset] });
+    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset], customAssetTypes: [] });
     expect(createVaultEnvelope).not.toHaveBeenCalled();
   });
 
@@ -52,7 +52,7 @@ describe('initial vault loading', () => {
     vi.mocked(loadVaultEnvelope).mockResolvedValueOnce(null).mockResolvedValueOnce(envelope);
     vi.mocked(createVaultEnvelope).mockRejectedValue(new DOMException('Vault already exists', 'ConstraintError'));
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset] });
+    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset], customAssetTypes: [] });
     expect(loadVaultEnvelope).toHaveBeenCalledTimes(2);
     expect(createVaultEnvelope).toHaveBeenCalledTimes(1);
   });

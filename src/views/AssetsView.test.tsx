@@ -696,3 +696,48 @@ describe('asset types and metadata', () => {
     expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'commodities', quantity: 12345678901n, quantityScale: 9, unitType: 'gram', symbol: 'GOLD' });
   });
 });
+
+it('selects named custom types with their default units and preserves existing assets after renaming', async () => {
+  const type = {
+    id: 'custom:private-loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Private loan',
+    displayDescription: 'Family lending',
+    defaultUnitType: 'percent' as const,
+  };
+
+  act(() =>
+    render(<AssetsView assets={[]} customAssetTypes={[type]} savingVault={false} saveVaultError="" saveAssets={saveAssets} initiallyEditing />, container)
+  );
+  choose(messages.en.assetType, 'family lending');
+
+  expect(selectInput(messages.en.assetType).value).toBe('Private loan');
+  expect(selectInput(messages.en.unitType).value).toBe(messages.en.unitPercent);
+
+  fill('100');
+  await submit();
+
+  const asset = saveAssets.mock.lastCall![0][0];
+
+  expect(asset).toMatchObject({ type: type.id, unitType: 'percent' });
+
+  act(() =>
+    render(
+      <AssetsView
+        assets={[asset]}
+        customAssetTypes={[{ ...type, displayName: 'Family loan', defaultUnitType: 'unit' }]}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+      />,
+      container
+    )
+  );
+
+  expect(container.querySelector('li .font-medium')!.textContent).toBe('Family loan');
+
+  act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+  await submit();
+
+  expect(saveAssets.mock.lastCall![0][0]).toEqual(asset);
+});

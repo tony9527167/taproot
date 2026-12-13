@@ -127,13 +127,16 @@ it('cancels edits without saving and keeps USD fixed', () => {
   expect(container.querySelector('form')).toBeNull();
 });
 
-it('groups custom rates separately and opens built-in rates as read-only details', () => {
+it('groups custom rates separately and opens built-in rates in a read-only modal', () => {
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="EUR"]')).not.toBeNull();
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="EUR"]')).toBeNull();
 
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.click());
 
-  expect(container.querySelector('dl')!.textContent).toContain('USD');
+  expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
+  expect(container.querySelector('dialog dl')!.textContent).toContain('USD');
+  expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
   expect(container.textContent).toContain(messages.en.bundledRateReadOnly);
   expect(container.querySelector('form')).toBeNull();
   expect(save).not.toHaveBeenCalled();
@@ -242,5 +245,29 @@ it('dismisses the editor with Escape without saving or leaving the detail', () =
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRateDetails);
+  expect(save).not.toHaveBeenCalled();
+});
+
+it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and preserves search and row focus', (method) => {
+  input('input[type="search"]', 'JPY');
+  const row = container.querySelector<HTMLButtonElement>('[data-rate-code="JPY"]')!;
+  row.focus();
+  act(() => row.click());
+
+  expect(container.querySelector('dialog form')).toBeNull();
+  expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = JPY 16,039.246301');
+
+  act(() => {
+    if (method === 'escape') container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    else if (method === 'close') container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.closeDialog}"]`)!.click();
+    else
+      Array.from(container.querySelectorAll('dialog button'))
+        .find((button) => button.textContent === messages.en.cancel)!
+        .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(container.querySelector<HTMLInputElement>('input[type="search"]')!.value).toBe('JPY');
+  expect(document.activeElement).toBe(row);
   expect(save).not.toHaveBeenCalled();
 });

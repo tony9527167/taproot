@@ -1,11 +1,13 @@
+import type { CustomAssetType } from '../models/customAssetType';
+import { decodeVaultDocument } from './vaultCodec';
 import type { Asset } from '../models/asset';
-import { createEncryptedVault, createPlainVault, readPlainVaultAssets, unlockVault, validateStoredVaultEnvelope } from './vaultEnvelope';
+import { createEncryptedVault, createPlainVault, unlockVault, validateStoredVaultEnvelope } from './vaultEnvelope';
 
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 
-export async function exportBackup(assets: readonly Asset[], password = ''): Promise<string> {
-  if (!password) return JSON.stringify(createPlainVault(assets));
-  const { envelope, session } = await createEncryptedVault(password, assets);
+export async function exportBackup(assets: readonly Asset[], password = '', customAssetTypes: readonly CustomAssetType[] = []): Promise<string> {
+  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes));
+  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes);
   session.lock();
   return JSON.stringify(envelope);
 }
@@ -17,14 +19,18 @@ export function parseBackup(text: string) {
   return validateStoredVaultEnvelope(JSON.parse(text));
 }
 
-export async function importBackup(text: string, password = ''): Promise<Asset[]> {
+export async function importBackupDocument(text: string, password = ''): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[] }> {
   const envelope = parseBackup(text);
-  if ('payload' in envelope) return readPlainVaultAssets(envelope);
+  if ('payload' in envelope) return decodeVaultDocument(envelope.payload);
   if (!password) throw new Error('A backup password is required.');
   const session = await unlockVault(password, envelope);
   try {
-    return session.assets;
+    return { assets: session.assets, customAssetTypes: session.customAssetTypes };
   } finally {
     session.lock();
   }
+}
+
+export async function importBackup(text: string, password = ''): Promise<Asset[]> {
+  return (await importBackupDocument(text, password)).assets;
 }

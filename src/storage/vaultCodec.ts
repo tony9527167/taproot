@@ -1,3 +1,5 @@
+import type { CustomAssetType } from '../models/customAssetType';
+import { assetTypeGroups } from '../models/customAssetType';
 import { TaprootLimitsV1 } from '../limitsV1';
 import type { Asset } from '../models/asset';
 import * as currencies from '../models/assetCurrency';
@@ -14,6 +16,7 @@ interface StoredAssetV1 extends Omit<Asset, 'value' | 'quantity'> {
 interface VaultPayloadV1 {
   schemaVersion: 1;
   assets: StoredAssetV1[];
+  customAssetTypes?: CustomAssetType[];
 }
 
 function record(value: unknown, path: string): Record<string, unknown> {
@@ -112,7 +115,7 @@ function decodeAssets(values: unknown[]): Asset[] {
   });
 }
 
-export function decodeVaultPayload(json: string): Asset[] {
+export function decodeVaultDocument(json: string): { assets: Asset[]; customAssetTypes: CustomAssetType[] } {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
   if (payload.schemaVersion !== 1) {
@@ -121,10 +124,36 @@ export function decodeVaultPayload(json: string): Asset[] {
   if (!Array.isArray(payload.assets)) {
     throw new Error('assets: expected an array.');
   }
-  return decodeAssets(payload.assets);
+  const customAssetTypes: CustomAssetType[] = [];
+  if (Object.hasOwn(payload, 'customAssetTypes')) {
+    if (!Array.isArray(payload.customAssetTypes)) throw new Error('customAssetTypes: expected an array.');
+    const ids = new Set<string>();
+    for (const item of payload.customAssetTypes) {
+      const source = record(item, 'customAssetTypes');
+      const id = identifier(source.id, [], 'customAssetTypes.id');
+      if (ids.has(id.toLowerCase())) throw new Error('Duplicate custom asset type ID.');
+      ids.add(id.toLowerCase());
+      const group = text(source.displayGroupRawValue, 'customAssetTypes.displayGroupRawValue');
+      if (!assetTypeGroups.includes(group as CustomAssetType['displayGroupRawValue'])) throw new Error('Invalid asset type group.');
+      const displayName = text(source.displayName, 'customAssetTypes.displayName');
+      if (!displayName.trim()) throw new Error('Asset type name is required.');
+      customAssetTypes.push({
+        id,
+        displayGroupRawValue: group as CustomAssetType['displayGroupRawValue'],
+        displayName,
+        displayDescription: text(source.displayDescription, 'customAssetTypes.displayDescription'),
+        defaultUnitType: identifier(source.defaultUnitType ?? 'unit', Object.values(units), 'customAssetTypes.defaultUnitType'),
+      });
+    }
+  }
+  return { assets: decodeAssets(payload.assets), customAssetTypes };
 }
 
-export function encodeVaultPayload(assets: readonly Asset[]): string {
+export function decodeVaultPayload(json: string): Asset[] {
+  return decodeVaultDocument(json).assets;
+}
+
+export function encodeVaultPayload(assets: readonly Asset[], customAssetTypes: readonly CustomAssetType[] = []): string {
   const stored = assets.map((asset, index): StoredAssetV1 => {
     if (typeof asset.value !== 'bigint' || typeof asset.quantity !== 'bigint') {
       throw new Error(`assets[${index}]: value and quantity must be bigint.`);
@@ -141,5 +170,8 @@ export function encodeVaultPayload(assets: readonly Asset[]): string {
     schemaVersion: 1,
     assets: validated.map((asset) => ({ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString() })),
   };
-  return JSON.stringify(payload);
+  if (customAssetTypes.length) payload.customAssetTypes = [...customAssetTypes];
+  const json = JSON.stringify(payload);
+  const document = decodeVaultDocument(json);
+  return customAssetTypes.length ? JSON.stringify({ ...payload, customAssetTypes: document.customAssetTypes }) : json;
 }

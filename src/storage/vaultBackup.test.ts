@@ -44,3 +44,44 @@ describe('backups', () => {
     await expect(importBackup(' '.repeat(MAX_BACKUP_BYTES + 1), 'password')).rejects.toThrow();
   });
 });
+
+it.each(['', 'backup password'])('round trips custom asset types with optional encryption %j', async (password) => {
+  const { importBackupDocument } = await import('./vaultBackup');
+  const type = {
+    id: 'custom:private-loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Private loan',
+    displayDescription: 'Family loan',
+    defaultUnitType: 'percent' as const,
+  };
+  const customAsset = { ...asset, type: type.id };
+
+  const text = await exportBackup([customAsset], password, [type]);
+  const restored = await importBackupDocument(text, password);
+
+  expect(restored).toEqual({ assets: [customAsset], customAssetTypes: [type] });
+  if (password) expect(text).not.toContain('Family loan');
+});
+
+it('preserves custom definitions when an encrypted session is resealed and hides them after locking', async () => {
+  const { createEncryptedVault, unlockVault, sealVault } = await import('./vaultEnvelope');
+  const type = {
+    id: 'custom:loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Private loan',
+    displayDescription: '',
+    defaultUnitType: 'unit' as const,
+  };
+  const created = await createEncryptedVault('password', [asset], [type]);
+  const saved = await sealVault(created.session, []);
+  const restored = await unlockVault('password', saved.envelope);
+
+  expect(restored.assets).toEqual([]);
+  expect(restored.customAssetTypes).toEqual([type]);
+
+  restored.lock();
+  created.session.lock();
+  saved.session.lock();
+
+  expect(() => restored.customAssetTypes).toThrow('locked');
+});

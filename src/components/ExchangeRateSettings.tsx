@@ -31,7 +31,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
-  const [modal, setModal] = useState<'editor' | 'delete' | null>(null);
+  const [modal, setModal] = useState<'editor' | 'delete' | 'readonly' | null>(null);
   const [originalCode, setOriginalCode] = useState<BuiltinAssetCurrency | null>(null);
   const [code, setCode] = useState<BuiltinAssetCurrency>('EUR');
   const [draft, setDraft] = useState('');
@@ -120,10 +120,16 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
               <button
                 type="button"
                 data-rate-code={currency}
+                aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
                 class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
                 onClick={() => {
                   returnCode.current = currency;
-                  setDetail(currency);
+                  if (rates[currency] === undefined) {
+                    setCode(currency);
+                    setModal('readonly');
+                  } else {
+                    setDetail(currency);
+                  }
                 }}
               >
                 <span aria-hidden="true" class="w-10 shrink-0 text-center text-3xl">
@@ -248,13 +254,47 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
           <div class="modal-box w-full max-w-md bg-base-200">
             <div class="mb-4 flex items-center justify-between gap-3">
               <h3 id="rate-dialog-title" class="text-lg font-semibold">
-                {modal === 'delete' || confirmDelete ? t.deleteExchangeRate : originalCode ? t.editExchangeRate : t.addExchangeRate}
+                {modal === 'readonly'
+                  ? t.exchangeRateDetails
+                  : modal === 'delete' || confirmDelete
+                    ? t.deleteExchangeRate
+                    : originalCode
+                      ? t.editExchangeRate
+                      : t.addExchangeRate}
               </h3>
               <button class="btn btn-ghost btn-sm btn-square shrink-0" type="button" aria-label={t.closeDialog} onClick={closeModal}>
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-            {modal === 'delete' || confirmDelete ? (
+            {modal === 'readonly' ? (
+              <>
+                <dl class="space-y-3">
+                  <div>
+                    <dt class="text-sm text-base-content/65">{t.currency}</dt>
+                    <dd>
+                      <span aria-hidden="true">{currencyFlag(code)} </span>
+                      {code} · {names.of(code)}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
+                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(exchangeRates[code]!, language)}</dd>
+                  </div>
+                </dl>
+                <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
+                  USD 100 = {code} {displayRate(exchangeRates[code]!, language)}
+                </p>
+                <p class="flex items-center gap-2 text-sm text-base-content/65">
+                  <LockKeyhole size={16} class="shrink-0" aria-hidden="true" />
+                  {t.bundledRateReadOnly}
+                </p>
+                <div class="modal-action">
+                  <button autoFocus class="btn" type="button" onClick={closeModal}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : modal === 'delete' || confirmDelete ? (
               <>
                 <p>{t.deleteExchangeRateConfirmation.replace('{code}', (modal === 'editor' ? originalCode : detail) ?? '')}</p>
                 {error && (

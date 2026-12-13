@@ -1,14 +1,18 @@
+import { AssetTypeSettings } from '../components/AssetTypeSettings';
+import type { CustomAssetType } from '../models/customAssetType';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import type { CustomExchangeRates } from '../finance/customExchangeRates';
 import { RegionPicker } from '../components/RegionPicker';
 import { regionFlag, type HomeRegion } from '../homeRegion';
-import { Download, Upload, ChevronRight, Globe, ArrowLeftRight } from 'lucide-preact';
+import { Download, Upload, ChevronRight, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
-import { exportBackup, importBackup, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
+import { exportBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 
 interface SettingsViewProps {
+  customAssetTypes?: readonly CustomAssetType[];
+  onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
   onSaveRates?: (rates: CustomExchangeRates) => void;
   homeRegion?: HomeRegion;
@@ -16,7 +20,7 @@ interface SettingsViewProps {
   assets: readonly Asset[];
   savingVault: boolean;
   saveVaultError: string;
-  saveAssets: (assets: readonly Asset[]) => Promise<boolean>;
+  saveAssets: (assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[]) => Promise<boolean>;
 }
 
 type Action = 'region' | 'export' | 'import' | 'confirm' | null;
@@ -30,8 +34,19 @@ export function SettingsView({
   onHomeRegionChange,
   customRates = {},
   onSaveRates,
+  customAssetTypes = [],
+  onSaveAssetTypes,
 }: SettingsViewProps) {
   const { t } = useLanguage();
+  const [showTypes, setShowTypes] = useState(false);
+  const typesButton = useRef<HTMLButtonElement>(null);
+  const restoreTypesFocus = useRef(false);
+  useEffect(() => {
+    if (!showTypes && restoreTypesFocus.current) {
+      typesButton.current?.focus();
+      restoreTypesFocus.current = false;
+    }
+  }, [showTypes]);
   const [showRates, setShowRates] = useState(false);
   const ratesButton = useRef<HTMLButtonElement>(null);
   const restoreRatesFocus = useRef(false);
@@ -44,6 +59,7 @@ export function SettingsView({
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
+  const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
   const [pending, setPending] = useState<Asset[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -69,6 +85,7 @@ export function SettingsView({
     setPassword('');
     setBackup('');
     setPending([]);
+    setPendingTypes([]);
     setError('');
   }
 
@@ -90,7 +107,7 @@ export function SettingsView({
 
   async function download() {
     await run(async () => {
-      const text = await exportBackup(assets, password);
+      const text = await exportBackup(assets, password, customAssetTypes);
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -113,7 +130,9 @@ export function SettingsView({
       const text = await file.text();
       const envelope = parseBackup(text);
       if ('payload' in envelope) {
-        setPending(await importBackup(text));
+        const document = await importBackupDocument(text);
+        setPending(document.assets);
+        setPendingTypes(document.customAssetTypes);
         setAction('confirm');
       } else {
         setBackup(text);
@@ -130,20 +149,39 @@ export function SettingsView({
     } else if (action === 'import') {
       if (!password) return;
       await run(async () => {
-        setPending(await importBackup(backup, password));
+        const document = await importBackupDocument(backup, password);
+        setPending(document.assets);
+        setPendingTypes(document.customAssetTypes);
         setPassword('');
         setBackup('');
         setAction('confirm');
       });
     } else if (action === 'confirm') {
       await run(async () => {
-        if (await saveAssets(pending)) {
+        if (await saveAssets(pending, pendingTypes)) {
           setPending([]);
+          setPendingTypes([]);
           setAction(null);
           setRestored(true);
         }
       });
     }
+  }
+
+  if (showTypes && onSaveAssetTypes) {
+    return (
+      <AssetTypeSettings
+        types={customAssetTypes}
+        assets={assets}
+        saving={savingVault}
+        saveError={saveVaultError}
+        onSave={onSaveAssetTypes}
+        onBack={() => {
+          restoreTypesFocus.current = true;
+          setShowTypes(false);
+        }}
+      />
+    );
   }
 
   if (showRates && onSaveRates) {
@@ -189,25 +227,43 @@ export function SettingsView({
           </div>
         </section>
       )}
-      {onSaveRates && (
+      {(onSaveRates || onSaveAssetTypes) && (
         <section class="mb-6" aria-labelledby="rates-section-title">
           <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
             {t.metadata}
           </h3>
-          <button
-            ref={ratesButton}
-            type="button"
-            disabled={busy || savingVault}
-            class="flex w-full items-center gap-3 rounded-box border border-base-300 bg-base-200 p-4 text-left hover:bg-base-300 disabled:opacity-50"
-            onClick={() => setShowRates(true)}
-          >
-            <ArrowLeftRight size={20} aria-hidden="true" />
-            <span class="flex-1">{t.exchangeRates}</span>
-            <span class="text-sm text-base-content/65">
-              {Object.keys(customRates).length} {t.customRates}
-            </span>
-            <ChevronRight size={18} aria-hidden="true" />
-          </button>
+          <div class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+            {onSaveAssetTypes && (
+              <button
+                ref={typesButton}
+                type="button"
+                disabled={busy || savingVault}
+                class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+                onClick={() => setShowTypes(true)}
+              >
+                <Shapes size={20} aria-hidden="true" />
+                <span class="flex-1">{t.assetTypes}</span>
+                <span class="text-sm text-base-content/65">{customAssetTypes.length}</span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            )}
+            {onSaveRates && (
+              <button
+                ref={ratesButton}
+                type="button"
+                disabled={busy || savingVault}
+                class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+                onClick={() => setShowRates(true)}
+              >
+                <ArrowLeftRight size={20} aria-hidden="true" />
+                <span class="flex-1">{t.exchangeRates}</span>
+                <span class="text-sm text-base-content/65">
+                  {Object.keys(customRates).length} {t.customRates}
+                </span>
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            )}
+          </div>
         </section>
       )}
       <section aria-labelledby="data-title">
@@ -294,6 +350,8 @@ export function SettingsView({
                   {action === 'confirm' ? (
                     <p>
                       {t.restoreConfirmation} {pending.length}
+                      <br />
+                      {t.assetTypes}: {pendingTypes.length}
                     </p>
                   ) : (
                     <>

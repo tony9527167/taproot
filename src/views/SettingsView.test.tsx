@@ -4,10 +4,10 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsView } from './SettingsView';
 import { messages } from '../i18n';
-import { exportBackup, importBackup, parseBackup } from '../storage/vaultBackup';
+import { exportBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
-vi.mock('../storage/vaultBackup', () => ({ exportBackup: vi.fn(), importBackup: vi.fn(), parseBackup: vi.fn(), MAX_BACKUP_BYTES: 1024 }));
+vi.mock('../storage/vaultBackup', () => ({ exportBackup: vi.fn(), importBackupDocument: vi.fn(), parseBackup: vi.fn(), MAX_BACKUP_BYTES: 1024 }));
 
 const saveAssets = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
@@ -86,12 +86,12 @@ it.each(['', 'password'])('exports with optional password %j', async (value) => 
   password(value);
   await click(messages.en.exportData);
 
-  expect(exportBackup).toHaveBeenCalledWith([], value);
+  expect(exportBackup).toHaveBeenCalledWith([], value, []);
   await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
 });
 
 it('imports plaintext without a password, allows cancellation and retries failed saves', async () => {
-  vi.mocked(importBackup).mockResolvedValue([]);
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
@@ -114,7 +114,7 @@ it('imports plaintext without a password, allows cancellation and retries failed
   await click(messages.en.restoreBackup);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
 
-  expect(saveAssets).toHaveBeenLastCalledWith([]);
+  expect(saveAssets).toHaveBeenLastCalledWith([], []);
 });
 
 it('asks for a password only for encrypted files and retains the prompt on failure', async () => {
@@ -126,7 +126,7 @@ it('asks for a password only for encrypted files and retains the prompt on failu
     ciphertext: '',
   });
 
-  vi.mocked(importBackup).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue([]);
+  vi.mocked(importBackupDocument).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue({ assets: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.querySelector('input[type="password"]')).not.toBeNull());
@@ -251,4 +251,44 @@ it('opens a dedicated rates page and restores focus when returning to Settings',
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
   expect(document.activeElement?.textContent).toContain(messages.en.exchangeRates);
+});
+
+it('previews custom definitions and restores them with assets only after confirmation', async () => {
+  const type = {
+    id: 'custom:loan' as const,
+    displayGroupRawValue: 'other' as const,
+    displayName: 'Family loan',
+    displayDescription: '',
+    defaultUnitType: 'unit' as const,
+  };
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [type] });
+
+  file();
+  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
+  expect(container.querySelector('dialog')!.textContent).toContain(`${messages.en.assetTypes}: 1`);
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  await click(messages.en.restoreBackup);
+
+  expect(saveAssets).toHaveBeenCalledWith([], [type]);
+});
+
+it('opens asset type management from Metadata and restores entry focus on return', async () => {
+  act(() =>
+    render(
+      <SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} customAssetTypes={[]} onSaveAssetTypes={vi.fn()} />,
+      container
+    )
+  );
+  const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.assetTypes))!;
+
+  act(() => row.click());
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.assetTypes);
+
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.backToSettings}"]`)!.click());
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
+  expect(document.activeElement?.textContent).toContain(messages.en.assetTypes);
 });
