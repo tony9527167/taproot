@@ -119,7 +119,9 @@ export function App() {
               />
             )}
 
-            {activeView === ViewSettings && <SettingsView />}
+            {activeView === ViewSettings && (
+              <SettingsView assets={vaultState.assets} savingVault={savingVault} saveVaultError={saveVaultError} saveAssets={saveAssets} />
+            )}
           </>
         )}
       </main>
