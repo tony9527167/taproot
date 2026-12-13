@@ -57,6 +57,18 @@ describe('cash asset entry', () => {
     expect(container.querySelector('form')).not.toBeNull();
   });
 
+  it('uses the region currency when opened directly from Overview and resets new drafts to it', async () => {
+    await act(async () => {
+      render(<AssetsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} initiallyEditing newAssetCurrency="JPY" />, container);
+    });
+    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    fill('123');
+    await submit();
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ currency: 'JPY', currencyScale: 0, value: 123n });
+    act(() => container.querySelector<HTMLButtonElement>('button')!.click());
+    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+  });
+
   it('opens a labeled modal and closes it with Escape', async () => {
     await draw();
     const dialog = container.querySelector('dialog')!;

@@ -114,3 +114,54 @@ it('rejects invalid files without saving', async () => {
   await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.backupFailed));
   expect(saveAssets).not.toHaveBeenCalled();
 });
+
+it('exposes the residential region setting and sends changes to the app', async () => {
+  const onHomeRegionChange = vi.fn();
+  await act(async () => {
+    render(
+      <SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} homeRegion="HK" onHomeRegionChange={onHomeRegionChange} />,
+      container
+    );
+  });
+  const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.homeRegion))!;
+  expect(row.querySelector('svg')).not.toBeNull();
+  expect(row.textContent).toContain('HK');
+  expect(container.querySelector('input[type="search"]')).toBeNull();
+  act(() => row.click());
+  expect(container.querySelector('dialog')!.open).toBe(true);
+  const selected = container.querySelector('button[aria-pressed="true"]')!;
+  expect(selected.textContent).toContain('🇭🇰');
+  expect(selected.textContent).toContain('HK');
+  expect(selected.textContent).toContain('HKD');
+  const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  function search(query: string) {
+    act(() => {
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+  search('no such region');
+  expect(container.textContent).toContain(messages.en.noRegionsFound);
+  search('中国');
+  expect(container.querySelector('dialog ul')!.textContent).toContain('CNY');
+  expect(onHomeRegionChange).not.toHaveBeenCalled();
+  act(() => {
+    container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+  });
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(onHomeRegionChange).not.toHaveBeenCalled();
+  act(() => row.click());
+  const searchInput = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  act(() => {
+    searchInput.value = 'jpy';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const regions = container.querySelectorAll<HTMLButtonElement>('dialog li button');
+  expect(regions).toHaveLength(1);
+  expect(regions[0].textContent).toContain('🇯🇵');
+  expect(regions[0].textContent).toContain('JP');
+  expect(regions[0].textContent).toContain('JPY');
+  act(() => regions[0].click());
+  expect(onHomeRegionChange).toHaveBeenLastCalledWith('JP');
+  expect(container.querySelector('dialog')).toBeNull();
+});

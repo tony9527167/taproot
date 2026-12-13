@@ -1,3 +1,4 @@
+import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { useState } from 'preact/hooks';
 
 import { OverviewView } from './views/OverviewView';
@@ -18,6 +19,7 @@ const ViewSettings = 'settings';
 type View = typeof ViewOverview | typeof ViewAssets | typeof ViewSettings;
 
 export function App() {
+  const [homeRegion, setHomeRegion] = useState(readHomeRegion);
   const [activeView, setActiveView] = useState<View>(ViewOverview);
   const [addAssetRequested, setAddAssetRequested] = useState(false);
 
@@ -111,6 +113,7 @@ export function App() {
 
             {activeView === ViewAssets && (
               <AssetsView
+                newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
                 assets={vaultState.assets}
                 savingVault={savingVault}
@@ -120,7 +123,17 @@ export function App() {
             )}
 
             {activeView === ViewSettings && (
-              <SettingsView assets={vaultState.assets} savingVault={savingVault} saveVaultError={saveVaultError} saveAssets={saveAssets} />
+              <SettingsView
+                homeRegion={homeRegion}
+                onHomeRegionChange={(region) => {
+                  setHomeRegion(region);
+                  saveHomeRegion(region);
+                }}
+                assets={vaultState.assets}
+                savingVault={savingVault}
+                saveVaultError={saveVaultError}
+                saveAssets={saveAssets}
+              />
             )}
           </>
         )}

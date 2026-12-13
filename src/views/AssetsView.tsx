@@ -13,12 +13,13 @@ import { defaultCurrency } from '../configs';
 interface AssetsViewProps {
   assets: readonly Asset[];
   initiallyEditing?: boolean;
+  newAssetCurrency?: BuiltinAssetCurrency;
   savingVault: boolean;
   saveVaultError: string;
   saveAssets: (assets: readonly Asset[]) => Promise<boolean>;
 }
 
-export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false }: AssetsViewProps) {
+export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, initiallyEditing = false, newAssetCurrency = defaultCurrency }: AssetsViewProps) {
   const { t } = useLanguage();
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
@@ -28,8 +29,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
 
   const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
   const [deleted, setDeleted] = useState(false);
-  const [currency, setCurrency] = useState<AssetCurrency>(defaultCurrency);
-  const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(defaultCurrency));
+  const [currency, setCurrency] = useState<AssetCurrency>(newAssetCurrency);
+  const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency));
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [invalidAmount, setInvalidAmount] = useState(false);
@@ -57,8 +58,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
 
   function openForm(asset: Asset | 'new') {
     setDuplicateSource(null);
-    setCurrency(asset === 'new' ? defaultCurrency : asset.currency);
-    setCurrencyScale(asset === 'new' ? defaultCurrencyScale(defaultCurrency) : asset.currencyScale);
+    setCurrency(asset === 'new' ? newAssetCurrency : asset.currency);
+    setCurrencyScale(asset === 'new' ? defaultCurrencyScale(newAssetCurrency) : asset.currencyScale);
     setEditingAsset(asset);
     setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
     setNote(asset === 'new' ? '' : asset.note);

@@ -1,19 +1,23 @@
-import { Download, Upload, ChevronRight } from 'lucide-preact';
+import { RegionPicker } from '../components/RegionPicker';
+import { regionFlag, type HomeRegion } from '../homeRegion';
+import { Download, Upload, ChevronRight, Globe } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { exportBackup, importBackup, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 
 interface SettingsViewProps {
+  homeRegion?: HomeRegion;
+  onHomeRegionChange?: (region: HomeRegion) => void;
   assets: readonly Asset[];
   savingVault: boolean;
   saveVaultError: string;
   saveAssets: (assets: readonly Asset[]) => Promise<boolean>;
 }
 
-type Action = 'export' | 'import' | 'confirm' | null;
+type Action = 'region' | 'export' | 'import' | 'confirm' | null;
 
-export function SettingsView({ assets, savingVault, saveVaultError, saveAssets }: SettingsViewProps) {
+export function SettingsView({ assets, savingVault, saveVaultError, saveAssets, homeRegion = 'US', onHomeRegionChange }: SettingsViewProps) {
   const { t } = useLanguage();
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
@@ -125,6 +129,31 @@ export function SettingsView({ assets, savingVault, saveVaultError, saveAssets }
       <header class="page-header">
         <h2>{t.settings}</h2>
       </header>
+      {onHomeRegionChange && (
+        <section class="mb-6" aria-labelledby="region-title">
+          <h3 id="region-title" class="mb-3 text-lg font-semibold">
+            {t.languageAndRegion}
+          </h3>
+          <div class="overflow-hidden rounded-box border border-base-300 bg-base-200">
+            <button
+              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+              type="button"
+              disabled={busy || savingVault}
+              onClick={() => {
+                setError('');
+                setAction('region');
+              }}
+            >
+              <Globe size={20} aria-hidden="true" />
+              <span class="flex-1">{t.homeRegion}</span>
+              <span class="text-sm text-base-content/65">
+                <span aria-hidden="true">{regionFlag(homeRegion)}</span> {homeRegion}
+              </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
       <section aria-labelledby="data-title">
         <h3 id="data-title" class="mb-3 text-lg font-semibold">
           {t.data}
@@ -185,51 +214,69 @@ export function SettingsView({ assets, savingVault, saveVaultError, saveAssets }
         >
           <div class="modal-box bg-base-200">
             <h3 id="data-dialog-title" class="mb-4 text-lg font-semibold">
-              {action === 'export' ? t.exportData : t.importData}
+              {action === 'region' ? t.homeRegion : action === 'export' ? t.exportData : t.importData}
             </h3>
-            <form onSubmit={submit}>
-              <fieldset disabled={busy || savingVault} class="flex flex-col gap-4">
-                {action === 'confirm' ? (
-                  <p>
-                    {t.restoreConfirmation} {pending.length}
-                  </p>
-                ) : (
-                  <>
-                    <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
-                    <label class="fieldset">
-                      <span class="fieldset-label text-base-content">{action === 'export' ? t.optionalPassword : t.backupPassword}</span>
-                      <input
-                        autoFocus
-                        class="input w-full"
-                        type="password"
-                        autoComplete="off"
-                        required={action === 'import'}
-                        value={password}
-                        onInput={(event) => setPassword(event.currentTarget.value)}
-                      />
-                    </label>
-                  </>
-                )}
+            {action === 'region' && onHomeRegionChange ? (
+              <>
+                <p class="mb-4 text-sm text-base-content/65">{t.homeRegionHint}</p>
+                <RegionPicker
+                  value={homeRegion}
+                  onChange={(region) => {
+                    onHomeRegionChange(region);
+                    close();
+                  }}
+                />
                 <div class="modal-action">
                   <button class="btn" type="button" onClick={close}>
                     {t.cancel}
                   </button>
-                  <button class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'} type="submit" disabled={action === 'import' && !password}>
-                    {action === 'export' ? t.exportData : action === 'confirm' ? t.restoreBackup : t.importData}
-                  </button>
                 </div>
-              </fieldset>
-              {error && (
-                <p class="mt-4" role="alert">
-                  {error}
-                </p>
-              )}
-              {action === 'confirm' && saveVaultError && (
-                <p class="mt-4" role="alert">
-                  {t.assetSaveFailed}: {saveVaultError}
-                </p>
-              )}
-            </form>
+              </>
+            ) : (
+              <form onSubmit={submit}>
+                <fieldset disabled={busy || savingVault} class="flex flex-col gap-4">
+                  {action === 'confirm' ? (
+                    <p>
+                      {t.restoreConfirmation} {pending.length}
+                    </p>
+                  ) : (
+                    <>
+                      <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
+                      <label class="fieldset">
+                        <span class="fieldset-label text-base-content">{action === 'export' ? t.optionalPassword : t.backupPassword}</span>
+                        <input
+                          autoFocus
+                          class="input w-full"
+                          type="password"
+                          autoComplete="off"
+                          required={action === 'import'}
+                          value={password}
+                          onInput={(event) => setPassword(event.currentTarget.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                  <div class="modal-action">
+                    <button class="btn" type="button" onClick={close}>
+                      {t.cancel}
+                    </button>
+                    <button class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'} type="submit" disabled={action === 'import' && !password}>
+                      {action === 'export' ? t.exportData : action === 'confirm' ? t.restoreBackup : t.importData}
+                    </button>
+                  </div>
+                </fieldset>
+                {error && (
+                  <p class="mt-4" role="alert">
+                    {error}
+                  </p>
+                )}
+                {action === 'confirm' && saveVaultError && (
+                  <p class="mt-4" role="alert">
+                    {t.assetSaveFailed}: {saveVaultError}
+                  </p>
+                )}
+              </form>
+            )}
           </div>
         </dialog>
       )}
