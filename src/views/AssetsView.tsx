@@ -1,10 +1,12 @@
+import { CurrencyInput } from '../components/CurrencyInput';
 import { Copy, Info, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { formatAmount, parseAmount } from '../finance/fixedPoint';
 import { AssetTypeCash } from '../models/assetType';
-import { AssetCurrencyUSD } from '../models/assetCurrency';
+import type { AssetCurrency, BuiltinAssetCurrency } from '../models/assetCurrency';
+import { defaultCurrencyScale } from '../models/currency';
 import { AssetUnitTypeUnit } from '../models/assetUnitType';
 import { defaultCurrency } from '../configs';
 
@@ -26,6 +28,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
 
   const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
   const [deleted, setDeleted] = useState(false);
+  const [currency, setCurrency] = useState<AssetCurrency>(defaultCurrency);
+  const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(defaultCurrency));
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [invalidAmount, setInvalidAmount] = useState(false);
@@ -53,6 +57,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
 
   function openForm(asset: Asset | 'new') {
     setDuplicateSource(null);
+    setCurrency(asset === 'new' ? defaultCurrency : asset.currency);
+    setCurrencyScale(asset === 'new' ? defaultCurrencyScale(defaultCurrency) : asset.currencyScale);
     setEditingAsset(asset);
     setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
     setNote(asset === 'new' ? '' : asset.note);
@@ -80,7 +86,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
     setSaved(false);
     let value: bigint;
     try {
-      value = parseAmount(amount, editingAsset === 'new' ? 2 : editingAsset.currencyScale);
+      value = parseAmount(amount, currencyScale);
     } catch {
       setInvalidAmount(true);
       return;
@@ -94,15 +100,15 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
               id: globalThis.crypto.randomUUID(),
               type: AssetTypeCash,
               value,
-              currency: AssetCurrencyUSD,
-              currencyScale: 2,
+              currency,
+              currencyScale,
               quantity: 1n,
               quantityScale: 0,
               unitType: AssetUnitTypeUnit,
               symbol: '',
               note,
             }
-          : { ...editingAsset, id: duplicateSource ? globalThis.crypto.randomUUID() : editingAsset.id, value, note };
+          : { ...editingAsset, id: duplicateSource ? globalThis.crypto.randomUUID() : editingAsset.id, value, currency, currencyScale, note };
       const nextAssets = creatingAsset ? [...assets, asset] : assets.map((existing) => (existing.id === asset.id ? asset : existing));
       if (await saveAssets(nextAssets)) {
         setAmount('');
@@ -142,9 +148,19 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
               <fieldset class="flex flex-col gap-4" disabled={savingVault}>
                 <legend class="sr-only">{t.cash}</legend>
                 <p>{t.cash}</p>
+                <CurrencyInput
+                  value={currency}
+                  onChange={(next) => {
+                    setCurrency(next);
+                    setCurrencyScale(
+                      editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next as BuiltinAssetCurrency)
+                    );
+                    setInvalidAmount(false);
+                  }}
+                />
                 <label class="fieldset">
                   <span class="fieldset-label text-base-content">
-                    {t.assetValue} ({editingAsset === 'new' ? defaultCurrency : editingAsset.currency})
+                    {t.assetValue} ({currency})
                   </span>
                   <input
                     autoFocus
@@ -163,7 +179,7 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
 
                 {invalidAmount && (
                   <p id="asset-amount-error" role="alert">
-                    {t.invalidAmount}
+                    {t.invalidAmount.replace('{scale}', String(currencyScale))}
                   </p>
                 )}
 
@@ -196,6 +212,8 @@ export function AssetsView({ assets, savingVault, saveVaultError, saveAssets, in
                       onClick={() => {
                         if (submitting.current) return;
                         setDuplicateSource(editingAsset);
+                        setCurrency(editingAsset.currency);
+                        setCurrencyScale(editingAsset.currencyScale);
                         setAmount(formatAmount(editingAsset.value, editingAsset.currencyScale));
                         setNote(editingAsset.note);
                         setInvalidAmount(false);

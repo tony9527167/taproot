@@ -34,7 +34,7 @@ async function draw() {
 }
 function fill(amount: string, note = 'Savings') {
   act(() => {
-    const input = container.querySelector('input')!;
+    const input = container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!;
     input.value = amount;
     input.dispatchEvent(new Event('input', { bubbles: true }));
 
@@ -100,14 +100,114 @@ describe('cash asset entry', () => {
     expect(container.textContent).toContain(messages.en.assetSaved);
   });
 
+  it.each([
+    ['EUR', '123.45', 12345n, 2],
+    ['JPY', '123', 123n, 0],
+    ['KWD', '123.456', 123456n, 3],
+  ] as const)('creates %s assets with currency precision', async (currency, amount, value, currencyScale) => {
+    await draw();
+    act(() => {
+      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      select.value = currency;
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    fill(amount);
+    await submit();
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ currency, currencyScale, value });
+  });
+
+  it('searches currency names, handles no matches and selects with the keyboard', async () => {
+    await draw();
+    const input = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+    function search(query: string) {
+      act(() => {
+        input.value = query;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    }
+    search('no such currency');
+    expect(container.querySelector('[role="listbox"]')!.textContent).toContain(messages.en.noCurrenciesFound);
+    search('japanese');
+    expect(container.querySelectorAll('[role="option"]')).toHaveLength(1);
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true }));
+    });
+    expect(input.value).toBe('JPY');
+    expect(saveAssets).not.toHaveBeenCalled();
+    search('EUR');
+    act(() => {
+      input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    });
+    expect(container.querySelector('dialog')).not.toBeNull();
+    expect(input.value).toBe('JPY');
+    search('USD');
+    act(() => container.querySelector<HTMLElement>('[role="option"]')!.click());
+    expect(input.value).toBe('USD');
+    expect(container.querySelector('[role="listbox"]')).toBeNull();
+    fill('12.34');
+    await submit();
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ currency: 'USD', value: 1234n });
+  });
+
+  it('rejects excess precision after changing currency without rounding the draft', async () => {
+    await draw();
+    fill('123.45');
+    act(() => {
+      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      select.value = 'JPY';
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    await submit();
+    expect(saveAssets).not.toHaveBeenCalled();
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.invalidAmount.replace('{scale}', '0'));
+  });
+
+  it('preserves stored precision when editing and duplicating, and updates currency on edit', async () => {
+    await draw();
+    fill('123.45');
+    await submit();
+    const original = { ...saveAssets.mock.lastCall![0][0], currency: 'JPY' as const, currencyScale: 2 };
+    saveAssets.mockClear();
+    await act(async () => {
+      render(<AssetsView assets={[original]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+    act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+    expect(container.querySelector<HTMLInputElement>('[role="combobox"]')!.value).toBe('JPY');
+    await submit();
+    expect(saveAssets.mock.lastCall![0][0]).toEqual(original);
+    act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+    act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicateAsset}"]`)!.click());
+    await submit();
+    expect(saveAssets.mock.lastCall![0][1]).toMatchObject({ currency: 'JPY', currencyScale: 2, value: original.value });
+    act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+    act(() => {
+      const select = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+      select.value = 'KWD';
+      select.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => {
+      container.querySelector('[role="combobox"]')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    fill('1.234');
+    await submit();
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ id: original.id, currency: 'KWD', currencyScale: 3, value: 1234n });
+  });
+
   it.each(['', '-1', '1.234', '1e3', '92233720368547758.08'])('rejects invalid amount %j without saving', async (amount) => {
     await draw();
     fill(amount);
 
     await submit();
     expect(saveAssets).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.invalidAmount);
-    expect(container.querySelector('input')!.value).toBe(amount);
+    expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.invalidAmount.replace('{scale}', '2'));
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe(amount);
   });
 
   it('preserves draft values after failure and displays the storage error', async () => {
@@ -121,7 +221,7 @@ describe('cash asset entry', () => {
     await act(async () => {
       render(<AssetsView assets={[]} savingVault={false} saveVaultError="Storage full" saveAssets={saveAssets} />, container);
     });
-    expect(container.querySelector('input')!.value).toBe('123.45');
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
     expect(container.querySelector('textarea')!.value).toBe('Keep this draft');
     expect(container.textContent).toContain('Storage full');
   });
@@ -176,7 +276,7 @@ describe('cash asset entry', () => {
       fill('999.99', 'Unsaved edit');
       act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicateAsset}"]`)!.click());
       expect(container.querySelector('h3')!.textContent).toBe(messages.en.addAsset);
-      expect(container.querySelector('input')!.value).toBe('123.45');
+      expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
       expect(container.querySelector('textarea')!.value).toBe('Original savings');
       expect(saveAssets).not.toHaveBeenCalled();
     }
@@ -193,7 +293,7 @@ describe('cash asset entry', () => {
     fill('234.56', 'Copied savings');
     saveAssets.mockResolvedValueOnce(false);
     await submit();
-    expect(container.querySelector('input')!.value).toBe('234.56');
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('234.56');
     expect(container.querySelector('textarea')!.value).toBe('Copied savings');
     await submit();
     const result = saveAssets.mock.lastCall![0];
@@ -248,7 +348,7 @@ describe('cash asset entry', () => {
 
     const editButton = () => container.querySelector<HTMLButtonElement>('li button')!;
     act(() => editButton().click());
-    expect(container.querySelector('input')!.value).toBe('123.45');
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
     expect(container.querySelector('textarea')!.value).toBe('Persisted savings');
 
     fill('999.99', 'Canceled draft');
@@ -261,7 +361,7 @@ describe('cash asset entry', () => {
     expect(readPlainVaultAssets(await loadVaultEnvelope())[0].value).toBe(12345n);
 
     act(() => editButton().click());
-    expect(container.querySelector('input')!.value).toBe('123.45');
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
     fill('234.56', 'Updated savings');
     await submit();
     await vi.waitFor(() => expect(container.querySelector('form')).toBeNull());
