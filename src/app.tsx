@@ -1,3 +1,4 @@
+import { appName } from './configs';
 import { readCustomRates, saveCustomRates } from './finance/customExchangeRates';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
@@ -37,8 +38,8 @@ export function App() {
     <div class="app-shell">
       <aside class="sidebar">
         <h1 class="brand">
-          <img src="/logo.svg" alt="taproot logo" />
-          <span>Taproot</span>
+          <img src="/logo.svg" alt={`${appName} logo`} />
+          <span>{appName}</span>
         </h1>
 
         <div class="preference-switches">
@@ -154,7 +155,7 @@ export function App() {
 
       <footer class="page-footer">
         <p>
-          &copy; {thisYear} Taproot. {t.allRightsReserved}
+          &copy; {thisYear} {appName}. {t.allRightsReserved}
         </p>
         <p>{t.version} 2026.12</p>
       </footer>
