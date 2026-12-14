@@ -90,6 +90,20 @@ describe('cash asset entry', () => {
     expect(selectInput(messages.en.currency).value).toBe('JPY');
   });
 
+  it('truncates long asset notes in the list', async () => {
+    await draw();
+    fill('1', 'a'.repeat(40));
+    await submit();
+
+    const asset = saveAssets.mock.lastCall![0][0];
+
+    await act(async () => {
+      render(<AssetsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+
+    expect(container.querySelector('li p.mt-1')!.textContent).toBe(`${'a'.repeat(25)}.`);
+  });
+
   it('lists assets newest first by default', async () => {
     await draw();
     fill('1', 'oldest');

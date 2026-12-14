@@ -12,6 +12,7 @@ import {
   defaultAssetUnit,
 } from '../models/assetMetadata';
 import { parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
+import { assetRowNote } from '../finance/assetDisplay';
 import { validateAsset } from '../finance/validateAsset';
 import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import { CurrencyInput } from '../components/CurrencyInput';
@@ -484,31 +485,34 @@ export function AssetsView({
                 </h3>
               )}
               <ul aria-label={group.currency ?? t.assets} class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-                {group.assets.map((asset) => (
-                  <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
-                    <div class="min-w-0 flex-1">
-                      <p class="font-medium">{assetTypeName(asset.type, language, customAssetTypes)}</p>
-                      {asset.symbol && <p class="text-sm text-base-content/65">{asset.symbol}</p>}
-                      {asset.note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{asset.note}</p>}
-                    </div>
+                {group.assets.map((asset) => {
+                  const note = assetRowNote(asset.note);
+                  return (
+                    <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
+                      <div class="min-w-0 flex-1">
+                        <p class="font-medium">{assetTypeName(asset.type, language, customAssetTypes)}</p>
+                        {asset.symbol && <p class="text-sm text-base-content/65">{asset.symbol}</p>}
+                        {note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{note}</p>}
+                      </div>
 
-                    <p class="ml-auto text-right tabular-nums">
-                      <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
-                      <span class="block text-xs text-base-content/65">{asset.currency}</span>
-                    </p>
+                      <p class="ml-auto text-right tabular-nums">
+                        <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
+                        <span class="block text-xs text-base-content/65">{asset.currency}</span>
+                      </p>
 
-                    <button
-                      class="btn btn-ghost btn-square"
-                      type="button"
-                      aria-label={t.details}
-                      title={t.details}
-                      disabled={savingVault}
-                      onClick={() => openForm(asset)}
-                    >
-                      <Info size={18} aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
+                      <button
+                        class="btn btn-ghost btn-square"
+                        type="button"
+                        aria-label={t.details}
+                        title={t.details}
+                        disabled={savingVault}
+                        onClick={() => openForm(asset)}
+                      >
+                        <Info size={18} aria-hidden="true" />
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             </section>
           ))}
