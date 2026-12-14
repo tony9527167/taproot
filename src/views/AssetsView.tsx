@@ -47,7 +47,9 @@ export function AssetsView({
 }: AssetsViewProps) {
   const { t, language = 'en' } = useLanguage();
   const [grouping, setGrouping] = useState<'none' | 'currency'>('none');
-  const groups = grouping === 'currency' ? groupAssetsByCurrency(assets) : [{ currency: null, assets, total: '' }];
+  // Assets are stored in creation order (newest appended last); show newest first.
+  const orderedAssets = [...assets].reverse();
+  const groups = grouping === 'currency' ? groupAssetsByCurrency(orderedAssets) : [{ currency: null, assets: orderedAssets, total: '' }];
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
 

@@ -90,6 +90,24 @@ describe('cash asset entry', () => {
     expect(selectInput(messages.en.currency).value).toBe('JPY');
   });
 
+  it('lists assets newest first by default', async () => {
+    await draw();
+    fill('1', 'oldest');
+    await submit();
+
+    const oldest = saveAssets.mock.lastCall![0][0];
+    const newest = { ...oldest, id: 'newest', note: 'newest' };
+
+    await act(async () => {
+      render(<AssetsView assets={[oldest, newest]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+
+    const items = Array.from(container.querySelectorAll('li'));
+    expect(items).toHaveLength(2);
+    expect(items[0].textContent).toContain('newest');
+    expect(items[1].textContent).toContain('oldest');
+  });
+
   it('groups assets by currency with exact subtotals and preserves detail actions', async () => {
     await draw();
     fill('123.45');
@@ -364,7 +382,8 @@ describe('cash asset entry', () => {
     });
 
     const openDelete = () => {
-      act(() => container.querySelector<HTMLButtonElement>(`li button[aria-label="${messages.en.details}"]`)!.click());
+      const item = Array.from(container.querySelectorAll('li')).find((li) => li.textContent?.includes('Savings'))!;
+      act(() => item.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.details}"]`)!.click());
 
       expect(container.querySelector('li button[aria-label="' + messages.en.delete + '"]')).toBeNull();
 
