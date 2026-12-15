@@ -47,11 +47,11 @@ async function click(label: string) {
   });
 }
 
-function file() {
+function file(name = 'backup.json', text = '{}') {
   act(() => {
     const input = container.querySelector<HTMLInputElement>('input[type="file"]')!;
 
-    Object.defineProperty(input, 'files', { configurable: true, value: [{ size: 2, text: async () => '{}' }] });
+    Object.defineProperty(input, 'files', { configurable: true, value: [{ name, size: text.length, text: async () => text }] });
     input.dispatchEvent(new Event('change', { bubbles: true }));
   });
 }
@@ -436,4 +436,44 @@ it('confirms removal and shows automatically hidden results without acknowledgme
   expect(container.querySelector('[role="status"]')).toBeNull();
 
   expect(container.querySelector('dialog')).toBeNull();
+});
+
+it('previews a CSV import without asking for a password and saves only after confirmation', async () => {
+  const { exportAssetCsv } = await import('../storage/assetCsv');
+  const asset = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'cash' as const,
+    currency: 'USD' as const,
+    currencyScale: 2,
+    value: 100n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit' as const,
+    symbol: '',
+    note: '',
+    accountName: '',
+  };
+
+  file('assets.csv', exportAssetCsv([asset]));
+  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
+  expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  await click(messages.en.replace);
+
+  expect(saveAssets.mock.lastCall![0]).toEqual([asset]);
+});
+
+it('keeps CSV export unencrypted and does not ask for a password', async () => {
+  await click(messages.en.exportData);
+
+  act(() => {
+    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
+    select.value = 'csv';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(container.textContent).toContain(messages.en.csvBackupHint);
 });

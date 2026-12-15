@@ -1,3 +1,4 @@
+import { exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -22,6 +23,7 @@ export function useSettingsActions({
 }: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs'>) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [action, setAction] = useState<Action>(null);
+  const [exportFormat, setExportFormat] = useState<'web' | 'csv'>('web');
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
   const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs | undefined>();
@@ -78,11 +80,14 @@ export function useSettingsActions({
 
   async function download() {
     await run(async () => {
-      const text = await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const text =
+        exportFormat === 'csv'
+          ? exportAssetCsv(assets, snapshots)
+          : await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
+      const url = URL.createObjectURL(new Blob([text], { type: exportFormat === 'csv' ? 'text/csv;charset=utf-8' : 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.json`;
+      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.${exportFormat === 'csv' ? 'csv' : 'json'}`;
       document.body.append(anchor);
       try {
         anchor.click();
@@ -99,6 +104,16 @@ export function useSettingsActions({
     await run(async () => {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
       const text = await file.text();
+      if (file.name.toLowerCase().endsWith('.csv')) {
+        const document = importAssetCsv(text);
+        setPending(document.assets);
+        setPendingTypes(document.customAssetTypes);
+        setPendingHistory(document.snapshots);
+        setPendingInstitutions([]);
+        setPendingCatalogs({});
+        setAction('confirm');
+        return;
+      }
       const envelope = parseBackup(text);
       if ('payload' in envelope) {
         const document = await importBackupDocument(text);
@@ -155,6 +170,8 @@ export function useSettingsActions({
   return {
     action,
     setAction,
+    exportFormat,
+    setExportFormat,
     password,
     setPassword,
     pending,

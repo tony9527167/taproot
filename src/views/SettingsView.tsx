@@ -356,7 +356,7 @@ export function SettingsView({
           class="hidden"
           aria-label={t.backupFile}
           type="file"
-          accept=".json,application/json"
+          accept=".json,.csv,application/json,text/csv"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';

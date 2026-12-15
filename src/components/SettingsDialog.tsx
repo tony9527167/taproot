@@ -23,7 +23,7 @@ export function SettingsDialog({
   onHomeRegionChange,
 }: SettingsDialogProps) {
   const { t, setDateFormat } = useLanguage();
-  const { action, dialog, close, submit, busy, pending, pendingTypes, pendingHistory, password, setPassword, error } = actions;
+  const { action, dialog, close, submit, busy, pending, pendingTypes, pendingHistory, password, setPassword, error, exportFormat, setExportFormat } = actions;
 
   return (
     <>
@@ -98,6 +98,15 @@ export function SettingsDialog({
             ) : (
               <form onSubmit={submit}>
                 <fieldset disabled={busy || savingVault} class="flex flex-col gap-4">
+                  {action === 'export' && (
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.exportFormat}</span>
+                      <select class="select w-full" value={exportFormat} onChange={(event) => setExportFormat(event.currentTarget.value as 'web' | 'csv')}>
+                        <option value="web">{t.webBackup}</option>
+                        <option value="csv">{t.csvBackup}</option>
+                      </select>
+                    </label>
+                  )}
                   {action === 'confirm' ? (
                     <p>
                       {t.restoreConfirmation} {pending.length}
@@ -106,6 +115,8 @@ export function SettingsDialog({
                       <br />
                       {t.historyTitle} ({pendingHistory.length})
                     </p>
+                  ) : action === 'export' && exportFormat === 'csv' ? (
+                    <p>{t.csvBackupHint}</p>
                   ) : (
                     <>
                       <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
