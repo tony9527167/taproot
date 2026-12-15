@@ -321,6 +321,16 @@ export function SettingsView({
               />
             )}
             {onSaveUnits && <SettingsRow ref={unitsButton} disabled={busy || savingVault} onClick={() => setShowUnits(true)} icon={Hash} label={t.unitTypes} />}
+            {onSaveCryptocurrencies && (
+              <SettingsRow
+                ref={cryptoButton}
+                disabled={busy || savingVault}
+                onClick={() => setShowCrypto(true)}
+                icon={CircleDollarSign}
+                label={t.cryptocurrencies}
+                value={catalogs?.cryptocurrencies?.length ?? 0}
+              />
+            )}
             {onSaveRates && (
               <SettingsRow
                 ref={ratesButton}

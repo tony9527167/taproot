@@ -548,3 +548,18 @@ it('previews merge counts, preserves unrelated assets and keeps failed imports r
   expect(saveAssets.mock.lastCall![0]).toEqual([incoming, unrelated]);
   expect(container.querySelector('dialog')).toBeNull();
 });
+
+it('opens cryptocurrency management from Settings and restores focus on return', async () => {
+  act(() => render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} onSaveCryptocurrencies={vi.fn()} />, container));
+  const entry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.cryptocurrencies))!;
+
+  await act(async () => entry.click());
+
+  expect(container.querySelector('h2')?.textContent).toBe(messages.en.cryptocurrencies);
+  expect(container.querySelector('input[type="search"]')).not.toBeNull();
+
+  await act(async () => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.back}"]`)!.click());
+
+  expect(container.querySelector('h2')?.textContent).toBe(messages.en.settings);
+  expect(document.activeElement?.textContent).toContain(messages.en.cryptocurrencies);
+});
