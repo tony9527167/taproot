@@ -1,3 +1,4 @@
+import type { VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -17,11 +18,13 @@ export function useSettingsActions({
   customAssetTypes = [],
   snapshots = [],
   customInstitutions,
-}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions'>) {
+  catalogs,
+}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs'>) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
+  const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs | undefined>();
   const [pendingInstitutions, setPendingInstitutions] = useState<Institution[] | undefined>();
   const [pendingHistory, setPendingHistory] = useState<Snapshot[]>([]);
   const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
@@ -53,6 +56,7 @@ export function useSettingsActions({
     setPendingTypes([]);
     setPendingHistory([]);
     setPendingInstitutions(undefined);
+    setPendingCatalogs(undefined);
     setError('');
   }
 
@@ -74,7 +78,7 @@ export function useSettingsActions({
 
   async function download() {
     await run(async () => {
-      const text = await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions);
+      const text = await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -102,6 +106,7 @@ export function useSettingsActions({
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
         setPendingInstitutions(document.customInstitutions ?? []);
+        setPendingCatalogs(document.catalogs ?? {});
         setAction('confirm');
       } else {
         setBackup(text);
@@ -123,6 +128,7 @@ export function useSettingsActions({
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
         setPendingInstitutions(document.customInstitutions ?? []);
+        setPendingCatalogs(document.catalogs ?? {});
         setPassword('');
         setBackup('');
         setAction('confirm');
@@ -130,14 +136,15 @@ export function useSettingsActions({
     } else if (action === 'confirm') {
       await run(async () => {
         if (
-          await (pendingInstitutions?.length || customInstitutions?.length
-            ? saveAssets(pending, pendingTypes, pendingHistory, false, pendingInstitutions ?? [])
+          await (pendingInstitutions?.length || customInstitutions?.length || catalogs || (pendingCatalogs && Object.keys(pendingCatalogs).length)
+            ? saveAssets(pending, pendingTypes, pendingHistory, false, pendingInstitutions ?? [], pendingCatalogs ?? {})
             : saveAssets(pending, pendingTypes, pendingHistory))
         ) {
           setPending([]);
           setPendingTypes([]);
           setPendingHistory([]);
           setPendingInstitutions(undefined);
+          setPendingCatalogs(undefined);
           setAction(null);
           setRestored(true);
         }

@@ -87,7 +87,7 @@ it.each(['', 'password'])('exports with optional password %j', async (value) => 
   password(value);
   await click(messages.en.exportData);
 
-  expect(exportBackup).toHaveBeenCalledWith([], value, [], [], undefined);
+  expect(exportBackup).toHaveBeenCalledWith([], value, [], [], undefined, undefined);
   await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
 });
 

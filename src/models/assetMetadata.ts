@@ -1,3 +1,4 @@
+import type { CustomUnitType } from './customUnitType';
 import type { CustomAssetType, AssetTypeGroup } from './customAssetType';
 import type { AssetType, BuiltinAssetType } from './assetType';
 import type { AssetUnitType, BuiltinAssetUnitType } from './assetUnitType';
@@ -56,7 +57,9 @@ export function assetTypeName(type: AssetType, language: Language, customTypes: 
   return builtinAssetTypes.includes(type as BuiltinAssetType) ? messages[language][type as BuiltinAssetType] : type;
 }
 
-export function assetUnitName(unit: AssetUnitType, language: Language): string {
+export function assetUnitName(unit: AssetUnitType, language: Language, customUnits: readonly CustomUnitType[] = []): string {
+  const custom = customUnits.find((item) => item.id === unit);
+  if (custom) return custom.displayName;
   return builtinAssetUnits.includes(unit as BuiltinAssetUnitType) ? messages[language][unitKeys[unit as BuiltinAssetUnitType]] : unit;
 }
 

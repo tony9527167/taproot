@@ -1,3 +1,4 @@
+import type { CustomUnitType, VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import type { SnapshotInterval } from '../automaticSnapshots';
 import type { Snapshot } from '../models/snapshot';
@@ -10,6 +11,8 @@ import type { Asset } from '../models/asset';
 export interface SettingsViewProps {
   snapshotInterval?: SnapshotInterval;
   onSnapshotIntervalChange?: (interval: SnapshotInterval) => void;
+  catalogs?: VaultCatalogs;
+  onSaveUnits?: (units: readonly CustomUnitType[]) => Promise<boolean>;
   snapshots?: readonly Snapshot[];
   customInstitutions?: readonly Institution[];
   onSaveInstitutions?: (institutions: readonly Institution[]) => Promise<boolean>;
@@ -29,6 +32,7 @@ export interface SettingsViewProps {
     customAssetTypes?: readonly CustomAssetType[],
     snapshots?: readonly Snapshot[],
     automatic?: boolean,
-    customInstitutions?: readonly Institution[]
+    customInstitutions?: readonly Institution[],
+    catalogs?: VaultCatalogs
   ) => Promise<boolean>;
 }

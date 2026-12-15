@@ -1,3 +1,4 @@
+import { UnitTypeSettings } from '../components/UnitTypeSettings';
 import { InstitutionSettings } from '../components/InstitutionSettings';
 import { SettingsMoreView } from './SettingsMoreView';
 import { intervals } from '../automaticSnapshots';
@@ -31,9 +32,22 @@ export function SettingsView({
   snapshots = [],
   customInstitutions,
   onSaveInstitutions,
+  catalogs,
+  onSaveUnits,
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const [showUnits, setShowUnits] = useState(false);
+  const unitsButton = useRef<HTMLButtonElement>(null);
+  const restoreUnitsFocus = useRef(false);
+
+  useEffect(() => {
+    if (!showUnits && restoreUnitsFocus.current) {
+      unitsButton.current?.focus();
+      restoreUnitsFocus.current = false;
+    }
+  }, [showUnits]);
+
   const [showInstitutions, setShowInstitutions] = useState(false);
   const institutionButton = useRef<HTMLButtonElement>(null);
   const restoreInstitutionFocus = useRef(false);
@@ -76,8 +90,24 @@ export function SettingsView({
     }
   }, [showRates]);
 
-  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions });
+  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showUnits && onSaveUnits) {
+    return (
+      <UnitTypeSettings
+        units={catalogs?.unitTypes ?? []}
+        assets={assets}
+        assetTypes={customAssetTypes}
+        saving={savingVault}
+        onSave={onSaveUnits}
+        onBack={() => {
+          restoreUnitsFocus.current = true;
+          setShowUnits(false);
+        }}
+      />
+    );
+  }
 
   if (showInstitutions && onSaveInstitutions) {
     return (
@@ -113,6 +143,7 @@ export function SettingsView({
     return (
       <AssetTypeSettings
         types={customAssetTypes}
+        customUnits={catalogs?.unitTypes}
         assets={assets}
         saving={savingVault}
         saveError={saveVaultError}
@@ -219,7 +250,7 @@ export function SettingsView({
           </p>
         </div>
       )}
-      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions) && (
+      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions || onSaveUnits) && (
         <section class="mb-6" aria-labelledby="rates-section-title">
           <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
             {t.metadata}
@@ -244,6 +275,7 @@ export function SettingsView({
                 label={t.institutions}
               />
             )}
+            {onSaveUnits && <SettingsRow ref={unitsButton} disabled={busy || savingVault} onClick={() => setShowUnits(true)} icon={Hash} label={t.unitTypes} />}
             {onSaveRates && (
               <SettingsRow
                 ref={ratesButton}

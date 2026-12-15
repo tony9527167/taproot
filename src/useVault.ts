@@ -1,3 +1,4 @@
+import type { CustomUnitType, VaultCatalogs } from './models/customUnitType';
 import type { Institution } from './models/institution';
 import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
 import type { Snapshot } from './models/snapshot';
@@ -27,6 +28,7 @@ type VaultState =
       customAssetTypes: CustomAssetType[];
       snapshots: Snapshot[];
       customInstitutions?: Institution[];
+      catalogs?: VaultCatalogs;
     }
   //
   | {
@@ -119,7 +121,8 @@ export function useVault(schedule?: SnapshotSchedule) {
     customAssetTypes?: readonly CustomAssetType[],
     snapshots?: readonly Snapshot[],
     automatic = false,
-    customInstitutions?: readonly Institution[]
+    customInstitutions?: readonly Institution[],
+    catalogs?: VaultCatalogs
   ): Promise<boolean> {
     const current = currentState.current;
     if (!mounted.current || current.status !== VaultStateReady || saveInProgress.current) {
@@ -131,7 +134,7 @@ export function useVault(schedule?: SnapshotSchedule) {
     if (!automatic) setSaveVaultError('');
 
     try {
-      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots, customInstitutions);
+      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots, customInstitutions, catalogs);
 
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
@@ -186,6 +189,21 @@ export function useVault(schedule?: SnapshotSchedule) {
     return saveAssets(assets, undefined, undefined, false, institutions);
   }
 
+  async function saveCustomUnits(units: readonly CustomUnitType[]): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) return false;
+    const deleted = (current.catalogs?.unitTypes ?? []).filter((item) => !units.some((next) => next.id === item.id));
+    if (
+      deleted.some(
+        (item) => current.assets.some((asset) => asset.unitType === item.id) || current.customAssetTypes.some((type) => type.defaultUnitType === item.id)
+      )
+    ) {
+      setSaveVaultError('Cannot delete a unit in use.');
+      return false;
+    }
+    return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, unitTypes: [...units] });
+  }
+
   const interval = schedule?.interval;
   const currency = schedule?.currency;
   const customRates = schedule?.customRates;
@@ -213,5 +231,5 @@ export function useVault(schedule?: SnapshotSchedule) {
     };
   }, [state, interval, currency, customRates]);
 
-  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes, saveCustomInstitutions };
+  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes, saveCustomInstitutions, saveCustomUnits };
 }

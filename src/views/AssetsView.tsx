@@ -1,3 +1,4 @@
+import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
 import { institutionCatalog } from '../models/institutionCatalog';
 import { displayFiatAmount } from '../fiatDecimals';
@@ -38,6 +39,7 @@ interface AssetsViewProps {
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
   customInstitutions?: readonly Institution[];
+  customUnits?: readonly CustomUnitType[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
   savingVault: boolean;
@@ -49,6 +51,7 @@ export function AssetsView({
   assets,
   customAssetTypes = [],
   customInstitutions = [],
+  customUnits = [],
   savingVault,
   saveVaultError,
   saveAssets,
@@ -111,7 +114,9 @@ export function AssetsView({
   const types: readonly AssetType[] = [
     ...new Set<AssetType>([...builtinAssetTypes, ...customAssetTypes.map((type) => type.id), ...(assetType.startsWith('custom:') ? [assetType] : [])]),
   ];
-  const units: readonly AssetUnitType[] = unitType.startsWith('custom:') ? [unitType, ...builtinAssetUnits] : builtinAssetUnits;
+  const units: readonly AssetUnitType[] = [
+    ...new Set([...builtinAssetUnits, ...customUnits.map((item) => item.id), ...(unitType.startsWith('custom:') ? [unitType] : [])]),
+  ];
 
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -399,12 +404,12 @@ export function AssetsView({
                     <SearchableSelect
                       label={t.unitType}
                       value={unitType}
-                      displayValue={assetUnitName(unitType, language)}
+                      displayValue={assetUnitName(unitType, language, customUnits)}
                       emptyMessage={t.noUnitsFound}
                       options={units.map((unit) => ({
                         value: unit,
-                        label: assetUnitName(unit, language),
-                        searchText: `${unit} ${assetUnitName(unit, 'en')} ${assetUnitName(unit, 'zh-CN')}`,
+                        label: assetUnitName(unit, language, customUnits),
+                        searchText: `${unit} ${assetUnitName(unit, 'en', customUnits)} ${assetUnitName(unit, 'zh-CN', customUnits)}`,
                       }))}
                       onChange={setUnitType}
                     />

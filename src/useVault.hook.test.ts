@@ -389,3 +389,22 @@ it('renames institution snapshots atomically, preserves failed edits and rejects
 
   expect(vault.saveVaultError).toContain('in use');
 });
+
+it('protects units referenced by assets or custom asset-type defaults', async () => {
+  const unit = { id: 'custom:barrel' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const type = { id: 'custom:oil' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
+  vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [type], [], [], { unitTypes: [unit] }));
+  await mount();
+
+  await act(async () => {
+    expect(await vault.saveCustomUnits([])).toBe(false);
+  });
+
+  expect(vault.saveVaultError).toContain('in use');
+
+  await act(async () => {
+    expect(await vault.saveCustomUnits([{ ...unit, displayName: 'Oil barrel' }])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ catalogs: { unitTypes: [{ ...unit, displayName: 'Oil barrel' }] } });
+});

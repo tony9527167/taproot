@@ -1,3 +1,4 @@
+import type { CustomUnitType } from '../models/customUnitType';
 import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -10,6 +11,7 @@ import { SearchableSelect } from './SearchableSelect';
 
 interface Props {
   types: readonly CustomAssetType[];
+  customUnits?: readonly CustomUnitType[];
   assets: readonly Asset[];
   saving: boolean;
   saveError: string;
@@ -17,7 +19,7 @@ interface Props {
   onBack: () => void;
 }
 
-export function AssetTypeSettings({ types, assets, saving, saveError, onSave, onBack }: Props) {
+export function AssetTypeSettings({ types, customUnits = [], assets, saving, saveError, onSave, onBack }: Props) {
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<AssetType | 'new' | null>(null);
@@ -33,7 +35,9 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
   const heading = useRef<HTMLHeadingElement>(null);
   const readOnly = editing !== null && editing !== 'new' && !editing.startsWith('custom:');
   const usage = assets.filter((asset) => asset.type === editing).length;
-  const units: readonly AssetUnitType[] = unit.startsWith('custom:') ? [unit, ...builtinAssetUnits] : builtinAssetUnits;
+  const units: readonly AssetUnitType[] = [
+    ...new Set([...builtinAssetUnits, ...customUnits.map((item) => item.id), ...(unit.startsWith('custom:') ? [unit] : [])]),
+  ];
   const groupNames = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
   useEffect(() => {
@@ -206,7 +210,7 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
                   </div>
                   <div>
                     <dt class="text-sm text-base-content/65">{t.defaultQuantityUnit}</dt>
-                    <dd>{assetUnitName(unit, language)}</dd>
+                    <dd>{assetUnitName(unit, language, customUnits)}</dd>
                   </div>
                 </dl>
                 <p class="mt-4 flex items-center gap-2 text-sm text-base-content/65">
@@ -268,13 +272,13 @@ export function AssetTypeSettings({ types, assets, saving, saveError, onSave, on
                   <SearchableSelect
                     label={t.defaultQuantityUnit}
                     value={unit}
-                    displayValue={assetUnitName(unit, language)}
+                    displayValue={assetUnitName(unit, language, customUnits)}
                     emptyMessage={t.noUnitsFound}
                     onChange={setUnit}
                     options={units.map((value) => ({
                       value,
-                      label: assetUnitName(value, language),
-                      searchText: `${value} ${assetUnitName(value, 'en')} ${assetUnitName(value, 'zh-CN')}`,
+                      label: assetUnitName(value, language, customUnits),
+                      searchText: `${value} ${assetUnitName(value, 'en', customUnits)} ${assetUnitName(value, 'zh-CN', customUnits)}`,
                     }))}
                   />
                   <label class="fieldset sm:col-span-2">

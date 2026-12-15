@@ -1,3 +1,4 @@
+import { decodeCatalogs, type VaultCatalogs } from '../models/customUnitType';
 import { decodeInstitution, decodeInstitutions, type Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
@@ -146,6 +147,7 @@ export function decodeVaultDocument(json: string): {
   customAssetTypes: CustomAssetType[];
   snapshots: Snapshot[];
   customInstitutions?: Institution[];
+  catalogs?: VaultCatalogs;
 } {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
@@ -179,6 +181,7 @@ export function decodeVaultDocument(json: string): {
   }
   return {
     ...(payload.customInstitutions === undefined ? {} : { customInstitutions: decodeInstitutions(payload.customInstitutions) }),
+    ...(payload.catalogs === undefined ? {} : { catalogs: decodeCatalogs(payload.catalogs) }),
     assets: decodeAssets(payload.assets),
     snapshots: decodeSnapshots(payload.snapshots),
     customAssetTypes,
@@ -193,7 +196,8 @@ export function encodeVaultPayload(
   assets: readonly Asset[],
   customAssetTypes: readonly CustomAssetType[] = [],
   snapshots: readonly Snapshot[] = [],
-  customInstitutions?: readonly Institution[]
+  customInstitutions?: readonly Institution[],
+  catalogs?: VaultCatalogs
 ): string {
   const stored = assets.map((asset, index): StoredAssetV1 => {
     if (typeof asset.value !== 'bigint' || typeof asset.quantity !== 'bigint') {
@@ -209,6 +213,7 @@ export function encodeVaultPayload(
   const validated = decodeAssets(stored);
   const payload: VaultPayloadV1 = {
     schemaVersion: 1,
+    ...(catalogs ? { catalogs: decodeCatalogs(catalogs) } : {}),
     ...(customInstitutions ? { customInstitutions: decodeInstitutions(customInstitutions) } : {}),
     ...(snapshots.length ? { snapshots: decodeSnapshots(snapshots) } : {}),
     assets: validated.map((asset) => ({ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString() })),

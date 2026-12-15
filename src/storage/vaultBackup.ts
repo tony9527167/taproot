@@ -1,3 +1,4 @@
+import type { VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
@@ -12,10 +13,11 @@ export async function exportBackup(
   password = '',
   customAssetTypes: readonly CustomAssetType[] = [],
   snapshots: readonly Snapshot[] = [],
-  customInstitutions?: readonly Institution[]
+  customInstitutions?: readonly Institution[],
+  catalogs?: VaultCatalogs
 ): Promise<string> {
-  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots, customInstitutions));
-  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots, customInstitutions);
+  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots, customInstitutions, catalogs));
+  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots, customInstitutions, catalogs);
   session.lock();
   return JSON.stringify(envelope);
 }
@@ -30,13 +32,14 @@ export function parseBackup(text: string) {
 export async function importBackupDocument(
   text: string,
   password = ''
-): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[]; customInstitutions?: Institution[] }> {
+): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[]; customInstitutions?: Institution[]; catalogs?: VaultCatalogs }> {
   const envelope = parseBackup(text);
   if ('payload' in envelope) return decodeVaultDocument(envelope.payload);
   if (!password) throw new Error('A backup password is required.');
   const session = await unlockVault(password, envelope);
   try {
     return {
+      ...(session.catalogs ? { catalogs: session.catalogs } : {}),
       assets: session.assets,
       customAssetTypes: session.customAssetTypes,
       snapshots: session.snapshots,

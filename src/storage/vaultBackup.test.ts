@@ -116,3 +116,21 @@ it.each(['', 'backup password'])('preserves institutions and account names throu
 
   expect(decodeVaultDocument(updated.payload).customInstitutions).toEqual([institution]);
 });
+
+it.each(['', 'backup password'])('preserves custom units and defaults through backups %j', async (password) => {
+  const unit = { id: 'custom:barrel' as const, displayName: 'Barrel', displayDescription: 'Volume', displayGroupRawValue: 'tangible' as const };
+  const type = { id: 'custom:oil' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
+  const linked = { ...asset, unitType: unit.id };
+  const catalogs = { unitTypes: [unit] };
+
+  const restored = await importBackupDocument(await exportBackup([linked], password, [type], [], [], catalogs), password);
+
+  expect(restored.catalogs).toEqual(catalogs);
+  expect(restored.assets).toEqual([linked]);
+  expect(restored.customAssetTypes).toEqual([type]);
+
+  const envelope = createPlainVault([linked], [type], [], [], catalogs);
+  const { decodeVaultDocument } = await import('./vaultCodec');
+
+  expect(decodeVaultDocument(savePlainVault(envelope, [linked]).payload).catalogs).toEqual(catalogs);
+});
