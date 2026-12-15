@@ -1,7 +1,8 @@
+import { snapshotChange } from '../finance/snapshotHistory';
 import { displayFiatAmount } from '../fiatDecimals';
 import { localDateTime } from '../dateFormat';
 import { Camera } from 'lucide-preact';
-import { useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Snapshot } from '../models/snapshot';
 
@@ -19,6 +20,20 @@ function Chart({ items }: { items: Snapshot[] }) {
   const first = items[0];
   const last = items[items.length - 1];
   const { dateFormat, t, showFiatDecimals = true } = useLanguage();
+  const changeText = (previous: Snapshot, current: Snapshot) => {
+    const change = snapshotChange(previous, current);
+    const amount = displayFiatAmount(change.amount, current.currency, showFiatDecimals);
+    return `${change.negative ? '-' : '+'}${amount} ${current.currency}${change.percent === null ? '' : ` (${change.percent})`}`;
+  };
+  const reason = (item: Snapshot) =>
+    ({
+      appLaunch: t.snapshotAppLaunch,
+      appForeground: t.snapshotForeground,
+      assetsChanged: t.snapshotAssetsChanged,
+      netWorthViewAppeared: t.snapshotOverview,
+      primaryCurrencyChanged: t.snapshotCurrencyChanged,
+      manual: t.snapshotManual,
+    })[item.trigger ?? 'manual'];
   const date = (at: number) => localDateTime(at, dateFormat).split(' ')[0];
   // Normalize in fixed point before converting to screen coordinates.
   const values = items.map(({ total }) => {
@@ -37,6 +52,11 @@ function Chart({ items }: { items: Snapshot[] }) {
       <p class="text-right font-semibold tabular-nums">
         {displayFiatAmount(last.total, last.currency, showFiatDecimals)} {last.currency}
       </p>
+      {items.length > 1 && (
+        <p class="text-sm tabular-nums">
+          {t.snapshotChange}: {changeText(first, last)}
+        </p>
+      )}
       <svg aria-hidden="true" class="w-full text-primary" viewBox="0 0 600 180">
         {[10, 50, 90, 130, 170].map((y) => (
           <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="currentColor" opacity=".18" />
@@ -52,19 +72,36 @@ function Chart({ items }: { items: Snapshot[] }) {
         <summary class="cursor-pointer">
           {t.viewSnapshots} ({items.length})
         </summary>
-        <ul class="max-h-48 overflow-auto">
-          {items
-            .slice()
-            .reverse()
-            .map((item) => (
-              <li class="flex justify-between gap-2 py-1 tabular-nums">
-                <span>{localDateTime(item.at, dateFormat)}</span>
-                <span>
-                  {displayFiatAmount(item.total, item.currency, showFiatDecimals)} {item.currency}
-                </span>
-              </li>
-            ))}
-        </ul>
+        <div class="max-h-64 overflow-auto">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>{t.snapshotDate}</th>
+                <th>{t.totalNetWorth}</th>
+                <th>{t.snapshotChange}</th>
+                <th>{t.snapshotReason}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {items
+                .slice()
+                .reverse()
+                .map((item, reverseIndex) => {
+                  const index = items.length - 1 - reverseIndex;
+                  return (
+                    <tr key={`${item.currency}:${item.at}:${item.trigger ?? ''}`}>
+                      <td class="whitespace-nowrap">{localDateTime(item.at, dateFormat)}</td>
+                      <td class="tabular-nums whitespace-nowrap">
+                        {displayFiatAmount(item.total, item.currency, showFiatDecimals)} {item.currency}
+                      </td>
+                      <td class="tabular-nums whitespace-nowrap">{index ? changeText(items[index - 1], item) : '—'}</td>
+                      <td>{item.trigger ? reason(item) : t.snapshotUnknown}</td>
+                    </tr>
+                  );
+                })}
+            </tbody>
+          </table>
+        </div>
       </details>
     </>
   );
@@ -86,12 +123,26 @@ export function HistoryCard({
   const { t } = useLanguage();
   const [months, setMonths] = useState(6);
   const [result, setResult] = useState<boolean>();
+  const working = useRef(false);
+
+  useEffect(() => {
+    if (result === undefined) return;
+    const timer = window.setTimeout(() => setResult(undefined), 5000);
+    return () => window.clearTimeout(timer);
+  }, [result]);
   const start = cutoff(months);
   const items = snapshots.filter((item) => item.currency === currency && item.at >= start).sort((a, b) => a.at - b.at);
   async function capture() {
-    if (total === null || saving) return;
+    if (total === null || saving || working.current) return;
+    working.current = true;
     setResult(undefined);
-    setResult(await onCapture({ currency, total, at: Date.now() }));
+    try {
+      setResult(await onCapture({ currency, total, at: Date.now(), trigger: 'manual' }));
+    } catch {
+      setResult(false);
+    } finally {
+      working.current = false;
+    }
   }
   return (
     <section class="mt-6 card border border-base-300 bg-base-200" aria-labelledby="history-title">

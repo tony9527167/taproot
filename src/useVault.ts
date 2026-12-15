@@ -1,9 +1,11 @@
 import { cryptocurrencyRates, type CustomCryptocurrency } from './models/cryptocurrency';
 import type { CustomUnitType, VaultCatalogs } from './models/customUnitType';
 import type { Institution } from './models/institution';
-import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
-import type { Snapshot } from './models/snapshot';
+import { dueSnapshot, snapshotPeriodStart, type SnapshotSchedule } from './automaticSnapshots';
+import type { Snapshot, SnapshotTrigger } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
+import { formatCurrencyTotal } from './finance/currencyTotal';
+import { exchangeRates } from './finance/exchange-rates';
 import { decodeVaultDocument } from './storage/vaultCodec';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
@@ -84,6 +86,7 @@ export function useVault(schedule?: SnapshotSchedule) {
   const saveInProgress = useRef(false);
   const mounted = useRef(false);
   const currentState = useRef(state);
+  const automaticSuppression = useRef<{ currency: string; start: number } | null>(null);
 
   useEffect(() => {
     mounted.current = true;
@@ -135,7 +138,24 @@ export function useVault(schedule?: SnapshotSchedule) {
     if (!automatic) setSaveVaultError('');
 
     try {
-      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots, customInstitutions, catalogs);
+      let history = snapshots;
+      if (!automatic && history === undefined && schedule && schedule.interval !== 'off' && assets !== current.assets) {
+        const total = formatCurrencyTotal(
+          assets,
+          { ...exchangeRates, ...cryptocurrencyRates(current.catalogs?.cryptocurrencies), ...schedule.customRates },
+          schedule.currency
+        );
+        if (total !== null) {
+          const at = Date.now();
+          const start = snapshotPeriodStart(schedule.interval, at, schedule.cycleStartDay);
+          const previous = current.snapshots.findLast(
+            (item) => item.currency === schedule.currency && item.trigger === 'assetsChanged' && item.at >= start && item.at <= at
+          );
+          if (previous?.total !== total)
+            history = [...current.snapshots.filter((item) => item !== previous), { at, total, currency: schedule.currency, trigger: 'assetsChanged' }];
+        }
+      }
+      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, history, customInstitutions, catalogs);
 
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
@@ -216,6 +236,33 @@ export function useVault(schedule?: SnapshotSchedule) {
     return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, cryptocurrencies: [...cryptocurrencies] });
   }
 
+  async function clearSnapshotHistory(): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) return false;
+    const previous = automaticSuppression.current;
+    if (schedule && schedule.interval !== 'off')
+      automaticSuppression.current = { currency: schedule.currency, start: snapshotPeriodStart(schedule.interval, Date.now(), schedule.cycleStartDay) };
+    const saved = await saveAssets(current.assets, undefined, []);
+    if (!saved) automaticSuppression.current = previous;
+    return saved;
+  }
+
+  async function captureDueSnapshot(trigger: SnapshotTrigger): Promise<void> {
+    const current = currentState.current;
+    automaticSuppression.current = null;
+    if (!schedule || current.status !== VaultStateReady || document.hidden || saveInProgress.current) return;
+    const snapshot = dueSnapshot(
+      { ...schedule, customRates: { ...cryptocurrencyRates(current.catalogs?.cryptocurrencies), ...schedule.customRates } },
+      current.assets,
+      current.snapshots,
+      Date.now(),
+      trigger
+    );
+    if (snapshot) await saveAssets(current.assets, undefined, [...current.snapshots, snapshot], true);
+  }
+
+  const lastCurrency = useRef<string | undefined>(undefined);
+  const cycleStartDay = schedule?.cycleStartDay;
   const interval = schedule?.interval;
   const currency = schedule?.currency;
   const customRates = schedule?.customRates;
@@ -224,14 +271,20 @@ export function useVault(schedule?: SnapshotSchedule) {
       setAutoSnapshotFailed(false);
       return;
     }
+    const trigger: SnapshotTrigger =
+      lastCurrency.current === undefined ? 'appLaunch' : lastCurrency.current !== currency ? 'primaryCurrencyChanged' : 'appForeground';
+    lastCurrency.current = currency;
     const check = () => {
       // Ignore callbacks from an older revision while the next render is pending.
       if (document.hidden || state !== currentState.current || saveInProgress.current) return;
+      const suppression = automaticSuppression.current;
+      if (suppression?.currency === currency && suppression.start === snapshotPeriodStart(interval, Date.now(), cycleStartDay)) return;
       const snapshot = dueSnapshot(
-        { interval, currency, customRates: { ...cryptocurrencyRates(state.catalogs?.cryptocurrencies), ...customRates } },
+        { interval, currency, cycleStartDay, customRates: { ...cryptocurrencyRates(state.catalogs?.cryptocurrencies), ...customRates } },
         state.assets,
         state.snapshots,
-        Date.now()
+        Date.now(),
+        trigger
       );
       if (snapshot) void saveAssets(state.assets, undefined, [...state.snapshots, snapshot], true);
       else setAutoSnapshotFailed(false);
@@ -239,14 +292,18 @@ export function useVault(schedule?: SnapshotSchedule) {
     check();
     // Recheck after sleep and across local calendar boundaries without long browser timers.
     const timer = window.setInterval(check, 60000);
-    document.addEventListener('visibilitychange', check);
-    window.addEventListener('pageshow', check);
+    const resume = () => {
+      automaticSuppression.current = null;
+      check();
+    };
+    document.addEventListener('visibilitychange', resume);
+    window.addEventListener('pageshow', resume);
     return () => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', check);
-      window.removeEventListener('pageshow', check);
+      document.removeEventListener('visibilitychange', resume);
+      window.removeEventListener('pageshow', resume);
     };
-  }, [state, interval, currency, customRates]);
+  }, [state, interval, currency, customRates, cycleStartDay]);
 
   return {
     state,
@@ -258,5 +315,7 @@ export function useVault(schedule?: SnapshotSchedule) {
     saveCustomInstitutions,
     saveCustomUnits,
     saveCryptocurrencies,
+    captureDueSnapshot,
+    clearSnapshotHistory,
   };
 }

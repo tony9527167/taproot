@@ -110,6 +110,6 @@ it('filters history by date and currency and captures the displayed balance', as
 
   await act(async () => button(messages.en.capture).click());
 
-  expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00' });
+  expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00', trigger: 'manual' });
   expect(history.textContent).toContain(messages.en.captured);
 });

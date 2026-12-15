@@ -1,5 +1,5 @@
 import type { Asset } from './models/asset';
-import type { Snapshot } from './models/snapshot';
+import type { Snapshot, SnapshotTrigger } from './models/snapshot';
 import { formatCurrencyTotal } from './finance/currencyTotal';
 import { exchangeRates } from './finance/exchange-rates';
 
@@ -7,8 +7,32 @@ export const intervals = ['off', 'monthly', 'quarterly', 'halfYearly'] as const;
 export type SnapshotInterval = (typeof intervals)[number];
 export interface SnapshotSchedule {
   interval: SnapshotInterval;
+  cycleStartDay?: SnapshotCycleDay;
   currency: Snapshot['currency'];
   customRates: Readonly<Record<string, string>>;
+}
+
+export type SnapshotCycleDay = number | 'last';
+const dayKey = 'taproot.snapshotCycleDay';
+
+export function readSnapshotCycleDay(): SnapshotCycleDay {
+  try {
+    const value = localStorage.getItem(dayKey);
+    if (value === 'last') return value;
+    const day = Number(value);
+    return Number.isInteger(day) && day >= 1 && day <= 31 ? day : 1;
+  } catch {
+    return 1;
+  }
+}
+
+export function saveSnapshotCycleDay(day: SnapshotCycleDay) {
+  if (day !== 'last' && (!Number.isInteger(day) || day < 1 || day > 31)) throw new Error('Invalid snapshot cycle day.');
+  try {
+    localStorage.setItem(dayKey, String(day));
+  } catch {
+    /* Keep the session preference. */
+  }
 }
 
 const key = 'taproot.snapshotInterval';
@@ -32,19 +56,31 @@ export function saveSnapshotInterval(interval: SnapshotInterval) {
 
 const months = { monthly: 1, quarterly: 3, halfYearly: 6 };
 
+// Source calendar rules: Taproot iOS NetWorthSnapshotStore.periodStart.
+// Clamp the requested day in short months and calculate the prior cycle when
+// this month's boundary is still in the future.
+export function snapshotPeriodStart(interval: Exclude<SnapshotInterval, 'off'>, at: number, day: SnapshotCycleDay = 1): number {
+  const now = new Date(at);
+  const month = now.getMonth() - (now.getMonth() % months[interval]);
+  const boundary = (offset: number) => {
+    const last = new Date(now.getFullYear(), month + offset + 1, 0).getDate();
+    return new Date(now.getFullYear(), month + offset, day === 'last' ? last : Math.min(day, last)).getTime();
+  };
+  const start = boundary(0);
+  return start > at ? boundary(-months[interval]) : start;
+}
+
 // Manual snapshots also cover their local calendar period. Never backdate today's value.
 export function dueSnapshot(
-  { interval, currency, customRates }: SnapshotSchedule,
+  { interval, currency, customRates, cycleStartDay = 1 }: SnapshotSchedule,
   assets: readonly Asset[],
   history: readonly Snapshot[],
-  at: number
+  at: number,
+  trigger?: SnapshotTrigger
 ): Snapshot | null {
   if (interval === 'off' || !assets.length) return null;
-  const now = new Date(at);
-  const step = months[interval];
-  const month = now.getMonth();
-  const start = new Date(now.getFullYear(), month - (month % step), 1).getTime();
-  if (history.some((item) => item.currency === currency && item.at >= start && item.at <= at)) return null;
+  const start = snapshotPeriodStart(interval, at, cycleStartDay);
+  if (history.some((item) => item.trigger !== 'assetsChanged' && item.currency === currency && item.at >= start && item.at <= at)) return null;
   const total = formatCurrencyTotal(assets, { ...exchangeRates, ...customRates }, currency);
-  return total === null ? null : { at, total, currency };
+  return total === null ? null : { at, total, currency, ...(trigger ? { trigger } : {}) };
 }

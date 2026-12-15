@@ -1,4 +1,4 @@
-import { readSnapshotInterval, saveSnapshotInterval } from './automaticSnapshots';
+import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
 import { appName } from './configs';
 import { readCustomRates, saveCustomRates } from './finance/customExchangeRates';
 import { exchangeRates } from './finance/exchange-rates';
@@ -34,6 +34,7 @@ export function App() {
   const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
 
+  const [snapshotCycleDay, setSnapshotCycleDay] = useState(readSnapshotCycleDay);
   const [snapshotInterval, setSnapshotInterval] = useState(readSnapshotInterval);
   const {
     state: vaultState,
@@ -45,7 +46,9 @@ export function App() {
     saveCustomInstitutions,
     saveCustomUnits,
     saveCryptocurrencies,
-  } = useVault({ interval: snapshotInterval, currency: primaryCurrency, customRates });
+    captureDueSnapshot,
+    clearSnapshotHistory,
+  } = useVault({ interval: snapshotInterval, cycleStartDay: snapshotCycleDay, currency: primaryCurrency, customRates });
 
   const effectiveRates = {
     ...exchangeRates,
@@ -134,6 +137,9 @@ export function App() {
               <OverviewView
                 snapshots={vaultState.snapshots}
                 saving={savingVault}
+                onVisit={(trigger) => {
+                  void captureDueSnapshot(trigger);
+                }}
                 onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, [...vaultState.snapshots, snapshot])}
                 rates={effectiveRates}
                 customRateCodes={Object.keys({ ...cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies), ...customRates })}
@@ -163,6 +169,12 @@ export function App() {
             )}
             {activeView === ViewSettings && (
               <SettingsView
+                snapshotCycleDay={snapshotCycleDay}
+                onSnapshotCycleDayChange={(day) => {
+                  saveSnapshotCycleDay(day);
+                  setSnapshotCycleDay(day);
+                }}
+                onClearHistory={clearSnapshotHistory}
                 snapshotInterval={snapshotInterval}
                 onSnapshotIntervalChange={(interval) => {
                   saveSnapshotInterval(interval);

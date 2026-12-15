@@ -1,5 +1,6 @@
+import { useEffect, useRef } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
-import type { Snapshot } from '../models/snapshot';
+import type { Snapshot, SnapshotTrigger } from '../models/snapshot';
 import { HistoryCard } from '../components/HistoryCard';
 import type { Asset } from '../models/asset';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
@@ -11,6 +12,7 @@ import { defaultCurrency } from '../configs';
 export function OverviewView({
   assets,
   onAddAsset,
+  onVisit,
   snapshots = [],
   saving = false,
   onCapture,
@@ -23,10 +25,18 @@ export function OverviewView({
   saving?: boolean;
   onCapture?: (snapshot: Snapshot) => Promise<boolean>;
   onAddAsset: () => void;
+  onVisit?: (trigger: SnapshotTrigger) => void;
   rates?: Readonly<Record<string, string>>;
   customRateCodes?: readonly string[];
   primaryCurrency?: BuiltinAssetCurrency;
 }) {
+  const visit = useRef(onVisit);
+  visit.current = onVisit;
+  const previousCurrency = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    visit.current?.(previousCurrency.current && previousCurrency.current !== primaryCurrency ? 'primaryCurrencyChanged' : 'netWorthViewAppeared');
+    previousCurrency.current = primaryCurrency;
+  }, [primaryCurrency]);
   const { t, dateFormat, showFiatDecimals = true } = useLanguage();
   const total = formatCurrencyTotal(assets, rates, primaryCurrency);
   const displayTotal = formatCurrencyTotal(assets, rates, primaryCurrency, showFiatDecimals);

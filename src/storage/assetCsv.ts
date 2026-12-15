@@ -29,11 +29,12 @@ export const assetCsvHeaders = [
   'asset.note',
 ] as const;
 const snapshotHeaders = ['snapshot.capturedAtUnixMs', 'snapshot.totalNetWorth', 'snapshot.primaryCurrency'];
+const triggerHeader = 'snapshot.trigger';
 
 export function exportAssetCsv(assets: readonly Asset[], snapshots: readonly Snapshot[] = []): string {
   // Validate the same boundary used for local saves before exporting.
   encodeVaultPayload(assets, [], snapshots);
-  const headers: readonly string[] = snapshots.length ? [...assetCsvHeaders, ...snapshotHeaders] : assetCsvHeaders;
+  const headers: readonly string[] = snapshots.length ? [...assetCsvHeaders, ...snapshotHeaders, triggerHeader] : assetCsvHeaders;
   const rows: string[][] = [Array.from(headers)];
   for (const asset of assets) {
     const institution = asset.institution;
@@ -59,10 +60,11 @@ export function exportAssetCsv(assets: readonly Asset[], snapshots: readonly Sna
       institution?.category ?? '',
       asset.valuationAtUnixMs === undefined ? '' : String(asset.valuationAtUnixMs),
       asset.note,
-      ...(snapshots.length ? ['', '', ''] : []),
+      ...(snapshots.length ? ['', '', '', ''] : []),
     ]);
   }
-  for (const snapshot of snapshots) rows.push([...assetCsvHeaders.map(() => ''), String(snapshot.at), snapshot.total, snapshot.currency]);
+  for (const snapshot of snapshots)
+    rows.push([...assetCsvHeaders.map(() => ''), String(snapshot.at), snapshot.total, snapshot.currency, snapshot.trigger ?? '']);
   return rows.map((row) => row.map((value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value)).join(',')).join('\r\n');
 }
 
@@ -124,7 +126,12 @@ export function importAssetCsv(text: string) {
       return Number(value);
     };
     if (snapshotHeaders.some((key) => get(key))) {
-      snapshots.push({ at: numeric(snapshotHeaders[0]), total: get(snapshotHeaders[1]), currency: get(snapshotHeaders[2]) || 'USD' });
+      snapshots.push({
+        at: numeric(snapshotHeaders[0]),
+        total: get(snapshotHeaders[1]),
+        currency: get(snapshotHeaders[2]) || 'USD',
+        ...(get(triggerHeader) ? { trigger: get(triggerHeader) } : {}),
+      });
       if (!get('asset.id')) continue;
     }
     const asset: Record<string, unknown> = {};

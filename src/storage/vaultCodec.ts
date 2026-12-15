@@ -1,7 +1,7 @@
 import { builtinCryptocurrencies } from '../models/cryptocurrency';
 import { decodeCatalogs, type VaultCatalogs } from '../models/customUnitType';
 import { decodeInstitution, decodeInstitutions, type Institution } from '../models/institution';
-import type { Snapshot } from '../models/snapshot';
+import { snapshotTriggers, type Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import { assetTypeGroups } from '../models/customAssetType';
 import { TaprootLimitsV1 } from '../limitsV1';
@@ -18,7 +18,7 @@ function decodeSnapshots(value: unknown): Snapshot[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error('Expected snapshots array.');
   return value.map((item) => {
-    const { at, currency, total } = record(item, 'snapshot');
+    const { at, currency, total, trigger } = record(item, 'snapshot');
     if (
       typeof at !== 'number' ||
       !Number.isSafeInteger(at) ||
@@ -29,7 +29,8 @@ function decodeSnapshots(value: unknown): Snapshot[] {
       !/^\d{1,256}(?:\.\d{1,9})?$/.test(total)
     )
       throw new Error('Invalid snapshot.');
-    return { at, currency, total };
+    if (trigger !== undefined && !snapshotTriggers.includes(trigger as Snapshot['trigger'] & string)) throw new Error('Invalid snapshot trigger.');
+    return { at, currency, total, ...(trigger === undefined ? {} : { trigger: trigger as Snapshot['trigger'] }) };
   });
 }
 

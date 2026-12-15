@@ -344,7 +344,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   expect(document.activeElement).toBe(row);
 });
 
-it('offers opt-in automatic snapshots in General and reports the selected interval', () => {
+it('edits automatic snapshot frequency in a modal and saves only on confirmation', async () => {
   const change = vi.fn();
   act(() =>
     render(
@@ -355,17 +355,33 @@ it('offers opt-in automatic snapshots in General and reports the selected interv
         saveAssets={saveAssets}
         onPrimaryCurrencyChange={vi.fn()}
         onSnapshotIntervalChange={change}
+        onSnapshotCycleDayChange={vi.fn()}
+        onClearHistory={vi.fn()}
       />,
       container
     )
   );
-  const select = container.querySelector<HTMLSelectElement>('#snapshot-frequency')!;
+  await act(async () => {
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes(messages.en.autoSnapshots))!
+      .click();
+  });
+  await act(async () => {
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes(messages.en.snapshotFrequency))!
+      .click();
+  });
+  const select = container.querySelector<HTMLSelectElement>('dialog select')!;
   expect(select.value).toBe('off');
 
   select.value = 'quarterly';
   act(() => {
     select.dispatchEvent(new Event('change', { bubbles: true }));
   });
+
+  expect(change).not.toHaveBeenCalled();
+
+  await click(messages.en.save);
 
   expect(change).toHaveBeenCalledWith('quarterly');
 });

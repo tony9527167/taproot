@@ -408,3 +408,37 @@ it('protects units referenced by assets or custom asset-type defaults', async ()
 
   expect(vault.state).toMatchObject({ catalogs: { unitTypes: [{ ...unit, displayName: 'Oil barrel' }] } });
 });
+
+it('updates asset-change history in the same period and keeps explicit clearing empty until resume', async () => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2027, 4, 10, 12));
+  schedule = { interval: 'monthly', currency: 'USD', customRates: {} };
+  const periodic = { at: new Date(2027, 4, 1).getTime(), total: '10.00', currency: 'USD' as const, trigger: 'appLaunch' as const };
+  vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [], [periodic]));
+  await mount();
+
+  await act(async () => {
+    expect(await vault.saveAssets([{ ...asset, value: 200n }])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ snapshots: [periodic, { total: '2.00', trigger: 'assetsChanged' }] });
+
+  await act(async () => {
+    expect(await vault.saveAssets([{ ...asset, value: 300n }])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ snapshots: [periodic, { total: '3.00', trigger: 'assetsChanged' }] });
+
+  await act(async () => {
+    expect(await vault.clearSnapshotHistory()).toBe(true);
+    await vi.advanceTimersByTimeAsync(60000);
+  });
+
+  expect(vault.state).toMatchObject({ snapshots: [], assets: [{ ...asset, value: 300n }] });
+
+  await act(async () => {
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+
+  expect(vault.state).toMatchObject({ snapshots: [{ total: '3.00', trigger: 'appForeground' }] });
+});

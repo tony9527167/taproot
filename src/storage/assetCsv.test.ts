@@ -19,7 +19,7 @@ const asset: Asset = {
 };
 
 it('round trips iOS columns, large integer amounts, quotes, newlines and history', () => {
-  const snapshots = [{ at: 1700000000123, total: '123456.123456789', currency: 'USD' as const }];
+  const snapshots = [{ at: 1700000000123, total: '123456.123456789', currency: 'USD' as const, trigger: 'manual' as const }];
 
   const csv = exportAssetCsv([asset], snapshots);
   const document = importAssetCsv(csv);

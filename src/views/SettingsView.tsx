@@ -1,9 +1,9 @@
 import { cryptocurrencyRates } from '../models/cryptocurrency';
+import { SnapshotSettings } from '../components/SnapshotSettings';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
 import { UnitTypeSettings } from '../components/UnitTypeSettings';
 import { InstitutionSettings } from '../components/InstitutionSettings';
 import { SettingsMoreView } from './SettingsMoreView';
-import { intervals } from '../automaticSnapshots';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import { SettingsDialog } from '../components/SettingsDialog';
@@ -21,6 +21,9 @@ export function SettingsView({
   assets,
   snapshotInterval = 'off',
   onSnapshotIntervalChange,
+  snapshotCycleDay = 1,
+  onSnapshotCycleDayChange,
+  onClearHistory,
   savingVault,
   saveVaultError,
   saveAssets,
@@ -40,6 +43,17 @@ export function SettingsView({
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const [showSnapshots, setShowSnapshots] = useState(false);
+  const snapshotsButton = useRef<HTMLButtonElement>(null);
+  const restoreSnapshotsFocus = useRef(false);
+
+  useEffect(() => {
+    if (!showSnapshots && restoreSnapshotsFocus.current) {
+      snapshotsButton.current?.focus();
+      restoreSnapshotsFocus.current = false;
+    }
+  }, [showSnapshots]);
+
   const [showCrypto, setShowCrypto] = useState(false);
   const cryptoButton = useRef<HTMLButtonElement>(null);
   const restoreCryptoFocus = useRef(false);
@@ -106,6 +120,24 @@ export function SettingsView({
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs, primaryCurrency });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showSnapshots && onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory) {
+    return (
+      <SnapshotSettings
+        interval={snapshotInterval}
+        cycleStartDay={snapshotCycleDay}
+        count={snapshots.length}
+        saving={savingVault}
+        onIntervalChange={onSnapshotIntervalChange}
+        onDayChange={onSnapshotCycleDayChange}
+        onClear={onClearHistory}
+        onBack={() => {
+          restoreSnapshotsFocus.current = true;
+          setShowSnapshots(false);
+        }}
+      />
+    );
+  }
 
   if (showCrypto && onSaveCryptocurrencies) {
     return (
@@ -251,33 +283,16 @@ export function SettingsView({
           />
         </label>
       </div>
-      {onSnapshotIntervalChange && (
-        <div class="mb-6 overflow-hidden rounded-box border border-base-300 bg-base-200 p-4">
-          <div class="flex flex-wrap items-center gap-3">
-            <label for="snapshot-frequency" class="flex-1">
-              {t.autoSnapshots}
-            </label>
-            <select
-              class="select select-sm w-auto"
-              id="snapshot-frequency"
-              aria-describedby="snapshot-help"
-              value={snapshotInterval}
-              disabled={busy || savingVault}
-              onChange={(event) => {
-                const interval = intervals.find((item) => item === event.currentTarget.value);
-                if (interval) onSnapshotIntervalChange(interval);
-              }}
-            >
-              {intervals.map((interval) => (
-                <option key={interval} value={interval}>
-                  {t[interval]}
-                </option>
-              ))}
-            </select>
-          </div>
-          <p id="snapshot-help" class="mt-2 text-sm text-base-content/65">
-            {t.autoSnapshotHint}
-          </p>
+      {onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory && (
+        <div class="mb-6 rounded-box border border-base-300 bg-base-200">
+          <SettingsRow
+            ref={snapshotsButton}
+            icon={CalendarDays}
+            label={t.autoSnapshots}
+            value={t[snapshotInterval]}
+            disabled={busy || savingVault}
+            onClick={() => setShowSnapshots(true)}
+          />
         </div>
       )}
       {(onSaveRates || onSaveAssetTypes || onSaveInstitutions || onSaveUnits || onSaveCryptocurrencies) && (
