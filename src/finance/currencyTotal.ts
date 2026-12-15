@@ -5,6 +5,12 @@ import { exchangeRateBaseUSD, exchangeRates } from './exchange-rates';
 
 type Rate = { value: bigint; fractionLength: number };
 
+export interface ExactCurrencyAmount {
+  numerator: bigint;
+  denominator: bigint;
+  scale: number;
+}
+
 function parseRate(raw: string | undefined): Rate | null {
   if (!raw || raw.length > 100 || !/^\d+(?:\.\d+)?$/.test(raw)) return null;
   const [whole, fraction = ''] = raw.split('.');
@@ -24,14 +30,12 @@ function rateFor(code: string, rates: Readonly<Record<string, string>>): Rate | 
   return code === 'USD' ? { value: exchangeRateBaseUSD, fractionLength: 0 } : parseRate(rates[code]);
 }
 
-/** Sum asset values in one currency without multiplying quantity or rounding intermediate results.
- * Convert with exact fractions, then round half up once at the display boundary.
- */
-export function formatCurrencyTotal(
+/** Sum asset values in one currency without multiplying quantity or rounding intermediate results. */
+export function currencyAmount(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> = exchangeRates,
   currency: BuiltinAssetCurrency = 'USD'
-): string | null {
+): ExactCurrencyAmount | null {
   let targetRate: Rate | null = null;
 
   let numerator = 0n;
@@ -59,8 +63,22 @@ export function formatCurrencyTotal(
     denominator /= factor;
   }
 
-  const scaled = numerator * 10n ** BigInt(scale);
-  const rounded = (scaled + denominator / 2n) / denominator;
-  const digits = rounded.toString().padStart(scale + 1, '0');
-  return scale === 0 ? digits : `${digits.slice(0, -scale)}.${digits.slice(-scale)}`;
+  return { numerator, denominator, scale };
+}
+
+/** Convert with exact fractions, then round half up once at the display boundary. */
+export function formatCurrencyAmount(amount: ExactCurrencyAmount): string {
+  const scaled = amount.numerator * 10n ** BigInt(amount.scale);
+  const rounded = (scaled + amount.denominator / 2n) / amount.denominator;
+  const digits = rounded.toString().padStart(amount.scale + 1, '0');
+  return amount.scale === 0 ? digits : `${digits.slice(0, -amount.scale)}.${digits.slice(-amount.scale)}`;
+}
+
+export function formatCurrencyTotal(
+  assets: readonly Asset[],
+  rates: Readonly<Record<string, string>> = exchangeRates,
+  currency: BuiltinAssetCurrency = 'USD'
+): string | null {
+  const amount = currencyAmount(assets, rates, currency);
+  return amount ? formatCurrencyAmount(amount) : null;
 }

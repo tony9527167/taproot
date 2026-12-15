@@ -113,6 +113,7 @@ export function App() {
                 customRateCodes={Object.keys(customRates)}
                 primaryCurrency={primaryCurrency}
                 assets={vaultState.assets}
+                customAssetTypes={vaultState.customAssetTypes}
                 onAddAsset={() => {
                   setAddAssetRequested(true);
                   setActiveView(ViewAssets);
