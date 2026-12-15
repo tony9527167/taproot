@@ -1,3 +1,4 @@
+import { exportIosVault, importIosVault, inspectIosVault } from '../storage/iosVault';
 import { exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
@@ -20,11 +21,16 @@ export function useSettingsActions({
   snapshots = [],
   customInstitutions,
   catalogs,
-}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs'>) {
+  primaryCurrency,
+}: Pick<
+  SettingsViewProps,
+  'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs' | 'primaryCurrency'
+>) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [action, setAction] = useState<Action>(null);
-  const [exportFormat, setExportFormat] = useState<'web' | 'csv'>('web');
+  const [exportFormat, setExportFormat] = useState<'web' | 'csv' | 'tdf'>('web');
   const [password, setPassword] = useState('');
+  const [iosBackup, setIosBackup] = useState<Uint8Array<ArrayBuffer> | null>(null);
   const [backup, setBackup] = useState('');
   const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs | undefined>();
   const [pendingInstitutions, setPendingInstitutions] = useState<Institution[] | undefined>();
@@ -54,6 +60,7 @@ export function useSettingsActions({
     setAction(null);
     setPassword('');
     setBackup('');
+    setIosBackup(null);
     setPending([]);
     setPendingTypes([]);
     setPendingHistory([]);
@@ -83,11 +90,25 @@ export function useSettingsActions({
       const text =
         exportFormat === 'csv'
           ? exportAssetCsv(assets, snapshots)
-          : await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
-      const url = URL.createObjectURL(new Blob([text], { type: exportFormat === 'csv' ? 'text/csv;charset=utf-8' : 'application/json' }));
+          : exportFormat === 'tdf'
+            ? await exportIosVault(
+                {
+                  assets: [...assets],
+                  customAssetTypes: [...customAssetTypes],
+                  snapshots: [...snapshots],
+                  customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+                  catalogs,
+                },
+                password,
+                primaryCurrency
+              )
+            : await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
+      const url = URL.createObjectURL(
+        new Blob([text], { type: exportFormat === 'csv' ? 'text/csv;charset=utf-8' : exportFormat === 'tdf' ? 'application/octet-stream' : 'application/json' })
+      );
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.${exportFormat === 'csv' ? 'csv' : 'json'}`;
+      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.${exportFormat === 'csv' ? 'csv' : exportFormat === 'tdf' ? 'tdf' : 'json'}`;
       document.body.append(anchor);
       try {
         anchor.click();
@@ -103,6 +124,16 @@ export function useSettingsActions({
   async function selectFile(file: File) {
     await run(async () => {
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
+      if (file.name.toLowerCase().endsWith('.tdf')) {
+        const data = new Uint8Array(await file.arrayBuffer());
+        inspectIosVault(data);
+        setIosBackup(data);
+        setBackup('');
+        setPassword('');
+        setAction('import');
+        return;
+      }
+      setIosBackup(null);
       const text = await file.text();
       if (file.name.toLowerCase().endsWith('.csv')) {
         const document = importAssetCsv(text);
@@ -138,7 +169,7 @@ export function useSettingsActions({
     } else if (action === 'import') {
       if (!password) return;
       await run(async () => {
-        const document = await importBackupDocument(backup, password);
+        const document = iosBackup ? await importIosVault(iosBackup, password) : await importBackupDocument(backup, password);
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
@@ -146,6 +177,7 @@ export function useSettingsActions({
         setPendingCatalogs(document.catalogs ?? {});
         setPassword('');
         setBackup('');
+        setIosBackup(null);
         setAction('confirm');
       });
     } else if (action === 'confirm') {

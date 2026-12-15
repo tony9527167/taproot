@@ -104,7 +104,7 @@ export function SettingsView({
     }
   }, [showRates]);
 
-  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
+  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs, primaryCurrency });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
 
   if (showCrypto && onSaveCryptocurrencies) {
@@ -356,7 +356,7 @@ export function SettingsView({
           class="hidden"
           aria-label={t.backupFile}
           type="file"
-          accept=".json,.csv,application/json,text/csv"
+          accept=".json,.csv,.tdf,application/json,text/csv,application/octet-stream"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';

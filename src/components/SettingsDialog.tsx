@@ -101,9 +101,14 @@ export function SettingsDialog({
                   {action === 'export' && (
                     <label class="fieldset">
                       <span class="fieldset-label">{t.exportFormat}</span>
-                      <select class="select w-full" value={exportFormat} onChange={(event) => setExportFormat(event.currentTarget.value as 'web' | 'csv')}>
+                      <select
+                        class="select w-full"
+                        value={exportFormat}
+                        onChange={(event) => setExportFormat(event.currentTarget.value as 'web' | 'csv' | 'tdf')}
+                      >
                         <option value="web">{t.webBackup}</option>
                         <option value="csv">{t.csvBackup}</option>
+                        <option value="tdf">{t.iosVault}</option>
                       </select>
                     </label>
                   )}
@@ -119,15 +124,17 @@ export function SettingsDialog({
                     <p>{t.csvBackupHint}</p>
                   ) : (
                     <>
-                      <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
+                      <p>{action === 'export' ? (exportFormat === 'tdf' ? t.iosVaultHint : t.exportPasswordHint) : t.importPasswordHint}</p>
                       <label class="fieldset">
-                        <span class="fieldset-label text-base-content">{action === 'export' ? t.optionalPassword : t.backupPassword}</span>
+                        <span class="fieldset-label text-base-content">
+                          {action === 'export' && exportFormat !== 'tdf' ? t.optionalPassword : t.backupPassword}
+                        </span>
                         <input
                           autoFocus
                           class="input w-full"
                           type="password"
                           autoComplete="off"
-                          required={action === 'import'}
+                          required={action === 'import' || exportFormat === 'tdf'}
                           value={password}
                           onInput={(event) => setPassword(event.currentTarget.value)}
                         />
@@ -138,7 +145,11 @@ export function SettingsDialog({
                     <button class="btn" type="button" onClick={close}>
                       {t.cancel}
                     </button>
-                    <button class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'} type="submit" disabled={action === 'import' && !password}>
+                    <button
+                      class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'}
+                      type="submit"
+                      disabled={(action === 'import' || (action === 'export' && exportFormat === 'tdf')) && !password}
+                    >
                       {action === 'export' ? t.exportData : action === 'confirm' ? t.replace : t.importData}
                     </button>
                   </div>

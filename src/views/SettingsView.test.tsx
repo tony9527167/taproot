@@ -477,3 +477,17 @@ it('keeps CSV export unencrypted and does not ask for a password', async () => {
   expect(container.querySelector('input[type="password"]')).toBeNull();
   expect(container.textContent).toContain(messages.en.csvBackupHint);
 });
+
+it('requires a password for iOS vault export while leaving web encryption optional', async () => {
+  await click(messages.en.exportData);
+
+  act(() => {
+    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
+    select.value = 'tdf';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.required).toBe(true);
+  expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
+  expect(container.textContent).toContain(messages.en.iosVaultHint);
+});
