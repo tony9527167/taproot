@@ -3,6 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it, vi, afterEach } from 'vitest';
 import { LanguageProvider } from './language';
+import { messages } from './i18n';
 import { SettingsView } from './views/SettingsView';
 import { formatDate, readDateFormat, type DateFormat } from './dateFormat';
 import { valuationInput, parseValuationInput } from './finance/assetForm';
@@ -48,7 +49,9 @@ it('defaults to ISO, searches by Chinese region name and persists only a selecti
       document.body
     )
   );
-  const row = document.querySelector<HTMLButtonElement>('[aria-labelledby="region-title"] button:last-child')!;
+
+  const row = Array.from(document.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.dateFormat))!;
+
   expect(row.textContent).toContain('YYYY-MM-DD');
 
   vi.spyOn(Date, 'now').mockReturnValue(new Date(2027, 0, 23, 0, 15).getTime());

@@ -1,0 +1,152 @@
+import { defaultCurrency } from '../configs';
+import { useLanguage } from '../language';
+import { DateFormatPicker } from './DateFormatPicker';
+import { PrimaryCurrencyPicker } from './PrimaryCurrencyPicker';
+import { RegionPicker } from './RegionPicker';
+import type { useSettingsActions } from '../views/useSettingsActions';
+import type { SettingsViewProps } from '../views/settingsTypes';
+
+interface SettingsDialogProps extends Pick<
+  SettingsViewProps,
+  'savingVault' | 'saveVaultError' | 'primaryCurrency' | 'onPrimaryCurrencyChange' | 'homeRegion' | 'onHomeRegionChange'
+> {
+  actions: ReturnType<typeof useSettingsActions>;
+}
+
+export function SettingsDialog({
+  actions,
+  savingVault,
+  saveVaultError,
+  primaryCurrency = defaultCurrency,
+  onPrimaryCurrencyChange,
+  homeRegion = 'US',
+  onHomeRegionChange,
+}: SettingsDialogProps) {
+  const { t, setDateFormat } = useLanguage();
+  const { action, dialog, close, submit, busy, pending, pendingTypes, pendingHistory, password, setPassword, error } = actions;
+
+  return (
+    <>
+      {action !== null && (
+        <dialog
+          ref={dialog}
+          class="modal modal-middle"
+          aria-labelledby="data-dialog-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            close();
+          }}
+        >
+          <div class="modal-box bg-base-200">
+            <h3 id="data-dialog-title" class="mb-4 text-lg font-semibold">
+              {action === 'date'
+                ? t.dateFormat
+                : action === 'currency'
+                  ? t.primaryCurrency
+                  : action === 'region'
+                    ? t.homeRegion
+                    : action === 'export'
+                      ? t.exportData
+                      : t.importData}
+            </h3>
+            {action === 'date' ? (
+              <>
+                <DateFormatPicker
+                  onChange={(format) => {
+                    setDateFormat(format);
+                    close();
+                  }}
+                />
+                <div class="modal-action">
+                  <button class="btn" type="button" onClick={close}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : action === 'currency' && onPrimaryCurrencyChange ? (
+              <>
+                <p class="mb-4 text-sm text-base-content/65">{t.primaryCurrencyHint}</p>
+                <PrimaryCurrencyPicker
+                  value={primaryCurrency}
+                  onChange={(currency) => {
+                    onPrimaryCurrencyChange(currency);
+                    close();
+                  }}
+                />
+                <div class="modal-action">
+                  <button class="btn" type="button" onClick={close}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : action === 'region' && onHomeRegionChange ? (
+              <>
+                <p class="mb-4 text-sm text-base-content/65">{t.homeRegionHint}</p>
+                <RegionPicker
+                  value={homeRegion}
+                  onChange={(region) => {
+                    onHomeRegionChange(region);
+                    close();
+                  }}
+                />
+                <div class="modal-action">
+                  <button class="btn" type="button" onClick={close}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : (
+              <form onSubmit={submit}>
+                <fieldset disabled={busy || savingVault} class="flex flex-col gap-4">
+                  {action === 'confirm' ? (
+                    <p>
+                      {t.restoreConfirmation} {pending.length}
+                      <br />
+                      {t.assetTypes}: {pendingTypes.length}
+                      <br />
+                      {t.historyTitle} ({pendingHistory.length})
+                    </p>
+                  ) : (
+                    <>
+                      <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
+                      <label class="fieldset">
+                        <span class="fieldset-label text-base-content">{action === 'export' ? t.optionalPassword : t.backupPassword}</span>
+                        <input
+                          autoFocus
+                          class="input w-full"
+                          type="password"
+                          autoComplete="off"
+                          required={action === 'import'}
+                          value={password}
+                          onInput={(event) => setPassword(event.currentTarget.value)}
+                        />
+                      </label>
+                    </>
+                  )}
+                  <div class="modal-action">
+                    <button class="btn" type="button" onClick={close}>
+                      {t.cancel}
+                    </button>
+                    <button class={action === 'confirm' ? 'btn btn-error' : 'btn btn-primary'} type="submit" disabled={action === 'import' && !password}>
+                      {action === 'export' ? t.exportData : action === 'confirm' ? t.replace : t.importData}
+                    </button>
+                  </div>
+                </fieldset>
+                {error && (
+                  <p class="mt-4" role="alert">
+                    {error}
+                  </p>
+                )}
+                {action === 'confirm' && saveVaultError && (
+                  <p class="mt-4" role="alert">
+                    {t.assetSaveFailed}: {saveVaultError}
+                  </p>
+                )}
+              </form>
+            )}
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}

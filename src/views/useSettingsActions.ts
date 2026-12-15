@@ -1,0 +1,156 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLanguage } from '../language';
+import { defaultDateFormat, localDateTime } from '../dateFormat';
+import type { Snapshot } from '../models/snapshot';
+import type { CustomAssetType } from '../models/customAssetType';
+import type { Asset } from '../models/asset';
+import { exportBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
+import type { SettingsViewProps } from './settingsTypes';
+
+type Action = 'date' | 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
+
+export function useSettingsActions({
+  assets,
+  savingVault,
+  saveAssets,
+  customAssetTypes = [],
+  snapshots = [],
+}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots'>) {
+  const { t, dateFormat = defaultDateFormat } = useLanguage();
+  const [action, setAction] = useState<Action>(null);
+  const [password, setPassword] = useState('');
+  const [backup, setBackup] = useState('');
+  const [pendingHistory, setPendingHistory] = useState<Snapshot[]>([]);
+  const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
+  const [pending, setPending] = useState<Asset[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [restored, setRestored] = useState(false);
+  const working = useRef(false);
+  const fileInput = useRef<HTMLInputElement>(null);
+  const dialog = useRef<HTMLDialogElement>(null);
+
+  useEffect(() => {
+    if (action === null) return;
+    const previousFocus = document.activeElement;
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => {
+      modal?.close();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+    };
+  }, [action]);
+
+  function close() {
+    if (working.current || savingVault) return;
+    setAction(null);
+    setPassword('');
+    setBackup('');
+    setPending([]);
+    setPendingTypes([]);
+    setPendingHistory([]);
+    setError('');
+  }
+
+  async function run(task: () => Promise<void>) {
+    if (working.current || savingVault) return;
+    working.current = true;
+    setBusy(true);
+    setError('');
+    setRestored(false);
+    try {
+      await task();
+    } catch {
+      setError(t.backupFailed);
+    } finally {
+      working.current = false;
+      setBusy(false);
+    }
+  }
+
+  async function download() {
+    await run(async () => {
+      const text = await exportBackup(assets, password, customAssetTypes, snapshots);
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.json`;
+      document.body.append(anchor);
+      try {
+        anchor.click();
+      } finally {
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setPassword('');
+      setAction(null);
+    });
+  }
+
+  async function selectFile(file: File) {
+    await run(async () => {
+      if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
+      const text = await file.text();
+      const envelope = parseBackup(text);
+      if ('payload' in envelope) {
+        const document = await importBackupDocument(text);
+        setPending(document.assets);
+        setPendingTypes(document.customAssetTypes);
+        setPendingHistory(document.snapshots);
+        setAction('confirm');
+      } else {
+        setBackup(text);
+        setPassword('');
+        setAction('import');
+      }
+    });
+  }
+
+  async function submit(event: SubmitEvent) {
+    event.preventDefault();
+    if (action === 'export') {
+      await download();
+    } else if (action === 'import') {
+      if (!password) return;
+      await run(async () => {
+        const document = await importBackupDocument(backup, password);
+        setPending(document.assets);
+        setPendingTypes(document.customAssetTypes);
+        setPendingHistory(document.snapshots);
+        setPassword('');
+        setBackup('');
+        setAction('confirm');
+      });
+    } else if (action === 'confirm') {
+      await run(async () => {
+        if (await saveAssets(pending, pendingTypes, pendingHistory)) {
+          setPending([]);
+          setPendingTypes([]);
+          setPendingHistory([]);
+          setAction(null);
+          setRestored(true);
+        }
+      });
+    }
+  }
+
+  return {
+    action,
+    setAction,
+    password,
+    setPassword,
+    pending,
+    pendingTypes,
+    pendingHistory,
+    busy,
+    error,
+    setError,
+    restored,
+    setRestored,
+    fileInput,
+    dialog,
+    close,
+    selectFile,
+    submit,
+  };
+}
