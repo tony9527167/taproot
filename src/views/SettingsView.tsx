@@ -1,3 +1,4 @@
+import { InstitutionSettings } from '../components/InstitutionSettings';
 import { SettingsMoreView } from './SettingsMoreView';
 import { intervals } from '../automaticSnapshots';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
@@ -7,7 +8,7 @@ import { SettingsRow } from '../components/SettingsRow';
 import { defaultCurrency } from '../configs';
 import { regionFlag } from '../homeRegion';
 import { defaultDateFormat } from '../dateFormat';
-import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Hash, Ellipsis } from 'lucide-preact';
+import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { useSettingsActions } from './useSettingsActions';
@@ -28,9 +29,20 @@ export function SettingsView({
   onPrimaryCurrencyChange,
   customAssetTypes = [],
   snapshots = [],
+  customInstitutions,
+  onSaveInstitutions,
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const [showInstitutions, setShowInstitutions] = useState(false);
+  const institutionButton = useRef<HTMLButtonElement>(null);
+  const restoreInstitutionFocus = useRef(false);
+  useEffect(() => {
+    if (!showInstitutions && restoreInstitutionFocus.current) {
+      institutionButton.current?.focus();
+      restoreInstitutionFocus.current = false;
+    }
+  }, [showInstitutions]);
   const [showMore, setShowMore] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const restoreMoreFocus = useRef(false);
@@ -64,8 +76,23 @@ export function SettingsView({
     }
   }, [showRates]);
 
-  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots });
+  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showInstitutions && onSaveInstitutions) {
+    return (
+      <InstitutionSettings
+        institutions={customInstitutions ?? []}
+        assets={assets}
+        saving={savingVault}
+        onSave={onSaveInstitutions}
+        onBack={() => {
+          restoreInstitutionFocus.current = true;
+          setShowInstitutions(false);
+        }}
+      />
+    );
+  }
 
   if (showMore) {
     return (
@@ -192,7 +219,7 @@ export function SettingsView({
           </p>
         </div>
       )}
-      {(onSaveRates || onSaveAssetTypes) && (
+      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions) && (
         <section class="mb-6" aria-labelledby="rates-section-title">
           <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
             {t.metadata}
@@ -206,6 +233,15 @@ export function SettingsView({
                 value={customAssetTypes.length}
                 icon={Shapes}
                 label={t.assetTypes}
+              />
+            )}
+            {onSaveInstitutions && (
+              <SettingsRow
+                ref={institutionButton}
+                disabled={busy || savingVault}
+                onClick={() => setShowInstitutions(true)}
+                icon={Landmark}
+                label={t.institutions}
               />
             )}
             {onSaveRates && (

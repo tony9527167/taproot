@@ -106,3 +106,11 @@ describe('vault codec', () => {
     expect(() => encodeVaultPayload([{ ...asset, type: 'custom:' }])).toThrow('type');
   });
 });
+
+it('rejects malformed institution metadata and duplicate custom identities', () => {
+  const institution = { id: 'custom:bank', regionCode: 'US', displayName: 'Community bank' };
+
+  expect(() => decodeVaultPayload(payload({ institution: { ...institution, regionCode: 'USA' } }))).toThrow('region');
+  expect(() => decodeVaultPayload(payload({ accountName: 12 }))).toThrow('accountName');
+  expect(() => encodeVaultPayload([asset], [], [], [institution, { ...institution, regionCode: 'us' }])).toThrow('duplicate');
+});

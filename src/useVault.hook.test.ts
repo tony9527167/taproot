@@ -362,3 +362,30 @@ describe('automatic snapshots', () => {
     expect(saveVaultEnvelope).not.toHaveBeenCalled();
   });
 });
+
+it('renames institution snapshots atomically, preserves failed edits and rejects deletion in use', async () => {
+  const institution = { id: 'custom:community', regionCode: 'US', displayName: 'Community bank' };
+  const linked = { ...asset, institution, accountName: 'Joint savings' };
+  vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([linked], [], [], [institution]));
+  await mount();
+  const renamed = { ...institution, displayName: 'Local bank' };
+  vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
+
+  await act(async () => {
+    expect(await vault.saveCustomInstitutions([renamed])).toBe(false);
+  });
+
+  expect(vault.state).toMatchObject({ assets: [linked], customInstitutions: [institution] });
+
+  await act(async () => {
+    expect(await vault.saveCustomInstitutions([renamed])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({ assets: [{ ...linked, institution: renamed }], customInstitutions: [renamed] });
+
+  await act(async () => {
+    expect(await vault.saveCustomInstitutions([])).toBe(false);
+  });
+
+  expect(vault.saveVaultError).toContain('in use');
+});

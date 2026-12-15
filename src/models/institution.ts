@@ -7,3 +7,42 @@ export interface Institution {
   description?: string;
   category?: InstitutionCategory;
 }
+
+export const institutionCategories = ['bank', 'brokerage', 'cryptoExchange', 'paymentProvider', 'wallet', 'other'] as const;
+
+// Identity includes region: the same institution may have branches in multiple regions.
+export function institutionKey(institution: Institution): string {
+  return `${institution.regionCode}:${institution.id}`.toUpperCase();
+}
+
+export function decodeInstitution(value: unknown): Institution {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid institution.');
+  const source = value as Record<string, unknown>;
+  for (const key of ['id', 'regionCode', 'displayName'] as const) {
+    if (typeof source[key] !== 'string' || !source[key].trim()) throw new Error(`Invalid institution ${key}.`);
+  }
+  if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) throw new Error('Invalid institution region.');
+  if (source.description !== undefined && typeof source.description !== 'string') throw new Error('Invalid institution description.');
+  if (source.category !== undefined && !institutionCategories.includes(source.category as InstitutionCategory))
+    throw new Error('Invalid institution category.');
+  return {
+    id: source.id as string,
+    regionCode: (source.regionCode as string).toUpperCase(),
+    displayName: source.displayName as string,
+    ...(source.description === undefined ? {} : { description: source.description as string }),
+    ...(source.category === undefined ? {} : { category: source.category as InstitutionCategory }),
+  };
+}
+
+export function decodeInstitutions(value: unknown): Institution[] {
+  if (!Array.isArray(value)) throw new Error('Expected custom institutions array.');
+  const seen = new Set<string>();
+  return value.map((item) => {
+    const institution = decodeInstitution(item);
+    const key = institution.id.toLowerCase();
+    if (!institution.id.startsWith('custom:') || !institution.id.slice(7).trim() || seen.has(key))
+      throw new Error('Invalid or duplicate custom institution ID.');
+    seen.add(key);
+    return institution;
+  });
+}

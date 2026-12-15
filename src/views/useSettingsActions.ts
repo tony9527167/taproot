@@ -1,3 +1,4 @@
+import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { defaultDateFormat, localDateTime } from '../dateFormat';
@@ -15,11 +16,13 @@ export function useSettingsActions({
   saveAssets,
   customAssetTypes = [],
   snapshots = [],
-}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots'>) {
+  customInstitutions,
+}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions'>) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
+  const [pendingInstitutions, setPendingInstitutions] = useState<Institution[] | undefined>();
   const [pendingHistory, setPendingHistory] = useState<Snapshot[]>([]);
   const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
   const [pending, setPending] = useState<Asset[]>([]);
@@ -49,6 +52,7 @@ export function useSettingsActions({
     setPending([]);
     setPendingTypes([]);
     setPendingHistory([]);
+    setPendingInstitutions(undefined);
     setError('');
   }
 
@@ -70,7 +74,7 @@ export function useSettingsActions({
 
   async function download() {
     await run(async () => {
-      const text = await exportBackup(assets, password, customAssetTypes, snapshots);
+      const text = await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions);
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
@@ -97,6 +101,7 @@ export function useSettingsActions({
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
+        setPendingInstitutions(document.customInstitutions ?? []);
         setAction('confirm');
       } else {
         setBackup(text);
@@ -117,16 +122,22 @@ export function useSettingsActions({
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
+        setPendingInstitutions(document.customInstitutions ?? []);
         setPassword('');
         setBackup('');
         setAction('confirm');
       });
     } else if (action === 'confirm') {
       await run(async () => {
-        if (await saveAssets(pending, pendingTypes, pendingHistory)) {
+        if (
+          await (pendingInstitutions?.length || customInstitutions?.length
+            ? saveAssets(pending, pendingTypes, pendingHistory, false, pendingInstitutions ?? [])
+            : saveAssets(pending, pendingTypes, pendingHistory))
+        ) {
           setPending([]);
           setPendingTypes([]);
           setPendingHistory([]);
+          setPendingInstitutions(undefined);
           setAction(null);
           setRestored(true);
         }

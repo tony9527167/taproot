@@ -1,3 +1,4 @@
+import type { Institution } from './institution';
 import type { AssetCurrency } from './assetCurrency';
 import type { AssetType } from './assetType';
 import type { AssetUnitType } from './assetUnitType';
@@ -32,4 +33,7 @@ export interface Asset {
   valuationAtUnixMs?: number;
 
   note: string;
+
+  institution?: Institution;
+  accountName?: string;
 }

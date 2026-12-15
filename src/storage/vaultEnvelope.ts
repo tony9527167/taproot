@@ -1,3 +1,4 @@
+import type { Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { Asset } from '../models/asset';
@@ -28,8 +29,13 @@ function validateRevision(revision: unknown): asserts revision is number {
   if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) throw new Error('Invalid revision.');
 }
 
-function encodePlainPayload(assets: readonly Asset[], customAssetTypes: readonly CustomAssetType[] = [], snapshots: readonly Snapshot[] = []): string {
-  const payload = encodeVaultPayload(assets, customAssetTypes, snapshots);
+function encodePlainPayload(
+  assets: readonly Asset[],
+  customAssetTypes: readonly CustomAssetType[] = [],
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
+): string {
+  const payload = encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions);
   if (new TextEncoder().encode(payload).byteLength + 16 > MAX_VAULT_CIPHERTEXT_BYTES) {
     throw new Error('Vault payload exceeds the supported size.');
   }
@@ -39,9 +45,15 @@ function encodePlainPayload(assets: readonly Asset[], customAssetTypes: readonly
 export function createPlainVault(
   assets: readonly Asset[] = [],
   customAssetTypes: readonly CustomAssetType[] = [],
-  snapshots: readonly Snapshot[] = []
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
 ): PlainVaultEnvelopeV1 {
-  return { envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: encodePlainPayload(assets, customAssetTypes, snapshots) };
+  return {
+    envelopeVersion: 1,
+    revision: 0,
+    encryption: { name: 'none' },
+    payload: encodePlainPayload(assets, customAssetTypes, snapshots, customInstitutions),
+  };
 }
 
 /** Validate the explicit storage mode. Never fall back to plaintext after decryption fails. */
@@ -71,7 +83,8 @@ export function savePlainVault(
   value: unknown,
   assets: readonly Asset[],
   customAssetTypes?: readonly CustomAssetType[],
-  snapshots?: readonly Snapshot[]
+  snapshots?: readonly Snapshot[],
+  customInstitutions?: readonly Institution[]
 ): PlainVaultEnvelopeV1 {
   const envelope = validateStoredVaultEnvelope(value);
   if (!('payload' in envelope)) throw new Error('Encrypted vault requires password unlock.');
@@ -81,7 +94,12 @@ export function savePlainVault(
     envelopeVersion: 1,
     revision: envelope.revision + 1,
     encryption: { name: 'none' },
-    payload: encodePlainPayload(assets, customAssetTypes ?? previous.customAssetTypes, snapshots ?? previous.snapshots),
+    payload: encodePlainPayload(
+      assets,
+      customAssetTypes ?? previous.customAssetTypes,
+      snapshots ?? previous.snapshots,
+      customInstitutions ?? previous.customInstitutions
+    ),
   };
 }
 
@@ -170,6 +188,11 @@ export class VaultSession {
     if (!this.#key) throw new Error('Vault is locked.');
     return this.#snapshots.map((item) => ({ ...item }));
   }
+  #customInstitutions: Institution[] | undefined;
+  get customInstitutions(): Institution[] | undefined {
+    if (!this.#key) throw new Error('Vault is locked.');
+    return this.#customInstitutions?.map((item) => ({ ...item }));
+  }
   #customAssetTypes: CustomAssetType[];
   #metadata: Metadata;
 
@@ -178,18 +201,20 @@ export class VaultSession {
     assets: readonly Asset[],
     metadata: Metadata,
     customAssetTypes: readonly CustomAssetType[] = [],
-    snapshots: readonly Snapshot[] = []
+    snapshots: readonly Snapshot[] = [],
+    customInstitutions?: readonly Institution[]
   ) {
     this.#key = key;
+    this.#customInstitutions = customInstitutions?.map((item) => ({ ...item }));
     this.#snapshots = snapshots.map((item) => ({ ...item }));
     this.#customAssetTypes = customAssetTypes.map((type) => ({ ...type }));
-    this.#assets = assets.map((asset) => ({ ...asset }));
+    this.#assets = assets.map((asset) => ({ ...asset, ...(asset.institution ? { institution: { ...asset.institution } } : {}) }));
     this.#metadata = { ...metadata, kdf: { ...metadata.kdf } };
   }
 
   get assets(): Asset[] {
     if (!this.#key) throw new Error('Vault is locked.');
-    return this.#assets.map((asset) => ({ ...asset }));
+    return this.#assets.map((asset) => ({ ...asset, ...(asset.institution ? { institution: { ...asset.institution } } : {}) }));
   }
 
   get customAssetTypes(): CustomAssetType[] {
@@ -204,6 +229,7 @@ export class VaultSession {
   lock(): void {
     this.#key = undefined;
     this.#assets = [];
+    this.#customInstitutions = undefined;
     this.#snapshots = [];
     this.#customAssetTypes = [];
   }
@@ -217,7 +243,14 @@ export class VaultSession {
     const key = this.#key;
     if (!key) throw new Error('Vault is locked.');
     if (this.revision === Number.MAX_SAFE_INTEGER) throw new Error('Vault revision overflow.');
-    const result = await seal(key, assets, { ...this.#metadata, revision: this.revision + 1 }, this.#customAssetTypes, this.#snapshots);
+    const result = await seal(
+      key,
+      assets,
+      { ...this.#metadata, revision: this.revision + 1 },
+      this.#customAssetTypes,
+      this.#snapshots,
+      this.#customInstitutions
+    );
     if (!this.#key) {
       result.session.lock();
       throw new Error('Vault was locked while saving.');
@@ -236,9 +269,10 @@ async function seal(
   assets: readonly Asset[],
   metadata: Metadata,
   customAssetTypes: readonly CustomAssetType[] = [],
-  snapshots: readonly Snapshot[] = []
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
 ): Promise<SealedVault> {
-  const plaintext = encodeVaultPayload(assets, customAssetTypes, snapshots);
+  const plaintext = encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions);
   if (new TextEncoder().encode(plaintext).byteLength + 16 > MAX_VAULT_CIPHERTEXT_BYTES) throw new Error('Vault payload exceeds the supported size.');
   const validatedDocument = decodeVaultDocument(plaintext);
   const encrypted = await encryptPayload(plaintext, key, authenticatedMetadata(metadata));
@@ -248,24 +282,35 @@ async function seal(
     encryption: { name: 'AES-GCM', iv: encodeBase64(encrypted.iv) },
     ciphertext: encodeBase64(new Uint8Array(encrypted.ciphertext)),
   };
-  return { envelope, session: new VaultSession(key, validatedDocument.assets, metadata, validatedDocument.customAssetTypes, validatedDocument.snapshots) };
+  return {
+    envelope,
+    session: new VaultSession(
+      key,
+      validatedDocument.assets,
+      metadata,
+      validatedDocument.customAssetTypes,
+      validatedDocument.snapshots,
+      validatedDocument.customInstitutions
+    ),
+  };
 }
 
 export async function createEncryptedVault(
   password: string,
   assets: readonly Asset[] = [],
   customAssetTypes: readonly CustomAssetType[] = [],
-  snapshots: readonly Snapshot[] = []
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
 ): Promise<SealedVault> {
   // Fail on invalid assets before doing expensive key derivation.
-  encodeVaultPayload(assets, customAssetTypes, snapshots);
+  encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions);
   const salt = globalThis.crypto.getRandomValues(new Uint8Array(16));
   const metadata: Metadata = {
     envelopeVersion: 1,
     revision: 0,
     kdf: { name: 'PBKDF2', hash: 'SHA-256', iterations: VAULT_KDF_ITERATIONS, salt: encodeBase64(salt) },
   };
-  return seal(await deriveVaultKey(password, salt, metadata.kdf.iterations), assets, metadata, customAssetTypes, snapshots);
+  return seal(await deriveVaultKey(password, salt, metadata.kdf.iterations), assets, metadata, customAssetTypes, snapshots, customInstitutions);
 }
 
 /** Accepts parsed, untrusted envelope data. JSON parsing belongs at the caller boundary. */
@@ -278,7 +323,7 @@ export async function unlockVault(password: string, value: unknown): Promise<Vau
     authenticatedMetadata(envelope)
   );
   const document = decodeVaultDocument(plaintext);
-  return new VaultSession(key, document.assets, envelope, document.customAssetTypes, document.snapshots);
+  return new VaultSession(key, document.assets, envelope, document.customAssetTypes, document.snapshots, document.customInstitutions);
 }
 
 export function sealVault(session: VaultSession, assets: readonly Asset[]): Promise<SealedVault> {

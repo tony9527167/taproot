@@ -99,3 +99,20 @@ it.each(['', 'secret'])('preserves snapshot decimals through edits and backup wi
 it('rejects malformed snapshot totals', () => {
   expect(() => createPlainVault([], [], [{ at: 1, currency: 'USD', total: '1e9' }])).toThrow('Invalid snapshot');
 });
+
+it.each(['', 'backup password'])('preserves institutions and account names through backups %j', async (password) => {
+  const institution = { id: 'custom:credit-union', regionCode: 'US', displayName: 'Community credit union', category: 'bank' as const };
+  const linked = { ...asset, institution, accountName: 'Joint savings' };
+
+  const backup = await exportBackup([linked], password, [], [], [institution]);
+  const restored = await importBackupDocument(backup, password);
+
+  expect(restored.assets).toEqual([linked]);
+  expect(restored.customInstitutions).toEqual([institution]);
+
+  const envelope = createPlainVault([linked], [], [], [institution]);
+  const updated = savePlainVault(envelope, [{ ...linked, note: 'Updated note' }]);
+  const { decodeVaultDocument } = await import('./vaultCodec');
+
+  expect(decodeVaultDocument(updated.payload).customInstitutions).toEqual([institution]);
+});

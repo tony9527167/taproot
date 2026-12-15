@@ -41,6 +41,7 @@ export function App() {
     saveVaultError,
     saveAssets,
     saveCustomAssetTypes,
+    saveCustomInstitutions,
   } = useVault({ interval: snapshotInterval, currency: primaryCurrency, customRates });
 
   const thisYear = new Date().getFullYear();
@@ -141,6 +142,7 @@ export function App() {
                 primaryCurrency={primaryCurrency}
                 rates={{ ...exchangeRates, ...customRates }}
                 customAssetTypes={vaultState.customAssetTypes}
+                customInstitutions={vaultState.customInstitutions}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
                 assets={vaultState.assets}
@@ -158,7 +160,9 @@ export function App() {
                 }}
                 snapshots={vaultState.snapshots}
                 customAssetTypes={vaultState.customAssetTypes}
+                customInstitutions={vaultState.customInstitutions}
                 onSaveAssetTypes={saveCustomAssetTypes}
+                onSaveInstitutions={saveCustomInstitutions}
                 customRates={customRates}
                 onSaveRates={(rates) => {
                   saveCustomRates(rates);

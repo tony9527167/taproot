@@ -1,3 +1,4 @@
+import type { Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import { decodeVaultDocument } from './vaultCodec';
@@ -10,10 +11,11 @@ export async function exportBackup(
   assets: readonly Asset[],
   password = '',
   customAssetTypes: readonly CustomAssetType[] = [],
-  snapshots: readonly Snapshot[] = []
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
 ): Promise<string> {
-  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots));
-  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots);
+  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots, customInstitutions));
+  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots, customInstitutions);
   session.lock();
   return JSON.stringify(envelope);
 }
@@ -28,13 +30,18 @@ export function parseBackup(text: string) {
 export async function importBackupDocument(
   text: string,
   password = ''
-): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[] }> {
+): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[]; customInstitutions?: Institution[] }> {
   const envelope = parseBackup(text);
   if ('payload' in envelope) return decodeVaultDocument(envelope.payload);
   if (!password) throw new Error('A backup password is required.');
   const session = await unlockVault(password, envelope);
   try {
-    return { assets: session.assets, customAssetTypes: session.customAssetTypes, snapshots: session.snapshots };
+    return {
+      assets: session.assets,
+      customAssetTypes: session.customAssetTypes,
+      snapshots: session.snapshots,
+      ...(session.customInstitutions ? { customInstitutions: session.customInstitutions } : {}),
+    };
   } finally {
     session.lock();
   }

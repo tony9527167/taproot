@@ -1,3 +1,4 @@
+import { decodeInstitution, decodeInstitutions, type Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import { assetTypeGroups } from '../models/customAssetType';
@@ -109,6 +110,9 @@ function decodeAsset(value: unknown, index: number): Asset {
     note: text(source.note, `${path}.note`),
   };
 
+  if (Object.hasOwn(source, 'institution')) asset.institution = decodeInstitution(source.institution);
+  if (Object.hasOwn(source, 'accountName')) asset.accountName = text(source.accountName, `${path}.accountName`);
+
   if (Object.hasOwn(source, 'valuationAtUnixMs')) {
     if (typeof source.valuationAtUnixMs !== 'number') {
       throw new Error(`${path}.valuationAtUnixMs: expected a number.`);
@@ -137,7 +141,12 @@ function decodeAssets(values: unknown[]): Asset[] {
   });
 }
 
-export function decodeVaultDocument(json: string): { assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[] } {
+export function decodeVaultDocument(json: string): {
+  assets: Asset[];
+  customAssetTypes: CustomAssetType[];
+  snapshots: Snapshot[];
+  customInstitutions?: Institution[];
+} {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
   if (payload.schemaVersion !== 1) {
@@ -168,14 +177,24 @@ export function decodeVaultDocument(json: string): { assets: Asset[]; customAsse
       });
     }
   }
-  return { assets: decodeAssets(payload.assets), snapshots: decodeSnapshots(payload.snapshots), customAssetTypes };
+  return {
+    ...(payload.customInstitutions === undefined ? {} : { customInstitutions: decodeInstitutions(payload.customInstitutions) }),
+    assets: decodeAssets(payload.assets),
+    snapshots: decodeSnapshots(payload.snapshots),
+    customAssetTypes,
+  };
 }
 
 export function decodeVaultPayload(json: string): Asset[] {
   return decodeVaultDocument(json).assets;
 }
 
-export function encodeVaultPayload(assets: readonly Asset[], customAssetTypes: readonly CustomAssetType[] = [], snapshots: readonly Snapshot[] = []): string {
+export function encodeVaultPayload(
+  assets: readonly Asset[],
+  customAssetTypes: readonly CustomAssetType[] = [],
+  snapshots: readonly Snapshot[] = [],
+  customInstitutions?: readonly Institution[]
+): string {
   const stored = assets.map((asset, index): StoredAssetV1 => {
     if (typeof asset.value !== 'bigint' || typeof asset.quantity !== 'bigint') {
       throw new Error(`assets[${index}]: value and quantity must be bigint.`);
@@ -190,6 +209,7 @@ export function encodeVaultPayload(assets: readonly Asset[], customAssetTypes: r
   const validated = decodeAssets(stored);
   const payload: VaultPayloadV1 = {
     schemaVersion: 1,
+    ...(customInstitutions ? { customInstitutions: decodeInstitutions(customInstitutions) } : {}),
     ...(snapshots.length ? { snapshots: decodeSnapshots(snapshots) } : {}),
     assets: validated.map((asset) => ({ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString() })),
   };

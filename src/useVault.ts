@@ -1,3 +1,4 @@
+import type { Institution } from './models/institution';
 import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
 import type { Snapshot } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
@@ -25,6 +26,7 @@ type VaultState =
       assets: Asset[];
       customAssetTypes: CustomAssetType[];
       snapshots: Snapshot[];
+      customInstitutions?: Institution[];
     }
   //
   | {
@@ -116,7 +118,8 @@ export function useVault(schedule?: SnapshotSchedule) {
     assets: readonly Asset[],
     customAssetTypes?: readonly CustomAssetType[],
     snapshots?: readonly Snapshot[],
-    automatic = false
+    automatic = false,
+    customInstitutions?: readonly Institution[]
   ): Promise<boolean> {
     const current = currentState.current;
     if (!mounted.current || current.status !== VaultStateReady || saveInProgress.current) {
@@ -128,7 +131,7 @@ export function useVault(schedule?: SnapshotSchedule) {
     if (!automatic) setSaveVaultError('');
 
     try {
-      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots);
+      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots, customInstitutions);
 
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
@@ -167,6 +170,22 @@ export function useVault(schedule?: SnapshotSchedule) {
     return saveAssets(current.assets, types);
   }
 
+  async function saveCustomInstitutions(institutions: readonly Institution[]): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) return false;
+    const deleted = (current.customInstitutions ?? []).filter((item) => !institutions.some((next) => next.id === item.id));
+    if (current.assets.some((asset) => asset.institution && deleted.some((item) => item.id === asset.institution!.id))) {
+      setSaveVaultError('Cannot delete an institution in use.');
+      return false;
+    }
+    // Update embedded snapshots on rename without changing the institution identity.
+    const assets = current.assets.map((asset) => {
+      const institution = institutions.find((item) => asset.institution && item.id === asset.institution.id);
+      return institution ? { ...asset, institution } : asset;
+    });
+    return saveAssets(assets, undefined, undefined, false, institutions);
+  }
+
   const interval = schedule?.interval;
   const currency = schedule?.currency;
   const customRates = schedule?.customRates;
@@ -194,5 +213,5 @@ export function useVault(schedule?: SnapshotSchedule) {
     };
   }, [state, interval, currency, customRates]);
 
-  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes };
+  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes, saveCustomInstitutions };
 }

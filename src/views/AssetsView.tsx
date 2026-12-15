@@ -1,3 +1,5 @@
+import { institutionKey, type Institution } from '../models/institution';
+import { institutionCatalog } from '../models/institutionCatalog';
 import { displayFiatAmount } from '../fiatDecimals';
 import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -35,6 +37,7 @@ interface AssetsViewProps {
   rates?: Readonly<Record<string, string>>;
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
+  customInstitutions?: readonly Institution[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
   savingVault: boolean;
@@ -45,6 +48,7 @@ interface AssetsViewProps {
 export function AssetsView({
   assets,
   customAssetTypes = [],
+  customInstitutions = [],
   savingVault,
   saveVaultError,
   saveAssets,
@@ -86,6 +90,16 @@ export function AssetsView({
   const [currency, setCurrency] = useState<AssetCurrency>(newAssetCurrency);
   const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency));
   const [amount, setAmount] = useState('');
+  const [institution, setInstitution] = useState<Institution>();
+  const [accountName, setAccountName] = useState('');
+  const institutions = [
+    ...new Map(
+      [...institutionCatalog, ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map((item) => [
+        institutionKey(item),
+        item,
+      ])
+    ).values(),
+  ];
   const [note, setNote] = useState('');
   const [assetType, setAssetType] = useState<AssetType>(AssetTypeCash);
   const [quantity, setQuantity] = useState('1');
@@ -136,6 +150,8 @@ export function AssetsView({
   }
 
   function loadMetadata(asset?: Asset) {
+    setInstitution(asset?.institution);
+    setAccountName(asset?.accountName ?? '');
     setAssetType(asset?.type ?? AssetTypeCash);
     setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
     setUnitType(asset?.unitType ?? AssetUnitTypeUnit);
@@ -217,6 +233,9 @@ export function AssetsView({
               symbol,
               note,
             };
+      if (institution) asset.institution = institution;
+      else delete asset.institution;
+      if (accountName || original?.accountName !== undefined) asset.accountName = accountName;
       if (valuationAtUnixMs !== undefined) asset.valuationAtUnixMs = valuationAtUnixMs;
       if (validateAsset(asset).length) {
         setFieldError({ field: 'asset', message: t.assetValidationFailed });
@@ -311,6 +330,25 @@ export function AssetsView({
                   </p>
                 )}
 
+                <SearchableSelect
+                  label={t.institution}
+                  value={institution ? institutionKey(institution) : ''}
+                  displayValue={institution?.displayName ?? t.none}
+                  emptyMessage={t.noInstitutionsFound}
+                  options={[
+                    { value: '', label: t.none },
+                    ...institutions.map((item) => ({
+                      value: institutionKey(item),
+                      label: item.displayName,
+                      description: `${item.regionCode} · ${item.id} · ${item.description ?? ''}`,
+                    })),
+                  ]}
+                  onChange={(key) => setInstitution(institutions.find((item) => institutionKey(item) === key))}
+                />
+                <label class="fieldset">
+                  <span class="fieldset-label text-base-content">{t.accountName}</span>
+                  <input class="input w-full" type="text" value={accountName} onInput={(event) => setAccountName(event.currentTarget.value)} />
+                </label>
                 {requiresValuation(assetType) && (
                   <>
                     <label class="fieldset">
@@ -518,6 +556,12 @@ export function AssetsView({
                     <li key={asset.id} class="flex flex-wrap items-center justify-between gap-3 p-4">
                       <div class="min-w-0 flex-1">
                         <p class="font-medium">{assetTypeName(asset.type, language, customAssetTypes)}</p>
+                        {asset.institution && (
+                          <p class="text-sm text-base-content/65">
+                            {asset.institution.displayName} · {asset.institution.regionCode}
+                          </p>
+                        )}
+                        {asset.accountName && <p class="text-sm text-base-content/65">{asset.accountName}</p>}
                         {asset.symbol && <p class="text-sm text-base-content/65">{asset.symbol}</p>}
                         {note && <p class="mt-1 whitespace-pre-wrap break-words text-sm text-base-content/65">{note}</p>}
                       </div>

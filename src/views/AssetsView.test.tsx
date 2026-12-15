@@ -812,3 +812,33 @@ it('shows a primary-currency asset type breakdown with shares', () => {
   expect(rows[1].textContent).toContain('25%');
   expect(rows[1].textContent).toContain('1.00');
 });
+
+it('selects an institution by native alias and saves its identity with the account name', async () => {
+  await draw();
+  fill('100.00');
+  const picker = selectInput(messages.en.institution);
+
+  act(() => {
+    picker.focus();
+    picker.value = '中国工商银行';
+    picker.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  act(() => {
+    picker.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+  });
+  const account = Array.from(container.querySelectorAll('label'))
+    .find((label) => label.textContent?.trim() === messages.en.accountName)!
+    .querySelector('input')!;
+
+  act(() => {
+    account.value = 'Joint savings';
+    account.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  await submit();
+
+  expect(saveAssets.mock.lastCall![0][0]).toMatchObject({
+    institution: { id: 'ICBKCNBJXXX', regionCode: 'CN', displayName: 'ICBC' },
+    accountName: 'Joint savings',
+  });
+});
