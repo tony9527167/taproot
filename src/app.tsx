@@ -109,11 +109,13 @@ export function App() {
           <>
             {activeView === ViewOverview && (
               <OverviewView
+                snapshots={vaultState.snapshots}
+                saving={savingVault}
+                onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, [...vaultState.snapshots, snapshot])}
                 rates={{ ...exchangeRates, ...customRates }}
                 customRateCodes={Object.keys(customRates)}
                 primaryCurrency={primaryCurrency}
                 assets={vaultState.assets}
-                customAssetTypes={vaultState.customAssetTypes}
                 onAddAsset={() => {
                   setAddAssetRequested(true);
                   setActiveView(ViewAssets);
@@ -123,6 +125,8 @@ export function App() {
 
             {activeView === ViewAssets && (
               <AssetsView
+                primaryCurrency={primaryCurrency}
+                rates={{ ...exchangeRates, ...customRates }}
                 customAssetTypes={vaultState.customAssetTypes}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
@@ -135,6 +139,7 @@ export function App() {
 
             {activeView === ViewSettings && (
               <SettingsView
+                snapshots={vaultState.snapshots}
                 customAssetTypes={vaultState.customAssetTypes}
                 onSaveAssetTypes={saveCustomAssetTypes}
                 customRates={customRates}

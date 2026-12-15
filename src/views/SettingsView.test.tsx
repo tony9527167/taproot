@@ -87,12 +87,12 @@ it.each(['', 'password'])('exports with optional password %j', async (value) => 
   password(value);
   await click(messages.en.exportData);
 
-  expect(exportBackup).toHaveBeenCalledWith([], value, []);
+  expect(exportBackup).toHaveBeenCalledWith([], value, [], []);
   await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
 });
 
 it('imports plaintext without a password, allows cancellation and retries failed saves', async () => {
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [] });
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
@@ -115,7 +115,7 @@ it('imports plaintext without a password, allows cancellation and retries failed
   await click(messages.en.replace);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
 
-  expect(saveAssets).toHaveBeenLastCalledWith([], []);
+  expect(saveAssets).toHaveBeenLastCalledWith([], [], []);
 });
 
 it('asks for a password only for encrypted files and retains the prompt on failure', async () => {
@@ -127,7 +127,7 @@ it('asks for a password only for encrypted files and retains the prompt on failu
     ciphertext: '',
   });
 
-  vi.mocked(importBackupDocument).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue({ assets: [], customAssetTypes: [] });
+  vi.mocked(importBackupDocument).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.querySelector('input[type="password"]')).not.toBeNull());
@@ -262,7 +262,7 @@ it('previews custom definitions and restores them with assets only after confirm
     displayDescription: '',
     defaultUnitType: 'unit' as const,
   };
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [type] });
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [type] });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
@@ -272,7 +272,7 @@ it('previews custom definitions and restores them with assets only after confirm
 
   await click(messages.en.replace);
 
-  expect(saveAssets).toHaveBeenCalledWith([], [type]);
+  expect(saveAssets).toHaveBeenCalledWith([], [type], []);
 });
 
 it('opens asset type management from Metadata and restores entry focus on return', async () => {

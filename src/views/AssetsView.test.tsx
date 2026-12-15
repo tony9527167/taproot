@@ -1,4 +1,5 @@
 // @vitest-environment happy-dom
+import type { Asset } from '../models/asset';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { IDBFactory } from 'fake-indexeddb';
@@ -162,7 +163,7 @@ describe('cash asset entry', () => {
 
     expect(saveAssets).toHaveBeenLastCalledWith([original, fractional]);
 
-    act(() => buttons[0].click());
+    act(() => buttons[2].click());
 
     expect(container.querySelectorAll('ul')).toHaveLength(1);
   });
@@ -673,7 +674,7 @@ describe('asset types and metadata', () => {
     await submit();
 
     expect(saveAssets).not.toHaveBeenCalled();
-    expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.invalidValuationTime);
+    expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.invalidValuationTime.replace('{date}', '1970-01-01'));
 
     const time = 1797141000000;
     field(messages.en.valuationTime, valuationInput(time));
@@ -773,4 +774,41 @@ it('selects named custom types with their default units and preserves existing a
   await submit();
 
   expect(saveAssets.mock.lastCall![0][0]).toEqual(asset);
+});
+
+it('shows a primary-currency asset type breakdown with shares', () => {
+  const cash: Asset = {
+    id: 'cash',
+    type: 'cash',
+    value: 300n,
+    currency: 'USD',
+    currencyScale: 2,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: '',
+  };
+
+  act(() =>
+    render(
+      <AssetsView
+        saveVaultError=""
+        savingVault={false}
+        saveAssets={saveAssets}
+        assets={[cash, { ...cash, id: 'stock', type: 'securities', currency: 'JPY', currencyScale: 0, value: 100n }]}
+        rates={{ JPY: '10000' }}
+      />,
+      container
+    )
+  );
+
+  const rows = container.querySelectorAll('section h3');
+  expect(rows).toHaveLength(2);
+  expect(rows[0].textContent).toContain(messages.en.cash);
+  expect(rows[0].textContent).toContain('75%');
+  expect(rows[0].textContent).toContain('3.00');
+  expect(rows[1].textContent).toContain(messages.en.securities);
+  expect(rows[1].textContent).toContain('25%');
+  expect(rows[1].textContent).toContain('1.00');
 });

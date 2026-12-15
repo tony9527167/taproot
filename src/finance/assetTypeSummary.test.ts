@@ -30,7 +30,7 @@ describe('asset type summaries', () => {
       'zh-CN'
     );
 
-    expect(rows).toEqual([
+    expect(rows).toMatchObject([
       { type: 'cash', name: '现金', amount: '3.00', percent: '60%' },
       { type: 'securities', name: '证券', amount: '2.00', percent: '40%' },
     ]);
@@ -47,7 +47,7 @@ describe('asset type summaries', () => {
 
     const rows = summarizeAssetsByType([asset({ type: custom.id, value: 50n })], {}, 'USD', 'en', [custom]);
 
-    expect(rows).toEqual([{ type: custom.id, name: 'Private loan', amount: '0.50', percent: '100%' }]);
+    expect(rows).toMatchObject([{ type: custom.id, name: 'Private loan', amount: '0.50', percent: '100%' }]);
   });
 
   it('matches iOS percent rules', () => {
@@ -59,7 +59,7 @@ describe('asset type summaries', () => {
     expect(formatSharePercent({ numerator: 20n, denominator: 1n, scale: 2 }, total)).toBe('100%');
   });
 
-  it('fails without a rate needed for conversion', () => {
-    expect(summarizeAssetsByType([asset({ currency: 'EUR' })], {}, 'USD')).toBeNull();
+  it('keeps assets visible when conversion is unavailable', () => {
+    expect(summarizeAssetsByType([asset({ currency: 'EUR' })], {}, 'USD')).toMatchObject([{ amount: null, percent: '', assets: [{ currency: 'EUR' }] }]);
   });
 });

@@ -30,7 +30,7 @@ it('preserves definitions on asset saves and resolves renamed labels by stable I
   const renamed = { ...type, displayName: 'Family loan' };
   const envelope = savePlainVault(createPlainVault([asset], [renamed]), [asset]);
 
-  expect(decodeVaultDocument(envelope.payload)).toEqual({ assets: [asset], customAssetTypes: [renamed] });
+  expect(decodeVaultDocument(envelope.payload)).toEqual({ assets: [asset], snapshots: [], customAssetTypes: [renamed] });
   expect(assetTypeName(asset.type, 'en', [renamed])).toBe('Family loan');
   expect(defaultAssetUnit(type.id, [renamed])).toBe('percent');
 });
@@ -42,7 +42,7 @@ it('blocks deletion while referenced and allows renames and deletion after refer
 });
 
 it('loads legacy payloads without losing unknown custom identifiers', () => {
-  expect(decodeVaultDocument(encodeVaultPayload([asset]))).toEqual({ assets: [asset], customAssetTypes: [] });
+  expect(decodeVaultDocument(encodeVaultPayload([asset]))).toEqual({ assets: [asset], snapshots: [], customAssetTypes: [] });
   expect(assetTypeName(asset.type, 'en')).toBe(type.id);
 });
 

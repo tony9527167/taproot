@@ -20,7 +20,7 @@ afterEach(() => {
   container.remove();
 });
 
-it('shows currency summaries and a converted USD total with the rate date', () => {
+it('shows a converted USD total with the rate date', () => {
   const asset: Asset = {
     id: 'usd',
     type: 'cash',
@@ -41,12 +41,7 @@ it('shows currency summaries and a converted USD total with the rate date', () =
   expect(container.textContent).not.toContain(messages.en.totalUnavailable);
   expect(container.querySelector('.net-worth-value')!.textContent).toContain('124.07');
   expect(container.querySelector('time')!.dateTime).toBe('2026-04-30');
-  const currencyRows = container.querySelectorAll('section[aria-labelledby="currency-summary-title"] tbody tr');
-
-  expect(currencyRows).toHaveLength(2);
-  expect(currencyRows[0].textContent).toContain('JPY');
-  expect(currencyRows[0].textContent).toContain('100');
-  expect(currencyRows[1].textContent).toContain('123.45');
+  expect(container.querySelector('table')).toBeNull();
 });
 
 it('shows the total in the selected primary currency', () => {
@@ -68,48 +63,6 @@ it('shows the total in the selected primary currency', () => {
   expect(container.querySelector('.net-worth-value')!.textContent).toContain('98.76');
   expect(container.querySelector('.net-worth-value')!.textContent).toContain('EUR');
   expect(container.textContent).toContain(messages.en.customRatesApplied);
-  expect(container.querySelector('section[aria-labelledby="currency-summary-title"] tbody tr')!.textContent).toContain('USD');
-});
-
-it('shows a primary-currency asset type breakdown with shares', () => {
-  const cash: Asset = {
-    id: 'cash',
-    type: 'cash',
-    value: 300n,
-    currency: 'USD',
-    currencyScale: 2,
-    quantity: 1n,
-    quantityScale: 0,
-    unitType: 'unit',
-    symbol: '',
-    note: '',
-  };
-
-  act(() =>
-    render(
-      <OverviewView
-        assets={[cash, { ...cash, id: 'stock', type: 'securities', currency: 'JPY', currencyScale: 0, value: 100n }]}
-        rates={{ JPY: '10000' }}
-        onAddAsset={() => {}}
-      />,
-      container
-    )
-  );
-
-  const section = container.querySelector('section[aria-labelledby="type-summary-title"]')!;
-
-  expect(section.textContent).toContain(messages.en.byType);
-  expect(section.textContent).toContain(messages.en.share);
-
-  const rows = section.querySelectorAll('tbody tr');
-
-  expect(rows).toHaveLength(2);
-  expect(rows[0].textContent).toContain(messages.en.cash);
-  expect(rows[0].textContent).toContain('75%');
-  expect(rows[0].textContent).toContain('3.00');
-  expect(rows[1].textContent).toContain(messages.en.securities);
-  expect(rows[1].textContent).toContain('25%');
-  expect(rows[1].textContent).toContain('1.00');
 });
 
 it('omits currency summaries for an empty portfolio', () => {
@@ -133,4 +86,30 @@ it('applies custom rates and restores the bundled total when overrides are remov
 
   expect(container.querySelector('.net-worth-value')!.textContent).toContain('93.35');
   expect(container.textContent).not.toContain(messages.en.customRatesApplied);
+});
+
+it('filters history by date and currency and captures the displayed balance', async () => {
+  const onCapture = vi.fn().mockResolvedValue(true);
+  const now = Date.now();
+  const snapshots = [
+    { at: now, currency: 'USD' as const, total: '4.00' },
+    { at: 1, currency: 'USD' as const, total: '3.00' },
+    { at: now, currency: 'EUR' as const, total: '5.00' },
+  ];
+  act(() => render(<OverviewView assets={[]} onAddAsset={() => {}} snapshots={snapshots} onCapture={onCapture} />, container));
+
+  const history = container.querySelector('[aria-labelledby="history-title"]')!;
+  expect(history.textContent).toContain('4.00');
+  expect(history.textContent).not.toContain('3.00');
+  const button = (label: string) => Array.from(history.querySelectorAll('button')).find((item) => item.textContent === label)!;
+
+  act(() => button(messages.en.allHistory).click());
+
+  expect(history.textContent).toContain('3.00');
+  expect(history.textContent).not.toContain('5.00');
+
+  await act(async () => button(messages.en.capture).click());
+
+  expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00' });
+  expect(history.textContent).toContain(messages.en.captured);
 });

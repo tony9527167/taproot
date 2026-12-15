@@ -1,5 +1,6 @@
 import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
 import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../models/currency';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
@@ -28,7 +29,7 @@ interface ExchangeRateSettingsProps {
 }
 
 export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSettingsProps) {
-  const { t, language = 'en' } = useLanguage();
+  const { t, dateFormat, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
   const [modal, setModal] = useState<'editor' | 'delete' | 'readonly' | null>(null);
@@ -226,7 +227,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
           </label>
           <p class="mb-3 text-right text-sm font-medium text-base-content/65">{t.exchangeRateBase}</p>
           {section(t.customRate, customCodes, 'custom-rates-title')}
-          <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', exchangeRateDate)}</p>
+          <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', formatDate(exchangeRateDate, dateFormat))}</p>
           {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}
           {!filtered.length && (
             <p role="status" class="py-8 text-center text-base-content/65">

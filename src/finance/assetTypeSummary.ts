@@ -10,7 +10,8 @@ import { exchangeRates } from './exchange-rates';
 export interface AssetTypeSummaryRow {
   type: AssetType;
   name: string;
-  amount: string;
+  assets: Asset[];
+  amount: string | null;
   percent: string;
 }
 
@@ -41,9 +42,8 @@ export function summarizeAssetsByType(
   currency: BuiltinAssetCurrency = 'USD',
   language: Language = 'en',
   customTypes: readonly CustomAssetType[] = []
-): AssetTypeSummaryRow[] | null {
+): AssetTypeSummaryRow[] {
   const total = currencyAmount(assets, rates, currency);
-  if (!total) return null;
 
   const grouped = new Map<AssetType, Asset[]>();
   for (const asset of assets) {
@@ -52,20 +52,25 @@ export function summarizeAssetsByType(
     else grouped.set(asset.type, [asset]);
   }
 
-  const rows: (AssetTypeSummaryRow & { exact: ExactCurrencyAmount })[] = [];
+  const rows: (AssetTypeSummaryRow & { exact: ExactCurrencyAmount | null })[] = [];
   for (const [type, group] of grouped) {
     const exact = currencyAmount(group, rates, currency);
-    if (!exact) return null;
+
     rows.push({
       type,
       name: assetTypeName(type, language, customTypes),
-      amount: formatCurrencyAmount(exact),
-      percent: formatSharePercent(exact, total, language),
+      assets: group,
+      amount: exact ? formatCurrencyAmount(exact) : null,
+      percent: exact && total ? formatSharePercent(exact, total, language) : '',
       exact,
     });
   }
 
   return rows
-    .sort((left, right) => compareAmounts(left.exact, right.exact) || left.name.localeCompare(right.name, language))
-    .map(({ type, name, amount, percent }) => ({ type, name, amount, percent }));
+    .sort(
+      (left, right) =>
+        (left.exact && right.exact ? compareAmounts(left.exact, right.exact) : Number(!!right.exact) - Number(!!left.exact)) ||
+        left.name.localeCompare(right.name, language)
+    )
+    .map(({ type, name, assets, amount, percent }) => ({ type, name, assets, amount, percent }));
 }

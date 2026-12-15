@@ -1,10 +1,11 @@
+import type { Snapshot } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
 import { decodeVaultDocument } from './storage/vaultCodec';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { Asset } from './models/asset';
 
-import { createPlainVault, readPlainVaultAssets, savePlainVault, type PlainVaultEnvelopeV1 } from './storage/vaultEnvelope';
+import { createPlainVault, savePlainVault, type PlainVaultEnvelopeV1 } from './storage/vaultEnvelope';
 import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
 
 export const VaultStateLoading = 'loading';
@@ -22,6 +23,7 @@ type VaultState =
       envelope: PlainVaultEnvelopeV1;
       assets: Asset[];
       customAssetTypes: CustomAssetType[];
+      snapshots: Snapshot[];
     }
   //
   | {
@@ -108,7 +110,7 @@ export function useVault() {
     };
   }, []);
 
-  async function saveAssets(assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[]): Promise<boolean> {
+  async function saveAssets(assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[], snapshots?: readonly Snapshot[]): Promise<boolean> {
     const current = currentState.current;
     if (!mounted.current || current.status !== VaultStateReady || saveInProgress.current) {
       return false;
@@ -119,16 +121,15 @@ export function useVault() {
     setSaveVaultError('');
 
     try {
-      const candidate = savePlainVault(current.envelope, assets, customAssetTypes);
-      const savedAssets = readPlainVaultAssets(candidate);
+      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots);
+
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
       if (mounted.current) {
         const nextState: VaultState = {
           status: VaultStateReady,
           envelope: candidate,
-          assets: savedAssets,
-          customAssetTypes: decodeVaultDocument(candidate.payload).customAssetTypes,
+          ...decodeVaultDocument(candidate.payload),
         };
         currentState.current = nextState;
         setState(nextState);

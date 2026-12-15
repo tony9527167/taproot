@@ -1,9 +1,12 @@
+import { readDateFormat, saveDateFormat } from './dateFormat';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 
 import { messages, readLanguagePreference, resolveLanguage, saveLanguagePreference } from './i18n';
 
 function useLanguagePreference() {
+  const [dateFormat, setDateFormat] = useState(readDateFormat);
+  useEffect(() => saveDateFormat(dateFormat), [dateFormat]);
   const [languagePreference, setLanguagePreference] = useState(readLanguagePreference);
   const [browserLanguage, setBrowserLanguage] = useState(() => resolveLanguage('system'));
   const language = languagePreference === 'system' ? browserLanguage : languagePreference;
@@ -27,7 +30,7 @@ function useLanguagePreference() {
     document.documentElement.lang = language;
   }, [language]);
 
-  return { languagePreference, setLanguagePreference, language, t: messages[language] };
+  return { dateFormat, setDateFormat, languagePreference, setLanguagePreference, language, t: messages[language] };
 }
 
 const LanguageContext = createContext<ReturnType<typeof useLanguagePreference> | undefined>(undefined);

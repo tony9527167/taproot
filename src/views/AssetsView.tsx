@@ -14,6 +14,8 @@ import {
 import { parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
 import { assetRowNote } from '../finance/assetDisplay';
 import { validateAsset } from '../finance/validateAsset';
+import { summarizeAssetsByType } from '../finance/assetTypeSummary';
+import { defaultDateFormat, formatDate } from '../dateFormat';
 import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import { CurrencyInput } from '../components/CurrencyInput';
 import { Copy, Info, Trash2 } from 'lucide-preact';
@@ -28,6 +30,8 @@ import { AssetUnitTypeUnit } from '../models/assetUnitType';
 import { defaultCurrency } from '../configs';
 
 interface AssetsViewProps {
+  primaryCurrency?: BuiltinAssetCurrency;
+  rates?: Readonly<Record<string, string>>;
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
   initiallyEditing?: boolean;
@@ -44,13 +48,32 @@ export function AssetsView({
   saveVaultError,
   saveAssets,
   initiallyEditing = false,
+  primaryCurrency = defaultCurrency,
+  rates,
   newAssetCurrency = defaultCurrency,
 }: AssetsViewProps) {
-  const { t, language = 'en' } = useLanguage();
-  const [grouping, setGrouping] = useState<'none' | 'currency'>('none');
+  const { t, dateFormat = defaultDateFormat, language = 'en' } = useLanguage();
+  const [grouping, setGrouping] = useState<'none' | 'currency' | 'type'>('type');
   // Assets are stored in creation order (newest appended last); show newest first.
   const orderedAssets = [...assets].reverse();
-  const groups = grouping === 'currency' ? groupAssetsByCurrency(orderedAssets) : [{ currency: null, assets: orderedAssets, total: '' }];
+  const groups =
+    grouping === 'type'
+      ? summarizeAssetsByType(orderedAssets, rates, primaryCurrency, language, customAssetTypes).map((row) => ({
+          id: row.type,
+          label: row.name,
+          assets: row.assets,
+          percent: row.percent,
+          subtotal: row.amount === null ? t.totalUnavailable : row.amount + ' ' + primaryCurrency,
+        }))
+      : grouping === 'currency'
+        ? groupAssetsByCurrency(orderedAssets).map((group) => ({
+            id: group.currency,
+            label: group.currency,
+            assets: group.assets,
+            percent: '',
+            subtotal: group.total + ' ' + group.currency,
+          }))
+        : [{ id: 'all', label: null, assets: orderedAssets, percent: '', subtotal: '' }];
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
 
@@ -67,7 +90,7 @@ export function AssetsView({
   const [quantity, setQuantity] = useState('1');
   const [unitType, setUnitType] = useState<AssetUnitType>(AssetUnitTypeUnit);
   const [symbol, setSymbol] = useState('');
-  const [valuation, setValuation] = useState(() => valuationInput(Date.now()));
+  const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
   const types: readonly AssetType[] = [
@@ -116,7 +139,7 @@ export function AssetsView({
     setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
     setUnitType(asset?.unitType ?? AssetUnitTypeUnit);
     setSymbol(asset?.symbol ?? '');
-    setValuation(valuationInput(asset?.valuationAtUnixMs ?? Date.now()));
+    setValuation(valuationInput(asset?.valuationAtUnixMs ?? Date.now(), dateFormat));
     setFieldError(null);
   }
 
@@ -160,9 +183,9 @@ export function AssetsView({
     }
     if (requiresValuation(assetType)) {
       try {
-        valuationAtUnixMs = parseValuationInput(valuation, original?.valuationAtUnixMs);
+        valuationAtUnixMs = parseValuationInput(valuation, original?.valuationAtUnixMs, dateFormat);
       } catch {
-        setFieldError({ field: 'valuation', message: t.invalidValuationTime });
+        setFieldError({ field: 'valuation', message: t.invalidValuationTime.replace('{date}', formatDate('1970-01-01', dateFormat)) });
         return;
       }
     }
@@ -294,7 +317,7 @@ export function AssetsView({
                       <input
                         class="input w-full"
                         type="text"
-                        placeholder="YYYY-MM-DD HH:mm:ss"
+                        placeholder={dateFormat + ' HH:mm:ss'}
                         autoComplete="off"
                         value={valuation}
                         aria-invalid={fieldError?.field === 'valuation'}
@@ -459,7 +482,7 @@ export function AssetsView({
       ) : (
         <div class="mt-6">
           <div role="group" aria-label={t.groupBy} class="mb-4 flex gap-1 rounded-[10px] border border-base-300 bg-base-200 p-1">
-            {(['none', 'currency'] as const).map((mode) => (
+            {(['type', 'currency', 'none'] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -467,24 +490,27 @@ export function AssetsView({
                 class={`min-w-0 flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${grouping === mode ? 'bg-primary/35 text-base-content' : 'text-base-content/65 hover:bg-base-300'}`}
                 onClick={() => setGrouping(mode)}
               >
-                {mode === 'currency' ? t.byCurrency : t.allAssets}
+                {mode === 'currency' ? t.byCurrency : mode === 'type' ? t.byType : t.allAssets}
               </button>
             ))}
           </div>
           {groups.map((group) => (
-            <section key={group.currency ?? 'all'} class="mb-6">
-              {group.currency !== null && (
+            <section key={group.id} class="mb-6">
+              {group.label !== null && (
                 <h3 class="mb-2 flex flex-wrap items-center justify-between gap-2 font-semibold">
                   <span>
-                    {group.currency} <span class="text-sm font-normal text-base-content/65">({group.assets.length})</span>
+                    {group.label}{' '}
+                    <span class="text-sm font-normal text-base-content/65">
+                      ({group.assets.length}) {group.percent}
+                    </span>
                   </span>
                   <span class="tabular-nums">
                     <span class="mr-2 text-sm font-normal text-base-content/65">{t.subtotal}</span>
-                    {group.total} {group.currency}
+                    {group.subtotal}
                   </span>
                 </h3>
               )}
-              <ul aria-label={group.currency ?? t.assets} class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+              <ul aria-label={group.label ?? t.assets} class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
                 {group.assets.map((asset) => {
                   const note = assetRowNote(asset.note);
                   return (

@@ -1,3 +1,4 @@
+import type { Snapshot } from '../models/snapshot';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import type { CustomAssetType } from '../models/customAssetType';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
@@ -6,7 +7,9 @@ import { PrimaryCurrencyPicker } from '../components/PrimaryCurrencyPicker';
 import { RegionPicker } from '../components/RegionPicker';
 import { defaultCurrency } from '../configs';
 import { regionFlag, type HomeRegion } from '../homeRegion';
-import { Download, Upload, ChevronRight, CircleDollarSign, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
+import { DateFormatPicker } from '../components/DateFormatPicker';
+import { defaultDateFormat, localDateTime } from '../dateFormat';
+import { CalendarDays, Download, Upload, ChevronRight, CircleDollarSign, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -14,6 +17,7 @@ import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 import { exportBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 
 interface SettingsViewProps {
+  snapshots?: readonly Snapshot[];
   customAssetTypes?: readonly CustomAssetType[];
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
@@ -25,10 +29,10 @@ interface SettingsViewProps {
   assets: readonly Asset[];
   savingVault: boolean;
   saveVaultError: string;
-  saveAssets: (assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[]) => Promise<boolean>;
+  saveAssets: (assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[], snapshots?: readonly Snapshot[]) => Promise<boolean>;
 }
 
-type Action = 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
+type Action = 'date' | 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
 
 export function SettingsView({
   assets,
@@ -42,9 +46,10 @@ export function SettingsView({
   primaryCurrency = defaultCurrency,
   onPrimaryCurrencyChange,
   customAssetTypes = [],
+  snapshots = [],
   onSaveAssetTypes,
 }: SettingsViewProps) {
-  const { t } = useLanguage();
+  const { t, dateFormat = defaultDateFormat, setDateFormat } = useLanguage();
   const [showTypes, setShowTypes] = useState(false);
   const typesButton = useRef<HTMLButtonElement>(null);
   const restoreTypesFocus = useRef(false);
@@ -66,6 +71,7 @@ export function SettingsView({
   const [action, setAction] = useState<Action>(null);
   const [password, setPassword] = useState('');
   const [backup, setBackup] = useState('');
+  const [pendingHistory, setPendingHistory] = useState<Snapshot[]>([]);
   const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
   const [pending, setPending] = useState<Asset[]>([]);
   const [busy, setBusy] = useState(false);
@@ -93,6 +99,7 @@ export function SettingsView({
     setBackup('');
     setPending([]);
     setPendingTypes([]);
+    setPendingHistory([]);
     setError('');
   }
 
@@ -114,11 +121,11 @@ export function SettingsView({
 
   async function download() {
     await run(async () => {
-      const text = await exportBackup(assets, password, customAssetTypes);
+      const text = await exportBackup(assets, password, customAssetTypes, snapshots);
       const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `taproot-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.json`;
       document.body.append(anchor);
       try {
         anchor.click();
@@ -140,6 +147,7 @@ export function SettingsView({
         const document = await importBackupDocument(text);
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
+        setPendingHistory(document.snapshots);
         setAction('confirm');
       } else {
         setBackup(text);
@@ -159,15 +167,17 @@ export function SettingsView({
         const document = await importBackupDocument(backup, password);
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
+        setPendingHistory(document.snapshots);
         setPassword('');
         setBackup('');
         setAction('confirm');
       });
     } else if (action === 'confirm') {
       await run(async () => {
-        if (await saveAssets(pending, pendingTypes)) {
+        if (await saveAssets(pending, pendingTypes, pendingHistory)) {
           setPending([]);
           setPendingTypes([]);
+          setPendingHistory([]);
           setAction(null);
           setRestored(true);
         }
@@ -252,6 +262,17 @@ export function SettingsView({
               <span class="text-sm text-base-content/65">
                 <span aria-hidden="true">{regionFlag(homeRegion)}</span> {homeRegion}
               </span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+            <button
+              class="flex w-full items-center gap-3 border-t border-base-300 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+              type="button"
+              disabled={busy || savingVault}
+              onClick={() => setAction('date')}
+            >
+              <CalendarDays size={20} aria-hidden="true" />
+              <span class="flex-1">{t.dateFormat}</span>
+              <span class="text-sm text-base-content/65">{dateFormat}</span>
               <ChevronRight size={18} aria-hidden="true" />
             </button>
           </div>
@@ -356,9 +377,31 @@ export function SettingsView({
         >
           <div class="modal-box bg-base-200">
             <h3 id="data-dialog-title" class="mb-4 text-lg font-semibold">
-              {action === 'currency' ? t.primaryCurrency : action === 'region' ? t.homeRegion : action === 'export' ? t.exportData : t.importData}
+              {action === 'date'
+                ? t.dateFormat
+                : action === 'currency'
+                  ? t.primaryCurrency
+                  : action === 'region'
+                    ? t.homeRegion
+                    : action === 'export'
+                      ? t.exportData
+                      : t.importData}
             </h3>
-            {action === 'currency' && onPrimaryCurrencyChange ? (
+            {action === 'date' ? (
+              <>
+                <DateFormatPicker
+                  onChange={(format) => {
+                    setDateFormat(format);
+                    close();
+                  }}
+                />
+                <div class="modal-action">
+                  <button class="btn" type="button" onClick={close}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : action === 'currency' && onPrimaryCurrencyChange ? (
               <>
                 <p class="mb-4 text-sm text-base-content/65">{t.primaryCurrencyHint}</p>
                 <PrimaryCurrencyPicker
@@ -398,6 +441,8 @@ export function SettingsView({
                       {t.restoreConfirmation} {pending.length}
                       <br />
                       {t.assetTypes}: {pendingTypes.length}
+                      <br />
+                      {t.historyTitle} ({pendingHistory.length})
                     </p>
                   ) : (
                     <>

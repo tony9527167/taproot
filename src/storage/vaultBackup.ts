@@ -1,3 +1,4 @@
+import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import { decodeVaultDocument } from './vaultCodec';
 import type { Asset } from '../models/asset';
@@ -5,9 +6,14 @@ import { createEncryptedVault, createPlainVault, unlockVault, validateStoredVaul
 
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;
 
-export async function exportBackup(assets: readonly Asset[], password = '', customAssetTypes: readonly CustomAssetType[] = []): Promise<string> {
-  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes));
-  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes);
+export async function exportBackup(
+  assets: readonly Asset[],
+  password = '',
+  customAssetTypes: readonly CustomAssetType[] = [],
+  snapshots: readonly Snapshot[] = []
+): Promise<string> {
+  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots));
+  const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots);
   session.lock();
   return JSON.stringify(envelope);
 }
@@ -19,13 +25,16 @@ export function parseBackup(text: string) {
   return validateStoredVaultEnvelope(JSON.parse(text));
 }
 
-export async function importBackupDocument(text: string, password = ''): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[] }> {
+export async function importBackupDocument(
+  text: string,
+  password = ''
+): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[] }> {
   const envelope = parseBackup(text);
   if ('payload' in envelope) return decodeVaultDocument(envelope.payload);
   if (!password) throw new Error('A backup password is required.');
   const session = await unlockVault(password, envelope);
   try {
-    return { assets: session.assets, customAssetTypes: session.customAssetTypes };
+    return { assets: session.assets, customAssetTypes: session.customAssetTypes, snapshots: session.snapshots };
   } finally {
     session.lock();
   }

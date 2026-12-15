@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { exportBackup, importBackup, MAX_BACKUP_BYTES } from './vaultBackup';
-import { createPlainVault } from './vaultEnvelope';
+import { exportBackup, importBackupDocument, importBackup, MAX_BACKUP_BYTES } from './vaultBackup';
+import { createPlainVault, savePlainVault } from './vaultEnvelope';
 import type { Asset } from '../models/asset';
 
 const asset: Asset = {
@@ -59,7 +59,7 @@ it.each(['', 'backup password'])('round trips custom asset types with optional e
   const text = await exportBackup([customAsset], password, [type]);
   const restored = await importBackupDocument(text, password);
 
-  expect(restored).toEqual({ assets: [customAsset], customAssetTypes: [type] });
+  expect(restored).toEqual({ assets: [customAsset], snapshots: [], customAssetTypes: [type] });
   if (password) expect(text).not.toContain('Family loan');
 });
 
@@ -84,4 +84,18 @@ it('preserves custom definitions when an encrypted session is resealed and hides
   saved.session.lock();
 
   expect(() => restored.customAssetTypes).toThrow('locked');
+});
+
+it.each(['', 'secret'])('preserves snapshot decimals through edits and backup with password "%s"', async (password) => {
+  const snapshots = [{ at: 1234, total: '9007199254740993.01', currency: 'USD' as const }];
+  const edited = savePlainVault(createPlainVault([], [], snapshots), [asset]);
+
+  const restored = await importBackupDocument(await exportBackup([asset], password, [], snapshots), password);
+
+  expect(JSON.parse(edited.payload).snapshots).toEqual(snapshots);
+  expect(restored.snapshots).toEqual(snapshots);
+});
+
+it('rejects malformed snapshot totals', () => {
+  expect(() => createPlainVault([], [], [{ at: 1, currency: 'USD', total: '1e9' }])).toThrow('Invalid snapshot');
 });
