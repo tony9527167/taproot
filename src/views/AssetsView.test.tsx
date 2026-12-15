@@ -885,3 +885,50 @@ it('searches native aliases and account metadata without modifying saved assets'
   expect(document.activeElement).toBe(search);
   expect(saveAssets).not.toHaveBeenCalled();
 });
+
+it('groups filtered assets by institution with converted subtotals', async () => {
+  const institution = { id: 'bank', displayName: 'Community', regionCode: 'US' };
+  const asset: Asset = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'cash',
+    currency: 'USD',
+    currencyScale: 2,
+    value: 100n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: 'Travel',
+    institution,
+  };
+  act(() =>
+    render(
+      <AssetsView
+        assets={[asset, { ...asset, id: '22222222-2222-4222-8222-222222222222', currency: 'EUR', note: 'Home' }]}
+        rates={{ EUR: '200' }}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+      />,
+      container
+    )
+  );
+
+  await act(async () =>
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent?.trim() === messages.en.byInstitution)!
+      .click()
+  );
+
+  expect(container.querySelector('h3')?.textContent).toContain('Community · US');
+  expect(container.querySelector('h3')?.textContent).toContain('1.50 USD');
+
+  act(() => {
+    const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'Travel';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  expect(container.querySelector('h3')?.textContent).toContain('1.00 USD');
+  expect(saveAssets).not.toHaveBeenCalled();
+});

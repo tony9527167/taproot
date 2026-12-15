@@ -1,3 +1,4 @@
+import { groupAssetsByInstitution } from '../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
@@ -66,7 +67,7 @@ export function AssetsView({
   const { t, dateFormat = defaultDateFormat, language = 'en', showFiatDecimals = true } = useLanguage();
   const [query, setQuery] = useState('');
   const searchInput = useRef<HTMLInputElement>(null);
-  const [grouping, setGrouping] = useState<'none' | 'currency' | 'type'>('type');
+  const [grouping, setGrouping] = useState<'none' | 'currency' | 'type' | 'institution'>('type');
   // Assets are stored in creation order (newest appended last); show newest first.
   const orderedAssets = [...assets].reverse().filter((asset) => {
     const searchable = [
@@ -95,15 +96,20 @@ export function AssetsView({
           percent: row.percent,
           subtotal: row.amount === null ? t.totalUnavailable : row.amount + ' ' + primaryCurrency,
         }))
-      : grouping === 'currency'
-        ? groupAssetsByCurrency(orderedAssets).map((group) => ({
-            id: group.currency,
-            label: group.currency,
-            assets: group.assets,
-            percent: '',
-            subtotal: displayFiatAmount(group.total, group.currency, showFiatDecimals) + ' ' + group.currency,
+      : grouping === 'institution'
+        ? groupAssetsByInstitution(orderedAssets, rates, primaryCurrency, language, showFiatDecimals).map((group) => ({
+            ...group,
+            subtotal: group.amount === null ? t.totalUnavailable : group.amount + ' ' + primaryCurrency,
           }))
-        : [{ id: 'all', label: null, assets: orderedAssets, percent: '', subtotal: '' }];
+        : grouping === 'currency'
+          ? groupAssetsByCurrency(orderedAssets).map((group) => ({
+              id: group.currency,
+              label: group.currency,
+              assets: group.assets,
+              percent: '',
+              subtotal: displayFiatAmount(group.total, group.currency, showFiatDecimals) + ' ' + group.currency,
+            }))
+          : [{ id: 'all', label: null, assets: orderedAssets, percent: '', subtotal: '' }];
 
   const [editingAsset, setEditingAsset] = useState<Asset | 'new' | null>(initiallyEditing ? 'new' : null);
 
@@ -576,8 +582,8 @@ export function AssetsView({
               {t.noAssetsFound}
             </p>
           )}
-          <div role="group" aria-label={t.groupBy} class="mb-4 flex gap-1 rounded-[10px] border border-base-300 bg-base-200 p-1">
-            {(['type', 'currency', 'none'] as const).map((mode) => (
+          <div role="group" aria-label={t.groupBy} class="mb-4 grid grid-cols-2 gap-1 sm:grid-cols-4 rounded-[10px] border border-base-300 bg-base-200 p-1">
+            {(['type', 'currency', 'institution', 'none'] as const).map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -585,7 +591,7 @@ export function AssetsView({
                 class={`min-w-0 flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${grouping === mode ? 'bg-primary/35 text-base-content' : 'text-base-content/65 hover:bg-base-300'}`}
                 onClick={() => setGrouping(mode)}
               >
-                {mode === 'currency' ? t.byCurrency : mode === 'type' ? t.byType : t.allAssets}
+                {mode === 'currency' ? t.byCurrency : mode === 'type' ? t.byType : mode === 'institution' ? t.byInstitution : t.allAssets}
               </button>
             ))}
           </div>
