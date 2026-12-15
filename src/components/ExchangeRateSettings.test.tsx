@@ -44,13 +44,13 @@ function input(selector: string, value: string) {
   });
 }
 
-function submit() {
-  act(() => {
+async function submit() {
+  await act(async () => {
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 }
 
-it('searches native names without saving and provides empty results', () => {
+it('searches native names without saving and provides empty results', async () => {
   input('input[type="search"]', '人民币');
 
   expect(container.querySelector('[data-rate-code="CNY"]')).not.toBeNull();
@@ -62,39 +62,39 @@ it('searches native names without saving and provides empty results', () => {
   expect(container.querySelector('[role="status"]')!.textContent).toBe(messages.en.noExchangeRatesFound);
 });
 
-it('preserves full precision and saves only after submission', () => {
+it('preserves full precision and saves only after submission', async () => {
   edit();
 
   expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('85.12345678901234567890');
 
   input('input[inputmode="decimal"]', '90.12345678901234567890');
-  submit();
+  await submit();
 
   expect(save).toHaveBeenCalledWith({ EUR: '90.12345678901234567890' });
   expect(container.querySelector('form')).toBeNull();
 });
 
-it('keeps a failed save draft for retry', () => {
+it('keeps a failed save draft for retry', async () => {
   save.mockImplementationOnce(() => {
     throw new Error('Storage full');
   });
   edit();
   input('input[inputmode="decimal"]', '90.123');
-  submit();
+  await submit();
 
   expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.exchangeRateSaveFailed);
   expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('90.123');
 
-  submit();
+  await submit();
 
   expect(save).toHaveBeenLastCalledWith({ EUR: '90.123' });
   expect(container.querySelector('form')).toBeNull();
 });
 
-it('validates rates and confirms deletion before restoring bundled values', () => {
+it('validates rates and confirms deletion before restoring bundled values', async () => {
   edit();
   input('input[inputmode="decimal"]', '0');
-  submit();
+  await submit();
 
   expect(save).not.toHaveBeenCalled();
   expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.invalidExchangeRate);
@@ -112,7 +112,7 @@ it('validates rates and confirms deletion before restoring bundled values', () =
   expect(save).toHaveBeenCalledWith({});
 });
 
-it('cancels edits without saving and keeps USD fixed', () => {
+it('cancels edits without saving and keeps USD fixed', async () => {
   expect(container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.disabled).toBe(false);
 
   edit();
@@ -127,7 +127,7 @@ it('cancels edits without saving and keeps USD fixed', () => {
   expect(container.querySelector('form')).toBeNull();
 });
 
-it('groups custom rates separately and opens built-in rates in a read-only modal', () => {
+it('groups custom rates separately and opens built-in rates in a read-only modal', async () => {
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="EUR"]')).not.toBeNull();
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="EUR"]')).toBeNull();
 
@@ -142,19 +142,19 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   expect(save).not.toHaveBeenCalled();
 });
 
-it('adds a rate using a searchable currency picker and a live conversion preview', () => {
+it('adds a rate using a searchable currency picker and a live conversion preview', async () => {
   click(messages.en.add);
   input('input[inputmode="decimal"]', '86.0123456789');
 
   expect(container.textContent).toContain('USD 100 = EUR 86.0123456789');
   expect(container.querySelector('[role="combobox"]')).not.toBeNull();
 
-  submit();
+  await submit();
 
   expect(save).toHaveBeenCalledWith({ EUR: '86.0123456789' });
 });
 
-it('moves an edited rate to another currency without leaving its old override', () => {
+it('moves an edited rate to another currency without leaving its old override', async () => {
   edit();
   const picker = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
   act(() => {
@@ -162,12 +162,12 @@ it('moves an edited rate to another currency without leaving its old override', 
   });
   input('[role="combobox"]', 'JPY');
   act(() => container.querySelector<HTMLElement>('[role="option"]')!.click());
-  submit();
+  await submit();
 
   expect(save).toHaveBeenCalledWith({ JPY: '85.12345678901234567890' });
 });
 
-it('preserves search and restores row focus when returning from details', () => {
+it('preserves search and restores row focus when returning from details', async () => {
   input('input[type="search"]', 'EUR');
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
 
@@ -179,7 +179,7 @@ it('preserves search and restores row focus when returning from details', () => 
   expect(document.activeElement).toBe(container.querySelector('[data-rate-code="EUR"]'));
 });
 
-it('preserves the editor draft when a deletion is canceled', () => {
+it('preserves the editor draft when a deletion is canceled', async () => {
   edit();
   input('input[inputmode="decimal"]', '92.123');
   click(messages.en.delete);
@@ -189,7 +189,7 @@ it('preserves the editor draft when a deletion is canceled', () => {
   expect(save).not.toHaveBeenCalled();
 });
 
-it('keeps delete confirmation open after a storage failure and allows retry', () => {
+it('dismisses a failed delete confirmation and retains an editor for retry', async () => {
   save.mockImplementationOnce(() => {
     throw new Error('Storage full');
   });
@@ -201,12 +201,15 @@ it('keeps delete confirmation open after a storage failure and allows retry', ()
   expect(container.querySelector('dialog')).not.toBeNull();
 
   click(messages.en.delete);
+  await act(async () => {
+    click(messages.en.delete);
+  });
 
   expect(save).toHaveBeenLastCalledWith({});
   expect(container.querySelector('dialog')).toBeNull();
 });
 
-it('opens Add rate as a modal over the list and restores focus on close', () => {
+it('opens Add rate as a modal over the list and restores focus on close', async () => {
   const add = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.add)!;
   add.focus();
   click(messages.en.add);
@@ -222,21 +225,21 @@ it('opens Add rate as a modal over the list and restores focus on close', () => 
   expect(save).not.toHaveBeenCalled();
 });
 
-it('keeps the originating detail visible after saving from the Edit rate modal', () => {
+it('keeps the originating detail visible after saving from the Edit rate modal', async () => {
   edit();
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
 
   input('input[inputmode="decimal"]', '90');
-  submit();
+  await submit();
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.details);
   expect(save).toHaveBeenCalledWith({ EUR: '90' });
 });
 
-it('dismisses the editor with Escape without saving or leaving the detail', () => {
+it('dismisses the editor with Escape without saving or leaving the detail', async () => {
   edit();
   input('input[inputmode="decimal"]', '90');
   act(() => {

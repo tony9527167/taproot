@@ -220,7 +220,8 @@ export function SettingsView({
   if (showRates && onSaveRates) {
     return (
       <ExchangeRateSettings
-        rates={{ ...cryptocurrencyRates(catalogs?.cryptocurrencies), ...customRates }}
+        rates={customRates}
+        fallbackRates={cryptocurrencyRates(catalogs?.cryptocurrencies)}
         cryptocurrencies={catalogs?.cryptocurrencies}
         onSave={onSaveRates}
         onBack={() => {

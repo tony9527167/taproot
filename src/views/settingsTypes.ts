@@ -24,7 +24,7 @@ export interface SettingsViewProps {
   customAssetTypes?: readonly CustomAssetType[];
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
-  onSaveRates?: (rates: CustomExchangeRates) => void;
+  onSaveRates?: (rates: CustomExchangeRates) => void | Promise<boolean>;
   primaryCurrency?: BuiltinAssetCurrency;
   onPrimaryCurrencyChange?: (currency: BuiltinAssetCurrency) => void;
   homeRegion?: HomeRegion;

@@ -1,3 +1,4 @@
+import { validateCustomRates, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
 import { assetTypeGroups, type AssetTypeGroup } from './customAssetType';
 
@@ -10,6 +11,7 @@ export interface CustomUnitType {
 }
 
 export interface VaultCatalogs {
+  exchangeRates?: CustomExchangeRates;
   unitTypes?: CustomUnitType[];
   cryptocurrencies?: CustomCryptocurrency[];
 }
@@ -17,8 +19,9 @@ export interface VaultCatalogs {
 export function decodeCatalogs(value: unknown): VaultCatalogs {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid metadata catalogs.');
   const source = value as Record<string, unknown>;
+  const exchangeRates = source.exchangeRates === undefined ? {} : { exchangeRates: validateCustomRates(source.exchangeRates) };
   const cryptocurrencies = source.cryptocurrencies === undefined ? {} : { cryptocurrencies: decodeCryptocurrencies(source.cryptocurrencies) };
-  if (source.unitTypes === undefined) return cryptocurrencies;
+  if (source.unitTypes === undefined) return { ...cryptocurrencies, ...exchangeRates };
   if (!Array.isArray(source.unitTypes)) throw new Error('Expected custom units array.');
   const ids = new Set<string>();
   const unitTypes = source.unitTypes.map((item): CustomUnitType => {
@@ -31,5 +34,5 @@ export function decodeCatalogs(value: unknown): VaultCatalogs {
     ids.add(id.toLowerCase());
     return { id: id as CustomUnitType['id'], displayName, displayDescription, displayGroupRawValue };
   });
-  return { unitTypes, ...cryptocurrencies };
+  return { unitTypes, ...cryptocurrencies, ...exchangeRates };
 }

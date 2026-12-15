@@ -25,13 +25,17 @@ function currencyFlag(code: AssetCurrency): string {
 
 interface ExchangeRateSettingsProps {
   rates: CustomExchangeRates;
+  fallbackRates?: CustomExchangeRates;
   cryptocurrencies?: readonly CustomCryptocurrency[];
-  onSave: (rates: CustomExchangeRates) => void;
+  onSave: (rates: CustomExchangeRates) => void | Promise<boolean>;
   onBack: () => void;
 }
 
-export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
+export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
   const { t, dateFormat, language = 'en' } = useLanguage();
+  const working = useRef(false);
+  const [busy, setBusy] = useState(false);
+  const bundledRates = { ...exchangeRates, ...fallbackRates };
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const [modal, setModal] = useState<'editor' | 'delete' | 'readonly' | null>(null);
@@ -51,7 +55,7 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   // Overrides replace their built-in row; a currency appears in exactly one section.
   const fiatCodes = filtered.filter((currency) => rates[currency] === undefined);
-  const currentRate = detail ? (rates[detail] ?? exchangeRates[detail]!) : '';
+  const currentRate = detail ? (rates[detail] ?? bundledRates[detail]!) : '';
 
   useEffect(() => {
     if (!modal) return;
@@ -71,6 +75,7 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
   }, [detail]);
 
   function closeModal() {
+    if (working.current) return;
     setModal(null);
     setConfirmDelete(false);
     setError('');
@@ -85,7 +90,8 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
     setModal('editor');
   }
 
-  function persist(deleting = false) {
+  async function persist(deleting = false) {
+    if (working.current) return;
     const value = draft.trim();
     if (!deleting && !validExchangeRate(value)) {
       setError(t.invalidExchangeRate);
@@ -101,15 +107,29 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
       if (originalCode && originalCode !== code) delete next[originalCode];
       next[code] = value;
     }
+    working.current = true;
+    setBusy(true);
     try {
-      onSave(next);
-      closeModal();
+      if ((await onSave(next)) === false) throw new Error('Failed to save rates.');
+      setModal(null);
+      setConfirmDelete(false);
+      setError('');
       if (detail) {
         // Keep the editor's originating detail visible after saving.
         setDetail(deleting ? null : code);
       }
     } catch {
       setError(t.exchangeRateSaveFailed);
+      setConfirmDelete(false);
+      if (modal === 'delete') {
+        setOriginalCode(detail);
+        setCode(detail ?? 'EUR');
+        setDraft(detail ? (rates[detail] ?? '') : '');
+        setModal('editor');
+      }
+    } finally {
+      working.current = false;
+      setBusy(false);
     }
   }
 
@@ -130,7 +150,7 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
                 class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
                 onClick={() => {
                   returnCode.current = currency;
-                  if (rates[currency] === undefined && exchangeRates[currency] === undefined) {
+                  if (rates[currency] === undefined && bundledRates[currency] === undefined) {
                     openEditor(currency);
                   } else if (rates[currency] === undefined) {
                     setCode(currency);
@@ -148,7 +168,7 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
                   <span class="block text-sm text-base-content/65">{currency}</span>
                 </span>
                 <span class="max-w-[45%] text-right font-semibold tabular-nums wrap-anywhere">
-                  {displayRate(rates[currency] ?? exchangeRates[currency]!, language)}
+                  {displayRate(rates[currency] ?? bundledRates[currency]!, language)}
                 </span>
                 <ChevronRight size={16} class="shrink-0 text-base-content/50" aria-hidden="true" />
               </button>
@@ -275,11 +295,11 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
                   </div>
                   <div>
                     <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
-                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(exchangeRates[code]!, language)}</dd>
+                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(bundledRates[code]!, language)}</dd>
                   </div>
                 </dl>
                 <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
-                  USD 100 = {code} {displayRate(exchangeRates[code]!, language)}
+                  USD 100 = {code} {displayRate(bundledRates[code]!, language)}
                 </p>
                 <p class="flex items-center gap-2 text-sm text-base-content/65">
                   <LockKeyhole size={16} class="shrink-0" aria-hidden="true" />
@@ -303,7 +323,7 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
                   <button autoFocus class="btn" type="button" onClick={() => (confirmDelete ? setConfirmDelete(false) : closeModal())}>
                     {t.cancel}
                   </button>
-                  <button class="btn btn-error" type="button" onClick={() => persist(true)}>
+                  <button class="btn btn-error" type="button" disabled={busy} onClick={() => void persist(true)}>
                     {t.delete}
                   </button>
                 </div>
@@ -312,79 +332,81 @@ export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onB
               <form
                 onSubmit={(event) => {
                   event.preventDefault();
-                  persist();
+                  void persist();
                 }}
               >
-                <div class="rounded-box border border-base-300 bg-base-100 p-4">
-                  <SearchableSelect
-                    label={t.currency}
-                    value={code}
-                    onChange={(currency) => {
-                      setCode(currency);
-                      setError('');
-                    }}
-                    displayValue={`${code} · ${displayName(code)}`}
-                    emptyMessage={t.noCurrenciesFound}
-                    options={currencyCodes
-                      .filter((currency) => currency !== 'USD')
-                      .map((currency) => ({
-                        value: currency,
-                        label: currency,
-                        description: displayName(currency),
-                        searchText: currencySearchNames(currency).join(' '),
-                      }))}
-                  />
-                  <label class="fieldset mt-4">
-                    <span class="fieldset-label text-base-content">{t.exchangeRateValue}</span>
-                    <input
-                      autoFocus
-                      class="input w-full text-right text-xl font-semibold tabular-nums"
-                      type="text"
-                      inputMode="decimal"
-                      placeholder="100.0"
-                      value={draft}
-                      aria-invalid={!!error}
-                      aria-describedby="rate-hint rate-error"
-                      onInput={(event) => {
-                        setDraft(event.currentTarget.value);
+                <fieldset disabled={busy}>
+                  <div class="rounded-box border border-base-300 bg-base-100 p-4">
+                    <SearchableSelect
+                      label={t.currency}
+                      value={code}
+                      onChange={(currency) => {
+                        setCode(currency);
                         setError('');
                       }}
+                      displayValue={`${code} · ${displayName(code)}`}
+                      emptyMessage={t.noCurrenciesFound}
+                      options={currencyCodes
+                        .filter((currency) => currency !== 'USD')
+                        .map((currency) => ({
+                          value: currency,
+                          label: currency,
+                          description: displayName(currency),
+                          searchText: currencySearchNames(currency).join(' '),
+                        }))}
                     />
-                  </label>
-                </div>
-                <p id="rate-hint" class="mt-3 text-sm text-base-content/65">
-                  {t.exchangeRateBaseHint}
-                </p>
-                {validExchangeRate(draft.trim()) && (
-                  <p class="mt-2 text-center font-medium tabular-nums wrap-anywhere">
-                    USD 100 = {code} {displayRate(draft.trim(), language)}
+                    <label class="fieldset mt-4">
+                      <span class="fieldset-label text-base-content">{t.exchangeRateValue}</span>
+                      <input
+                        autoFocus
+                        class="input w-full text-right text-xl font-semibold tabular-nums"
+                        type="text"
+                        inputMode="decimal"
+                        placeholder="100.0"
+                        value={draft}
+                        aria-invalid={!!error}
+                        aria-describedby="rate-hint rate-error"
+                        onInput={(event) => {
+                          setDraft(event.currentTarget.value);
+                          setError('');
+                        }}
+                      />
+                    </label>
+                  </div>
+                  <p id="rate-hint" class="mt-3 text-sm text-base-content/65">
+                    {t.exchangeRateBaseHint}
                   </p>
-                )}
-                {rates[code] !== undefined && code !== originalCode && <p class="mt-3 text-sm text-base-content/65">{t.replaceExchangeRateHint}</p>}
-                <p class="mt-3 text-sm text-base-content/65">{t.exchangeRateStorageHint}</p>
-                <p id="rate-error" class="mt-3" role={error ? 'alert' : undefined}>
-                  {error}
-                </p>
-                <div class="modal-action flex-wrap">
-                  {originalCode && (
-                    <button
-                      class="btn btn-ghost text-error mr-auto"
-                      type="button"
-                      onClick={() => {
-                        setError('');
-                        setConfirmDelete(true);
-                      }}
-                    >
-                      {t.delete}
-                    </button>
+                  {validExchangeRate(draft.trim()) && (
+                    <p class="mt-2 text-center font-medium tabular-nums wrap-anywhere">
+                      USD 100 = {code} {displayRate(draft.trim(), language)}
+                    </p>
                   )}
-                  <button class="btn" type="button" onClick={closeModal}>
-                    {t.cancel}
-                  </button>
-                  <button class="btn btn-primary" type="submit">
-                    {t.save}
-                  </button>
-                </div>
+                  {rates[code] !== undefined && code !== originalCode && <p class="mt-3 text-sm text-base-content/65">{t.replaceExchangeRateHint}</p>}
+                  <p class="mt-3 text-sm text-base-content/65">{t.exchangeRateStorageHint}</p>
+                  <p id="rate-error" class="mt-3" role={error ? 'alert' : undefined}>
+                    {error}
+                  </p>
+                  <div class="modal-action flex-wrap">
+                    {originalCode && (
+                      <button
+                        class="btn btn-ghost text-error mr-auto"
+                        type="button"
+                        onClick={() => {
+                          setError('');
+                          setConfirmDelete(true);
+                        }}
+                      >
+                        {t.delete}
+                      </button>
+                    )}
+                    <button class="btn" type="button" onClick={closeModal}>
+                      {t.cancel}
+                    </button>
+                    <button class="btn btn-primary" type="submit">
+                      {t.save}
+                    </button>
+                  </div>
+                </fieldset>
               </form>
             )}
           </div>

@@ -145,3 +145,11 @@ it.each(['', 'backup password'])('preserves custom cryptocurrency precision and 
   expect(restored.catalogs).toEqual(catalogs);
   expect(restored.assets).toEqual([linked]);
 });
+
+it.each(['', 'backup password'])('preserves exact manual exchange rates through backups %j', async (password) => {
+  const catalogs = { exchangeRates: { EUR: '85.12345678901234567890', BTC: '0.00012345678901234567890' } };
+
+  const restored = await importBackupDocument(await exportBackup([asset], password, [], [], [], catalogs), password);
+
+  expect(restored.catalogs).toEqual(catalogs);
+});

@@ -1,6 +1,5 @@
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
 import { appName } from './configs';
-import { readCustomRates, saveCustomRates } from './finance/customExchangeRates';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
@@ -25,7 +24,6 @@ const ViewSettings = 'settings';
 type View = typeof ViewOverview | typeof ViewAssets | typeof ViewSettings;
 
 export function App() {
-  const [customRates, setCustomRates] = useState(readCustomRates);
   const [primaryCurrency, setPrimaryCurrency] = useState(readPrimaryCurrency);
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
   const [activeView, setActiveView] = useState<View>(ViewOverview);
@@ -48,8 +46,10 @@ export function App() {
     saveCryptocurrencies,
     captureDueSnapshot,
     clearSnapshotHistory,
-  } = useVault({ interval: snapshotInterval, cycleStartDay: snapshotCycleDay, currency: primaryCurrency, customRates });
+    saveCustomExchangeRates,
+  } = useVault({ interval: snapshotInterval, cycleStartDay: snapshotCycleDay, currency: primaryCurrency, customRates: {} });
 
+  const customRates = vaultState.status === 'ready' ? (vaultState.catalogs?.exchangeRates ?? {}) : {};
   const effectiveRates = {
     ...exchangeRates,
     ...(vaultState.status === 'ready' ? cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies) : {}),
@@ -189,10 +189,7 @@ export function App() {
                 onSaveAssetTypes={saveCustomAssetTypes}
                 onSaveInstitutions={saveCustomInstitutions}
                 customRates={customRates}
-                onSaveRates={(rates) => {
-                  saveCustomRates(rates);
-                  setCustomRates(rates);
-                }}
+                onSaveRates={saveCustomExchangeRates}
                 primaryCurrency={primaryCurrency}
                 onPrimaryCurrencyChange={(currency) => {
                   setPrimaryCurrency(currency);

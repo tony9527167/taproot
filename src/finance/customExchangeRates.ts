@@ -39,3 +39,12 @@ export function readCustomRates(): CustomExchangeRates {
 export function saveCustomRates(rates: CustomExchangeRates): void {
   localStorage.setItem(storageKey, JSON.stringify(validateCustomRates(rates)));
 }
+
+/** Remove the legacy copy only after the vault transaction has succeeded. */
+export function removeLegacyCustomRates(): void {
+  try {
+    localStorage.removeItem(storageKey);
+  } catch {
+    /* The vault remains authoritative. */
+  }
+}

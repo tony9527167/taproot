@@ -26,7 +26,13 @@ export function mergeVaultDocuments(current: Document, incoming: Document): Docu
     };
   });
   const snapshots = mergeBy(current.snapshots, incoming.snapshots, (item) => `${item.currency}:${item.at}`).sort((a, b) => a.at - b.at);
-  const catalogs = { unitTypes, cryptocurrencies };
+  const catalogs = {
+    unitTypes,
+    cryptocurrencies,
+    ...(current.catalogs?.exchangeRates || incoming.catalogs?.exchangeRates
+      ? { exchangeRates: { ...current.catalogs?.exchangeRates, ...incoming.catalogs?.exchangeRates } }
+      : {}),
+  };
   // Apply the same validation as persistence before returning a preview candidate.
   encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions, catalogs);
   return { assets, customAssetTypes, snapshots, customInstitutions, catalogs };

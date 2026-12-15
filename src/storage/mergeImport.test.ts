@@ -43,3 +43,10 @@ it('merges definitions and history by identity and applies renamed institution m
   expect(merged.snapshots).toEqual(incoming.snapshots);
   expect(mergeVaultDocuments(merged, incoming)).toEqual(merged);
 });
+
+it('merges manual rates with incoming conflicts taking precedence', () => {
+  const current = { ...empty, catalogs: { exchangeRates: { EUR: '85.12345678901234567890', JPY: '15000' } } };
+  const incoming = { ...empty, catalogs: { exchangeRates: { EUR: '90.12345678901234567890' } } };
+
+  expect(mergeVaultDocuments(current, incoming).catalogs?.exchangeRates).toEqual({ EUR: '90.12345678901234567890', JPY: '15000' });
+});
