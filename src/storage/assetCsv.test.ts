@@ -41,3 +41,8 @@ it('rejects malformed or invalid rows rather than silently importing a partial f
   expect(() => importAssetCsv('a,b\n1,2')).toThrow('header');
   expect(() => importAssetCsv(exportAssetCsv([asset]).replace(String(asset.value), '-12'))).toThrow();
 });
+
+it('rejects exports the iOS importer would silently skip', () => {
+  expect(() => exportAssetCsv([{ ...asset, quantity: 0n }])).toThrow('Incompatible');
+  expect(() => exportAssetCsv([{ ...asset, valuationAtUnixMs: 0 }])).toThrow('Incompatible');
+});

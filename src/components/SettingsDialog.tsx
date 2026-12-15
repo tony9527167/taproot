@@ -32,6 +32,11 @@ export function SettingsDialog({
     pending,
     pendingTypes,
     pendingHistory,
+    pendingInstitutions,
+    pendingCatalogs,
+    metadataOnly,
+    metadataDownloaded,
+    downloadMetadata,
     password,
     setPassword,
     error,
@@ -131,7 +136,7 @@ export function SettingsDialog({
                       </select>
                     </label>
                   )}
-                  {action === 'confirm' && (
+                  {action === 'confirm' && !metadataOnly && (
                     <label class="fieldset">
                       <span class="fieldset-label">{t.importMode}</span>
                       <select class="select w-full" value={importMode} onChange={(event) => setImportMode(event.currentTarget.value as 'replace' | 'merge')}>
@@ -142,7 +147,7 @@ export function SettingsDialog({
                   )}
                   {action === 'confirm' ? (
                     <p>
-                      {importMode === 'merge' ? t.mergeHint : t.restoreConfirmation} {pending.length}
+                      {metadataOnly ? t.metadataRestoreHint : importMode === 'merge' ? t.mergeHint : t.restoreConfirmation} {pending.length}
                       <br />
                       {t.currentAssets}: {currentAssetCount} · {t.resultingAssets}: {importMode === 'merge' ? currentAssetCount + addedCount : pending.length}
                       {importMode === 'merge' && (
@@ -155,6 +160,14 @@ export function SettingsDialog({
                       {t.assetTypes}: {pendingTypes.length}
                       <br />
                       {t.historyTitle} ({pendingHistory.length})
+                      <br />
+                      {t.institutions}: {pendingInstitutions?.length ?? 0}
+                      <br />
+                      {t.unitTypes}: {pendingCatalogs?.unitTypes?.length ?? 0}
+                      <br />
+                      {t.cryptocurrencies}: {pendingCatalogs?.cryptocurrencies?.length ?? 0}
+                      <br />
+                      {t.exchangeRates}: {Object.keys(pendingCatalogs?.exchangeRates ?? {}).length}
                     </p>
                   ) : action === 'export' && exportFormat === 'csv' ? (
                     <p>{t.csvBackupHint}</p>
@@ -176,6 +189,15 @@ export function SettingsDialog({
                         />
                       </label>
                     </>
+                  )}
+                  {action === 'export' && exportFormat === 'tdf' && (
+                    <div class="mt-3 space-y-2">
+                      <p class="text-sm text-base-content/65">{t.metadataTransferHint}</p>
+                      <button class="btn btn-outline" type="button" disabled={!password} onClick={() => void downloadMetadata()}>
+                        {t.exportMetadata}
+                      </button>
+                      {metadataDownloaded && <p role="status">{t.metadataDownloaded}</p>}
+                    </div>
                   )}
                   <div class="modal-action">
                     <button class="btn" type="button" onClick={close}>

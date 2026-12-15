@@ -4,17 +4,25 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsView } from './SettingsView';
 import { messages } from '../i18n';
-import { exportBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
+import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
 import { currencyFlag } from '../homeRegion';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
-vi.mock('../storage/vaultBackup', () => ({ exportBackup: vi.fn(), importBackupDocument: vi.fn(), parseBackup: vi.fn(), MAX_BACKUP_BYTES: 1024 }));
+vi.mock('../storage/vaultBackup', () => ({
+  exportBackup: vi.fn(),
+  exportMetadataBackup: vi.fn(),
+  isMetadataBackup: vi.fn(),
+  importBackupDocument: vi.fn(),
+  parseBackup: vi.fn(),
+  MAX_BACKUP_BYTES: 1024,
+}));
 
 const saveAssets = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
 beforeEach(() => {
   vi.resetAllMocks();
+  vi.mocked(isMetadataBackup).mockReturnValue(false);
   vi.mocked(parseBackup).mockReturnValue({ envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: '{}' });
   saveAssets.mockResolvedValue(true);
 
@@ -595,4 +603,34 @@ it('browses fiat aliases and precision without changing the selected currency', 
   expect(document.activeElement).toBe(row);
   expect(change).not.toHaveBeenCalled();
   expect(saveAssets).not.toHaveBeenCalled();
+});
+
+it('imports companion metadata as a merge without offering asset replacement', async () => {
+  const asset = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'cash' as const,
+    currency: 'USD' as const,
+    currencyScale: 2,
+    value: 123n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit' as const,
+    symbol: '',
+    note: '',
+  };
+  const catalogs = { exchangeRates: { EUR: '85.12345678901234567890' } };
+  act(() => render(<SettingsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+  vi.mocked(isMetadataBackup).mockReturnValue(true);
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [], snapshots: [], catalogs });
+
+  file();
+  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.metadataRestoreHint));
+
+  expect(container.querySelector('dialog select')).toBeNull();
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  await click(messages.en.merge);
+
+  expect(saveAssets.mock.lastCall![0]).toEqual([asset]);
+  expect(saveAssets.mock.lastCall![5].exchangeRates).toEqual(catalogs.exchangeRates);
 });

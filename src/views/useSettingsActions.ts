@@ -1,6 +1,6 @@
 import { mergeVaultDocuments } from '../storage/mergeImport';
 import { exportIosVault, importIosVault, inspectIosVault } from '../storage/iosVault';
-import { exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
+import { CsvCompatibilityError, exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -9,7 +9,7 @@ import { defaultDateFormat, localDateTime } from '../dateFormat';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { Asset } from '../models/asset';
-import { exportBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
+import { exportBackup, exportMetadataBackup, isMetadataBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Action = 'date' | 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
@@ -28,6 +28,8 @@ export function useSettingsActions({
   'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs' | 'primaryCurrency'
 >) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
+  const [metadataOnly, setMetadataOnly] = useState(false);
+  const [metadataDownloaded, setMetadataDownloaded] = useState(false);
   const [action, setAction] = useState<Action>(null);
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [exportFormat, setExportFormat] = useState<'web' | 'csv' | 'tdf'>('web');
@@ -63,9 +65,21 @@ export function useSettingsActions({
     return () => window.clearTimeout(timer);
   }, [restored]);
 
+  useEffect(() => {
+    setMetadataDownloaded(false);
+  }, [password]);
+
+  useEffect(() => {
+    if (!metadataDownloaded) return;
+    const timer = window.setTimeout(() => setMetadataDownloaded(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [metadataDownloaded]);
+
   function close() {
     if (working.current || savingVault) return;
     setAction(null);
+    setMetadataOnly(false);
+    setMetadataDownloaded(false);
     setPassword('');
     setBackup('');
     setIosBackup(null);
@@ -86,8 +100,8 @@ export function useSettingsActions({
     setRestored(false);
     try {
       await task();
-    } catch {
-      setError(t.backupFailed);
+    } catch (error) {
+      setError(error instanceof CsvCompatibilityError ? t.csvCompatibilityHint : t.backupFailed);
     } finally {
       working.current = false;
       setBusy(false);
@@ -130,9 +144,38 @@ export function useSettingsActions({
     });
   }
 
+  async function downloadMetadata() {
+    if (!password) return;
+    await run(async () => {
+      const text = await exportMetadataBackup(
+        {
+          assets: [],
+          customAssetTypes: [...customAssetTypes],
+          snapshots: [...snapshots],
+          customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+          catalogs,
+        },
+        password
+      );
+      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+      const anchor = document.createElement('a');
+      anchor.href = url;
+      anchor.download = `taproot-metadata-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.json`;
+      document.body.append(anchor);
+      try {
+        anchor.click();
+      } finally {
+        anchor.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+      setMetadataDownloaded(true);
+    });
+  }
+
   async function selectFile(file: File) {
     await run(async () => {
       setImportMode('replace');
+      setMetadataOnly(false);
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
       if (file.name.toLowerCase().endsWith('.tdf')) {
         const data = new Uint8Array(await file.arrayBuffer());
@@ -155,6 +198,9 @@ export function useSettingsActions({
         setAction('confirm');
         return;
       }
+      const onlyMetadata = isMetadataBackup(text);
+      setMetadataOnly(onlyMetadata);
+      if (onlyMetadata) setImportMode('merge');
       const envelope = parseBackup(text);
       if ('payload' in envelope) {
         const document = await importBackupDocument(text);
@@ -199,8 +245,9 @@ export function useSettingsActions({
           customInstitutions: pendingInstitutions,
           catalogs: pendingCatalogs,
         };
+        if (metadataOnly && pending.length) throw new Error('Metadata backup contains assets.');
         const document =
-          importMode === 'merge'
+          metadataOnly || importMode === 'merge'
             ? mergeVaultDocuments(
                 {
                   assets: [...assets],
@@ -213,6 +260,7 @@ export function useSettingsActions({
               )
             : incoming;
         const extended =
+          metadataOnly ||
           importMode === 'merge' ||
           pendingInstitutions?.length ||
           customInstitutions?.length ||
@@ -252,6 +300,11 @@ export function useSettingsActions({
     setPassword,
     pending,
     pendingTypes,
+    pendingInstitutions,
+    pendingCatalogs,
+    metadataOnly,
+    metadataDownloaded,
+    downloadMetadata,
     pendingHistory,
     busy,
     error,
