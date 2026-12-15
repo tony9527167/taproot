@@ -1,3 +1,5 @@
+import { FiatCurrencySettings } from '../components/FiatCurrencySettings';
+import { builtinCurrencies } from '../models/currency';
 import { cryptocurrencyRates } from '../models/cryptocurrency';
 import { SnapshotSettings } from '../components/SnapshotSettings';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
@@ -53,6 +55,17 @@ export function SettingsView({
       restoreSnapshotsFocus.current = false;
     }
   }, [showSnapshots]);
+
+  const [showFiat, setShowFiat] = useState(false);
+  const fiatButton = useRef<HTMLButtonElement>(null);
+  const restoreFiatFocus = useRef(false);
+
+  useEffect(() => {
+    if (!showFiat && restoreFiatFocus.current) {
+      fiatButton.current?.focus();
+      restoreFiatFocus.current = false;
+    }
+  }, [showFiat]);
 
   const [showCrypto, setShowCrypto] = useState(false);
   const cryptoButton = useRef<HTMLButtonElement>(null);
@@ -138,6 +151,16 @@ export function SettingsView({
       />
     );
   }
+
+  if (showFiat)
+    return (
+      <FiatCurrencySettings
+        onBack={() => {
+          restoreFiatFocus.current = true;
+          setShowFiat(false);
+        }}
+      />
+    );
 
   if (showCrypto && onSaveCryptocurrencies) {
     return (
@@ -296,7 +319,7 @@ export function SettingsView({
           />
         </div>
       )}
-      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions || onSaveUnits || onSaveCryptocurrencies) && (
+      {
         <section class="mb-6" aria-labelledby="rates-section-title">
           <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
             {t.metadata}
@@ -322,6 +345,14 @@ export function SettingsView({
               />
             )}
             {onSaveUnits && <SettingsRow ref={unitsButton} disabled={busy || savingVault} onClick={() => setShowUnits(true)} icon={Hash} label={t.unitTypes} />}
+            <SettingsRow
+              ref={fiatButton}
+              disabled={busy || savingVault}
+              onClick={() => setShowFiat(true)}
+              icon={Globe}
+              label={t.fiatCurrencies}
+              value={builtinCurrencies.length}
+            />
             {onSaveCryptocurrencies && (
               <SettingsRow
                 ref={cryptoButton}
@@ -348,7 +379,7 @@ export function SettingsView({
             )}
           </div>
         </section>
-      )}
+      }
       <section aria-labelledby="data-title">
         <h3 id="data-title" class="mb-3 text-lg font-semibold">
           {t.data}

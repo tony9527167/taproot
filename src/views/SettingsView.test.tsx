@@ -563,3 +563,36 @@ it('opens cryptocurrency management from Settings and restores focus on return',
   expect(container.querySelector('h2')?.textContent).toBe(messages.en.settings);
   expect(document.activeElement?.textContent).toContain(messages.en.cryptocurrencies);
 });
+
+it('browses fiat aliases and precision without changing the selected currency', async () => {
+  const change = vi.fn();
+  act(() => render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} onPrimaryCurrencyChange={change} />, container));
+
+  await act(async () =>
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent?.includes(messages.en.fiatCurrencies))!
+      .click()
+  );
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  act(() => {
+    search.value = '港幣';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  const row = container.querySelector<HTMLButtonElement>('li button')!;
+
+  expect(container.querySelectorAll('li')).toHaveLength(1);
+  expect(row.textContent).toContain('HKD');
+
+  row.focus();
+  await act(async () => row.click());
+
+  expect(container.querySelector('dialog dl')?.textContent).toContain(messages.en.fiatDecimalPlaces);
+  expect(container.querySelector('dialog button[type="submit"]')).toBeNull();
+
+  await click(messages.en.close);
+
+  expect(search.value).toBe('港幣');
+  expect(document.activeElement).toBe(row);
+  expect(change).not.toHaveBeenCalled();
+  expect(saveAssets).not.toHaveBeenCalled();
+});
