@@ -1,3 +1,4 @@
+import { cryptocurrencyRates, type CustomCryptocurrency } from './models/cryptocurrency';
 import type { CustomUnitType, VaultCatalogs } from './models/customUnitType';
 import type { Institution } from './models/institution';
 import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
@@ -204,6 +205,17 @@ export function useVault(schedule?: SnapshotSchedule) {
     return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, unitTypes: [...units] });
   }
 
+  async function saveCryptocurrencies(cryptocurrencies: readonly CustomCryptocurrency[]): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) return false;
+    const deleted = (current.catalogs?.cryptocurrencies ?? []).filter((item) => !cryptocurrencies.some((next) => next.code === item.code));
+    if (deleted.some((item) => current.assets.some((asset) => asset.currency === item.code))) {
+      setSaveVaultError('Cannot delete a cryptocurrency in use.');
+      return false;
+    }
+    return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, cryptocurrencies: [...cryptocurrencies] });
+  }
+
   const interval = schedule?.interval;
   const currency = schedule?.currency;
   const customRates = schedule?.customRates;
@@ -215,7 +227,12 @@ export function useVault(schedule?: SnapshotSchedule) {
     const check = () => {
       // Ignore callbacks from an older revision while the next render is pending.
       if (document.hidden || state !== currentState.current || saveInProgress.current) return;
-      const snapshot = dueSnapshot({ interval, currency, customRates }, state.assets, state.snapshots, Date.now());
+      const snapshot = dueSnapshot(
+        { interval, currency, customRates: { ...cryptocurrencyRates(state.catalogs?.cryptocurrencies), ...customRates } },
+        state.assets,
+        state.snapshots,
+        Date.now()
+      );
       if (snapshot) void saveAssets(state.assets, undefined, [...state.snapshots, snapshot], true);
       else setAutoSnapshotFailed(false);
     };
@@ -231,5 +248,15 @@ export function useVault(schedule?: SnapshotSchedule) {
     };
   }, [state, interval, currency, customRates]);
 
-  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes, saveCustomInstitutions, saveCustomUnits };
+  return {
+    state,
+    autoSnapshotFailed,
+    savingVault,
+    saveVaultError,
+    saveAssets,
+    saveCustomAssetTypes,
+    saveCustomInstitutions,
+    saveCustomUnits,
+    saveCryptocurrencies,
+  };
 }

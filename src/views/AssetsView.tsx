@@ -1,3 +1,4 @@
+import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
 import { institutionCatalog } from '../models/institutionCatalog';
@@ -40,6 +41,7 @@ interface AssetsViewProps {
   customAssetTypes?: readonly CustomAssetType[];
   customInstitutions?: readonly Institution[];
   customUnits?: readonly CustomUnitType[];
+  cryptocurrencies?: readonly CustomCryptocurrency[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
   savingVault: boolean;
@@ -52,6 +54,7 @@ export function AssetsView({
   customAssetTypes = [],
   customInstitutions = [],
   customUnits = [],
+  cryptocurrencies = [],
   savingVault,
   saveVaultError,
   saveAssets,
@@ -302,10 +305,11 @@ export function AssetsView({
                 />
                 <CurrencyInput
                   value={currency}
+                  cryptocurrencies={cryptocurrencies}
                   onChange={(next) => {
                     setCurrency(next);
                     setCurrencyScale(
-                      editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next as BuiltinAssetCurrency)
+                      editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, cryptocurrencies)
                     );
                     setInvalidAmount(false);
                   }}

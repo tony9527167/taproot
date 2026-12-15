@@ -1,3 +1,4 @@
+import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
 import { assetTypeGroups, type AssetTypeGroup } from './customAssetType';
 
 // Source contract: Taproot iOS Models/CustomUnitType.swift.
@@ -10,12 +11,14 @@ export interface CustomUnitType {
 
 export interface VaultCatalogs {
   unitTypes?: CustomUnitType[];
+  cryptocurrencies?: CustomCryptocurrency[];
 }
 
 export function decodeCatalogs(value: unknown): VaultCatalogs {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid metadata catalogs.');
   const source = value as Record<string, unknown>;
-  if (source.unitTypes === undefined) return {};
+  const cryptocurrencies = source.cryptocurrencies === undefined ? {} : { cryptocurrencies: decodeCryptocurrencies(source.cryptocurrencies) };
+  if (source.unitTypes === undefined) return cryptocurrencies;
   if (!Array.isArray(source.unitTypes)) throw new Error('Expected custom units array.');
   const ids = new Set<string>();
   const unitTypes = source.unitTypes.map((item): CustomUnitType => {
@@ -28,5 +31,5 @@ export function decodeCatalogs(value: unknown): VaultCatalogs {
     ids.add(id.toLowerCase());
     return { id: id as CustomUnitType['id'], displayName, displayDescription, displayGroupRawValue };
   });
-  return { unitTypes };
+  return { unitTypes, ...cryptocurrencies };
 }

@@ -1,3 +1,5 @@
+import { cryptoCatalog } from '../models/cryptoCatalog';
+
 /** Historical offline snapshot, quoted as currency units per 100 USD.
  * Source: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-04-30/v1/currencies/usd.json
  * Ported from Taproot iOS Sources/Models/ExchangeRates.swift.
@@ -7,6 +9,7 @@
 export const exchangeRateDate = '2026-04-30';
 export const exchangeRateBaseUSD = 100n;
 export const exchangeRates: Readonly<Record<string, string>> = {
+  ...Object.fromEntries(Object.entries(cryptoCatalog).map(([code, item]) => [code, item.rate])),
   USD: '100',
   EUR: '85.700157',
   JPY: '16039.246301',

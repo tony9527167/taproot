@@ -1,0 +1,277 @@
+import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+import { useLanguage } from '../language';
+import type { Asset } from '../models/asset';
+import { cryptoCatalog, type BuiltinCryptocurrency } from '../models/cryptoCatalog';
+import { builtinCryptocurrencies, cryptocurrencyName, decodeCryptocurrencies, type CustomCryptocurrency } from '../models/cryptocurrency';
+
+interface Props {
+  cryptocurrencies: readonly CustomCryptocurrency[];
+  assets: readonly Asset[];
+  saving: boolean;
+  onSave: (cryptocurrencies: readonly CustomCryptocurrency[]) => Promise<boolean>;
+  onBack: () => void;
+}
+
+export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSave, onBack }: Props) {
+  const { t, language = 'en' } = useLanguage();
+  const [query, setQuery] = useState('');
+  const [draft, setDraft] = useState<CustomCryptocurrency | null>(null);
+  const [builtin, setBuiltin] = useState<BuiltinCryptocurrency | ''>('');
+  const [originalCode, setOriginalCode] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const working = useRef(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const open = draft !== null || builtin !== '';
+  const inUse = draft && assets.some((asset) => asset.currency === draft.code);
+
+  useEffect(() => {
+    heading.current?.focus();
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement;
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => {
+      modal?.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      else heading.current?.focus();
+    };
+  }, [open]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function close() {
+    if (working.current || saving) return;
+    setDraft(null);
+    setBuiltin('');
+    setDeleting(false);
+    setError('');
+  }
+
+  async function persist(remove = false) {
+    if (!draft || saving || working.current || (remove && inUse)) return;
+    let next: CustomCryptocurrency[];
+    try {
+      next = cryptocurrencies.filter((item) => item.code !== originalCode);
+      if (!remove) next.push({ ...draft, name: draft.name.trim() });
+      next = decodeCryptocurrencies(next);
+    } catch {
+      setError(t.cryptoInvalid);
+      return;
+    }
+    working.current = true;
+    try {
+      if (await onSave(next)) {
+        setDraft(null);
+        setDeleting(false);
+        setError('');
+        setNotice(t.metadataSaved);
+      } else {
+        setDeleting(false);
+        setError(t.metadataSaveFailed);
+      }
+    } catch {
+      setDeleting(false);
+      setError(t.metadataSaveFailed);
+    } finally {
+      working.current = false;
+    }
+  }
+
+  const rows = [
+    ...cryptocurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code })),
+    ...builtinCryptocurrencies.map((code) => ({
+      id: code,
+      name: cryptocurrencyName(code, language)!,
+      description: `${cryptoCatalog[code].name} ${cryptoCatalog[code].chineseName}`,
+    })),
+  ].filter((item) => `${item.id} ${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
+
+  return (
+    <>
+      <header class="page-header">
+        <div class="flex items-center gap-3">
+          <button type="button" class="btn btn-ghost btn-square" aria-label={t.back} onClick={onBack}>
+            <ArrowLeft size={20} />
+          </button>
+          <h2 ref={heading} tabIndex={-1}>
+            {t.cryptocurrencies}
+          </h2>
+        </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          disabled={saving}
+          onClick={() => {
+            setError('');
+            setOriginalCode('');
+            setDraft({ code: 'custom:' as const, name: '', minorUnit: 8 });
+          }}
+        >
+          <Plus size={18} />
+          {t.add}
+        </button>
+      </header>
+      <input
+        type="search"
+        class="input mb-6 w-full"
+        aria-label={t.cryptocurrencies}
+        placeholder={t.cryptocurrencies}
+        value={query}
+        onInput={(event) => setQuery(event.currentTarget.value)}
+      />
+      {notice && <p role="status">{notice}</p>}
+      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
+        {rows.map((item) => (
+          <li key={item.id}>
+            <button
+              type="button"
+              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
+              onClick={() => {
+                setError('');
+                const custom = cryptocurrencies.find((currency) => currency.code === item.id);
+                if (custom) {
+                  setOriginalCode(custom.code);
+                  setDraft({ ...custom });
+                } else setBuiltin(item.id as BuiltinCryptocurrency);
+              }}
+            >
+              <span class="flex-1">
+                <span class="block font-semibold">{item.name}</span>
+                <span class="block text-sm text-base-content/65">
+                  {item.id} · {item.description}
+                </span>
+              </span>
+              <ChevronRight size={18} />
+            </button>
+          </li>
+        ))}
+      </ul>
+      {!rows.length && <p role="status">{t.noUnitsFound}</p>}
+      {open && (
+        <dialog
+          ref={dialog}
+          class="modal modal-middle"
+          aria-labelledby="cryptocurrencies-title"
+          onCancel={(event) => {
+            event.preventDefault();
+            if (deleting) setDeleting(false);
+            else close();
+          }}
+        >
+          <div class="modal-box bg-base-200">
+            <h3 id="cryptocurrencies-title" class="mb-4 text-lg font-semibold">
+              {deleting ? t.delete : t.cryptocurrencies}
+            </h3>
+            {builtin ? (
+              <>
+                <p>
+                  {cryptocurrencyName(builtin, language)} · {builtin}
+                </p>
+                <p>
+                  {t.currencyPrecision}: {Math.min(9, cryptoCatalog[builtin].minorUnit)}
+                </p>
+                <p>
+                  USD 100 = {cryptoCatalog[builtin].rate} {builtin}
+                </p>
+                <div class="modal-action">
+                  <button type="button" class="btn" onClick={close}>
+                    {t.close}
+                  </button>
+                </div>
+              </>
+            ) : (
+              draft &&
+              (deleting ? (
+                <>
+                  <p>{t.metadataDeleteConfirm.replace('{name}', draft.name)}</p>
+                  <div class="modal-action">
+                    <button type="button" class="btn" disabled={saving} onClick={() => setDeleting(false)}>
+                      {t.cancel}
+                    </button>
+                    <button type="button" class="btn btn-error" disabled={saving || !!inUse} onClick={() => void persist(true)}>
+                      {t.confirm}
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void persist();
+                  }}
+                >
+                  <fieldset disabled={saving} class="space-y-3">
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.currencyCode}</span>
+                      <input
+                        class="input w-full"
+                        required
+                        maxLength={10}
+                        pattern="[A-Za-z0-9]{1,10}"
+                        disabled={!!originalCode}
+                        value={draft.code.slice(7)}
+                        onInput={(event) => setDraft({ ...draft, code: `custom:${event.currentTarget.value.toUpperCase()}` })}
+                      />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.metadataName}</span>
+                      <input required class="input w-full" value={draft.name} onInput={(event) => setDraft({ ...draft, name: event.currentTarget.value })} />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.currencyPrecision}</span>
+                      <input
+                        class="input w-full"
+                        type="number"
+                        min={0}
+                        max={9}
+                        step={1}
+                        required
+                        value={draft.minorUnit}
+                        onInput={(event) => setDraft({ ...draft, minorUnit: Number(event.currentTarget.value) })}
+                      />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.optionalRate}</span>
+                      <textarea
+                        class="textarea w-full"
+                        value={draft.rate ?? ''}
+                        onInput={(event) => setDraft({ ...draft, rate: event.currentTarget.value || undefined })}
+                      />
+                    </label>
+                    <p class="break-all text-xs text-base-content/65">{draft.code}</p>
+                    {inUse && <p class="text-sm">{t.metadataInUse}</p>}
+                    {error && <p role="alert">{error}</p>}
+                    <div class="modal-action">
+                      {cryptocurrencies.some((currency) => currency.code === originalCode) && (
+                        <button type="button" class="btn btn-ghost btn-sm mr-auto text-error" disabled={!!inUse} onClick={() => setDeleting(true)}>
+                          {t.delete}
+                        </button>
+                      )}
+                      <button type="button" class="btn" onClick={close}>
+                        {t.cancel}
+                      </button>
+                      <button type="submit" class="btn btn-primary">
+                        {t.save}
+                      </button>
+                    </div>
+                  </fieldset>
+                </form>
+              ))
+            )}
+          </div>
+        </dialog>
+      )}
+    </>
+  );
+}

@@ -1,3 +1,5 @@
+import { cryptocurrencyRates } from '../models/cryptocurrency';
+import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
 import { UnitTypeSettings } from '../components/UnitTypeSettings';
 import { InstitutionSettings } from '../components/InstitutionSettings';
 import { SettingsMoreView } from './SettingsMoreView';
@@ -34,9 +36,21 @@ export function SettingsView({
   onSaveInstitutions,
   catalogs,
   onSaveUnits,
+  onSaveCryptocurrencies,
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const [showCrypto, setShowCrypto] = useState(false);
+  const cryptoButton = useRef<HTMLButtonElement>(null);
+  const restoreCryptoFocus = useRef(false);
+
+  useEffect(() => {
+    if (!showCrypto && restoreCryptoFocus.current) {
+      cryptoButton.current?.focus();
+      restoreCryptoFocus.current = false;
+    }
+  }, [showCrypto]);
+
   const [showUnits, setShowUnits] = useState(false);
   const unitsButton = useRef<HTMLButtonElement>(null);
   const restoreUnitsFocus = useRef(false);
@@ -92,6 +106,21 @@ export function SettingsView({
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showCrypto && onSaveCryptocurrencies) {
+    return (
+      <CryptocurrencySettings
+        cryptocurrencies={catalogs?.cryptocurrencies ?? []}
+        assets={assets}
+        saving={savingVault}
+        onSave={onSaveCryptocurrencies}
+        onBack={() => {
+          restoreCryptoFocus.current = true;
+          setShowCrypto(false);
+        }}
+      />
+    );
+  }
 
   if (showUnits && onSaveUnits) {
     return (
@@ -159,7 +188,8 @@ export function SettingsView({
   if (showRates && onSaveRates) {
     return (
       <ExchangeRateSettings
-        rates={customRates}
+        rates={{ ...cryptocurrencyRates(catalogs?.cryptocurrencies), ...customRates }}
+        cryptocurrencies={catalogs?.cryptocurrencies}
         onSave={onSaveRates}
         onBack={() => {
           restoreRatesFocus.current = true;
@@ -250,7 +280,7 @@ export function SettingsView({
           </p>
         </div>
       )}
-      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions || onSaveUnits) && (
+      {(onSaveRates || onSaveAssetTypes || onSaveInstitutions || onSaveUnits || onSaveCryptocurrencies) && (
         <section class="mb-6" aria-labelledby="rates-section-title">
           <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
             {t.metadata}

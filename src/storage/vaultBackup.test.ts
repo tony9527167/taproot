@@ -134,3 +134,14 @@ it.each(['', 'backup password'])('preserves custom units and defaults through ba
 
   expect(decodeVaultDocument(savePlainVault(envelope, [linked]).payload).catalogs).toEqual(catalogs);
 });
+
+it.each(['', 'backup password'])('preserves custom cryptocurrency precision and rates %j', async (password) => {
+  const currency = { code: 'custom:TEST' as const, name: 'Test currency', minorUnit: 8, rate: '0.001234567890123456789' };
+  const catalogs = { cryptocurrencies: [currency] };
+  const linked = { ...asset, currency: currency.code, currencyScale: 8 };
+
+  const restored = await importBackupDocument(await exportBackup([linked], password, [], [], [], catalogs), password);
+
+  expect(restored.catalogs).toEqual(catalogs);
+  expect(restored.assets).toEqual([linked]);
+});

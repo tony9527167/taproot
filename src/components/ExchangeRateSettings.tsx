@@ -1,9 +1,10 @@
+import { builtinCryptocurrencies, cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
 import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
 import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../models/currency';
-import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import type { AssetCurrency } from '../models/assetCurrency';
 import { regionCurrencies, regionFlag } from '../homeRegion';
 import { exchangeRateDate, exchangeRates } from '../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../finance/customExchangeRates';
@@ -17,32 +18,36 @@ function displayRate(rate: string, language: string): string {
   return formatter.format(BigInt(whole)) + (fraction ? separator + fraction : '');
 }
 
-function currencyFlag(code: BuiltinAssetCurrency): string {
+function currencyFlag(code: AssetCurrency): string {
   const region = Object.entries(regionCurrencies).find(([, currency]) => currency === code)?.[0];
   return region ? regionFlag(region as keyof typeof regionCurrencies) : code === 'CNH' ? regionFlag('CN') : '🌐';
 }
 
 interface ExchangeRateSettingsProps {
   rates: CustomExchangeRates;
+  cryptocurrencies?: readonly CustomCryptocurrency[];
   onSave: (rates: CustomExchangeRates) => void;
   onBack: () => void;
 }
 
-export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSettingsProps) {
+export function ExchangeRateSettings({ rates, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
   const { t, dateFormat, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
-  const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
+  const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const [modal, setModal] = useState<'editor' | 'delete' | 'readonly' | null>(null);
-  const [originalCode, setOriginalCode] = useState<BuiltinAssetCurrency | null>(null);
-  const [code, setCode] = useState<BuiltinAssetCurrency>('EUR');
+  const [originalCode, setOriginalCode] = useState<AssetCurrency | null>(null);
+  const [code, setCode] = useState<AssetCurrency>('EUR');
   const [draft, setDraft] = useState('');
   const [error, setError] = useState('');
   const [confirmDelete, setConfirmDelete] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const returnCode = useRef<BuiltinAssetCurrency | null>(null);
+  const returnCode = useRef<AssetCurrency | null>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
-  const filtered = builtinCurrencies.filter((currency) => matchesCurrencySearch(currency, query, names.of(currency)));
+  const currencyCodes = [...builtinCurrencies, ...builtinCryptocurrencies, ...cryptocurrencies.map((item) => item.code)];
+  const displayName = (code: AssetCurrency) =>
+    cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('custom:') ? code.slice(7) : names.of(code));
+  const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   // Overrides replace their built-in row; a currency appears in exactly one section.
   const fiatCodes = filtered.filter((currency) => rates[currency] === undefined);
@@ -71,7 +76,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
     setError('');
   }
 
-  function openEditor(currency: BuiltinAssetCurrency | null) {
+  function openEditor(currency: AssetCurrency | null) {
     setOriginalCode(currency);
     setCode(currency ?? 'EUR');
     setDraft(currency ? (rates[currency] ?? '') : '');
@@ -108,7 +113,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
     }
   }
 
-  function section(title: string, codes: BuiltinAssetCurrency[], id: string) {
+  function section(title: string, codes: AssetCurrency[], id: string) {
     if (!codes.length) return null;
     return (
       <section aria-labelledby={id} class="mb-6">
@@ -125,7 +130,9 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                 class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
                 onClick={() => {
                   returnCode.current = currency;
-                  if (rates[currency] === undefined) {
+                  if (rates[currency] === undefined && exchangeRates[currency] === undefined) {
+                    openEditor(currency);
+                  } else if (rates[currency] === undefined) {
                     setCode(currency);
                     setModal('readonly');
                   } else {
@@ -137,7 +144,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                   {currencyFlag(currency)}
                 </span>
                 <span class="min-w-0 flex-1">
-                  <span class="block font-semibold">{names.of(currency)}</span>
+                  <span class="block font-semibold">{displayName(currency)}</span>
                   <span class="block text-sm text-base-content/65">{currency}</span>
                 </span>
                 <span class="max-w-[45%] text-right font-semibold tabular-nums wrap-anywhere">
@@ -178,7 +185,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
               <dd class="text-right">
                 <span aria-hidden="true">{currencyFlag(detail)} </span>
                 <span class="font-semibold">{detail}</span>
-                <span class="block text-sm text-base-content/65">{names.of(detail)}</span>
+                <span class="block text-sm text-base-content/65">{displayName(detail)}</span>
               </dd>
             </div>
             <div class="flex items-start justify-between gap-4 p-4">
@@ -263,7 +270,7 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                     <dt class="text-sm text-base-content/65">{t.currency}</dt>
                     <dd>
                       <span aria-hidden="true">{currencyFlag(code)} </span>
-                      {code} · {names.of(code)}
+                      {code} · {displayName(code)}
                     </dd>
                   </div>
                   <div>
@@ -316,14 +323,14 @@ export function ExchangeRateSettings({ rates, onSave, onBack }: ExchangeRateSett
                       setCode(currency);
                       setError('');
                     }}
-                    displayValue={`${code} · ${names.of(code)}`}
+                    displayValue={`${code} · ${displayName(code)}`}
                     emptyMessage={t.noCurrenciesFound}
-                    options={builtinCurrencies
+                    options={currencyCodes
                       .filter((currency) => currency !== 'USD')
                       .map((currency) => ({
                         value: currency,
                         label: currency,
-                        description: names.of(currency),
+                        description: displayName(currency),
                         searchText: currencySearchNames(currency).join(' '),
                       }))}
                   />

@@ -1,3 +1,4 @@
+import type { BuiltinCryptocurrency } from './cryptoCatalog';
 import type { customIdentifierPrefix } from './customType';
 
 // Based on 2026 economic forecasts and global trade data,
@@ -85,4 +86,4 @@ export type BuiltinAssetCurrency =
   | typeof AssetCurrencyTWD
   | typeof AssetCurrencyCNH;
 
-export type AssetCurrency = BuiltinAssetCurrency | `${typeof customIdentifierPrefix}:${string}`;
+export type AssetCurrency = BuiltinAssetCurrency | BuiltinCryptocurrency | `${typeof customIdentifierPrefix}:${string}`;

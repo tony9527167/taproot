@@ -7,6 +7,7 @@ import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 import { useState } from 'preact/hooks';
 
 import { OverviewView } from './views/OverviewView';
+import { cryptocurrencyRates } from './models/cryptocurrency';
 import { AssetsView } from './views/AssetsView';
 import { SettingsView } from './views/SettingsView';
 import { type LanguagePreference } from './i18n';
@@ -43,8 +44,14 @@ export function App() {
     saveCustomAssetTypes,
     saveCustomInstitutions,
     saveCustomUnits,
+    saveCryptocurrencies,
   } = useVault({ interval: snapshotInterval, currency: primaryCurrency, customRates });
 
+  const effectiveRates = {
+    ...exchangeRates,
+    ...(vaultState.status === 'ready' ? cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies) : {}),
+    ...customRates,
+  };
   const thisYear = new Date().getFullYear();
 
   return (
@@ -128,8 +135,8 @@ export function App() {
                 snapshots={vaultState.snapshots}
                 saving={savingVault}
                 onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, [...vaultState.snapshots, snapshot])}
-                rates={{ ...exchangeRates, ...customRates }}
-                customRateCodes={Object.keys(customRates)}
+                rates={effectiveRates}
+                customRateCodes={Object.keys({ ...cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies), ...customRates })}
                 primaryCurrency={primaryCurrency}
                 assets={vaultState.assets}
                 onAddAsset={() => {
@@ -141,10 +148,11 @@ export function App() {
             {activeView === ViewAssets && (
               <AssetsView
                 primaryCurrency={primaryCurrency}
-                rates={{ ...exchangeRates, ...customRates }}
+                rates={effectiveRates}
                 customAssetTypes={vaultState.customAssetTypes}
                 customInstitutions={vaultState.customInstitutions}
                 customUnits={vaultState.catalogs?.unitTypes}
+                cryptocurrencies={vaultState.catalogs?.cryptocurrencies}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
                 assets={vaultState.assets}
@@ -165,6 +173,7 @@ export function App() {
                 customInstitutions={vaultState.customInstitutions}
                 catalogs={vaultState.catalogs}
                 onSaveUnits={saveCustomUnits}
+                onSaveCryptocurrencies={saveCryptocurrencies}
                 onSaveAssetTypes={saveCustomAssetTypes}
                 onSaveInstitutions={saveCustomInstitutions}
                 customRates={customRates}

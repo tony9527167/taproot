@@ -1,3 +1,4 @@
+import { builtinCryptocurrencies } from '../models/cryptocurrency';
 import { decodeCatalogs, type VaultCatalogs } from '../models/customUnitType';
 import { decodeInstitution, decodeInstitutions, type Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
@@ -102,7 +103,7 @@ function decodeAsset(value: unknown, index: number): Asset {
     id,
     type: identifier(source.type, Object.values(assetTypes), `${path}.type`),
     value: integer(source.value, `${path}.value`),
-    currency: identifier(source.currency, Object.values(currencies), `${path}.currency`),
+    currency: identifier(source.currency, [...Object.values(currencies), ...builtinCryptocurrencies], `${path}.currency`),
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),
     quantity: integer(source.quantity, `${path}.quantity`),
     quantityScale: scale(source.quantityScale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale, `${path}.quantityScale`),

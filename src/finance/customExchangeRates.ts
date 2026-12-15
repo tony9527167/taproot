@@ -1,3 +1,4 @@
+import { builtinCryptocurrencies } from '../models/cryptocurrency';
 import { builtinCurrencies } from '../models/currency';
 
 export type CustomExchangeRates = Readonly<Record<string, string>>;
@@ -13,7 +14,12 @@ export function validateCustomRates(value: unknown): CustomExchangeRates {
   const rates: Record<string, string> = {};
   for (const [code, rate] of Object.entries(value)) {
     // USD is the fixed base and cannot be overridden.
-    if (code === 'USD' || !builtinCurrencies.some((currency) => currency === code) || typeof rate !== 'string' || !validExchangeRate(rate)) {
+    if (
+      code === 'USD' ||
+      !([...builtinCurrencies, ...builtinCryptocurrencies].some((currency) => currency === code) || /^custom:[A-Z0-9]{1,10}$/.test(code)) ||
+      typeof rate !== 'string' ||
+      !validExchangeRate(rate)
+    ) {
       throw new Error('Invalid exchange rate.');
     }
     rates[code] = rate;

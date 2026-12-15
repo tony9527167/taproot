@@ -1,10 +1,15 @@
+import { cryptoCatalog, type BuiltinCryptocurrency } from './cryptoCatalog';
+import type { CustomCryptocurrency } from './cryptocurrency';
 import type { AssetCurrency, BuiltinAssetCurrency } from './assetCurrency';
 import { currencyCatalog } from './currencyCatalog';
 
 export const builtinCurrencies = Object.keys(currencyCatalog) as BuiltinAssetCurrency[];
 
-export function defaultCurrencyScale(currency: BuiltinAssetCurrency): number {
-  return currencyCatalog[currency].scale;
+export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly CustomCryptocurrency[] = []): number {
+  if (Object.hasOwn(currencyCatalog, currency)) return currencyCatalog[currency as BuiltinAssetCurrency].scale;
+  // Asset value precision is bounded by the vault schema; excess input is rejected.
+  if (Object.hasOwn(cryptoCatalog, currency)) return Math.min(9, cryptoCatalog[currency as BuiltinCryptocurrency].minorUnit);
+  return custom.find((item) => item.code === currency)?.minorUnit ?? 9;
 }
 
 // Catalog aliases include native names; include both UI languages even when the
@@ -17,6 +22,10 @@ const searchNames = new Map(
 );
 
 export function currencySearchNames(currency: AssetCurrency): readonly string[] {
+  if (Object.hasOwn(cryptoCatalog, currency)) {
+    const item = cryptoCatalog[currency as BuiltinCryptocurrency];
+    return [item.name, item.chineseName, item.nativeName];
+  }
   return searchNames.get(currency as BuiltinAssetCurrency) ?? [];
 }
 

@@ -1,3 +1,4 @@
+import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType, VaultCatalogs } from '../models/customUnitType';
 import type { Institution } from '../models/institution';
 import type { SnapshotInterval } from '../automaticSnapshots';
@@ -12,6 +13,7 @@ export interface SettingsViewProps {
   snapshotInterval?: SnapshotInterval;
   onSnapshotIntervalChange?: (interval: SnapshotInterval) => void;
   catalogs?: VaultCatalogs;
+  onSaveCryptocurrencies?: (cryptocurrencies: readonly CustomCryptocurrency[]) => Promise<boolean>;
   onSaveUnits?: (units: readonly CustomUnitType[]) => Promise<boolean>;
   snapshots?: readonly Snapshot[];
   customInstitutions?: readonly Institution[];
