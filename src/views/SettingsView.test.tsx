@@ -491,3 +491,44 @@ it('requires a password for iOS vault export while leaving web encryption option
   expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
   expect(container.textContent).toContain(messages.en.iosVaultHint);
 });
+
+it('previews merge counts, preserves unrelated assets and keeps failed imports retryable', async () => {
+  const asset = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'cash' as const,
+    currency: 'USD' as const,
+    currencyScale: 2,
+    value: 100n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit' as const,
+    symbol: '',
+    note: 'Current',
+  };
+  const unrelated = { ...asset, id: '22222222-2222-4222-8222-222222222222' };
+  const incoming = { ...asset, value: 200n, note: 'Incoming' };
+  act(() => render(<SettingsView assets={[asset, unrelated]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [incoming], customAssetTypes: [], snapshots: [] });
+  file();
+  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+
+  act(() => {
+    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
+    select.value = 'merge';
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  expect(container.textContent).toContain(messages.en.mergeHint);
+  expect(container.textContent).toContain(`${messages.en.updatedAssets}: 1`);
+  expect(saveAssets).not.toHaveBeenCalled();
+  saveAssets.mockResolvedValueOnce(false);
+
+  await click(messages.en.merge);
+
+  expect(container.querySelector('dialog')).not.toBeNull();
+
+  await click(messages.en.merge);
+
+  expect(saveAssets.mock.lastCall![0]).toEqual([incoming, unrelated]);
+  expect(container.querySelector('dialog')).toBeNull();
+});

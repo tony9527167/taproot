@@ -1,3 +1,4 @@
+import { mergeVaultDocuments } from '../storage/mergeImport';
 import { exportIosVault, importIosVault, inspectIosVault } from '../storage/iosVault';
 import { exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/customUnitType';
@@ -28,6 +29,7 @@ export function useSettingsActions({
 >) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [action, setAction] = useState<Action>(null);
+  const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
   const [exportFormat, setExportFormat] = useState<'web' | 'csv' | 'tdf'>('web');
   const [password, setPassword] = useState('');
   const [iosBackup, setIosBackup] = useState<Uint8Array<ArrayBuffer> | null>(null);
@@ -55,6 +57,12 @@ export function useSettingsActions({
     };
   }, [action]);
 
+  useEffect(() => {
+    if (!restored) return;
+    const timer = window.setTimeout(() => setRestored(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [restored]);
+
   function close() {
     if (working.current || savingVault) return;
     setAction(null);
@@ -66,6 +74,7 @@ export function useSettingsActions({
     setPendingHistory([]);
     setPendingInstitutions(undefined);
     setPendingCatalogs(undefined);
+    setImportMode('replace');
     setError('');
   }
 
@@ -123,6 +132,7 @@ export function useSettingsActions({
 
   async function selectFile(file: File) {
     await run(async () => {
+      setImportMode('replace');
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
       if (file.name.toLowerCase().endsWith('.tdf')) {
         const data = new Uint8Array(await file.arrayBuffer());
@@ -138,10 +148,10 @@ export function useSettingsActions({
       if (file.name.toLowerCase().endsWith('.csv')) {
         const document = importAssetCsv(text);
         setPending(document.assets);
-        setPendingTypes(document.customAssetTypes);
+        setPendingTypes([...customAssetTypes]);
         setPendingHistory(document.snapshots);
-        setPendingInstitutions([]);
-        setPendingCatalogs({});
+        setPendingInstitutions(customInstitutions ? [...customInstitutions] : []);
+        setPendingCatalogs(catalogs ?? {});
         setAction('confirm');
         return;
       }
@@ -182,10 +192,36 @@ export function useSettingsActions({
       });
     } else if (action === 'confirm') {
       await run(async () => {
+        const incoming = {
+          assets: pending,
+          customAssetTypes: pendingTypes,
+          snapshots: pendingHistory,
+          customInstitutions: pendingInstitutions,
+          catalogs: pendingCatalogs,
+        };
+        const document =
+          importMode === 'merge'
+            ? mergeVaultDocuments(
+                {
+                  assets: [...assets],
+                  customAssetTypes: [...customAssetTypes],
+                  snapshots: [...snapshots],
+                  customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+                  catalogs,
+                },
+                incoming
+              )
+            : incoming;
+        const extended =
+          importMode === 'merge' ||
+          pendingInstitutions?.length ||
+          customInstitutions?.length ||
+          catalogs ||
+          (pendingCatalogs && Object.keys(pendingCatalogs).length);
         if (
-          await (pendingInstitutions?.length || customInstitutions?.length || catalogs || (pendingCatalogs && Object.keys(pendingCatalogs).length)
-            ? saveAssets(pending, pendingTypes, pendingHistory, false, pendingInstitutions ?? [], pendingCatalogs ?? {})
-            : saveAssets(pending, pendingTypes, pendingHistory))
+          await (extended
+            ? saveAssets(document.assets, document.customAssetTypes, document.snapshots, false, document.customInstitutions ?? [], document.catalogs ?? {})
+            : saveAssets(document.assets, document.customAssetTypes, document.snapshots))
         ) {
           setPending([]);
           setPendingTypes([]);
@@ -199,9 +235,17 @@ export function useSettingsActions({
     }
   }
 
+  const existingIDs = new Set(assets.map((asset) => asset.id.toLowerCase()));
+  const addedCount = pending.filter((asset) => !existingIDs.has(asset.id.toLowerCase())).length;
+
   return {
     action,
     setAction,
+    importMode,
+    setImportMode,
+    currentAssetCount: assets.length,
+    addedCount,
+    updatedCount: pending.length - addedCount,
     exportFormat,
     setExportFormat,
     password,
