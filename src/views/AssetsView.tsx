@@ -1,3 +1,4 @@
+import { displayFiatAmount } from '../fiatDecimals';
 import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { AssetType } from '../models/assetType';
@@ -52,13 +53,13 @@ export function AssetsView({
   rates,
   newAssetCurrency = defaultCurrency,
 }: AssetsViewProps) {
-  const { t, dateFormat = defaultDateFormat, language = 'en' } = useLanguage();
+  const { t, dateFormat = defaultDateFormat, language = 'en', showFiatDecimals = true } = useLanguage();
   const [grouping, setGrouping] = useState<'none' | 'currency' | 'type'>('type');
   // Assets are stored in creation order (newest appended last); show newest first.
   const orderedAssets = [...assets].reverse();
   const groups =
     grouping === 'type'
-      ? summarizeAssetsByType(orderedAssets, rates, primaryCurrency, language, customAssetTypes).map((row) => ({
+      ? summarizeAssetsByType(orderedAssets, rates, primaryCurrency, language, customAssetTypes, showFiatDecimals).map((row) => ({
           id: row.type,
           label: row.name,
           assets: row.assets,
@@ -71,7 +72,7 @@ export function AssetsView({
             label: group.currency,
             assets: group.assets,
             percent: '',
-            subtotal: group.total + ' ' + group.currency,
+            subtotal: displayFiatAmount(group.total, group.currency, showFiatDecimals) + ' ' + group.currency,
           }))
         : [{ id: 'all', label: null, assets: orderedAssets, percent: '', subtotal: '' }];
 
@@ -522,7 +523,9 @@ export function AssetsView({
                       </div>
 
                       <p class="ml-auto text-right tabular-nums">
-                        <span class="block text-lg font-semibold">{formatAmount(asset.value, asset.currencyScale)}</span>
+                        <span class="block text-lg font-semibold">
+                          {displayFiatAmount(formatAmount(asset.value, asset.currencyScale), asset.currency, showFiatDecimals)}
+                        </span>
                         <span class="block text-xs text-base-content/65">{asset.currency}</span>
                       </p>
 

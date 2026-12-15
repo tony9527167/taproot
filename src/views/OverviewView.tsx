@@ -27,8 +27,9 @@ export function OverviewView({
   customRateCodes?: readonly string[];
   primaryCurrency?: BuiltinAssetCurrency;
 }) {
-  const { t, dateFormat } = useLanguage();
+  const { t, dateFormat, showFiatDecimals = true } = useLanguage();
   const total = formatCurrencyTotal(assets, rates, primaryCurrency);
+  const displayTotal = formatCurrencyTotal(assets, rates, primaryCurrency, showFiatDecimals);
   const converted = assets.some((asset) => asset.currency !== primaryCurrency);
   const customRatesApplied = customRateCodes.some((code) => code === primaryCurrency || assets.some((asset) => asset.currency === code));
 
@@ -52,7 +53,7 @@ export function OverviewView({
               t.totalUnavailable
             ) : (
               <>
-                {total} <span class="text-xl text-base-content/65">{primaryCurrency}</span>
+                {displayTotal} <span class="text-xl text-base-content/65">{primaryCurrency}</span>
               </>
             )}
           </p>

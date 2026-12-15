@@ -1,3 +1,4 @@
+import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from '../models/asset';
 import type { AssetType } from '../models/assetType';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
@@ -41,7 +42,8 @@ export function summarizeAssetsByType(
   rates: Readonly<Record<string, string>> = exchangeRates,
   currency: BuiltinAssetCurrency = 'USD',
   language: Language = 'en',
-  customTypes: readonly CustomAssetType[] = []
+  customTypes: readonly CustomAssetType[] = [],
+  showFiatDecimals = true
 ): AssetTypeSummaryRow[] {
   const total = currencyAmount(assets, rates, currency);
 
@@ -60,7 +62,7 @@ export function summarizeAssetsByType(
       type,
       name: assetTypeName(type, language, customTypes),
       assets: group,
-      amount: exact ? formatCurrencyAmount(exact) : null,
+      amount: exact ? formatCurrencyAmount(hidesFiatDecimals(currency, showFiatDecimals) ? { ...exact, scale: 0 } : exact) : null,
       percent: exact && total ? formatSharePercent(exact, total, language) : '',
       exact,
     });

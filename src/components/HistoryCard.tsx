@@ -1,3 +1,4 @@
+import { displayFiatAmount } from '../fiatDecimals';
 import { localDateTime } from '../dateFormat';
 import { Camera } from 'lucide-preact';
 import { useState } from 'preact/hooks';
@@ -17,7 +18,7 @@ function cutoff(months: number) {
 function Chart({ items }: { items: Snapshot[] }) {
   const first = items[0];
   const last = items[items.length - 1];
-  const { dateFormat, t } = useLanguage();
+  const { dateFormat, t, showFiatDecimals = true } = useLanguage();
   const date = (at: number) => localDateTime(at, dateFormat).split(' ')[0];
   // Normalize in fixed point before converting to screen coordinates.
   const values = items.map(({ total }) => {
@@ -34,7 +35,7 @@ function Chart({ items }: { items: Snapshot[] }) {
   return (
     <>
       <p class="text-right font-semibold tabular-nums">
-        {last.total} {last.currency}
+        {displayFiatAmount(last.total, last.currency, showFiatDecimals)} {last.currency}
       </p>
       <svg aria-hidden="true" class="w-full text-primary" viewBox="0 0 600 180">
         {[10, 50, 90, 130, 170].map((y) => (
@@ -59,7 +60,7 @@ function Chart({ items }: { items: Snapshot[] }) {
               <li class="flex justify-between gap-2 py-1 tabular-nums">
                 <span>{localDateTime(item.at, dateFormat)}</span>
                 <span>
-                  {item.total} {item.currency}
+                  {displayFiatAmount(item.total, item.currency, showFiatDecimals)} {item.currency}
                 </span>
               </li>
             ))}

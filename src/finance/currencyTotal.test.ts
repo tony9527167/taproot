@@ -49,3 +49,11 @@ describe('currency totals', () => {
     expect(formatCurrencyTotal([usd], {}, 'USD')).toBe('123.45');
   });
 });
+
+it('rounds the exact converted total directly when fiat decimals are hidden', () => {
+  const asset = { ...usd, value: 14949n };
+
+  expect(formatCurrencyTotal([asset], { EUR: '1' }, 'EUR')).toBe('1.49');
+  expect(formatCurrencyTotal([asset], { EUR: '1' }, 'EUR', false)).toBe('1');
+  expect(formatCurrencyTotal([{ ...usd, value: 15000n }], { EUR: '1' }, 'EUR', false)).toBe('2');
+});

@@ -1,3 +1,4 @@
+import { readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
 import { readDateFormat, saveDateFormat } from './dateFormat';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
@@ -5,6 +6,8 @@ import { useContext, useEffect, useState } from 'preact/hooks';
 import { messages, readLanguagePreference, resolveLanguage, saveLanguagePreference } from './i18n';
 
 function useLanguagePreference() {
+  const [showFiatDecimals, setShowFiatDecimals] = useState(readFiatDecimals);
+  useEffect(() => saveFiatDecimals(showFiatDecimals), [showFiatDecimals]);
   const [dateFormat, setDateFormat] = useState(readDateFormat);
   useEffect(() => saveDateFormat(dateFormat), [dateFormat]);
   const [languagePreference, setLanguagePreference] = useState(readLanguagePreference);
@@ -30,7 +33,7 @@ function useLanguagePreference() {
     document.documentElement.lang = language;
   }, [language]);
 
-  return { dateFormat, setDateFormat, languagePreference, setLanguagePreference, language, t: messages[language] };
+  return { showFiatDecimals, setShowFiatDecimals, dateFormat, setDateFormat, languagePreference, setLanguagePreference, language, t: messages[language] };
 }
 
 const LanguageContext = createContext<ReturnType<typeof useLanguagePreference> | undefined>(undefined);

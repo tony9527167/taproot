@@ -6,7 +6,7 @@ import { SettingsRow } from '../components/SettingsRow';
 import { defaultCurrency } from '../configs';
 import { regionFlag } from '../homeRegion';
 import { defaultDateFormat } from '../dateFormat';
-import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
+import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Hash } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { useSettingsActions } from './useSettingsActions';
@@ -29,7 +29,7 @@ export function SettingsView({
   snapshots = [],
   onSaveAssetTypes,
 }: SettingsViewProps) {
-  const { t, dateFormat = defaultDateFormat } = useLanguage();
+  const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
   const [showTypes, setShowTypes] = useState(false);
   const typesButton = useRef<HTMLButtonElement>(null);
   const restoreTypesFocus = useRef(false);
@@ -124,6 +124,18 @@ export function SettingsView({
           )}
         </div>
       )}
+      <div class="mb-6 overflow-hidden rounded-box border border-base-300 bg-base-200">
+        <label class="flex cursor-pointer items-center gap-3 p-4">
+          <Hash size={20} class="text-teal-500" aria-hidden="true" />
+          <span class="flex-1 font-medium">{t.useFiatDecimals}</span>
+          <input
+            type="checkbox"
+            class="toggle toggle-primary"
+            checked={showFiatDecimals}
+            onChange={(event) => setShowFiatDecimals(event.currentTarget.checked)}
+          />
+        </label>
+      </div>
       {onSnapshotIntervalChange && (
         <div class="mb-6 overflow-hidden rounded-box border border-base-300 bg-base-200 p-4">
           <div class="flex flex-wrap items-center gap-3">
