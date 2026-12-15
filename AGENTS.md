@@ -10,6 +10,8 @@
 - When a reference app is provided, inspect its actual implementation before designing the flow. Reuse relevant interaction patterns while adapting the layout to the target platform.
 - Keep settings consistent: group related items under short section titles; use an icon, text, current value when relevant, and a navigation indicator for items that open another view.
 - Keep settings pages focused on actions. Open forms and searchable pickers in a modal or dedicated view instead of displaying every field inline.
+- Keep similar interactions consistent and use generic action labels wherever the surrounding context makes the action clear: use "Save" instead of "Save xxx", and "Yes" or "Confirm" instead of "Remove all xxx". Put action-specific details in the surrounding title or description, and reuse shared components and translation keys rather than creating special cases.
+- Keep operation feedback non-blocking. After an action succeeds or fails, dismiss its confirmation UI and show an automatically disappearing notification or hint; do not require an extra "OK" or acknowledgment. Keep failed operations retryable.
 - Ask for information only when needed. For imports, select the file first and request a password only if the file is encrypted.
 - Optional features must remain optional in the UI and implementation. For optional encryption, allow a blank password and explain its effect briefly beside the field.
 - Select inputs with more than 5 options must be searchable.

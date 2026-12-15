@@ -369,3 +369,71 @@ it('offers opt-in automatic snapshots in General and reports the selected interv
 
   expect(change).toHaveBeenCalledWith('quarterly');
 });
+
+it('opens More from Data, disables removal for an empty vault, and restores focus on return', async () => {
+  const entry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.more)!;
+
+  await click(messages.en.more);
+
+  const remove = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.removeAllAssets)!;
+  expect(remove.disabled).toBe(true);
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
+
+  expect(document.activeElement?.textContent).toBe(entry.textContent);
+});
+
+it('confirms removal and shows automatically hidden results without acknowledgment', async () => {
+  const asset = {
+    id: '550e8400-e29b-41d4-a716-446655440000',
+    type: 'cash' as const,
+    value: 12345n,
+    currency: 'USD' as const,
+    currencyScale: 2,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit' as const,
+    symbol: '',
+    note: '',
+  };
+  act(() => render(<SettingsView assets={[asset]} savingVault={false} saveVaultError="Disk full" saveAssets={saveAssets} />, container));
+
+  await click(messages.en.more);
+  await click(messages.en.removeAllAssets);
+
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.cannotUndo);
+  expect(document.activeElement?.textContent).toBe(messages.en.cancel);
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  await click(messages.en.cancel);
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(document.activeElement?.textContent).toBe(messages.en.removeAllAssets);
+  expect(saveAssets).not.toHaveBeenCalled();
+
+  await click(messages.en.removeAllAssets);
+  saveAssets.mockResolvedValueOnce(false);
+  await click(messages.en.confirm);
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(container.querySelector('[role="alert"]')!.textContent).toContain('Disk full');
+  expect(saveAssets).toHaveBeenLastCalledWith([]);
+
+  await click(messages.en.removeAllAssets);
+  vi.useFakeTimers();
+  await click(messages.en.confirm);
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(container.querySelector('[role="status"]')!.textContent).toContain('Removed 1 asset(s).');
+  expect(saveAssets).toHaveBeenLastCalledWith([]);
+
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
+  vi.useRealTimers();
+
+  expect(container.querySelector('[role="status"]')).toBeNull();
+
+  expect(container.querySelector('dialog')).toBeNull();
+});

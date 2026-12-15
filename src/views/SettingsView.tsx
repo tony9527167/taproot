@@ -1,3 +1,4 @@
+import { SettingsMoreView } from './SettingsMoreView';
 import { intervals } from '../automaticSnapshots';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
@@ -6,7 +7,7 @@ import { SettingsRow } from '../components/SettingsRow';
 import { defaultCurrency } from '../configs';
 import { regionFlag } from '../homeRegion';
 import { defaultDateFormat } from '../dateFormat';
-import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Hash } from 'lucide-preact';
+import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Hash, Ellipsis } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { useSettingsActions } from './useSettingsActions';
@@ -30,6 +31,17 @@ export function SettingsView({
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const [showMore, setShowMore] = useState(false);
+  const moreButton = useRef<HTMLButtonElement>(null);
+  const restoreMoreFocus = useRef(false);
+
+  useEffect(() => {
+    if (!showMore && restoreMoreFocus.current) {
+      moreButton.current?.focus();
+      restoreMoreFocus.current = false;
+    }
+  }, [showMore]);
+
   const [showTypes, setShowTypes] = useState(false);
   const typesButton = useRef<HTMLButtonElement>(null);
   const restoreTypesFocus = useRef(false);
@@ -54,6 +66,21 @@ export function SettingsView({
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showMore) {
+    return (
+      <SettingsMoreView
+        assets={assets}
+        savingVault={savingVault}
+        saveVaultError={saveVaultError}
+        saveAssets={saveAssets}
+        onBack={() => {
+          restoreMoreFocus.current = true;
+          setShowMore(false);
+        }}
+      />
+    );
+  }
 
   if (showTypes && onSaveAssetTypes) {
     return (
@@ -224,6 +251,7 @@ export function SettingsView({
             icon={Download}
             label={t.importData}
           />
+          <SettingsRow ref={moreButton} disabled={busy || savingVault} onClick={() => setShowMore(true)} icon={Ellipsis} label={t.more} />
         </div>
         <input
           ref={fileInput}
