@@ -842,3 +842,46 @@ it('selects an institution by native alias and saves its identity with the accou
     accountName: 'Joint savings',
   });
 });
+
+it('searches native aliases and account metadata without modifying saved assets', async () => {
+  const asset: Asset = {
+    id: '11111111-1111-4111-8111-111111111111',
+    type: 'cash',
+    currency: 'JPY',
+    currencyScale: 0,
+    value: 100n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: 'Travel',
+    accountName: 'Joint savings',
+  };
+  const other = { ...asset, id: '22222222-2222-4222-8222-222222222222', currency: 'USD' as const, accountName: 'Personal', note: 'Home' };
+  act(() => render(<AssetsView assets={[asset, other]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+  const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+  const searchFor = (text: string) =>
+    act(() => {
+      search.value = text;
+      search.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+  searchFor('日元');
+
+  expect(container.querySelectorAll('li')).toHaveLength(1);
+  expect(container.textContent).toContain('Joint savings');
+
+  searchFor('unknown');
+
+  expect(container.textContent).toContain(messages.en.noAssetsFound);
+
+  await act(async () =>
+    Array.from(container.querySelectorAll('button'))
+      .find((button) => button.textContent === messages.en.clearSearch)!
+      .click()
+  );
+
+  expect(container.querySelectorAll('li')).toHaveLength(2);
+  expect(document.activeElement).toBe(search);
+  expect(saveAssets).not.toHaveBeenCalled();
+});

@@ -30,7 +30,7 @@ import type { Asset } from '../models/asset';
 import { formatAmount, parseAmount, formatQuantity } from '../finance/fixedPoint';
 import { AssetTypeCash } from '../models/assetType';
 import type { AssetCurrency, BuiltinAssetCurrency } from '../models/assetCurrency';
-import { defaultCurrencyScale } from '../models/currency';
+import { defaultCurrencyScale, currencySearchNames } from '../models/currency';
 import { AssetUnitTypeUnit } from '../models/assetUnitType';
 import { defaultCurrency } from '../configs';
 
@@ -64,9 +64,28 @@ export function AssetsView({
   newAssetCurrency = defaultCurrency,
 }: AssetsViewProps) {
   const { t, dateFormat = defaultDateFormat, language = 'en', showFiatDecimals = true } = useLanguage();
+  const [query, setQuery] = useState('');
+  const searchInput = useRef<HTMLInputElement>(null);
   const [grouping, setGrouping] = useState<'none' | 'currency' | 'type'>('type');
   // Assets are stored in creation order (newest appended last); show newest first.
-  const orderedAssets = [...assets].reverse();
+  const orderedAssets = [...assets].reverse().filter((asset) => {
+    const searchable = [
+      asset.type,
+      assetTypeName(asset.type, 'en', customAssetTypes),
+      assetTypeName(asset.type, 'zh-CN', customAssetTypes),
+      asset.currency,
+      ...currencySearchNames(asset.currency),
+      cryptocurrencies.find((item) => item.code === asset.currency)?.name,
+      asset.institution?.id,
+      asset.institution?.regionCode,
+      asset.institution?.displayName,
+      asset.institution?.description,
+      asset.accountName,
+      asset.symbol,
+      asset.note,
+    ];
+    return searchable.some((value) => value?.toLowerCase().includes(query.trim().toLowerCase()));
+  });
   const groups =
     grouping === 'type'
       ? summarizeAssetsByType(orderedAssets, rates, primaryCurrency, language, customAssetTypes, showFiatDecimals).map((row) => ({
@@ -529,6 +548,34 @@ export function AssetsView({
         <p>{t.noAssets}</p>
       ) : (
         <div class="mt-6">
+          <div class="mb-4 flex gap-2">
+            <input
+              ref={searchInput}
+              type="search"
+              class="input w-full"
+              aria-label={t.searchAssets}
+              placeholder={t.searchAssets}
+              value={query}
+              onInput={(event) => setQuery(event.currentTarget.value)}
+            />
+            {query && (
+              <button
+                type="button"
+                class="btn btn-ghost"
+                onClick={() => {
+                  setQuery('');
+                  searchInput.current?.focus();
+                }}
+              >
+                {t.clearSearch}
+              </button>
+            )}
+          </div>
+          {!orderedAssets.length && (
+            <p role="status" class="mb-4">
+              {t.noAssetsFound}
+            </p>
+          )}
           <div role="group" aria-label={t.groupBy} class="mb-4 flex gap-1 rounded-[10px] border border-base-300 bg-base-200 p-1">
             {(['type', 'currency', 'none'] as const).map((mode) => (
               <button
