@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { currencyForRegion, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
+import { currencyFlag, currencyForRegion, currencyRegionCodes, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
 import { builtinCurrencies } from './models/currency';
 
 afterEach(() => {
@@ -18,6 +18,13 @@ it('defaults to US and persists residential region independently of app language
   expect(currencyForRegion(readHomeRegion())).toBe('CNY');
   expect(currencyForRegion('EU')).toBe('EUR');
   expect(Object.values(regionCurrencies).every((code) => builtinCurrencies.includes(code))).toBe(true);
+});
+
+it('maps every built-in currency to a regional flag', () => {
+  expect(builtinCurrencies.every((code) => currencyRegionCodes[code])).toBe(true);
+  expect(currencyFlag('USD')).toBe('🇺🇸');
+  expect(currencyFlag('EUR')).toBe('🇪🇺');
+  expect(currencyFlag('CNH')).toBe('🇭🇰');
 });
 
 it('handles invalid preferences and unavailable storage', () => {

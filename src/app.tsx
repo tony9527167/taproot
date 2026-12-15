@@ -2,6 +2,7 @@ import { appName } from './configs';
 import { readCustomRates, saveCustomRates } from './finance/customExchangeRates';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
+import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 import { useState } from 'preact/hooks';
 
 import { OverviewView } from './views/OverviewView';
@@ -23,6 +24,7 @@ type View = typeof ViewOverview | typeof ViewAssets | typeof ViewSettings;
 
 export function App() {
   const [customRates, setCustomRates] = useState(readCustomRates);
+  const [primaryCurrency, setPrimaryCurrency] = useState(readPrimaryCurrency);
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
   const [activeView, setActiveView] = useState<View>(ViewOverview);
   const [addAssetRequested, setAddAssetRequested] = useState(false);
@@ -109,6 +111,7 @@ export function App() {
               <OverviewView
                 rates={{ ...exchangeRates, ...customRates }}
                 customRateCodes={Object.keys(customRates)}
+                primaryCurrency={primaryCurrency}
                 assets={vaultState.assets}
                 onAddAsset={() => {
                   setAddAssetRequested(true);
@@ -137,6 +140,11 @@ export function App() {
                 onSaveRates={(rates) => {
                   saveCustomRates(rates);
                   setCustomRates(rates);
+                }}
+                primaryCurrency={primaryCurrency}
+                onPrimaryCurrencyChange={(currency) => {
+                  setPrimaryCurrency(currency);
+                  savePrimaryCurrency(currency);
                 }}
                 homeRegion={homeRegion}
                 onHomeRegionChange={(region) => {

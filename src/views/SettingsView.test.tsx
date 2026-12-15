@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsView } from './SettingsView';
 import { messages } from '../i18n';
 import { exportBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
+import { currencyFlag } from '../homeRegion';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 vi.mock('../storage/vaultBackup', () => ({ exportBackup: vi.fn(), importBackupDocument: vi.fn(), parseBackup: vi.fn(), MAX_BACKUP_BYTES: 1024 }));
@@ -291,4 +292,54 @@ it('opens asset type management from Metadata and restores entry focus on return
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
   expect(document.activeElement?.textContent).toContain(messages.en.assetTypes);
+});
+
+it('exposes the primary currency setting and sends changes to the app', async () => {
+  const onPrimaryCurrencyChange = vi.fn();
+
+  await act(async () => {
+    render(
+      <SettingsView
+        assets={[]}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+        primaryCurrency="USD"
+        onPrimaryCurrencyChange={onPrimaryCurrencyChange}
+      />,
+      container
+    );
+  });
+
+  const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.primaryCurrency))!;
+
+  expect(row.textContent).toContain('USD');
+  expect(container.querySelector('input[type="search"]')).toBeNull();
+
+  act(() => {
+    row.focus();
+    row.click();
+  });
+
+  expect(container.querySelector('dialog')!.open).toBe(true);
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.primaryCurrencyHint);
+
+  const searchInput = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+
+  act(() => {
+    searchInput.value = 'JPY';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  const selected = container.querySelector<HTMLButtonElement>('dialog button[aria-pressed="false"]')!;
+
+  expect(selected.textContent).toContain('JPY');
+  expect(selected.textContent).toContain(currencyFlag('JPY'));
+  expect(onPrimaryCurrencyChange).not.toHaveBeenCalled();
+
+  act(() => selected.click());
+
+  expect(onPrimaryCurrencyChange).toHaveBeenCalledWith('JPY');
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(document.activeElement).toBe(row);
 });

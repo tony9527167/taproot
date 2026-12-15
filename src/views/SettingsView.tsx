@@ -2,12 +2,15 @@ import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import type { CustomAssetType } from '../models/customAssetType';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import type { CustomExchangeRates } from '../finance/customExchangeRates';
+import { PrimaryCurrencyPicker } from '../components/PrimaryCurrencyPicker';
 import { RegionPicker } from '../components/RegionPicker';
+import { defaultCurrency } from '../configs';
 import { regionFlag, type HomeRegion } from '../homeRegion';
-import { Download, Upload, ChevronRight, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
+import { Download, Upload, ChevronRight, CircleDollarSign, Globe, ArrowLeftRight, Shapes } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
+import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 import { exportBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 
 interface SettingsViewProps {
@@ -15,6 +18,8 @@ interface SettingsViewProps {
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
   onSaveRates?: (rates: CustomExchangeRates) => void;
+  primaryCurrency?: BuiltinAssetCurrency;
+  onPrimaryCurrencyChange?: (currency: BuiltinAssetCurrency) => void;
   homeRegion?: HomeRegion;
   onHomeRegionChange?: (region: HomeRegion) => void;
   assets: readonly Asset[];
@@ -23,7 +28,7 @@ interface SettingsViewProps {
   saveAssets: (assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[]) => Promise<boolean>;
 }
 
-type Action = 'region' | 'export' | 'import' | 'confirm' | null;
+type Action = 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
 
 export function SettingsView({
   assets,
@@ -34,6 +39,8 @@ export function SettingsView({
   onHomeRegionChange,
   customRates = {},
   onSaveRates,
+  primaryCurrency = defaultCurrency,
+  onPrimaryCurrencyChange,
   customAssetTypes = [],
   onSaveAssetTypes,
 }: SettingsViewProps) {
@@ -202,6 +209,29 @@ export function SettingsView({
       <header class="page-header">
         <h2>{t.settings}</h2>
       </header>
+      {onPrimaryCurrencyChange && (
+        <section class="mb-6" aria-labelledby="general-title">
+          <h3 id="general-title" class="mb-3 text-lg font-semibold">
+            {t.general}
+          </h3>
+          <div class="overflow-hidden rounded-box border border-base-300 bg-base-200">
+            <button
+              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+              type="button"
+              disabled={busy || savingVault}
+              onClick={() => {
+                setError('');
+                setAction('currency');
+              }}
+            >
+              <CircleDollarSign size={20} aria-hidden="true" />
+              <span class="flex-1">{t.primaryCurrency}</span>
+              <span class="text-sm text-base-content/65">{primaryCurrency}</span>
+              <ChevronRight size={18} aria-hidden="true" />
+            </button>
+          </div>
+        </section>
+      )}
       {onHomeRegionChange && (
         <section class="mb-6" aria-labelledby="region-title">
           <h3 id="region-title" class="mb-3 text-lg font-semibold">
@@ -326,9 +356,25 @@ export function SettingsView({
         >
           <div class="modal-box bg-base-200">
             <h3 id="data-dialog-title" class="mb-4 text-lg font-semibold">
-              {action === 'region' ? t.homeRegion : action === 'export' ? t.exportData : t.importData}
+              {action === 'currency' ? t.primaryCurrency : action === 'region' ? t.homeRegion : action === 'export' ? t.exportData : t.importData}
             </h3>
-            {action === 'region' && onHomeRegionChange ? (
+            {action === 'currency' && onPrimaryCurrencyChange ? (
+              <>
+                <p class="mb-4 text-sm text-base-content/65">{t.primaryCurrencyHint}</p>
+                <PrimaryCurrencyPicker
+                  value={primaryCurrency}
+                  onChange={(currency) => {
+                    onPrimaryCurrencyChange(currency);
+                    close();
+                  }}
+                />
+                <div class="modal-action">
+                  <button class="btn" type="button" onClick={close}>
+                    {t.cancel}
+                  </button>
+                </div>
+              </>
+            ) : action === 'region' && onHomeRegionChange ? (
               <>
                 <p class="mb-4 text-sm text-base-content/65">{t.homeRegionHint}</p>
                 <RegionPicker

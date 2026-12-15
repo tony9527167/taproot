@@ -47,6 +47,28 @@ it('shows currency summaries and a converted USD total with the rate date', () =
   expect(container.querySelector('tbody tr:last-child')!.textContent).toContain('123.45');
 });
 
+it('shows the total in the selected primary currency', () => {
+  const asset: Asset = {
+    id: 'usd',
+    type: 'cash',
+    value: 12345n,
+    currency: 'USD',
+    currencyScale: 2,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: '',
+  };
+
+  act(() => render(<OverviewView assets={[asset]} rates={{ EUR: '80' }} customRateCodes={['EUR']} primaryCurrency="EUR" onAddAsset={() => {}} />, container));
+
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('98.76');
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('EUR');
+  expect(container.textContent).toContain(messages.en.customRatesApplied);
+  expect(container.querySelector('tbody tr')!.textContent).toContain('USD');
+});
+
 it('omits currency summaries for an empty portfolio', () => {
   act(() => render(<OverviewView assets={[]} onAddAsset={() => {}} />, container));
 

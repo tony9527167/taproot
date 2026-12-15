@@ -1,6 +1,7 @@
 import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import type { Asset } from '../models/asset';
-import { formatUsdTotal } from '../finance/usdTotal';
+import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import { formatCurrencyTotal } from '../finance/currencyTotal';
 import { useLanguage } from '../language';
 import { exchangeRateDate } from '../finance/exchange-rates';
 import { defaultCurrency } from '../configs';
@@ -10,15 +11,19 @@ export function OverviewView({
   onAddAsset,
   rates,
   customRateCodes = [],
+  primaryCurrency = defaultCurrency,
 }: {
   assets: readonly Asset[];
   onAddAsset: () => void;
   rates?: Readonly<Record<string, string>>;
   customRateCodes?: readonly string[];
+  primaryCurrency?: BuiltinAssetCurrency;
 }) {
   const { t } = useLanguage();
-  const total = formatUsdTotal(assets, rates);
+  const total = formatCurrencyTotal(assets, rates, primaryCurrency);
   const groups = groupAssetsByCurrency(assets);
+  const converted = assets.some((asset) => asset.currency !== primaryCurrency);
+  const customRatesApplied = customRateCodes.some((code) => code === primaryCurrency || assets.some((asset) => asset.currency === code));
 
   return (
     <>
@@ -40,13 +45,13 @@ export function OverviewView({
               t.totalUnavailable
             ) : (
               <>
-                {total} <span class="text-xl text-base-content/65">{defaultCurrency}</span>
+                {total} <span class="text-xl text-base-content/65">{primaryCurrency}</span>
               </>
             )}
           </p>
-          {assets.some((asset) => asset.currency !== defaultCurrency) && (
+          {converted && (
             <p class="text-sm text-base-content/65">
-              {assets.some((asset) => customRateCodes.includes(asset.currency)) && <span>{t.customRatesApplied} </span>}
+              {customRatesApplied && <span>{t.customRatesApplied} </span>}
               {t.exchangeRateSnapshot} <time dateTime={exchangeRateDate}>{exchangeRateDate}</time>
             </p>
           )}
