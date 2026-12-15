@@ -343,3 +343,29 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   expect(container.querySelector('dialog')).toBeNull();
   expect(document.activeElement).toBe(row);
 });
+
+it('offers opt-in automatic snapshots in General and reports the selected interval', () => {
+  const change = vi.fn();
+  act(() =>
+    render(
+      <SettingsView
+        assets={[]}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+        onPrimaryCurrencyChange={vi.fn()}
+        onSnapshotIntervalChange={change}
+      />,
+      container
+    )
+  );
+  const select = container.querySelector<HTMLSelectElement>('#snapshot-frequency')!;
+  expect(select.value).toBe('off');
+
+  select.value = 'quarterly';
+  act(() => {
+    select.dispatchEvent(new Event('change', { bubbles: true }));
+  });
+
+  expect(change).toHaveBeenCalledWith('quarterly');
+});

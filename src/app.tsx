@@ -1,3 +1,4 @@
+import { readSnapshotInterval, saveSnapshotInterval } from './automaticSnapshots';
 import { appName } from './configs';
 import { readCustomRates, saveCustomRates } from './finance/customExchangeRates';
 import { exchangeRates } from './finance/exchange-rates';
@@ -32,7 +33,15 @@ export function App() {
   const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, t } = useLanguage();
 
-  const { state: vaultState, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes } = useVault();
+  const [snapshotInterval, setSnapshotInterval] = useState(readSnapshotInterval);
+  const {
+    state: vaultState,
+    autoSnapshotFailed,
+    savingVault,
+    saveVaultError,
+    saveAssets,
+    saveCustomAssetTypes,
+  } = useVault({ interval: snapshotInterval, currency: primaryCurrency, customRates });
 
   const thisYear = new Date().getFullYear();
 
@@ -107,6 +116,11 @@ export function App() {
 
         {vaultState.status === VaultStateReady && (
           <>
+            {autoSnapshotFailed && (
+              <p role="alert" class="alert alert-error mb-4">
+                {t.autoSnapshotFailed}
+              </p>
+            )}{' '}
             {activeView === ViewOverview && (
               <OverviewView
                 snapshots={vaultState.snapshots}
@@ -122,7 +136,6 @@ export function App() {
                 }}
               />
             )}
-
             {activeView === ViewAssets && (
               <AssetsView
                 primaryCurrency={primaryCurrency}
@@ -136,9 +149,13 @@ export function App() {
                 saveAssets={saveAssets}
               />
             )}
-
             {activeView === ViewSettings && (
               <SettingsView
+                snapshotInterval={snapshotInterval}
+                onSnapshotIntervalChange={(interval) => {
+                  saveSnapshotInterval(interval);
+                  setSnapshotInterval(interval);
+                }}
                 snapshots={vaultState.snapshots}
                 customAssetTypes={vaultState.customAssetTypes}
                 onSaveAssetTypes={saveCustomAssetTypes}

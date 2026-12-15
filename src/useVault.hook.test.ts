@@ -2,6 +2,7 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
 import { useVault } from './useVault';
 import { loadVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
 import { createPlainVault, createEncryptedVault, readPlainVaultAssets } from './storage/vaultEnvelope';
@@ -24,8 +25,9 @@ const asset: Asset = {
 let container: HTMLDivElement;
 let vault: ReturnType<typeof useVault>;
 
+let schedule: SnapshotSchedule | undefined;
 function Probe() {
-  vault = useVault();
+  vault = useVault(schedule);
   return null;
 }
 
@@ -59,6 +61,9 @@ beforeEach(() => {
 afterEach(() => {
   act(() => render(null, container));
   container.remove();
+  schedule = undefined;
+  vi.restoreAllMocks();
+  vi.useRealTimers();
 });
 
 describe('useVault saving', () => {
@@ -271,4 +276,89 @@ it('keeps both assets and definitions unchanged when a replacement import fails'
   });
 
   expect(vault.state).toMatchObject({ assets: [{ ...asset, type: type.id }], customAssetTypes: [type] });
+});
+
+describe('automatic snapshots', () => {
+  const monthly: SnapshotSchedule = { interval: 'monthly', currency: 'USD', customRates: {} };
+
+  it.each([
+    ['monthly', 2],
+    ['quarterly', 3],
+    ['halfYearly', 6],
+  ] as const)('starts a new %s period at local midnight', (interval, month) => {
+    const start = new Date(2028, month, 1).getTime();
+    const history = [{ at: start - 1, total: '1.00', currency: 'USD' as const }];
+    const settings = { ...monthly, interval };
+
+    expect(dueSnapshot(settings, [asset], history, start - 1)).toBeNull();
+    expect(dueSnapshot(settings, [asset], history, start)).toEqual({ at: start, total: '90071992547409.93', currency: 'USD' });
+  });
+
+  it('uses custom rates and counts manual captures only in the selected currency', () => {
+    const at = Date.now();
+    const history = [{ at, total: '1.00', currency: 'USD' as const }];
+    const settings = { ...monthly, currency: 'EUR' as const, customRates: { EUR: '200' } };
+
+    expect(dueSnapshot(monthly, [asset], history, at)).toBeNull();
+    expect(dueSnapshot(settings, [asset], history, at)?.total).toBe('180143985094819.86');
+    expect(dueSnapshot(settings, [], history, at)).toBeNull();
+    expect(dueSnapshot({ ...settings, interval: 'off' }, [asset], history, at)).toBeNull();
+    expect(dueSnapshot({ ...settings, customRates: { EUR: '0' } }, [asset], history, at)).toBeNull();
+  });
+
+  it('waits for visibility and captures only once until the next month', async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2027, 0, 31, 23, 59, 30));
+    const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
+    schedule = monthly;
+    await mount();
+
+    expect(saveVaultEnvelope).not.toHaveBeenCalled();
+
+    hidden.mockReturnValue(false);
+    await act(async () => {
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await act(async () => {
+      window.dispatchEvent(new Event('pageshow'));
+    });
+
+    expect(saveVaultEnvelope).toHaveBeenCalledTimes(1);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000);
+    });
+
+    expect(saveVaultEnvelope).toHaveBeenCalledTimes(2);
+    expect(vault.state).toMatchObject({ status: 'ready', snapshots: [{ currency: 'USD' }, { currency: 'USD' }] });
+  });
+
+  it('retries failed writes without publishing a phantom snapshot', async () => {
+    vi.useFakeTimers();
+    schedule = monthly;
+    vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('write failed'));
+    await mount();
+
+    expect(vault.autoSnapshotFailed).toBe(true);
+    expect(vault.state).toMatchObject({ snapshots: [] });
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(60000);
+    });
+
+    expect(vault.autoSnapshotFailed).toBe(false);
+    expect(vault.state).toMatchObject({ snapshots: [{ currency: 'USD' }] });
+  });
+
+  it('never writes while locked', async () => {
+    schedule = monthly;
+    const { envelope, session } = await createEncryptedVault('test', [asset]);
+    session.lock();
+    vi.mocked(loadVaultEnvelope).mockResolvedValue(envelope);
+
+    await mount();
+
+    expect(vault.state.status).toBe('locked');
+    expect(saveVaultEnvelope).not.toHaveBeenCalled();
+  });
 });

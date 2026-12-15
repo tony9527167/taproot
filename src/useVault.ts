@@ -1,3 +1,4 @@
+import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
 import type { Snapshot } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
 import { decodeVaultDocument } from './storage/vaultCodec';
@@ -69,7 +70,8 @@ export async function loadInitialVaultState(): Promise<VaultState> {
   };
 }
 
-export function useVault() {
+export function useVault(schedule?: SnapshotSchedule) {
+  const [autoSnapshotFailed, setAutoSnapshotFailed] = useState(false);
   const [state, setState] = useState<VaultState>({ status: VaultStateLoading });
 
   const [savingVault, setSavingVault] = useState(false);
@@ -110,7 +112,12 @@ export function useVault() {
     };
   }, []);
 
-  async function saveAssets(assets: readonly Asset[], customAssetTypes?: readonly CustomAssetType[], snapshots?: readonly Snapshot[]): Promise<boolean> {
+  async function saveAssets(
+    assets: readonly Asset[],
+    customAssetTypes?: readonly CustomAssetType[],
+    snapshots?: readonly Snapshot[],
+    automatic = false
+  ): Promise<boolean> {
     const current = currentState.current;
     if (!mounted.current || current.status !== VaultStateReady || saveInProgress.current) {
       return false;
@@ -118,7 +125,7 @@ export function useVault() {
 
     saveInProgress.current = true;
     setSavingVault(true);
-    setSaveVaultError('');
+    if (!automatic) setSaveVaultError('');
 
     try {
       const candidate = savePlainVault(current.envelope, assets, customAssetTypes, snapshots);
@@ -132,12 +139,14 @@ export function useVault() {
           ...decodeVaultDocument(candidate.payload),
         };
         currentState.current = nextState;
+        setAutoSnapshotFailed(false);
         setState(nextState);
       }
       return true;
     } catch (error) {
       if (mounted.current) {
-        setSaveVaultError(error instanceof Error ? error.message : 'Failed to save vault.');
+        if (automatic) setAutoSnapshotFailed(true);
+        else setSaveVaultError(error instanceof Error ? error.message : 'Failed to save vault.');
       }
       return false;
     } finally {
@@ -158,5 +167,32 @@ export function useVault() {
     return saveAssets(current.assets, types);
   }
 
-  return { state, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes };
+  const interval = schedule?.interval;
+  const currency = schedule?.currency;
+  const customRates = schedule?.customRates;
+  useEffect(() => {
+    if (!interval || interval === 'off' || !currency || !customRates || state.status !== VaultStateReady || !state.assets.length) {
+      setAutoSnapshotFailed(false);
+      return;
+    }
+    const check = () => {
+      // Ignore callbacks from an older revision while the next render is pending.
+      if (document.hidden || state !== currentState.current || saveInProgress.current) return;
+      const snapshot = dueSnapshot({ interval, currency, customRates }, state.assets, state.snapshots, Date.now());
+      if (snapshot) void saveAssets(state.assets, undefined, [...state.snapshots, snapshot], true);
+      else setAutoSnapshotFailed(false);
+    };
+    check();
+    // Recheck after sleep and across local calendar boundaries without long browser timers.
+    const timer = window.setInterval(check, 60000);
+    document.addEventListener('visibilitychange', check);
+    window.addEventListener('pageshow', check);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+      window.removeEventListener('pageshow', check);
+    };
+  }, [state, interval, currency, customRates]);
+
+  return { state, autoSnapshotFailed, savingVault, saveVaultError, saveAssets, saveCustomAssetTypes };
 }

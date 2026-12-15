@@ -1,3 +1,4 @@
+import { intervals } from '../automaticSnapshots';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import { SettingsDialog } from '../components/SettingsDialog';
@@ -13,6 +14,8 @@ import type { SettingsViewProps } from './settingsTypes';
 
 export function SettingsView({
   assets,
+  snapshotInterval = 'off',
+  onSnapshotIntervalChange,
   savingVault,
   saveVaultError,
   saveAssets,
@@ -119,6 +122,35 @@ export function SettingsView({
               <SettingsRow disabled={busy || savingVault} onClick={() => setAction('date')} value={dateFormat} icon={CalendarDays} label={t.dateFormat} />
             </>
           )}
+        </div>
+      )}
+      {onSnapshotIntervalChange && (
+        <div class="mb-6 overflow-hidden rounded-box border border-base-300 bg-base-200 p-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <label for="snapshot-frequency" class="flex-1">
+              {t.autoSnapshots}
+            </label>
+            <select
+              class="select select-sm w-auto"
+              id="snapshot-frequency"
+              aria-describedby="snapshot-help"
+              value={snapshotInterval}
+              disabled={busy || savingVault}
+              onChange={(event) => {
+                const interval = intervals.find((item) => item === event.currentTarget.value);
+                if (interval) onSnapshotIntervalChange(interval);
+              }}
+            >
+              {intervals.map((interval) => (
+                <option key={interval} value={interval}>
+                  {t[interval]}
+                </option>
+              ))}
+            </select>
+          </div>
+          <p id="snapshot-help" class="mt-2 text-sm text-base-content/65">
+            {t.autoSnapshotHint}
+          </p>
         </div>
       )}
       {(onSaveRates || onSaveAssetTypes) && (

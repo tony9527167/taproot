@@ -1,3 +1,4 @@
+import type { SnapshotInterval } from '../automaticSnapshots';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { CustomExchangeRates } from '../finance/customExchangeRates';
@@ -6,6 +7,8 @@ import type { HomeRegion } from '../homeRegion';
 import type { Asset } from '../models/asset';
 
 export interface SettingsViewProps {
+  snapshotInterval?: SnapshotInterval;
+  onSnapshotIntervalChange?: (interval: SnapshotInterval) => void;
   snapshots?: readonly Snapshot[];
   customAssetTypes?: readonly CustomAssetType[];
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
