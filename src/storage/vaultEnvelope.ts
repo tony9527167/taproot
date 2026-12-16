@@ -1,4 +1,4 @@
-import type { VaultCatalogs } from '../models/customUnitType';
+import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
@@ -193,15 +193,15 @@ export class VaultSession {
     if (!this.#key) throw new Error('Vault is locked.');
     return this.#snapshots.map((item) => ({ ...item }));
   }
-  #catalogs: VaultCatalogs | undefined;
-  get catalogs(): VaultCatalogs | undefined {
+  #catalogs: VaultCatalogs;
+  get catalogs(): VaultCatalogs {
     if (!this.#key) throw new Error('Vault is locked.');
-    return this.#catalogs ? structuredClone(this.#catalogs) : undefined;
+    return structuredClone(this.#catalogs);
   }
-  #customInstitutions: Institution[] | undefined;
-  get customInstitutions(): Institution[] | undefined {
+  #customInstitutions: Institution[];
+  get customInstitutions(): Institution[] {
     if (!this.#key) throw new Error('Vault is locked.');
-    return this.#customInstitutions?.map((item) => ({ ...item }));
+    return this.#customInstitutions.map((item) => ({ ...item }));
   }
   #customAssetTypes: CustomAssetType[];
   #metadata: Metadata;
@@ -216,8 +216,8 @@ export class VaultSession {
     catalogs?: VaultCatalogs
   ) {
     this.#key = key;
-    this.#catalogs = catalogs ? structuredClone(catalogs) : undefined;
-    this.#customInstitutions = customInstitutions?.map((item) => ({ ...item }));
+    this.#catalogs = structuredClone(catalogs ?? {});
+    this.#customInstitutions = (customInstitutions ?? []).map((item) => ({ ...item }));
     this.#snapshots = snapshots.map((item) => ({ ...item }));
     this.#customAssetTypes = customAssetTypes.map((type) => ({ ...type }));
     this.#assets = assets.map((asset) => ({ ...asset, ...(asset.institution ? { institution: { ...asset.institution } } : {}) }));
@@ -241,8 +241,8 @@ export class VaultSession {
   lock(): void {
     this.#key = undefined;
     this.#assets = [];
-    this.#catalogs = undefined;
-    this.#customInstitutions = undefined;
+    this.#catalogs = {};
+    this.#customInstitutions = [];
     this.#snapshots = [];
     this.#customAssetTypes = [];
   }

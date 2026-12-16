@@ -30,7 +30,13 @@ it('preserves definitions on asset saves and resolves renamed labels by stable I
   const renamed = { ...type, displayName: 'Family loan' };
   const envelope = savePlainVault(createPlainVault([asset], [renamed]), [asset]);
 
-  expect(decodeVaultDocument(envelope.payload)).toEqual({ assets: [asset], snapshots: [], customAssetTypes: [renamed] });
+  expect(decodeVaultDocument(envelope.payload)).toEqual({
+    assets: [asset],
+    snapshots: [],
+    customAssetTypes: [renamed],
+    customInstitutions: [],
+    catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+  });
   expect(assetTypeName(asset.type, 'en', [renamed])).toBe('Family loan');
   expect(defaultAssetUnit(type.id, [renamed])).toBe('percent');
 });
@@ -41,8 +47,14 @@ it('blocks deletion while referenced and allows renames and deletion after refer
   expect(() => assertUnusedAssetTypes([], [type], [])).not.toThrow();
 });
 
-it('loads legacy payloads without losing unknown custom identifiers', () => {
-  expect(decodeVaultDocument(encodeVaultPayload([asset]))).toEqual({ assets: [asset], snapshots: [], customAssetTypes: [] });
+it('preserves custom identifiers without metadata definitions', () => {
+  expect(decodeVaultDocument(encodeVaultPayload([asset]))).toEqual({
+    assets: [asset],
+    snapshots: [],
+    customAssetTypes: [],
+    customInstitutions: [],
+    catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+  });
   expect(assetTypeName(asset.type, 'en')).toBe(type.id);
 });
 
@@ -56,5 +68,13 @@ it.each(
     [type, { ...type, id: 'custom:LOAN' }],
   ].map((customAssetTypes) => ({ customAssetTypes }))
 )('rejects malformed definitions and duplicate IDs', ({ customAssetTypes }) => {
-  expect(() => decodeVaultDocument(JSON.stringify({ schemaVersion: 1, assets: [], customAssetTypes }))).toThrow();
+  expect(() =>
+    decodeVaultDocument(
+      JSON.stringify({
+        schemaVersion: 2,
+        assets: [],
+        metadata: { assetTypes: customAssetTypes, institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+      })
+    )
+  ).toThrow();
 });

@@ -1,7 +1,7 @@
 import { iosUnitIdentifier, iosCurrencyIdentifier } from './iosIdentifiers';
 import type { Asset } from '../models/asset';
 import type { Snapshot } from '../models/snapshot';
-import { institutionCatalog } from '../models/institutionCatalog';
+import { builtinInstitutions } from '../models/metadata';
 import { decodeVaultDocument, encodeVaultPayload } from './vaultCodec';
 
 // Source contract: Taproot iOS Models/AssetCSVCodec.swift.
@@ -153,9 +153,9 @@ export function importAssetCsv(text: string) {
       const institutionID = canonical.at(-1)!;
       const regionCode =
         get('institution.regionCode') ||
-        (canonical.length > 1 ? canonical[0] : institutionCatalog.find((item) => item.id === institutionID)?.regionCode) ||
+        (canonical.length > 1 ? canonical[0] : builtinInstitutions.find((item) => item.id === institutionID)?.regionCode) ||
         'ZZ';
-      const known = institutionCatalog.find((item) => item.id === institutionID && item.regionCode === regionCode);
+      const known = builtinInstitutions.find((item) => item.id === institutionID && item.regionCode === regionCode);
       asset.institution = {
         id: institutionID,
         regionCode,
@@ -167,5 +167,12 @@ export function importAssetCsv(text: string) {
     assets.push(asset);
   }
   if (!assets.length && !snapshots.length) throw new Error('CSV has no asset or snapshot rows.');
-  return decodeVaultDocument(JSON.stringify({ schemaVersion: 1, assets, snapshots }));
+  return decodeVaultDocument(
+    JSON.stringify({
+      schemaVersion: 2,
+      assets,
+      snapshots,
+      metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    })
+  );
 }

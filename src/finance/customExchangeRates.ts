@@ -2,7 +2,6 @@ import { builtinCryptocurrencies } from '../models/cryptocurrency';
 import { builtinCurrencies } from '../models/currency';
 
 export type CustomExchangeRates = Readonly<Record<string, string>>;
-const storageKey = 'taproot.customExchangeRates.v1';
 
 // Match the conversion boundary without rounding or coercing decimal input.
 export function validExchangeRate(value: string): boolean {
@@ -25,26 +24,4 @@ export function validateCustomRates(value: unknown): CustomExchangeRates {
     rates[code] = rate;
   }
   return rates;
-}
-
-export function readCustomRates(): CustomExchangeRates {
-  try {
-    return validateCustomRates(JSON.parse(localStorage.getItem(storageKey) ?? '{}'));
-  } catch {
-    return {};
-  }
-}
-
-/** Throw on persistence failure so callers retain the saved rates and retryable draft. */
-export function saveCustomRates(rates: CustomExchangeRates): void {
-  localStorage.setItem(storageKey, JSON.stringify(validateCustomRates(rates)));
-}
-
-/** Remove the legacy copy only after the vault transaction has succeeded. */
-export function removeLegacyCustomRates(): void {
-  try {
-    localStorage.removeItem(storageKey);
-  } catch {
-    /* The vault remains authoritative. */
-  }
 }

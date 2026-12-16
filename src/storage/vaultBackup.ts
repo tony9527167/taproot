@@ -1,8 +1,8 @@
-import type { VaultCatalogs } from '../models/customUnitType';
+import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
-import { decodeVaultDocument } from './vaultCodec';
+import { decodeVaultDocument, type VaultDocument } from './vaultCodec';
 import type { Asset } from '../models/asset';
 import { createEncryptedVault, createPlainVault, unlockVault, validateStoredVaultEnvelope } from './vaultEnvelope';
 
@@ -34,10 +34,7 @@ export function parseBackup(text: string) {
   return validateStoredVaultEnvelope(parsed);
 }
 
-export async function importBackupDocument(
-  text: string,
-  password = ''
-): Promise<{ assets: Asset[]; customAssetTypes: CustomAssetType[]; snapshots: Snapshot[]; customInstitutions?: Institution[]; catalogs?: VaultCatalogs }> {
+export async function importBackupDocument(text: string, password = ''): Promise<VaultDocument> {
   const metadataOnly = isMetadataBackup(text);
   const envelope = parseBackup(text);
   const validate = (document: ReturnType<typeof decodeVaultDocument>) => {
@@ -49,11 +46,11 @@ export async function importBackupDocument(
   const session = await unlockVault(password, envelope);
   try {
     return validate({
-      ...(session.catalogs ? { catalogs: session.catalogs } : {}),
+      catalogs: session.catalogs,
       assets: session.assets,
       customAssetTypes: session.customAssetTypes,
       snapshots: session.snapshots,
-      ...(session.customInstitutions ? { customInstitutions: session.customInstitutions } : {}),
+      customInstitutions: session.customInstitutions,
     });
   } finally {
     session.lock();

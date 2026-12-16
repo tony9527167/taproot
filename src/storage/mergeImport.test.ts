@@ -14,7 +14,7 @@ const asset: Asset = {
   symbol: '',
   note: 'Current',
 };
-const empty = { assets: [], customAssetTypes: [], snapshots: [] };
+const empty = { customInstitutions: [], catalogs: {}, assets: [], customAssetTypes: [], snapshots: [] };
 
 it('updates matching UUIDs regardless of casing and appends new assets without mutating inputs', () => {
   const incoming = { ...asset, id: asset.id.toUpperCase(), value: 9007199254740993n, note: 'Incoming' };

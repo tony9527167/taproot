@@ -34,7 +34,11 @@ it('round trips large integers, metadata and multi-currency history without loss
     assets: [asset],
     customAssetTypes: [],
     customInstitutions: [asset.institution!],
-    catalogs: { cryptocurrencies: [{ code: 'custom:TEST' as const, name: 'Test currency', minorUnit: 8, rate: '0.123456789123456789' }] },
+    catalogs: {
+      unitTypes: [],
+      exchangeRates: {},
+      cryptocurrencies: [{ code: 'custom:TEST' as const, name: 'Test currency', minorUnit: 8, rate: '0.123456789123456789' }],
+    },
     snapshots: [{ at: 1700000000123, total: '123456789.123456789', currency: 'EUR' as const }],
   };
 
@@ -51,14 +55,16 @@ it('round trips large integers, metadata and multi-currency history without loss
 });
 
 it('rejects invalid containers and incompatible core units before export', async () => {
-  const data = await exportIosVault({ assets: [asset], customAssetTypes: [], snapshots: [] }, 'test-password');
+  const data = await exportIosVault({ customInstitutions: [], catalogs: {}, assets: [asset], customAssetTypes: [], snapshots: [] }, 'test-password');
   const bad = data.slice();
   new DataView(bad.buffer).setUint32(9, 1_000_001);
 
   expect(() => inspectIosVault(bad)).toThrow('parameters');
   expect(() => inspectIosVault(data.slice(0, 20))).toThrow();
-  expect(() => encodeCoreVault({ assets: [{ ...asset, unitType: 'gram' }], customAssetTypes: [], snapshots: [] })).toThrow('incompatible');
-  await expect(exportIosVault({ assets: [], customAssetTypes: [], snapshots: [] }, '')).rejects.toThrow('password');
+  expect(() =>
+    encodeCoreVault({ customInstitutions: [], catalogs: {}, assets: [{ ...asset, unitType: 'gram' }], customAssetTypes: [], snapshots: [] })
+  ).toThrow('incompatible');
+  await expect(exportIosVault({ customInstitutions: [], catalogs: {}, assets: [], customAssetTypes: [], snapshots: [] }, '')).rejects.toThrow('password');
 });
 
 it('parses JSON numeric tokens losslessly without changing digits inside strings', () => {

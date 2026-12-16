@@ -1,6 +1,7 @@
+import { currencies } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { builtinCryptocurrencies, cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
+import { cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
 import { ArrowLeft, ChevronRight, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
@@ -50,7 +51,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const heading = useRef<HTMLHeadingElement>(null);
   const returnCode = useRef<AssetCurrency | null>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
-  const currencyCodes = [...builtinCurrencies, ...builtinCryptocurrencies, ...cryptocurrencies.map((item) => item.code)];
+  const currencyCodes = currencies(cryptocurrencies);
   const displayName = (code: AssetCurrency) =>
     cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('custom:') ? code.slice(7) : names.of(code));
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));

@@ -59,7 +59,13 @@ it.each(['', 'backup password'])('round trips custom asset types with optional e
   const text = await exportBackup([customAsset], password, [type]);
   const restored = await importBackupDocument(text, password);
 
-  expect(restored).toEqual({ assets: [customAsset], snapshots: [], customAssetTypes: [type] });
+  expect(restored).toEqual({
+    assets: [customAsset],
+    snapshots: [],
+    customAssetTypes: [type],
+    customInstitutions: [],
+    catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+  });
   if (password) expect(text).not.toContain('Family loan');
 });
 
@@ -125,14 +131,16 @@ it.each(['', 'backup password'])('preserves custom units and defaults through ba
 
   const restored = await importBackupDocument(await exportBackup([linked], password, [type], [], [], catalogs), password);
 
-  expect(restored.catalogs).toEqual(catalogs);
+  expect(restored.catalogs).toEqual(Object.assign({ unitTypes: [], cryptocurrencies: [], exchangeRates: {} }, catalogs));
   expect(restored.assets).toEqual([linked]);
   expect(restored.customAssetTypes).toEqual([type]);
 
   const envelope = createPlainVault([linked], [type], [], [], catalogs);
   const { decodeVaultDocument } = await import('./vaultCodec');
 
-  expect(decodeVaultDocument(savePlainVault(envelope, [linked]).payload).catalogs).toEqual(catalogs);
+  expect(decodeVaultDocument(savePlainVault(envelope, [linked]).payload).catalogs).toEqual(
+    Object.assign({ unitTypes: [], cryptocurrencies: [], exchangeRates: {} }, catalogs)
+  );
 });
 
 it.each(['', 'backup password'])('preserves custom cryptocurrency precision and rates %j', async (password) => {
@@ -142,7 +150,7 @@ it.each(['', 'backup password'])('preserves custom cryptocurrency precision and 
 
   const restored = await importBackupDocument(await exportBackup([linked], password, [], [], [], catalogs), password);
 
-  expect(restored.catalogs).toEqual(catalogs);
+  expect(restored.catalogs).toEqual(Object.assign({ unitTypes: [], cryptocurrencies: [], exchangeRates: {} }, catalogs));
   expect(restored.assets).toEqual([linked]);
 });
 
@@ -151,18 +159,24 @@ it.each(['', 'backup password'])('preserves exact manual exchange rates through 
 
   const restored = await importBackupDocument(await exportBackup([asset], password, [], [], [], catalogs), password);
 
-  expect(restored.catalogs).toEqual(catalogs);
+  expect(restored.catalogs).toEqual(Object.assign({ unitTypes: [], cryptocurrencies: [], exchangeRates: {} }, catalogs));
 });
 
 it.each(['', 'backup password'])('restores companion metadata without restoring stale asset amounts %j', async (password) => {
   const { exportMetadataBackup, isMetadataBackup } = await import('./vaultBackup');
   const { mergeVaultDocuments } = await import('./mergeImport');
   const catalogs = { exchangeRates: { EUR: '85.12345678901234567890' } };
-  const before = { assets: [asset], customAssetTypes: [], snapshots: [{ at: 1700000000000, currency: 'USD' as const, total: '100.00' }], catalogs };
+  const before = {
+    customInstitutions: [],
+    assets: [asset],
+    customAssetTypes: [],
+    snapshots: [{ at: 1700000000000, currency: 'USD' as const, total: '100.00' }],
+    catalogs,
+  };
 
   const backup = await exportMetadataBackup(before, password);
   const metadata = await importBackupDocument(backup, password);
-  const returned = { assets: [{ ...asset, value: 123n }], customAssetTypes: [], snapshots: [] };
+  const returned = { customInstitutions: [], catalogs: {}, assets: [{ ...asset, value: 123n }], customAssetTypes: [], snapshots: [] };
   const restored = mergeVaultDocuments(returned, metadata);
 
   expect(isMetadataBackup(backup)).toBe(true);

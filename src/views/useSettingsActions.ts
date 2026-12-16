@@ -1,7 +1,7 @@
 import { mergeVaultDocuments } from '../storage/mergeImport';
 import { exportIosVault, importIosVault, inspectIosVault } from '../storage/iosVault';
 import { CsvCompatibilityError, exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
-import type { VaultCatalogs } from '../models/customUnitType';
+import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -20,8 +20,8 @@ export function useSettingsActions({
   saveAssets,
   customAssetTypes = [],
   snapshots = [],
-  customInstitutions,
-  catalogs,
+  customInstitutions = [],
+  catalogs = {},
   primaryCurrency,
 }: Pick<
   SettingsViewProps,
@@ -36,8 +36,8 @@ export function useSettingsActions({
   const [password, setPassword] = useState('');
   const [iosBackup, setIosBackup] = useState<Uint8Array<ArrayBuffer> | null>(null);
   const [backup, setBackup] = useState('');
-  const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs | undefined>();
-  const [pendingInstitutions, setPendingInstitutions] = useState<Institution[] | undefined>();
+  const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs>({});
+  const [pendingInstitutions, setPendingInstitutions] = useState<Institution[]>([]);
   const [pendingHistory, setPendingHistory] = useState<Snapshot[]>([]);
   const [pendingTypes, setPendingTypes] = useState<CustomAssetType[]>([]);
   const [pending, setPending] = useState<Asset[]>([]);
@@ -86,8 +86,8 @@ export function useSettingsActions({
     setPending([]);
     setPendingTypes([]);
     setPendingHistory([]);
-    setPendingInstitutions(undefined);
-    setPendingCatalogs(undefined);
+    setPendingInstitutions([]);
+    setPendingCatalogs({});
     setImportMode('replace');
     setError('');
   }
@@ -119,7 +119,7 @@ export function useSettingsActions({
                   assets: [...assets],
                   customAssetTypes: [...customAssetTypes],
                   snapshots: [...snapshots],
-                  customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+                  customInstitutions: [...customInstitutions],
                   catalogs,
                 },
                 password,
@@ -152,7 +152,7 @@ export function useSettingsActions({
           assets: [],
           customAssetTypes: [...customAssetTypes],
           snapshots: [...snapshots],
-          customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+          customInstitutions: [...customInstitutions],
           catalogs,
         },
         password
@@ -207,8 +207,8 @@ export function useSettingsActions({
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
-        setPendingInstitutions(document.customInstitutions ?? []);
-        setPendingCatalogs(document.catalogs ?? {});
+        setPendingInstitutions(document.customInstitutions);
+        setPendingCatalogs(document.catalogs);
         setAction('confirm');
       } else {
         setBackup(text);
@@ -229,8 +229,8 @@ export function useSettingsActions({
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
-        setPendingInstitutions(document.customInstitutions ?? []);
-        setPendingCatalogs(document.catalogs ?? {});
+        setPendingInstitutions(document.customInstitutions);
+        setPendingCatalogs(document.catalogs);
         setPassword('');
         setBackup('');
         setIosBackup(null);
@@ -253,29 +253,18 @@ export function useSettingsActions({
                   assets: [...assets],
                   customAssetTypes: [...customAssetTypes],
                   snapshots: [...snapshots],
-                  customInstitutions: customInstitutions ? [...customInstitutions] : undefined,
+                  customInstitutions: [...customInstitutions],
                   catalogs,
                 },
                 incoming
               )
             : incoming;
-        const extended =
-          metadataOnly ||
-          importMode === 'merge' ||
-          pendingInstitutions?.length ||
-          customInstitutions?.length ||
-          catalogs ||
-          (pendingCatalogs && Object.keys(pendingCatalogs).length);
-        if (
-          await (extended
-            ? saveAssets(document.assets, document.customAssetTypes, document.snapshots, false, document.customInstitutions ?? [], document.catalogs ?? {})
-            : saveAssets(document.assets, document.customAssetTypes, document.snapshots))
-        ) {
+        if (await saveAssets(document.assets, document.customAssetTypes, document.snapshots, false, document.customInstitutions, document.catalogs)) {
           setPending([]);
           setPendingTypes([]);
           setPendingHistory([]);
-          setPendingInstitutions(undefined);
-          setPendingCatalogs(undefined);
+          setPendingInstitutions([]);
+          setPendingCatalogs({});
           setAction(null);
           setRestored(true);
         }

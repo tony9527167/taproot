@@ -1,3 +1,4 @@
+import { assetUnits } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import type { CustomUnitType } from '../models/customUnitType';
@@ -7,7 +8,7 @@ import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import type { AssetType, BuiltinAssetType } from '../models/assetType';
 import { assetTypeGroups, type CustomAssetType, type AssetTypeGroup } from '../models/customAssetType';
-import { builtinAssetTypes, builtinAssetTypeGroups, builtinAssetUnits, assetTypeName, assetUnitName, defaultAssetUnit } from '../models/assetMetadata';
+import { builtinAssetTypes, builtinAssetTypeGroups, assetTypeName, assetUnitName, defaultAssetUnit } from '../models/assetMetadata';
 import type { AssetUnitType } from '../models/assetUnitType';
 import { SearchableSelect } from './SearchableSelect';
 
@@ -37,9 +38,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const heading = useRef<HTMLHeadingElement>(null);
   const readOnly = editing !== null && editing !== 'new' && !editing.startsWith('custom:');
   const usage = assets.filter((asset) => asset.type === editing).length;
-  const units: readonly AssetUnitType[] = [
-    ...new Set([...builtinAssetUnits, ...customUnits.map((item) => item.id), ...(unit.startsWith('custom:') ? [unit] : [])]),
-  ];
+  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unit.startsWith('custom:') ? [unit] : [])])];
   const groupNames = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
   useEffect(() => {

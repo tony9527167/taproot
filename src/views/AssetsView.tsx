@@ -2,21 +2,13 @@ import { groupAssetsByInstitution } from '../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
-import { institutionCatalog } from '../models/institutionCatalog';
+import { builtinInstitutions, assetTypes, assetUnits } from '../models/metadata';
 import { displayFiatAmount } from '../fiatDecimals';
 import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { AssetType } from '../models/assetType';
 import type { AssetUnitType } from '../models/assetUnitType';
-import {
-  builtinAssetTypes,
-  builtinAssetUnits,
-  assetTypeName,
-  assetUnitName,
-  requiresQuantity,
-  requiresValuation,
-  defaultAssetUnit,
-} from '../models/assetMetadata';
+import { assetTypeName, assetUnitName, requiresQuantity, requiresValuation, defaultAssetUnit } from '../models/assetMetadata';
 import { parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
 import { assetRowNote } from '../finance/assetDisplay';
 import { validateAsset } from '../finance/validateAsset';
@@ -125,7 +117,7 @@ export function AssetsView({
   const [accountName, setAccountName] = useState('');
   const institutions = [
     ...new Map(
-      [...institutionCatalog, ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map((item) => [
+      [...builtinInstitutions, ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map((item) => [
         institutionKey(item),
         item,
       ])
@@ -139,12 +131,8 @@ export function AssetsView({
   const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
-  const types: readonly AssetType[] = [
-    ...new Set<AssetType>([...builtinAssetTypes, ...customAssetTypes.map((type) => type.id), ...(assetType.startsWith('custom:') ? [assetType] : [])]),
-  ];
-  const units: readonly AssetUnitType[] = [
-    ...new Set([...builtinAssetUnits, ...customUnits.map((item) => item.id), ...(unitType.startsWith('custom:') ? [unitType] : [])]),
-  ];
+  const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('custom:') ? [assetType] : [])])];
+  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unitType.startsWith('custom:') ? [unitType] : [])])];
 
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);

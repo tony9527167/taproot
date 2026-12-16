@@ -17,7 +17,8 @@ const asset: Asset = {
 
 function payload(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
-    schemaVersion: 1,
+    schemaVersion: 2,
+    metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
     assets: [{ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString(), ...overrides }],
   });
 }
@@ -113,4 +114,32 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
   expect(() => decodeVaultPayload(payload({ institution: { ...institution, regionCode: 'USA' } }))).toThrow('region');
   expect(() => decodeVaultPayload(payload({ accountName: 12 }))).toThrow('accountName');
   expect(() => encodeVaultPayload([asset], [], [], [institution, { ...institution, regionCode: 'us' }])).toThrow('duplicate');
+});
+
+it('stores all custom metadata in one required container', () => {
+  const unit = { id: 'custom:lot' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
+  const type = { id: 'custom:bond' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
+  const institution = { id: 'custom:bank', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
+  const catalogs = {
+    unitTypes: [unit],
+    cryptocurrencies: [{ code: 'custom:TEST' as const, name: 'Test', minorUnit: 8 }],
+    exchangeRates: { EUR: '85.12345678901234567890' },
+  };
+
+  const payload = JSON.parse(encodeVaultPayload([], [type], [], [institution], catalogs));
+
+  expect(payload).toEqual({ schemaVersion: 2, assets: [], snapshots: [], metadata: { assetTypes: [type], institutions: [institution], ...catalogs } });
+});
+
+it.each(['assetTypes', 'institutions', 'unitTypes', 'cryptocurrencies', 'exchangeRates'])('rejects missing metadata collection %s', (field) => {
+  const payload = JSON.parse(encodeVaultPayload([]));
+  delete payload.metadata[field];
+
+  expect(() => decodeVaultPayload(JSON.stringify(payload))).toThrow();
+});
+
+it('rejects the previous web payload schema without migration', () => {
+  const previous = { schemaVersion: 1, assets: [], customAssetTypes: [], customInstitutions: [], catalogs: {} };
+
+  expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow('schemaVersion');
 });

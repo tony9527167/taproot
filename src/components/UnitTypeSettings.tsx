@@ -1,3 +1,4 @@
+import { unitTypeMetadata } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, Plus } from 'lucide-preact';
@@ -7,7 +8,7 @@ import type { Asset } from '../models/asset';
 import type { CustomAssetType } from '../models/customAssetType';
 import { UnitTypeEditor } from './UnitTypeEditor';
 import type { CustomUnitType } from '../models/customUnitType';
-import { assetUnitName, builtinAssetUnits, builtinUnitTypeMetadata, customUnitTypeMetadata, type UnitTypeMetadata } from '../models/assetMetadata';
+import { assetUnitName, builtinAssetUnits, type UnitTypeMetadata } from '../models/assetMetadata';
 
 interface Props {
   units: readonly CustomUnitType[];
@@ -70,7 +71,7 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
     }
   }
 
-  const rows = [...units.map(customUnitTypeMetadata), ...builtinAssetUnits.map((id) => builtinUnitTypeMetadata(id, language))].filter((item) => {
+  const rows = unitTypeMetadata(language, units).filter((item) => {
     const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => `${assetUnitName(id, 'en')} ${assetUnitName(id, 'zh-CN')}`);
     return `${item.id} ${item.name} ${item.description ?? ''} ${item.group} ${groups[item.group]} ${aliases.join(' ')}`
       .toLowerCase()

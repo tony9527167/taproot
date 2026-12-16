@@ -1,9 +1,8 @@
 import { builtinCryptocurrencies } from '../models/cryptocurrency';
-import { decodeCatalogs, type VaultCatalogs } from '../models/customUnitType';
-import { decodeInstitution, decodeInstitutions, type Institution } from '../models/institution';
+import { decodeMetadata, type VaultMetadata, type VaultCatalogs } from '../models/vaultCatalogs';
+import { decodeInstitution, type Institution } from '../models/institution';
 import { snapshotTriggers, type Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
-import { assetTypeGroups } from '../models/customAssetType';
 import { TaprootLimitsV1 } from '../limitsV1';
 import type { Asset } from '../models/asset';
 import * as currencies from '../models/assetCurrency';
@@ -34,15 +33,16 @@ function decodeSnapshots(value: unknown): Snapshot[] {
   });
 }
 
-interface StoredAssetV1 extends Omit<Asset, 'value' | 'quantity'> {
+interface StoredAsset extends Omit<Asset, 'value' | 'quantity'> {
   value: string;
   quantity: string;
 }
 
-interface VaultPayloadV1 {
-  schemaVersion: 1;
-  assets: StoredAssetV1[];
-  customAssetTypes?: CustomAssetType[];
+interface VaultPayload {
+  schemaVersion: 2;
+  assets: StoredAsset[];
+  snapshots: Snapshot[];
+  metadata: VaultMetadata;
 }
 
 function record(value: unknown, path: string): Record<string, unknown> {
@@ -144,49 +144,35 @@ function decodeAssets(values: unknown[]): Asset[] {
   });
 }
 
-export function decodeVaultDocument(json: string): {
+export interface VaultDocument {
   assets: Asset[];
   customAssetTypes: CustomAssetType[];
   snapshots: Snapshot[];
-  customInstitutions?: Institution[];
-  catalogs?: VaultCatalogs;
-} {
+  customInstitutions: Institution[];
+  catalogs: VaultCatalogs;
+}
+
+export function decodeVaultDocument(json: string): VaultDocument {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
-  if (payload.schemaVersion !== 1) {
+
+  if (payload.schemaVersion !== 2) {
     throw new Error('schemaVersion: unsupported vault payload version.');
   }
+
   if (!Array.isArray(payload.assets)) {
     throw new Error('assets: expected an array.');
   }
-  const customAssetTypes: CustomAssetType[] = [];
-  if (Object.hasOwn(payload, 'customAssetTypes')) {
-    if (!Array.isArray(payload.customAssetTypes)) throw new Error('customAssetTypes: expected an array.');
-    const ids = new Set<string>();
-    for (const item of payload.customAssetTypes) {
-      const source = record(item, 'customAssetTypes');
-      const id = identifier(source.id, [], 'customAssetTypes.id');
-      if (ids.has(id.toLowerCase())) throw new Error('Duplicate custom asset type ID.');
-      ids.add(id.toLowerCase());
-      const group = text(source.displayGroupRawValue, 'customAssetTypes.displayGroupRawValue');
-      if (!assetTypeGroups.includes(group as CustomAssetType['displayGroupRawValue'])) throw new Error('Invalid asset type group.');
-      const displayName = text(source.displayName, 'customAssetTypes.displayName');
-      if (!displayName.trim()) throw new Error('Asset type name is required.');
-      customAssetTypes.push({
-        id,
-        displayGroupRawValue: group as CustomAssetType['displayGroupRawValue'],
-        displayName,
-        displayDescription: text(source.displayDescription, 'customAssetTypes.displayDescription'),
-        defaultUnitType: identifier(source.defaultUnitType ?? 'unit', Object.values(units), 'customAssetTypes.defaultUnitType'),
-      });
-    }
-  }
+
+  const metadata = decodeMetadata(payload.metadata);
+  const { assetTypes: customAssetTypes, institutions: customInstitutions, ...catalogs } = metadata;
+
   return {
-    ...(payload.customInstitutions === undefined ? {} : { customInstitutions: decodeInstitutions(payload.customInstitutions) }),
-    ...(payload.catalogs === undefined ? {} : { catalogs: decodeCatalogs(payload.catalogs) }),
     assets: decodeAssets(payload.assets),
     snapshots: decodeSnapshots(payload.snapshots),
     customAssetTypes,
+    customInstitutions,
+    catalogs,
   };
 }
 
@@ -201,27 +187,35 @@ export function encodeVaultPayload(
   customInstitutions?: readonly Institution[],
   catalogs?: VaultCatalogs
 ): string {
-  const stored = assets.map((asset, index): StoredAssetV1 => {
+  const stored = assets.map((asset, index): StoredAsset => {
     if (typeof asset.value !== 'bigint' || typeof asset.quantity !== 'bigint') {
       throw new Error(`assets[${index}]: value and quantity must be bigint.`);
     }
+
     const errors = validateAsset(asset);
     if (errors.length > 0) {
       throw new Error(errors.map((error) => `assets[${index}].${error.field}: ${error.message}`).join('\n'));
     }
+
     return { ...asset, value: asset.value.toString(), quantity: asset.quantity.toString() };
   });
+
   // Apply the same boundary rules in both directions and serialize known fields only.
   const validated = decodeAssets(stored);
-  const payload: VaultPayloadV1 = {
-    schemaVersion: 1,
-    ...(catalogs ? { catalogs: decodeCatalogs(catalogs) } : {}),
-    ...(customInstitutions ? { customInstitutions: decodeInstitutions(customInstitutions) } : {}),
-    ...(snapshots.length ? { snapshots: decodeSnapshots(snapshots) } : {}),
+
+  const payload: VaultPayload = {
+    schemaVersion: 2,
+    metadata: decodeMetadata({
+      unitTypes: [],
+      cryptocurrencies: [],
+      exchangeRates: {},
+      ...catalogs,
+      assetTypes: customAssetTypes,
+      institutions: customInstitutions ?? [],
+    }),
+    snapshots: decodeSnapshots(snapshots),
     assets: validated.map((asset) => ({ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString() })),
   };
-  if (customAssetTypes.length) payload.customAssetTypes = [...customAssetTypes];
-  const json = JSON.stringify(payload);
-  const document = decodeVaultDocument(json);
-  return customAssetTypes.length ? JSON.stringify({ ...payload, customAssetTypes: document.customAssetTypes }) : json;
+
+  return JSON.stringify(payload);
 }

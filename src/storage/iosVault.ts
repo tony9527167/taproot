@@ -98,14 +98,29 @@ export function decodeCoreVault(text: string): Document {
     // The lossless tokenizer quoted all numbers; restore schema metadata explicitly.
     metadata = JSON.parse(JSON.stringify(metadata), (key, value) => (['schemaVersion', 'at', 'minorUnit'].includes(key) ? safeInteger(value) : value));
   }
-  return decodeVaultDocument(JSON.stringify({ schemaVersion: 1, snapshots, ...metadata, assets }));
+  return decodeVaultDocument(
+    JSON.stringify({
+      schemaVersion: 2,
+      snapshots: metadata.snapshots ?? snapshots,
+      assets,
+      metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    })
+  );
 }
 
 export function encodeCoreVault(document: Document, baseCurrency = 'USD'): string {
   const validated = decodeVaultDocument(
     encodeVaultPayload(document.assets, document.customAssetTypes, document.snapshots, document.customInstitutions, document.catalogs)
   );
-  const { assets, ...metadata } = validated;
+  const { assets } = validated;
+  const metadata = {
+    snapshots: validated.snapshots,
+    metadata: {
+      assetTypes: validated.customAssetTypes,
+      institutions: validated.customInstitutions,
+      ...validated.catalogs,
+    },
+  };
   const supported: Record<string, readonly string[]> = {
     cash: ['unit'],
     bankAccount: ['unit'],

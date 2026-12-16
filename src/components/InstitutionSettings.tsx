@@ -6,7 +6,7 @@ import { regionFlag } from '../homeRegion';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { decodeInstitution, institutionCategories, institutionKey, type Institution } from '../models/institution';
-import { institutionCatalog } from '../models/institutionCatalog';
+import { institutions as metadataInstitutions } from '../models/metadata';
 import { SearchableSelect } from './SearchableSelect';
 
 interface Props {
@@ -97,7 +97,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
     }
   }
 
-  const rows = [...institutions, ...institutionCatalog].filter((item) =>
+  const rows = metadataInstitutions(institutions).filter((item) =>
     `${item.id} ${item.regionCode} ${item.displayName} ${item.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
   );
 

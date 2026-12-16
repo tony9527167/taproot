@@ -27,7 +27,15 @@ describe('initial vault loading', () => {
     vi.mocked(createVaultEnvelope).mockResolvedValue();
     const envelope = createPlainVault();
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [], snapshots: [], customAssetTypes: [] });
+    expect(await loadInitialVaultState()).toEqual({
+      status: 'ready',
+      envelope,
+      assets: [],
+      snapshots: [],
+      customAssetTypes: [],
+      customInstitutions: [],
+      catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    });
     expect(createVaultEnvelope).toHaveBeenCalledExactlyOnceWith(envelope);
   });
 
@@ -35,7 +43,15 @@ describe('initial vault loading', () => {
     const envelope = { ...createPlainVault([asset]), revision: 7 };
     vi.mocked(loadVaultEnvelope).mockResolvedValue(envelope);
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset], snapshots: [], customAssetTypes: [] });
+    expect(await loadInitialVaultState()).toEqual({
+      status: 'ready',
+      envelope,
+      assets: [asset],
+      snapshots: [],
+      customAssetTypes: [],
+      customInstitutions: [],
+      catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    });
     expect(createVaultEnvelope).not.toHaveBeenCalled();
   });
 
@@ -52,7 +68,15 @@ describe('initial vault loading', () => {
     vi.mocked(loadVaultEnvelope).mockResolvedValueOnce(null).mockResolvedValueOnce(envelope);
     vi.mocked(createVaultEnvelope).mockRejectedValue(new DOMException('Vault already exists', 'ConstraintError'));
 
-    expect(await loadInitialVaultState()).toEqual({ status: 'ready', envelope, assets: [asset], snapshots: [], customAssetTypes: [] });
+    expect(await loadInitialVaultState()).toEqual({
+      status: 'ready',
+      envelope,
+      assets: [asset],
+      snapshots: [],
+      customAssetTypes: [],
+      customInstitutions: [],
+      catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    });
     expect(loadVaultEnvelope).toHaveBeenCalledTimes(2);
     expect(createVaultEnvelope).toHaveBeenCalledTimes(1);
   });

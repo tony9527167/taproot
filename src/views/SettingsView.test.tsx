@@ -95,12 +95,12 @@ it.each(['', 'password'])('exports with optional password %j', async (value) => 
   password(value);
   await click(messages.en.exportData);
 
-  expect(exportBackup).toHaveBeenCalledWith([], value, [], [], undefined, undefined);
+  expect(exportBackup).toHaveBeenCalledWith([], value, [], [], [], {});
   await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
 });
 
 it('imports plaintext without a password, allows cancellation and retries failed saves', async () => {
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [] });
+  vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
@@ -123,7 +123,7 @@ it('imports plaintext without a password, allows cancellation and retries failed
   await click(messages.en.replace);
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
 
-  expect(saveAssets).toHaveBeenLastCalledWith([], [], []);
+  expect(saveAssets).toHaveBeenLastCalledWith([], [], [], false, [], {});
 });
 
 it('asks for a password only for encrypted files and retains the prompt on failure', async () => {
@@ -135,7 +135,9 @@ it('asks for a password only for encrypted files and retains the prompt on failu
     ciphertext: '',
   });
 
-  vi.mocked(importBackupDocument).mockRejectedValueOnce(new Error('Incorrect password')).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [] });
+  vi.mocked(importBackupDocument)
+    .mockRejectedValueOnce(new Error('Incorrect password'))
+    .mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [] });
 
   file();
   await vi.waitFor(() => expect(container.querySelector('input[type="password"]')).not.toBeNull());
@@ -270,7 +272,7 @@ it('previews custom definitions and restores them with assets only after confirm
     displayDescription: '',
     defaultUnitType: 'unit' as const,
   };
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], snapshots: [], customAssetTypes: [type] });
+  vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [type] });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
@@ -280,7 +282,7 @@ it('previews custom definitions and restores them with assets only after confirm
 
   await click(messages.en.replace);
 
-  expect(saveAssets).toHaveBeenCalledWith([], [type], []);
+  expect(saveAssets).toHaveBeenCalledWith([], [type], [], false, [], {});
 });
 
 it('opens asset type management from Metadata and restores entry focus on return', async () => {
@@ -532,7 +534,7 @@ it('previews merge counts, preserves unrelated assets and keeps failed imports r
   const unrelated = { ...asset, id: '22222222-2222-4222-8222-222222222222' };
   const incoming = { ...asset, value: 200n, note: 'Incoming' };
   act(() => render(<SettingsView assets={[asset, unrelated]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [incoming], customAssetTypes: [], snapshots: [] });
+  vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [incoming], customAssetTypes: [], snapshots: [] });
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
 
@@ -622,7 +624,7 @@ it('imports companion metadata as a merge without offering asset replacement', a
   const catalogs = { exchangeRates: { EUR: '85.12345678901234567890' } };
   act(() => render(<SettingsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
   vi.mocked(isMetadataBackup).mockReturnValue(true);
-  vi.mocked(importBackupDocument).mockResolvedValue({ assets: [], customAssetTypes: [], snapshots: [], catalogs });
+  vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], assets: [], customAssetTypes: [], snapshots: [], catalogs });
 
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.metadataRestoreHint));

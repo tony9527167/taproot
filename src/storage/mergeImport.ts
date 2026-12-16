@@ -13,9 +13,9 @@ function mergeBy<T>(current: readonly T[], incoming: readonly T[], identity: (it
 
 export function mergeVaultDocuments(current: Document, incoming: Document): Document {
   const customAssetTypes = mergeBy(current.customAssetTypes, incoming.customAssetTypes, (item) => item.id.toLowerCase());
-  const customInstitutions = mergeBy(current.customInstitutions ?? [], incoming.customInstitutions ?? [], (item) => item.id.toLowerCase());
-  const unitTypes = mergeBy(current.catalogs?.unitTypes ?? [], incoming.catalogs?.unitTypes ?? [], (item) => item.id.toLowerCase());
-  const cryptocurrencies = mergeBy(current.catalogs?.cryptocurrencies ?? [], incoming.catalogs?.cryptocurrencies ?? [], (item) => item.code);
+  const customInstitutions = mergeBy(current.customInstitutions, incoming.customInstitutions, (item) => item.id.toLowerCase());
+  const unitTypes = mergeBy(current.catalogs.unitTypes ?? [], incoming.catalogs.unitTypes ?? [], (item) => item.id.toLowerCase());
+  const cryptocurrencies = mergeBy(current.catalogs.cryptocurrencies ?? [], incoming.catalogs.cryptocurrencies ?? [], (item) => item.code);
   const assets = mergeBy(current.assets, incoming.assets, (item) => item.id.toLowerCase()).map((asset) => {
     const institution = asset.institution && customInstitutions.find((item) => item.id.toLowerCase() === asset.institution!.id.toLowerCase());
     return {
@@ -29,9 +29,7 @@ export function mergeVaultDocuments(current: Document, incoming: Document): Docu
   const catalogs = {
     unitTypes,
     cryptocurrencies,
-    ...(current.catalogs?.exchangeRates || incoming.catalogs?.exchangeRates
-      ? { exchangeRates: { ...current.catalogs?.exchangeRates, ...incoming.catalogs?.exchangeRates } }
-      : {}),
+    exchangeRates: { ...current.catalogs.exchangeRates, ...incoming.catalogs.exchangeRates },
   };
   // Apply the same validation as persistence before returning a preview candidate.
   encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions, catalogs);

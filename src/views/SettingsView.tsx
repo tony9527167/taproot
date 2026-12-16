@@ -1,7 +1,6 @@
 import { FiatCurrencySettings } from '../components/FiatCurrencySettings';
 import { builtinCurrencies } from '../models/currency';
-import { builtinAssetTypes, builtinAssetUnits } from '../models/assetMetadata';
-import { builtinCryptocurrencies, cryptocurrencyRates } from '../models/cryptocurrency';
+import { cryptocurrencyRates } from '../models/cryptocurrency';
 import { SnapshotSettings } from '../components/SnapshotSettings';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
 import { UnitTypeSettings } from '../components/UnitTypeSettings';
@@ -19,7 +18,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { useSettingsActions } from './useSettingsActions';
 import type { SettingsViewProps } from './settingsTypes';
-import { institutionCatalog } from '../models/institutionCatalog';
+import { assetTypes, assetUnits, institutions, cryptocurrencies, currencies } from '../models/metadata';
 
 export function SettingsView({
   assets,
@@ -333,7 +332,7 @@ export function SettingsView({
                 ref={typesButton}
                 disabled={busy || savingVault}
                 onClick={() => setShowTypes(true)}
-                value={builtinAssetTypes.length + customAssetTypes.length}
+                value={assetTypes(customAssetTypes).length}
                 icon={Shapes}
                 label={t.assetTypes}
               />
@@ -344,7 +343,7 @@ export function SettingsView({
                 ref={institutionButton}
                 disabled={busy || savingVault}
                 onClick={() => setShowInstitutions(true)}
-                value={institutionCatalog.length + (customInstitutions ?? []).length}
+                value={institutions(customInstitutions).length}
                 icon={Landmark}
                 label={t.institutions}
               />
@@ -355,7 +354,7 @@ export function SettingsView({
                 ref={unitsButton}
                 disabled={busy || savingVault}
                 onClick={() => setShowUnits(true)}
-                value={builtinAssetUnits.length + (catalogs?.unitTypes?.length ?? 0)}
+                value={assetUnits(catalogs?.unitTypes).length}
                 icon={Hash}
                 label={t.unitTypes}
               />
@@ -377,7 +376,7 @@ export function SettingsView({
                 onClick={() => setShowCrypto(true)}
                 icon={CircleDollarSign}
                 label={t.cryptocurrencies}
-                value={builtinCryptocurrencies.length + (catalogs?.cryptocurrencies?.length ?? 0)}
+                value={cryptocurrencies(catalogs?.cryptocurrencies).length}
               />
             )}
 
@@ -386,7 +385,7 @@ export function SettingsView({
                 ref={ratesButton}
                 disabled={busy || savingVault}
                 onClick={() => setShowRates(true)}
-                value={builtinCurrencies.length + builtinCryptocurrencies.length + (catalogs?.cryptocurrencies?.length ?? 0)}
+                value={currencies(catalogs?.cryptocurrencies).length}
                 icon={ArrowLeftRight}
                 label={t.exchangeRates}
               />

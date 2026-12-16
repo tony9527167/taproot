@@ -1,5 +1,6 @@
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
-import type { CustomUnitType, VaultCatalogs } from '../models/customUnitType';
+import type { CustomUnitType } from '../models/customUnitType';
+import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
 import type { SnapshotInterval, SnapshotCycleDay } from '../automaticSnapshots';
 import type { Snapshot } from '../models/snapshot';

@@ -443,12 +443,14 @@ it('updates asset-change history in the same period and keeps explicit clearing 
   expect(vault.state).toMatchObject({ snapshots: [{ total: '3.00', trigger: 'appForeground' }] });
 });
 
-it('migrates legacy rates into the vault and keeps them unchanged if a later write fails', async () => {
-  localStorage.setItem('taproot.customExchangeRates.v1', JSON.stringify({ EUR: '85.12345678901234567890' }));
+it('preserves saved rates if a later write fails and supports retry', async () => {
   await mount();
 
+  await act(async () => {
+    expect(await vault.saveCustomExchangeRates({ EUR: '85.12345678901234567890' })).toBe(true);
+  });
+
   expect(vault.state).toMatchObject({ catalogs: { exchangeRates: { EUR: '85.12345678901234567890' } } });
-  expect(localStorage.getItem('taproot.customExchangeRates.v1')).toBeNull();
   vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
 
   await act(async () => {

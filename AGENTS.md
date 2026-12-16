@@ -7,9 +7,12 @@
 - Name function parameters after the domain meaning of their arguments, using consistent terminology at call sites and inside functions (for example, `id`, `displayName`, and `groupName`).
 - Keep authored source files below 500 lines and functions below 100 lines; split by responsibility. Change generators or module boundaries for generated code instead of manually splitting generated output.
 - Prefer YAML configuration whenever the tool supports it, including cspell configuration.
+- Separate logical groups of statements with blank lines, such as validation, data preparation, transformation, state updates, and returns. Keep closely related statements together so source code is easy to read and maintain.
 - Keep tests readable for humans: use blank lines between setup, actions, and assertions, and between test cases, lifecycle hooks, and helper functions. Keep closely related statements together; follow the existing `*.test.ts` style in `*.test.tsx` files as well.
 
 ## TypeScript and JavaScript
+
+- Always use braces for `if`, `else if`, and `else` bodies, including single statements. Put body statements and closing braces on separate lines; do not put an `if` body on the same line as its condition or omit braces.
 
 - Keep strict type checking enabled and align module resolution and imports with the target runtime. Follow the existing module system, runtime version, npm scripts, and lock file.
 - Use `import type` for type-only dependencies. Define shared contracts once in their owning module and derive related types from those contracts instead of maintaining duplicate interfaces or parallel field lists.
