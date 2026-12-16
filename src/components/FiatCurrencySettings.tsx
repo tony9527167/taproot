@@ -3,8 +3,9 @@ import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
-import { currencyFlag } from '../homeRegion';
+import { currencyFlagCode } from '../homeRegion';
 import { builtinCurrencies, matchesCurrencySearch } from '../models/currency';
+import { Flag } from './Flag';
 import { currencyCatalog } from '../models/currencyCatalog';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 
@@ -63,9 +64,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         {rows.map((code) => {
           const title = (
             <>
-              <span aria-hidden="true" class="mr-1 text-3xl align-middle">
-                {currencyFlag(code)}
-              </span>
+              <Flag code={currencyFlagCode(code)} class="mr-1 inline-block h-7 w-7 align-middle" />
               {displayName(code)}
             </>
           );

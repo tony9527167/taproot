@@ -8,10 +8,11 @@ import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
 import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../models/currency';
 import type { AssetCurrency } from '../models/assetCurrency';
-import { regionCurrencies, regionFlag } from '../homeRegion';
+import { regionCurrencies } from '../homeRegion';
 import { exchangeRateDate, exchangeRates } from '../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { SearchableSelect } from './SearchableSelect';
+import { Flag } from './Flag';
 
 /** Maximum decimal places shown for exchange rates in the list view. */
 const LIST_RATE_MAX_FRACTION_DIGITS = 2;
@@ -38,9 +39,9 @@ function displayRate(rate: string, language: string, maximumFractionDigits?: num
   return formatter.format(wholeValue) + (displayedFraction ? separator + displayedFraction : '');
 }
 
-function currencyFlag(code: AssetCurrency): string {
+function currencyFlagCode(code: AssetCurrency): string {
   const region = Object.entries(regionCurrencies).find(([, currency]) => currency === code)?.[0];
-  return region ? regionFlag(region as keyof typeof regionCurrencies) : code === 'CNH' ? regionFlag('CN') : '🌐';
+  return region ?? (code === 'CNH' ? 'CN' : '');
 }
 
 interface ExchangeRateSettingsProps {
@@ -165,9 +166,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           {codes.map((currency) => {
             const title = (
               <>
-                <span aria-hidden="true" class="mr-1 text-3xl align-middle">
-                  {currencyFlag(currency)}
-                </span>
+                <Flag code={currencyFlagCode(currency)} class="mr-1 inline-block h-7 w-7 align-middle" />
                 {displayName(currency)}
               </>
             );
@@ -229,7 +228,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             <div class="flex items-center justify-between gap-4 p-4">
               <dt>{t.currency}</dt>
               <dd class="text-right">
-                <span aria-hidden="true">{currencyFlag(detail)} </span>
+                <Flag code={currencyFlagCode(detail)} class="mr-1 inline-block h-5 w-5 align-middle" />
                 <span class="font-semibold">{detail}</span>
                 <span class="block text-sm text-base-content/65">{displayName(detail)}</span>
               </dd>
@@ -313,7 +312,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                   <div>
                     <dt class="text-sm text-base-content/65">{t.currency}</dt>
                     <dd>
-                      <span aria-hidden="true">{currencyFlag(code)} </span>
+                      <Flag code={currencyFlagCode(code)} class="mr-1 inline-block h-5 w-5 align-middle" />
                       {code} · {displayName(code)}
                     </dd>
                   </div>

@@ -11,7 +11,7 @@ import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import { SettingsDialog } from '../components/SettingsDialog';
 import { SettingsRow } from '../components/SettingsRow';
 import { defaultCurrency } from '../configs';
-import { regionFlag } from '../homeRegion';
+import { Flag } from '../components/Flag';
 import { defaultDateFormat } from '../dateFormat';
 import { CalendarDays, Download, Upload, CircleDollarSign, Globe, ArrowLeftRight, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -102,9 +102,15 @@ export function SettingsView({
   const [showMore, setShowMore] = useState(false);
   const moreButton = useRef<HTMLButtonElement>(null);
   const restoreMoreFocus = useRef(false);
+  const metadataMoreButton = useRef<HTMLButtonElement>(null);
+  const restoreMetadataMoreFocus = useRef(false);
 
   useEffect(() => {
-    if (!showMore && restoreMoreFocus.current) {
+    if (showMore) return;
+    if (restoreMetadataMoreFocus.current) {
+      metadataMoreButton.current?.focus();
+      restoreMetadataMoreFocus.current = false;
+    } else if (restoreMoreFocus.current) {
       moreButton.current?.focus();
       restoreMoreFocus.current = false;
     }
@@ -286,7 +292,7 @@ export function SettingsView({
                 }}
                 value={
                   <>
-                    <span aria-hidden="true">{regionFlag(homeRegion)}</span> {homeRegion}
+                    <Flag code={homeRegion} class="mr-1 inline-block h-5 w-5 align-middle" /> {homeRegion}
                   </>
                 }
                 icon={Globe}
@@ -390,6 +396,18 @@ export function SettingsView({
                 label={t.exchangeRates}
               />
             )}
+
+            <SettingsRow
+              ref={metadataMoreButton}
+              disabled={busy || savingVault}
+              onClick={() => {
+                restoreMetadataMoreFocus.current = true;
+                restoreMoreFocus.current = false;
+                setShowMore(true);
+              }}
+              icon={Ellipsis}
+              label={t.more}
+            />
           </div>
         </section>
       }
@@ -419,7 +437,17 @@ export function SettingsView({
             icon={Download}
             label={t.importData}
           />
-          <SettingsRow ref={moreButton} disabled={busy || savingVault} onClick={() => setShowMore(true)} icon={Ellipsis} label={t.more} />
+          <SettingsRow
+            ref={moreButton}
+            disabled={busy || savingVault}
+            onClick={() => {
+              restoreMoreFocus.current = true;
+              restoreMetadataMoreFocus.current = false;
+              setShowMore(true);
+            }}
+            icon={Ellipsis}
+            label={t.more}
+          />
         </div>
         <input
           ref={fileInput}

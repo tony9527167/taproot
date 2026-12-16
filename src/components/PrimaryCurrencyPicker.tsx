@@ -4,7 +4,8 @@ import { primaryCurrencyCodes } from '../primaryCurrency';
 import { useLanguage } from '../language';
 import { currencySearchNames } from '../models/currency';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
-import { currencyFlag } from '../homeRegion';
+import { currencyFlagCode } from '../homeRegion';
+import { Flag } from './Flag';
 
 export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAssetCurrency; onChange: (currency: BuiltinAssetCurrency) => void }) {
   const { t, language } = useLanguage();
@@ -38,8 +39,8 @@ export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAsset
               aria-pressed={code === value}
               onClick={() => onChange(code)}
             >
-              <span class="w-8 shrink-0 text-2xl leading-none" aria-hidden="true">
-                {currencyFlag(code)}
+              <span class="w-8 shrink-0" aria-hidden="true">
+                <Flag code={currencyFlagCode(code)} class="h-6 w-6 align-middle" />
               </span>
               <span class="min-w-0 flex-1">
                 <span class="block truncate font-medium">{names.of(code)}</span>

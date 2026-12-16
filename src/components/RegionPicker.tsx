@@ -1,7 +1,8 @@
 import { Check, Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { useLanguage } from '../language';
-import { regionCurrencies, regionFlag, type HomeRegion } from '../homeRegion';
+import { regionCurrencies, type HomeRegion } from '../homeRegion';
+import { Flag } from './Flag';
 
 export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange: (region: HomeRegion) => void }) {
   const { t, language } = useLanguage();
@@ -35,8 +36,8 @@ export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange:
               aria-pressed={code === value}
               onClick={() => onChange(code)}
             >
-              <span class="w-10 shrink-0 text-center text-3xl" aria-hidden="true">
-                {regionFlag(code)}
+              <span class="w-10 shrink-0 text-center" aria-hidden="true">
+                <Flag code={code} class="h-7 w-7 align-middle" />
               </span>
               <span class="min-w-0 flex-1 break-words">{names.of(code)}</span>
               <span class="badge badge-ghost badge-sm shrink-0">{code}</span>

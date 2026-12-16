@@ -5,7 +5,6 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { SettingsView } from './SettingsView';
 import { messages } from '../i18n';
 import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
-import { currencyFlag } from '../homeRegion';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 vi.mock('../storage/vaultBackup', () => ({
@@ -191,7 +190,7 @@ it('exposes the residential region setting and sends changes to the app', async 
 
   const selected = container.querySelector('button[aria-pressed="true"]')!;
 
-  expect(selected.textContent).toContain('🇭🇰');
+  expect(selected.querySelector('img')?.getAttribute('src')).toBe('/flags/hk.svg');
   expect(selected.textContent).toContain('HK');
   expect(selected.textContent).toContain('HKD');
 
@@ -236,7 +235,7 @@ it('exposes the residential region setting and sends changes to the app', async 
   const regions = container.querySelectorAll<HTMLButtonElement>('dialog li button');
 
   expect(regions).toHaveLength(1);
-  expect(regions[0].textContent).toContain('🇯🇵');
+  expect(regions[0].querySelector('img')?.getAttribute('src')).toBe('/flags/jp.svg');
   expect(regions[0].textContent).toContain('JP');
   expect(regions[0].textContent).toContain('JPY');
 
@@ -344,7 +343,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   const selected = container.querySelector<HTMLButtonElement>('dialog button[aria-pressed="false"]')!;
 
   expect(selected.textContent).toContain('JPY');
-  expect(selected.textContent).toContain(currencyFlag('JPY'));
+  expect(selected.querySelector('img')?.getAttribute('src')).toBe('/flags/jp.svg');
   expect(onPrimaryCurrencyChange).not.toHaveBeenCalled();
 
   act(() => selected.click());
@@ -397,9 +396,11 @@ it('edits automatic snapshot frequency in a modal and saves only on confirmation
 });
 
 it('opens More from Data, disables removal for an empty vault, and restores focus on return', async () => {
-  const entry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.more)!;
+  const entry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(-1)!;
 
-  await click(messages.en.more);
+  await act(async () => entry.click());
 
   const remove = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.removeAllAssets)!;
   expect(remove.disabled).toBe(true);
@@ -408,6 +409,31 @@ it('opens More from Data, disables removal for an empty vault, and restores focu
   act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
 
   expect(document.activeElement?.textContent).toBe(entry.textContent);
+});
+
+it('opens Region flags from Metadata More and restores focus on both returns', async () => {
+  const metadataEntry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(0)!;
+
+  await click(messages.en.more);
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
+
+  const regionFlagsEntry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.regionFlags)!;
+  await click(messages.en.regionFlags);
+
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.regionFlags);
+  expect(container.querySelector('img[src="/flags/us.svg"]')).not.toBeNull();
+  expect(container.querySelectorAll('img[src^="/flags/"]').length).toBe(33);
+
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
+  expect(document.activeElement?.textContent).toBe(regionFlagsEntry.textContent);
+
+  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
+  expect(document.activeElement?.textContent).toBe(metadataEntry.textContent);
 });
 
 it('confirms removal and shows automatically hidden results without acknowledgment', async () => {

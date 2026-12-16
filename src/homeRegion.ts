@@ -64,10 +64,6 @@ export function currencyForRegion(region: HomeRegion): BuiltinAssetCurrency {
   return regionCurrencies[region] ?? defaultCurrency;
 }
 
-export function regionFlag(code: string): string {
-  return [...code].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join('');
-}
-
 export const currencyRegionCodes = {
   ...Object.fromEntries(Object.entries(regionCurrencies).map(([region, currency]) => [currency, region])),
   CNH: 'HK',
@@ -77,7 +73,6 @@ export function regionForCurrency(currency: BuiltinAssetCurrency): HomeRegion {
   return currencyRegionCodes[currency];
 }
 
-export function currencyFlag(currency: BuiltinAssetCurrency): string {
-  const region = regionForCurrency(currency);
-  return region ? regionFlag(region) : '🏳️';
+export function currencyFlagCode(currency: BuiltinAssetCurrency): string {
+  return currencyRegionCodes[currency] ?? '🏳️';
 }

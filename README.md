@@ -31,3 +31,7 @@ node scripts/verify-ios-vault.mjs /path/to/taproot-core-swift
 ```
 
 Automatic snapshots run while the page is open and visible. App lock, biometrics, and quick reconciliation are optional features outside the current implementation. Cloud sync, bank connections, live market prices, and subscriptions are outside the current scope.
+
+## Assets
+
+Country flags in `public/flags/` come from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT license). They are vendored locally so flag rendering stays consistent across platforms and works offline, instead of relying on operating-system emoji fonts.

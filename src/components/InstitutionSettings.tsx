@@ -2,7 +2,7 @@ import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { regionFlag } from '../homeRegion';
+import { Flag } from './Flag';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import { decodeInstitution, institutionCategories, institutionKey, type Institution } from '../models/institution';
@@ -207,9 +207,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                       <dt>{t.institutionRegion}</dt>
                       <dd>
                         {draft.regionCode}
-                        <span aria-hidden="true" class="ml-1 text-3xl align-middle">
-                          {regionFlag(draft.regionCode)}
-                        </span>
+                        <Flag code={draft.regionCode} class="ml-1 inline-block h-7 w-7 align-middle" />
                       </dd>
                     </div>
                     <div>
