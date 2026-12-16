@@ -274,3 +274,25 @@ it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and 
   expect(document.activeElement).toBe(row);
   expect(save).not.toHaveBeenCalled();
 });
+
+it('separates fiat and crypto rates and shows overrides in only the custom section', () => {
+  act(() =>
+    render(
+      <ExchangeRateSettings
+        rates={{ BTC: '0.001' }}
+        cryptocurrencies={[{ code: 'custom:TEST', name: 'Demo coin', minorUnit: 8, rate: '50' }]}
+        fallbackRates={{ 'custom:TEST': '50' }}
+        onSave={save}
+        onBack={() => {}}
+      />,
+      container
+    )
+  );
+
+  expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="USD"]')).not.toBeNull();
+  expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="ETH"]')).toBeNull();
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="ETH"]')).not.toBeNull();
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="custom:TEST"]')?.textContent).toContain('50');
+  expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
+  expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
+});

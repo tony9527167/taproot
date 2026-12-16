@@ -54,7 +54,8 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   // Overrides replace their built-in row; a currency appears in exactly one section.
-  const fiatCodes = filtered.filter((currency) => rates[currency] === undefined);
+  const fiatCodes = filtered.filter((currency) => rates[currency] === undefined && builtinCurrencies.some((code) => code === currency));
+  const cryptoCodes = filtered.filter((currency) => rates[currency] === undefined && !builtinCurrencies.some((code) => code === currency));
   const currentRate = detail ? (rates[detail] ?? bundledRates[detail]!) : '';
 
   useEffect(() => {
@@ -256,6 +257,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           {section(t.customRate, customCodes, 'custom-rates-title')}
           <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', formatDate(exchangeRateDate, dateFormat))}</p>
           {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}
+          {section(t.cryptocurrencies, cryptoCodes, 'crypto-rates-title')}
           {!filtered.length && (
             <p role="status" class="py-8 text-center text-base-content/65">
               {t.noExchangeRatesFound}
