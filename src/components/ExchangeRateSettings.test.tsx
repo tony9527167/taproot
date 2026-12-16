@@ -313,6 +313,11 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
   expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
 });
+it('shows regional flags for fiat rates and token icons for crypto rates', () => {
+  expect(container.querySelector('[data-rate-code="USD"] img')!.getAttribute('src')).toBe('/flags/us.svg');
+  expect(container.querySelector('[data-rate-code="ETH"] img')!.getAttribute('src')).toBe('/cryptoicons/eth.svg');
+});
+
 it('places flags in the shared icon slot separately from the currency label', () => {
   const row = container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!;
   const icon = row.firstElementChild!;

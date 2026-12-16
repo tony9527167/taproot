@@ -46,3 +46,16 @@ it('creates a custom currency with an explicit code, precision and exact decimal
   expect(save).toHaveBeenCalledWith([{ code: 'custom:TEST', name: 'Test currency', minorUnit: 6, rate: '0.123456789123456789' }]);
   expect(container.querySelector('dialog')).toBeNull();
 });
+
+it('shows the bundled token icon on each row and in built-in details', () => {
+  document.body.append(container);
+  act(() => render(<CryptocurrencySettings cryptocurrencies={[]} assets={[]} saving={false} onSave={save} onBack={() => {}} />, container));
+
+  const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Bitcoin'))!;
+
+  expect(row.querySelector('img')!.getAttribute('src')).toBe('/cryptoicons/btc.svg');
+
+  act(() => row.click());
+
+  expect(container.querySelector('dialog img')!.getAttribute('src')).toBe('/cryptoicons/btc.svg');
+});

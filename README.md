@@ -35,3 +35,5 @@ Automatic snapshots run while the page is open and visible. App lock, biometrics
 ## Assets
 
 Country flags in `public/flags/` come from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT license). They are vendored locally so flag rendering stays consistent across platforms and works offline, instead of relying on operating-system emoji fonts.
+
+Cryptocurrency icons in `public/cryptoicons/` come from [cryptoicons](https://github.com/Cryptofonts/cryptoicons) (GNU license). They are vendored locally for the same reasons. Run `node scripts/sync-crypto-icons.mjs` to refresh the icons for all built-in cryptocurrencies.

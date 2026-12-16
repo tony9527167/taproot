@@ -3,6 +3,7 @@ import { cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptoc
 import { useLanguage } from '../language';
 import type { AssetCurrency } from '../models/assetCurrency';
 import { currencySearchNames } from '../models/currency';
+import { CurrencyIcon } from './CurrencyIcon';
 import { SearchableSelect } from './SearchableSelect';
 
 export function CurrencyInput({
@@ -28,6 +29,7 @@ export function CurrencyInput({
         label: code,
         description: cryptocurrencyName(code, language ?? 'en', cryptocurrencies) ?? (code.startsWith('custom:') ? '' : names.of(code)),
         searchText: currencySearchNames(code).join(' '),
+        leadingContent: <CurrencyIcon code={code} class="h-full w-full" />,
       }))}
     />
   );

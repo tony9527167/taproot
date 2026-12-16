@@ -1,5 +1,6 @@
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { CryptoIcon } from './CryptoIcon';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -138,6 +139,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           <MetadataRow
             key={item.id}
             title={item.name}
+            leadingContent={<CryptoIcon code={item.id} class="h-full w-full" />}
             onClick={() => {
               setError('');
               const custom = cryptocurrencies.find((currency) => currency.code === item.id);
@@ -170,7 +172,10 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                 <dl class="metadata-details">
                   <div>
                     <dt>{t.currencyCode}</dt>
-                    <dd>{builtin}</dd>
+                    <dd>
+                      <CryptoIcon code={builtin} class="mr-1 inline-block h-5 w-5 align-middle" />
+                      {builtin}
+                    </dd>
                   </div>
                   <div>
                     <dt>{t.metadataName}</dt>
@@ -253,7 +258,10 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                         onInput={(event) => setDraft({ ...draft, rate: event.currentTarget.value || undefined })}
                       />
                     </label>
-                    <p class="break-all text-xs text-base-content/65">{draft.code}</p>
+                    <p class="flex items-center gap-1 break-all text-xs text-base-content/65">
+                      <CryptoIcon code={draft.code} class="inline-block h-4 w-4 shrink-0" />
+                      {draft.code}
+                    </p>
                     {inUse && <p class="text-sm">{t.metadataInUse}</p>}
                     {error && <p role="alert">{error}</p>}
                     <div class="modal-action">

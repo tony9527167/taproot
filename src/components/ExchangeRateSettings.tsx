@@ -8,11 +8,10 @@ import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
 import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../models/currency';
 import type { AssetCurrency } from '../models/assetCurrency';
-import { regionCurrencies } from '../homeRegion';
 import { exchangeRateDate, exchangeRates } from '../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../finance/customExchangeRates';
+import { CurrencyIcon } from './CurrencyIcon';
 import { SearchableSelect } from './SearchableSelect';
-import { Flag } from './Flag';
 
 /** Maximum decimal places shown for exchange rates in the list view. */
 const LIST_RATE_MAX_FRACTION_DIGITS = 2;
@@ -37,11 +36,6 @@ function displayRate(rate: string, language: string, maximumFractionDigits?: num
   }
 
   return formatter.format(wholeValue) + (displayedFraction ? separator + displayedFraction : '');
-}
-
-function currencyFlagCode(code: AssetCurrency): string {
-  const region = Object.entries(regionCurrencies).find(([, currency]) => currency === code)?.[0];
-  return region ?? (code === 'CNH' ? 'CN' : '');
 }
 
 interface ExchangeRateSettingsProps {
@@ -168,7 +162,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
               <MetadataRow
                 key={currency}
                 title={displayName(currency)}
-                leadingContent={<Flag code={currencyFlagCode(currency)} class="h-full w-full" />}
+                leadingContent={<CurrencyIcon code={currency} class="h-full w-full" />}
                 data-rate-code={currency}
                 aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
                 value={<span class="tabular-nums">{displayRate(rates[currency] ?? bundledRates[currency]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}</span>}
@@ -215,7 +209,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             <div class="flex items-center justify-between gap-4 p-4">
               <dt>{t.currency}</dt>
               <dd class="text-right">
-                <Flag code={currencyFlagCode(detail)} class="mr-1 inline-block h-5 w-5 align-middle" />
+                <CurrencyIcon code={detail} class="mr-1 inline-block h-5 w-5 align-middle" />
                 <span class="font-semibold">{detail}</span>
                 <span class="block text-sm text-base-content/65">{displayName(detail)}</span>
               </dd>
@@ -299,7 +293,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                   <div>
                     <dt class="text-sm text-base-content/65">{t.currency}</dt>
                     <dd>
-                      <Flag code={currencyFlagCode(code)} class="mr-1 inline-block h-5 w-5 align-middle" />
+                      <CurrencyIcon code={code} class="mr-1 inline-block h-5 w-5 align-middle" />
                       {code} · {displayName(code)}
                     </dd>
                   </div>
@@ -360,6 +354,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                           label: currency,
                           description: displayName(currency),
                           searchText: currencySearchNames(currency).join(' '),
+                          leadingContent: <CurrencyIcon code={currency} class="h-full w-full" />,
                         }))}
                     />
                     <label class="fieldset mt-4">

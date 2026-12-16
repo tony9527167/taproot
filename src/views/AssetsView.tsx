@@ -16,6 +16,7 @@ import { summarizeAssetsByType } from '../finance/assetTypeSummary';
 import { defaultDateFormat, formatDate } from '../dateFormat';
 import { groupAssetsByCurrency } from '../finance/currencyGroups';
 import { CurrencyInput } from '../components/CurrencyInput';
+import { CurrencyIcon } from '../components/CurrencyIcon';
 import { Copy, Info, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -629,7 +630,10 @@ export function AssetsView({
                         <span class="block text-lg font-semibold">
                           {displayFiatAmount(formatAmount(asset.value, asset.currencyScale), asset.currency, showFiatDecimals)}
                         </span>
-                        <span class="block text-xs text-base-content/65">{asset.currency}</span>
+                        <span class="flex items-center justify-end gap-1 text-xs text-base-content/65">
+                          <CurrencyIcon code={asset.currency} class="h-4 w-4" />
+                          {asset.currency}
+                        </span>
                       </p>
 
                       <button

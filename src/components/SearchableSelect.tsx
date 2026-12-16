@@ -1,9 +1,11 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useState } from 'preact/hooks';
 interface SelectOption<Value extends string> {
   value: Value;
   label: string;
   description?: string;
   searchText?: string;
+  leadingContent?: ComponentChildren;
 }
 
 interface SearchableSelectProps<Value extends string> {
@@ -109,11 +111,18 @@ export function SearchableSelect<Value extends string>({
               id={`${id}-option-${index}`}
               role="option"
               aria-selected={option.value === value}
-              class={`cursor-pointer px-3 py-2 ${index === active ? 'bg-base-300' : 'hover:bg-base-200'}`}
+              class={`flex cursor-pointer items-center gap-2 px-3 py-2 ${index === active ? 'bg-base-300' : 'hover:bg-base-200'}`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => select(option.value)}
             >
-              <span class="font-medium">{option.label}</span> {option.description && <span class="text-base-content/65">{option.description}</span>}
+              {option.leadingContent != null && (
+                <span class="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+                  {option.leadingContent}
+                </span>
+              )}
+              <span class="min-w-0 flex-1">
+                <span class="font-medium">{option.label}</span> {option.description && <span class="text-base-content/65">{option.description}</span>}
+              </span>
             </li>
           ))}
           {options.length === 0 && (
