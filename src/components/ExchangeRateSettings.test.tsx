@@ -313,3 +313,16 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
   expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
 });
+it('places flags in the shared icon slot separately from the currency label', () => {
+  const row = container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!;
+  const icon = row.firstElementChild!;
+  const label = icon.nextElementSibling!;
+
+  expect(icon.classList.contains('h-5')).toBe(true);
+  expect(icon.classList.contains('w-5')).toBe(true);
+  expect(icon.querySelector('img')).not.toBeNull();
+  expect(label.querySelector('img')).toBeNull();
+  expect(label.textContent).toContain('US Dollar');
+  expect(row.classList.contains('gap-3')).toBe(true);
+  expect(row.classList.contains('p-4')).toBe(true);
+});

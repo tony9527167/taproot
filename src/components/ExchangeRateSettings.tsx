@@ -2,7 +2,7 @@ import { currencies } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
-import { ArrowLeft, ChevronRight, Plus, Search, Trash2, X } from 'lucide-preact';
+import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
@@ -164,27 +164,14 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
         </h3>
         <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
           {codes.map((currency) => {
-            const title = (
-              <>
-                <Flag code={currencyFlagCode(currency)} class="mr-1 inline-block h-7 w-7 align-middle" />
-                {displayName(currency)}
-              </>
-            );
-
             return (
               <MetadataRow
                 key={currency}
-                title={title}
+                title={displayName(currency)}
+                leadingContent={<Flag code={currencyFlagCode(currency)} class="h-full w-full" />}
                 data-rate-code={currency}
                 aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
-                rightContent={
-                  <>
-                    <span class="min-w-0 font-semibold tabular-nums wrap-anywhere">
-                      {displayRate(rates[currency] ?? bundledRates[currency]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
-                    </span>
-                    <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
-                  </>
-                }
+                value={<span class="tabular-nums">{displayRate(rates[currency] ?? bundledRates[currency]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}</span>}
                 onClick={() => {
                   returnCode.current = currency;
                   if (rates[currency] === undefined && bundledRates[currency] === undefined) {

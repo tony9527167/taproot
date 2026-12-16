@@ -2,27 +2,39 @@ import type { ComponentChildren, ComponentType, Ref } from 'preact';
 import { ChevronRight } from 'lucide-preact';
 
 interface SettingsRowProps {
-  icon: ComponentType<{ size: number; 'aria-hidden': 'true' }>;
-  label: string;
+  icon?: ComponentType<{ size: number; 'aria-hidden': 'true' }>;
+  leadingContent?: ComponentChildren;
+  label: ComponentChildren;
+  description?: ComponentChildren;
+  'data-rate-code'?: string;
+  'aria-haspopup'?: 'dialog';
   value?: ComponentChildren;
-  disabled: boolean;
+  disabled?: boolean;
   onClick: () => void;
   ref?: Ref<HTMLButtonElement>;
 }
 
-export function SettingsRow({ icon: Icon, label, value, disabled, onClick, ref }: SettingsRowProps) {
+export function SettingsRow({ icon: Icon, leadingContent, label, description, value, disabled, onClick, ref, ...attributes }: SettingsRowProps) {
   return (
     <button
+      {...attributes}
       ref={ref}
-      class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+      class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary disabled:opacity-50"
       type="button"
       disabled={disabled}
       onClick={onClick}
     >
-      <Icon size={20} aria-hidden="true" />
-      <span class="flex-1">{label}</span>
-      {value != null && <span class="text-sm text-base-content/65">{value}</span>}
-      <ChevronRight size={18} aria-hidden="true" />
+      {(Icon || leadingContent != null) && (
+        <span class="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+          {Icon ? <Icon size={20} aria-hidden="true" /> : leadingContent}
+        </span>
+      )}
+      <span class="min-w-0 flex-1 wrap-anywhere">
+        <span class="block">{label}</span>
+        {description && <span class="block text-sm text-base-content/65">{description}</span>}
+      </span>
+      {value != null && <span class="min-w-0 text-right text-sm text-base-content/65 wrap-anywhere">{value}</span>}
+      <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
     </button>
   );
 }

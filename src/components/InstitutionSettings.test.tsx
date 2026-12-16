@@ -39,7 +39,7 @@ async function click(label: string) {
 async function open(name: string) {
   await act(async () => {
     Array.from(container.querySelectorAll<HTMLButtonElement>('li button'))
-      .find((button) => button.querySelector('.font-semibold')?.textContent === name)!
+      .find((button) => button.querySelector('span > span')?.textContent === name)!
       .click();
   });
 }

@@ -62,14 +62,14 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
       />
       <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
         {rows.map((code) => {
-          const title = (
-            <>
-              <Flag code={currencyFlagCode(code)} class="mr-1 inline-block h-7 w-7 align-middle" />
-              {displayName(code)}
-            </>
+          return (
+            <MetadataRow
+              key={code}
+              title={displayName(code)}
+              leadingContent={<Flag code={currencyFlagCode(code)} class="h-full w-full" />}
+              onClick={() => setDetail(code)}
+            />
           );
-
-          return <MetadataRow key={code} title={title} onClick={() => setDetail(code)} />;
         })}
       </ul>
       {!rows.length && <p role="status">{t.noCurrenciesFound}</p>}
