@@ -118,11 +118,7 @@ export function App() {
       <main class="main-content">
         {vaultState.status === VaultStateLoading && <p role="status">{t.loading}</p>}
 
-        {vaultState.status === VaultStateError && (
-          <p role="alert">
-            {t.vaultLoadFailed}: {vaultState.message}
-          </p>
-        )}
+        {vaultState.status === VaultStateError && <p role="alert">{t.vaultLoadFailed}</p>}
 
         {vaultState.status === VaultStateLocked && <p role="status">{t.vaultLocked}</p>}
 

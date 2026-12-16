@@ -8,13 +8,14 @@ import type { Snapshot, SnapshotTrigger } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
 import { formatCurrencyTotal } from './finance/currencyTotal';
 import { exchangeRates } from './finance/exchange-rates';
-import { decodeVaultDocument, type VaultDocument } from './storage/vaultCodec';
+import { decodeVaultDocument, LegacyVaultVersionError, type VaultDocument } from './storage/vaultCodec';
+import { migrateLegacyStoredEnvelope } from './storage/vaultMigration';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { Asset } from './models/asset';
 
 import { createPlainVault, savePlainVault, type PlainVaultEnvelopeV1 } from './storage/vaultEnvelope';
-import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
+import { createVaultEnvelope, loadRawVaultEnvelope, loadVaultEnvelope, replaceVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
 
 export const VaultStateLoading = 'loading';
 export const VaultStateReady = 'ready';
@@ -37,10 +38,9 @@ type VaultState =
   //
   | {
       status: typeof VaultStateError;
-      message: string;
     };
 
-export async function loadInitialVaultState(): Promise<VaultState> {
+async function readVaultState(): Promise<VaultState> {
   let envelope = await loadVaultEnvelope();
 
   if (envelope === null) {
@@ -72,6 +72,19 @@ export async function loadInitialVaultState(): Promise<VaultState> {
   return { status: VaultStateReady, envelope, ...document };
 }
 
+export async function loadInitialVaultState(): Promise<VaultState> {
+  try {
+    return await readVaultState();
+  } catch (error) {
+    if (!(error instanceof LegacyVaultVersionError)) throw error;
+
+    // A pre-v2 vault is stored locally. Convert it in place, then load once more.
+    const migrated = migrateLegacyStoredEnvelope(await loadRawVaultEnvelope());
+    await replaceVaultEnvelope(migrated, migrated.revision - 1);
+    return await readVaultState();
+  }
+}
+
 export function useVault(schedule?: SnapshotSchedule) {
   const [autoSnapshotFailed, setAutoSnapshotFailed] = useState(false);
   const [state, setState] = useState<VaultState>({ status: VaultStateLoading });
@@ -95,12 +108,9 @@ export function useVault(schedule?: SnapshotSchedule) {
           currentState.current = nextState;
           setState(nextState);
         }
-      } catch (error) {
+      } catch {
         if (!cancelled) {
-          const errorState: VaultState = {
-            status: VaultStateError,
-            message: error instanceof Error ? error.message : 'Failed to load vault.',
-          };
+          const errorState: VaultState = { status: VaultStateError };
           currentState.current = errorState;
           setState(errorState);
         }

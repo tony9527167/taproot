@@ -4,11 +4,18 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { dueSnapshot, type SnapshotSchedule } from './automaticSnapshots';
 import { useVault } from './useVault';
-import { loadVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
+import { loadRawVaultEnvelope, loadVaultEnvelope, replaceVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
 import { createPlainVault, createEncryptedVault, readPlainVaultAssets } from './storage/vaultEnvelope';
+import { LegacyVaultVersionError } from './storage/vaultCodec';
 import type { Asset } from './models/asset';
 
-vi.mock('./storage/vaultRepository', () => ({ loadVaultEnvelope: vi.fn(), createVaultEnvelope: vi.fn(), saveVaultEnvelope: vi.fn() }));
+vi.mock('./storage/vaultRepository', () => ({
+  loadVaultEnvelope: vi.fn(),
+  loadRawVaultEnvelope: vi.fn(),
+  createVaultEnvelope: vi.fn(),
+  replaceVaultEnvelope: vi.fn(),
+  saveVaultEnvelope: vi.fn(),
+}));
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -172,6 +179,43 @@ describe('useVault saving', () => {
     await mount();
     expect(vault.state.status).toBe('error');
     expect(await vault.saveAssets([])).toBe(false);
+    expect(saveVaultEnvelope).not.toHaveBeenCalled();
+  });
+
+  it('converts a stored legacy vault in place on first load, then loads it', async () => {
+    const legacy = {
+      envelopeVersion: 1,
+      revision: 3,
+      encryption: { name: 'none' },
+      payload: JSON.stringify({ schemaVersion: 1, assets: [] }),
+    };
+    vi.mocked(loadVaultEnvelope)
+      .mockRejectedValueOnce(new LegacyVaultVersionError(1))
+      .mockResolvedValue(createPlainVault([asset]));
+    vi.mocked(loadRawVaultEnvelope).mockResolvedValue(legacy);
+
+    await mount();
+    await act(async () => {
+      for (let i = 0; i < 10; i++) await Promise.resolve();
+    });
+
+    expect(vault.state.status).toBe('ready');
+    expect(replaceVaultEnvelope).toHaveBeenCalledTimes(1);
+    expect(saveVaultEnvelope).not.toHaveBeenCalled();
+    const [envelope, expectedRevision] = vi.mocked(replaceVaultEnvelope).mock.calls[0];
+    expect(expectedRevision).toBe(3);
+    expect(envelope.revision).toBe(4);
+    if (!('payload' in envelope)) throw new Error('Expected a plain envelope.');
+    expect(JSON.parse(envelope.payload).schemaVersion).toBe(2);
+  });
+
+  it('shows a generic error and stops when the stored vault still cannot be loaded', async () => {
+    vi.mocked(loadVaultEnvelope).mockRejectedValue(new LegacyVaultVersionError(1));
+    vi.mocked(loadRawVaultEnvelope).mockResolvedValue(null);
+
+    await mount();
+
+    expect(vault.state).toEqual({ status: 'error' });
     expect(saveVaultEnvelope).not.toHaveBeenCalled();
   });
 

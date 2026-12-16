@@ -18,21 +18,7 @@ Encrypted iOS vaults (`.tdf`) transfer assets. The current iOS app discards unkn
 
 ## Convert an earlier vault
 
-The app reads only v2 payloads. With Node.js 24 and dependencies installed, convert
-an exported v1 JSON backup (or raw v1 payload) to a new importable backup:
-
-```sh
-node scripts/convert-vault-v1.mjs old-vault.json vault-v2.json
-```
-
-For encrypted input, set `TAPROOT_VAULT_PASSWORD` through your shell's secret input
-mechanism. The output stays encrypted with the same password and fresh salt/IV.
-Plain input stays plain. The converter preserves assets, history, and custom
-metadata, supplies missing collections and default units, validates v2 data, and
-resets the backup revision to zero. Metadata-only backups are also supported.
-It refuses to overwrite an existing output file. Keep the original until you have
-successfully imported and checked the result. Conversion runs outside the app;
-the app does not migrate browser storage automatically.
+The app reads only v2 payloads. Earlier backup formats are not supported.
 
 ## Development
 

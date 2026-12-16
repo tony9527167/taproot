@@ -1,8 +1,8 @@
 // cspell:words unstub
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './vaultRepository';
-import { createPlainVault, createEncryptedVault, readPlainVaultAssets, savePlainVault } from './vaultEnvelope';
+import { createVaultEnvelope, loadRawVaultEnvelope, loadVaultEnvelope, replaceVaultEnvelope, saveVaultEnvelope } from './vaultRepository';
+import { createPlainVault, createEncryptedVault, readPlainVaultAssets, savePlainVault, type PlainVaultEnvelopeV1 } from './vaultEnvelope';
 import type { Asset } from '../models/asset';
 
 const asset: Asset = {
@@ -53,6 +53,15 @@ async function writeRaw(value: unknown): Promise<void> {
 describe('vault repository', () => {
   it('returns null for an empty database', async () => {
     expect(await loadVaultEnvelope()).toBeNull();
+    expect(await loadRawVaultEnvelope()).toBeNull();
+  });
+
+  it('reads raw stored data without decoding the payload', async () => {
+    const legacy = { envelopeVersion: 1, revision: 2, encryption: { name: 'none' }, payload: '{"schemaVersion":1,"assets":[]}' };
+    await writeRaw(legacy);
+
+    expect(await loadRawVaultEnvelope()).toEqual(legacy);
+    await expect(loadVaultEnvelope()).rejects.toThrow('unsupported vault payload version.');
   });
 
   it('creates and reloads a plain vault with exact financial values', async () => {
@@ -87,6 +96,35 @@ describe('vault repository', () => {
     await createVaultEnvelope(original);
     await saveVaultEnvelope(next, 0);
     expect(await loadVaultEnvelope()).toEqual(next);
+  });
+
+  it('replaces a legacy stored vault without decoding its old payload', async () => {
+    const legacy = { envelopeVersion: 1, revision: 2, encryption: { name: 'none' }, payload: '{"schemaVersion":1,"assets":[]}' };
+    const migrated: PlainVaultEnvelopeV1 = {
+      envelopeVersion: 1,
+      revision: 3,
+      encryption: { name: 'none' },
+      payload:
+        '{"schemaVersion":2,"assets":[],"snapshots":[],"metadata":{"assetTypes":[],"institutions":[],"unitTypes":[],"cryptocurrencies":[],"exchangeRates":{}}}',
+    };
+    await writeRaw(legacy);
+
+    await replaceVaultEnvelope(migrated, 2);
+
+    expect(await loadVaultEnvelope()).toEqual(migrated);
+  });
+
+  it('rejects replacing a legacy vault at a stale revision', async () => {
+    await writeRaw({ envelopeVersion: 1, revision: 5, encryption: { name: 'none' }, payload: '{"schemaVersion":1,"assets":[]}' });
+    const migrated: PlainVaultEnvelopeV1 = {
+      envelopeVersion: 1,
+      revision: 3,
+      encryption: { name: 'none' },
+      payload:
+        '{"schemaVersion":2,"assets":[],"snapshots":[],"metadata":{"assetTypes":[],"institutions":[],"unitTypes":[],"cryptocurrencies":[],"exchangeRates":{}}}',
+    };
+
+    await expect(replaceVaultEnvelope(migrated, 2)).rejects.toThrow('conflict');
   });
 
   it('rejects saving a missing vault', async () => {
