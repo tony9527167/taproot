@@ -5,11 +5,12 @@ import type { SettingsViewProps } from './settingsTypes';
 
 export function SettingsMoreView({
   assets,
+  snapshots = [],
   savingVault,
   saveVaultError,
   saveAssets,
   onBack,
-}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveVaultError' | 'saveAssets'> & { onBack: () => void }) {
+}: Pick<SettingsViewProps, 'assets' | 'snapshots' | 'savingVault' | 'saveVaultError' | 'saveAssets'> & { onBack: () => void }) {
   const { t } = useLanguage();
   const [stage, setStage] = useState<'confirm' | null>(null);
   const [removedCount, setRemovedCount] = useState(0);
@@ -49,8 +50,8 @@ export function SettingsMoreView({
     setResult(null);
     const count = assets.length;
     try {
-      // Omitted metadata and history arguments preserve the existing vault data.
-      if (await saveAssets([])) {
+      // Clear history explicitly to prevent an automatic snapshot of the empty vault.
+      if (await saveAssets([], undefined, [])) {
         setRemovedCount(count);
         setResult('success');
       } else {
@@ -68,17 +69,19 @@ export function SettingsMoreView({
   return (
     <>
       <header class="page-header">
-        <h2>{t.more}</h2>
-        <button ref={backButton} type="button" class="btn btn-ghost" disabled={busy || savingVault} onClick={onBack} aria-label={t.back}>
-          <ArrowLeft size={20} /> {t.back}
-        </button>
+        <div class="flex items-center gap-3">
+          <button ref={backButton} type="button" class="btn btn-ghost btn-square" disabled={busy || savingVault} onClick={onBack} aria-label={t.back}>
+            <ArrowLeft size={20} aria-hidden="true" />
+          </button>
+          <h2>{t.more}</h2>
+        </div>
       </header>
       <div class="overflow-hidden rounded-box border border-base-300 bg-base-200">
         <button
           ref={removeButton}
           type="button"
           class="flex w-full items-center gap-3 p-4 text-left text-error hover:bg-base-300 disabled:opacity-50"
-          disabled={!assets.length || busy || savingVault}
+          disabled={(!assets.length && !snapshots.length) || busy || savingVault}
           onClick={() => {
             setResult(null);
             setStage('confirm');

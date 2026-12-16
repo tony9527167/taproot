@@ -42,6 +42,7 @@
 ## Design and interaction
 
 - When a reference app is provided, inspect its actual implementation before designing the flow. Reuse relevant interaction patterns while adapting the layout to the target platform.
+- Reuse established layouts and interaction patterns for similar UI, including navigation placement, button styling, and focus behavior. Place settings subpage back buttons at the top left, before the title.
 - Keep settings consistent: group related items under short section titles; use an icon, text, current value when relevant, and a navigation indicator for items that open another view.
 - Keep settings pages focused on actions. Open forms and searchable pickers in a modal or dedicated view instead of displaying every field inline.
 - Keep similar interactions consistent and use generic action labels wherever the surrounding context makes the action clear: use "Save" instead of "Save xxx", and "Yes" or "Confirm" instead of "Remove all xxx". Put action-specific details in the surrounding title or description, and reuse shared components and translation keys rather than creating special cases.

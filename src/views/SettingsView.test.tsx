@@ -442,7 +442,7 @@ it('confirms removal and shows automatically hidden results without acknowledgme
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(container.querySelector('[role="alert"]')!.textContent).toContain('Disk full');
-  expect(saveAssets).toHaveBeenLastCalledWith([]);
+  expect(saveAssets).toHaveBeenLastCalledWith([], undefined, []);
 
   await click(messages.en.removeAllAssets);
   vi.useFakeTimers();
@@ -450,7 +450,7 @@ it('confirms removal and shows automatically hidden results without acknowledgme
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(container.querySelector('[role="status"]')!.textContent).toContain('Removed 1 asset(s).');
-  expect(saveAssets).toHaveBeenLastCalledWith([]);
+  expect(saveAssets).toHaveBeenLastCalledWith([], undefined, []);
 
   act(() => {
     vi.advanceTimersByTime(5000);
@@ -633,4 +633,24 @@ it('imports companion metadata as a merge without offering asset replacement', a
 
   expect(saveAssets.mock.lastCall![0]).toEqual([asset]);
   expect(saveAssets.mock.lastCall![5].exchangeRates).toEqual(catalogs.exchangeRates);
+});
+
+it('allows removal when only snapshots remain', async () => {
+  act(() =>
+    render(
+      <SettingsView assets={[]} snapshots={[{ at: 1, total: '12.00', currency: 'USD' }]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />,
+      container
+    )
+  );
+
+  await click(messages.en.more);
+
+  const remove = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.removeAllAssets)!;
+  expect(remove.disabled).toBe(false);
+
+  await click(messages.en.removeAllAssets);
+  await click(messages.en.confirm);
+
+  expect(saveAssets).toHaveBeenCalledWith([], undefined, []);
+  expect(container.querySelector('dialog')).toBeNull();
 });

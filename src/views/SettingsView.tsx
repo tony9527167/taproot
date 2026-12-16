@@ -212,6 +212,7 @@ export function SettingsView({
     return (
       <SettingsMoreView
         assets={assets}
+        snapshots={snapshots}
         savingVault={savingVault}
         saveVaultError={saveVaultError}
         saveAssets={saveAssets}
