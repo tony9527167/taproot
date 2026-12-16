@@ -222,13 +222,6 @@ export const institutionCatalog = [
     category: 'brokerage',
   },
   {
-    id: 'IBKRCN000001',
-    regionCode: 'CN',
-    displayName: 'Interactive Brokers',
-    description: 'IBKR 盈透证券',
-    category: 'brokerage',
-  },
-  {
     id: 'WEBANKCN0001',
     regionCode: 'CN',
     displayName: 'WeBank',
@@ -995,14 +988,14 @@ export const institutionCatalog = [
     id: 'BABACNHZXXX',
     regionCode: 'CN',
     displayName: 'Alipay',
-    description: 'Alibaba Group Holding Limited',
+    description: 'Alibaba Group Holding Limited 支付宝',
     category: 'paymentProvider',
   },
   {
     id: 'TCHLCNSZXXX',
     regionCode: 'CN',
     displayName: 'WeChat Pay',
-    description: 'Tencent Holdings Ltd.',
+    description: 'Tencent Holdings Ltd. 微信支付',
     category: 'paymentProvider',
   },
 ] as const satisfies readonly Institution[];
