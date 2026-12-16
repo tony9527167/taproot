@@ -2,8 +2,42 @@
 
 ## Coding style
 
-- Format CSS, JavaScript and HTML with Prettier (`esbenp.prettier-vscode`) before saving.
+- Format TypeScript, TSX, CSS, JavaScript and HTML with the project's Prettier configuration (`esbenp.prettier-vscode`) before saving.
+- Use UTF-8 encoding, LF line endings, and descriptive English names. Keep the spelling dictionary minimal.
+- Keep authored source files below 500 lines and functions below 100 lines; split by responsibility. Change generators or module boundaries for generated code instead of manually splitting generated output.
+- Prefer YAML configuration whenever the tool supports it, including cspell configuration.
 - Keep tests readable for humans: use blank lines between setup, actions, and assertions, and between test cases, lifecycle hooks, and helper functions. Keep closely related statements together; follow the existing `*.test.ts` style in `*.test.tsx` files as well.
+
+## TypeScript and JavaScript
+
+- Keep strict type checking enabled and align module resolution and imports with the target runtime. Follow the existing module system, runtime version, npm scripts, and lock file.
+- Use `import type` for type-only dependencies. Define shared contracts once in their owning module and derive related types from those contracts instead of maintaining duplicate interfaces or parallel field lists.
+- Use explicit types at module boundaries and useful inference inside implementations. Narrow unknown values before use; avoid `any` and forced casts that hide contract errors.
+- Validate external data and configuration at runtime, including imported JSON and query parameters; type assertions do not validate data.
+- Keep asynchronous failures observable: await or return promises, or handle them explicitly through a supported lifecycle. Use typed errors or explicit result variants for expected failures and preserve useful diagnostic context.
+- Keep browser dependencies separate from build scripts and other runtime entry points. Keep reusable logic independent of runtime entry points.
+- Check JavaScript with the configured lint/build/test tools; do not assume TypeScript checks cover it.
+
+## Web architecture and lifecycle
+
+- Separate route/page composition, reusable UI components, API access, domain logic, storage, and platform integrations. Extract cohesive hooks for complex stateful behavior.
+- Use the existing Preact components, styling system, and libraries before introducing new infrastructure or parallel implementations.
+- Keep component props and callbacks typed. Separate local UI state from shared application/settings state and use shared providers where appropriate.
+- Centralize shared constants, meaningful duration units, labels, and enum-to-option mappings. Localize user-facing text through the existing translation system.
+- When adding APIs, centralize client creation, authentication headers, and common response/error handling. Reuse generated contracts where available.
+- Keep browser-only APIs within browser boundaries; guard access if server rendering or static generation is introduced.
+- Handle loading, empty, success, and failure states explicitly with safe, consistent error messages.
+- Keep hook dependencies explicit. Clean up listeners, sockets, timers, and temporary resources when inputs change or components unmount.
+- Keep responsive layouts and navigation consistent across routes and screen sizes.
+- If authentication is introduced, keep redirects and session cleanup consistent; client-side checks do not replace backend authorization.
+
+## Engineering workflow and verification
+
+- Preserve behavior during refactoring and keep unrelated formatting out of changes. Generate derived code from its source definitions instead of editing generated output.
+- Keep build artifacts and secrets out of Git and never log credentials. Keep documentation aligned with behavior and reproducible build commands.
+- Maintain a version-controlled pre-commit hook and document activation after cloning. Run spelling, formatting, and staged whitespace checks in the hook and block commits when checks fail.
+- Run applicable checks through the existing scripts: `npm run type:check`, `npm run lint`, `npm run format:check`, `npm run cspell:check`, `npm run test:run`, and `npm run build`. Follow local testing policies and run affected tests.
+- Verify changed forms, navigation, and responsive behavior in the browser; verify authentication flows when changed. Report passed, failed, and unavailable checks separately, and distinguish source/build checks from browser verification.
 
 ## Design and interaction
 
