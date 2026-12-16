@@ -152,12 +152,31 @@ export interface VaultDocument {
   catalogs: VaultCatalogs;
 }
 
+/** True for vault payload versions that predate v2 and can be converted on import. */
+export function isLegacySchemaVersion(value: unknown): value is number {
+  return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 2;
+}
+
+/** Signals a convertible pre-v2 payload so callers can surface a recovery hint. */
+export class LegacyVaultVersionError extends Error {
+  readonly version: number;
+
+  constructor(version: number) {
+    super('unsupported vault payload version.');
+    this.name = 'LegacyVaultVersionError';
+    this.version = version;
+  }
+}
+
 export function decodeVaultDocument(json: string): VaultDocument {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
 
+  if (isLegacySchemaVersion(payload.schemaVersion)) {
+    throw new LegacyVaultVersionError(payload.schemaVersion);
+  }
   if (payload.schemaVersion !== 2) {
-    throw new Error('schemaVersion: unsupported vault payload version.');
+    throw new Error('unsupported vault payload version.');
   }
 
   if (!Array.isArray(payload.assets)) {

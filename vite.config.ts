@@ -1,5 +1,5 @@
 import preact from '@preact/preset-vite';
-import { defineConfig } from 'vite';
+import { defineConfig } from 'vitest/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import { appName } from './src/brand.ts';
@@ -16,4 +16,6 @@ export default defineConfig({
     preact(),
     tailwindcss(),
   ],
+  // Vault tests derive PBKDF2 keys (600k iterations); allow headroom under parallel load.
+  test: { testTimeout: 15000 },
 });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Asset } from '../models/asset';
-import { decodeVaultPayload, encodeVaultPayload } from './vaultCodec';
+import { decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacySchemaVersion } from './vaultCodec';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -138,8 +138,19 @@ it.each(['assetTypes', 'institutions', 'unitTypes', 'cryptocurrencies', 'exchang
   expect(() => decodeVaultPayload(JSON.stringify(payload))).toThrow();
 });
 
-it('rejects the previous web payload schema without migration', () => {
+it('rejects the previous web payload schema for in-place loading', () => {
   const previous = { schemaVersion: 1, assets: [], customAssetTypes: [], customInstitutions: [], catalogs: {} };
 
-  expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow('schemaVersion');
+  expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow(LegacyVaultVersionError);
+  expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow('unsupported vault payload version.');
+});
+
+it('treats only numeric v0 and v1 payloads as convertible legacy versions', () => {
+  expect(isLegacySchemaVersion(0)).toBe(true);
+  expect(isLegacySchemaVersion(1)).toBe(true);
+  expect(isLegacySchemaVersion(2)).toBe(false);
+  expect(isLegacySchemaVersion(3)).toBe(false);
+  expect(isLegacySchemaVersion('1')).toBe(false);
+  expect(isLegacySchemaVersion(1.5)).toBe(false);
+  expect(isLegacySchemaVersion(undefined)).toBe(false);
 });

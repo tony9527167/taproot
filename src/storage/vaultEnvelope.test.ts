@@ -180,7 +180,7 @@ describe('vault envelopes', () => {
     const invalid = await encryptPayload('{"schemaVersion":1,"assets":[]}', key, aad);
     envelope.encryption.iv = encodeBase64(invalid.iv);
     envelope.ciphertext = encodeBase64(new Uint8Array(invalid.ciphertext));
-    await expect(unlockVault(password, envelope)).rejects.toThrow('schemaVersion');
+    await expect(unlockVault(password, envelope)).rejects.toThrow('unsupported vault payload version.');
   });
 
   it.each([
