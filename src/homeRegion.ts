@@ -64,7 +64,7 @@ export function currencyForRegion(region: HomeRegion): BuiltinAssetCurrency {
   return regionCurrencies[region] ?? defaultCurrency;
 }
 
-export function regionFlag(code: HomeRegion): string {
+export function regionFlag(code: string): string {
   return [...code].map((letter) => String.fromCodePoint(127397 + letter.charCodeAt(0))).join('');
 }
 
