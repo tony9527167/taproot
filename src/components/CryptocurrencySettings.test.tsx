@@ -53,9 +53,9 @@ it('shows the bundled token icon on each row and in built-in details', () => {
 
   const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Bitcoin'))!;
 
-  expect(row.querySelector('img')!.getAttribute('src')).toBe('/cryptoicons/btc.svg');
+  expect(row.querySelector('img')!.getAttribute('src')).toBe('/crypto-icons/btc.svg');
 
   act(() => row.click());
 
-  expect(container.querySelector('dialog img')!.getAttribute('src')).toBe('/cryptoicons/btc.svg');
+  expect(container.querySelector('dialog img')!.getAttribute('src')).toBe('/crypto-icons/btc.svg');
 });

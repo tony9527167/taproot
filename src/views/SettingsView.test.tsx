@@ -457,8 +457,8 @@ it('opens Crypto icons from Metadata More and restores focus on both returns', a
   await click(messages.en.cryptoIcons);
 
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.cryptoIcons);
-  expect(container.querySelectorAll('img[src^="/cryptoicons/"]').length).toBe(13);
-  expect(container.querySelector('img[src="/cryptoicons/btc.svg"]')).not.toBeNull();
+  expect(container.querySelectorAll('img[src^="/crypto-icons/"]').length).toBe(13);
+  expect(container.querySelector('img[src="/crypto-icons/btc.svg"]')).not.toBeNull();
 
   act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);

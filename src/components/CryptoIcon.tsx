@@ -1,4 +1,4 @@
-const CRYPTO_DIRECTORY = '/cryptoicons/';
+const CRYPTO_DIRECTORY = '/crypto-icons/';
 const FALLBACK_ICON = 'generic';
 const CUSTOM_PREFIX = 'custom:';
 const TICKER_CODE = /^[a-z0-9]{1,10}$/;

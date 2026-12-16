@@ -315,7 +315,7 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
 });
 it('shows regional flags for fiat rates and token icons for crypto rates', () => {
   expect(container.querySelector('[data-rate-code="USD"] img')!.getAttribute('src')).toBe('/flags/us.svg');
-  expect(container.querySelector('[data-rate-code="ETH"] img')!.getAttribute('src')).toBe('/cryptoicons/eth.svg');
+  expect(container.querySelector('[data-rate-code="ETH"] img')!.getAttribute('src')).toBe('/crypto-icons/eth.svg');
 });
 
 it('places flags in the shared icon slot separately from the currency label', () => {
