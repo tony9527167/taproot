@@ -1,3 +1,4 @@
+// cspell:ignore ICBC
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';

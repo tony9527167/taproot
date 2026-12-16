@@ -1,3 +1,4 @@
+// cspell:ignore ICBC ICBKCNBJXXX
 // @vitest-environment happy-dom
 import type { Asset } from '../models/asset';
 import { render } from 'preact';

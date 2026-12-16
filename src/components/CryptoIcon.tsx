@@ -10,7 +10,7 @@ export function cryptoIconSource(code: string): string {
   return TICKER_CODE.test(normalized) ? `${CRYPTO_DIRECTORY}${normalized}.svg` : `${CRYPTO_DIRECTORY}${FALLBACK_ICON}.svg`;
 }
 
-/** Circular token icon from the cryptoicons asset set. */
+/** Circular token icon from the crypto-icons asset set. */
 export function CryptoIcon({ code, class: className }: { code: string; class?: string }) {
   return (
     <img

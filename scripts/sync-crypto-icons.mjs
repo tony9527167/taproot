@@ -1,3 +1,4 @@
+// cspell:ignore Cryptofonts
 // Usage: node scripts/sync-crypto-icons.mjs
 // Refresh the icons in public/crypto-icons/ from Cryptofonts/cryptoicons.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
