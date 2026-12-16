@@ -240,12 +240,22 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
 
             <div class="flex items-start justify-between gap-4 p-4">
               <dt>{t.exchangeRateValue}</dt>
-              <dd class="min-w-0 text-right text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(currentRate, language)}</dd>
+              <dd class="min-w-0 text-right text-xl font-semibold tabular-nums wrap-anywhere">
+                {displayRate(builtinCurrencies.some((currency) => currency === detail) ? currentRate : cryptocurrencyUSDPrice(currentRate), language)}
+              </dd>
             </div>
           </dl>
 
           <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
-            USD 100 = {detail} {displayRate(currentRate, language)}
+            {builtinCurrencies.some((currency) => currency === detail) ? (
+              <>
+                USD 100 = {detail} {displayRate(currentRate, language)}
+              </>
+            ) : (
+              <>
+                {detail} 100 = USD {displayRate(cryptocurrencyUSDPrice(currentRate), language)}
+              </>
+            )}
           </p>
           {rates[detail] === undefined ? (
             <BuiltInMetadataReadOnlyHint />
@@ -324,11 +334,24 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
 
                   <div>
                     <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
-                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(bundledRates[code]!, language)}</dd>
+                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">
+                      {displayRate(
+                        builtinCurrencies.some((currency) => currency === code) ? bundledRates[code]! : cryptocurrencyUSDPrice(bundledRates[code]!),
+                        language
+                      )}
+                    </dd>
                   </div>
                 </dl>
                 <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
-                  USD 100 = {code} {displayRate(bundledRates[code]!, language)}
+                  {builtinCurrencies.some((currency) => currency === code) ? (
+                    <>
+                      USD 100 = {code} {displayRate(bundledRates[code]!, language)}
+                    </>
+                  ) : (
+                    <>
+                      {code} 100 = USD {displayRate(cryptocurrencyUSDPrice(bundledRates[code]!), language)}
+                    </>
+                  )}
                 </p>
                 <BuiltInMetadataReadOnlyHint />
                 <div class="modal-action">

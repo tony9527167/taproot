@@ -195,7 +195,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                   <div>
                     <dt>{t.exchangeRateValue}</dt>
                     <dd>
-                      USD 100 = {cryptoCatalog[builtin].rate} {builtin}
+                      {builtin} {cryptoCatalog[builtin].rate} = USD 100
                     </dd>
                   </div>
                 </dl>
