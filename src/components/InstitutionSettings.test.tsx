@@ -59,7 +59,7 @@ async function submit() {
 }
 
 it('keeps the failed draft retryable and preserves identity on rename', async () => {
-  await open(institution.displayName);
+  await open(`${messages.en.institutionBank} - ${institution.displayName}`);
   name('Local credit union');
   save.mockResolvedValueOnce(false);
 
@@ -81,7 +81,7 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
 
   expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^custom:/), displayName: 'Private bank' });
 
-  await open('ICBC');
+  await open(`${messages.en.institutionBank} - ICBC`);
 
   expect(container.querySelector('dl')?.textContent).toContain('ICBC');
   expect(container.querySelector('fieldset')).toBeNull();
@@ -89,7 +89,7 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
 });
 
 it('requires confirmation for deletion and blocks deletion while referenced', async () => {
-  await open(institution.displayName);
+  await open(`${messages.en.institutionBank} - ${institution.displayName}`);
   await click(messages.en.delete);
 
   expect(save).not.toHaveBeenCalled();
@@ -113,7 +113,7 @@ it('requires confirmation for deletion and blocks deletion while referenced', as
       institution,
     },
   ]);
-  await open(institution.displayName);
+  await open(`${messages.en.institutionBank} - ${institution.displayName}`);
 
   expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.delete)!.disabled).toBe(true);
 });

@@ -589,11 +589,12 @@ it('browses fiat aliases and precision without changing the selected currency', 
   const row = container.querySelector<HTMLButtonElement>('li button')!;
 
   expect(container.querySelectorAll('li')).toHaveLength(1);
-  expect(row.textContent).toContain('HKD');
+  expect(row.textContent).toContain(new Intl.DisplayNames(['en'], { type: 'currency' }).of('HKD'));
 
   row.focus();
   await act(async () => row.click());
 
+  expect(container.querySelector('dialog dl')?.textContent).toContain('HKD');
   expect(container.querySelector('dialog dl')?.textContent).toContain(messages.en.fiatDecimalPlaces);
   expect(container.querySelector('dialog button[type="submit"]')).toBeNull();
 

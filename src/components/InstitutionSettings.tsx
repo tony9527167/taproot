@@ -1,5 +1,6 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
+import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { regionFlag } from '../homeRegion';
 import { useLanguage } from '../language';
@@ -100,6 +101,24 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
     `${item.id} ${item.regionCode} ${item.displayName} ${item.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
   );
 
+  const row = (item: Institution) => {
+    const category = categoryNames[item.category ?? 'other'];
+    const title = item.displayName != category ? `${category} - ${item.displayName}` : item.displayName;
+
+    return (
+      <MetadataRow
+        key={institutionKey(item)}
+        title={title}
+        description={item.description?.trim()}
+        onClick={() => {
+          setDraft({ ...item });
+          setError('');
+          setConfirmDelete(false);
+        }}
+      />
+    );
+  };
+
   return (
     <>
       <header class="page-header">
@@ -138,35 +157,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           {notice}
         </p>
       )}
-      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
-        {rows.map((item) => (
-          <li key={institutionKey(item)}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-              onClick={() => {
-                setDraft({ ...item });
-                setError('');
-                setConfirmDelete(false);
-              }}
-            >
-              <span class="flex min-w-0 flex-1 items-center justify-between gap-3">
-                <span class="min-w-0 flex-1 space-y-1 wrap-anywhere">
-                  <span class="block">
-                    <span class="text-sm text-base-content/65">{categoryNames[item.category ?? 'other']} · </span>
-                    <span class="font-semibold">{item.displayName}</span>
-                  </span>
-                  {item.description?.trim() && <span class="block text-sm text-base-content/65">{item.description}</span>}
-                </span>
-                <span class="shrink-0 whitespace-nowrap text-right text-sm">
-                  {item.regionCode} <span aria-hidden="true">{regionFlag(item.regionCode)}</span>
-                </span>
-              </span>
-              <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
-            </button>
-          </li>
-        ))}
-      </ul>
+      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">{rows.map((item) => row(item))}</ul>
       {!rows.length && <p role="status">{t.noInstitutionsFound}</p>}
       {draft && (
         <dialog

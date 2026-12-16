@@ -1,5 +1,6 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { ArrowLeft, ChevronRight } from 'lucide-preact';
+import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { currencyFlag } from '../homeRegion';
@@ -58,25 +59,19 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
-      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
-        {rows.map((code) => (
-          <li key={code}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-              onClick={() => setDetail(code)}
-            >
-              <span aria-hidden="true" class="text-2xl">
+      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+        {rows.map((code) => {
+          const title = (
+            <>
+              <span aria-hidden="true" class="mr-1 text-3xl align-middle">
                 {currencyFlag(code)}
               </span>
-              <span class="min-w-0 flex-1">
-                <span class="block font-semibold">{displayName(code)}</span>
-                <span class="block text-sm text-base-content/65">{code}</span>
-              </span>
-              <ChevronRight size={18} aria-hidden="true" />
-            </button>
-          </li>
-        ))}
+              {displayName(code)}
+            </>
+          );
+
+          return <MetadataRow key={code} title={title} onClick={() => setDetail(code)} />;
+        })}
       </ul>
       {!rows.length && <p role="status">{t.noCurrenciesFound}</p>}
       {detail && (
@@ -91,13 +86,19 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         >
           <div class="modal-box bg-base-200">
             <h3 id="fiat-detail-title" class="mb-4 text-lg font-semibold">
-              {currencyFlag(detail)} {detail} · {displayName(detail)}
+              {t.fiatCurrencies}
             </h3>
             <dl class="metadata-details">
               <div>
                 <dt class="text-sm text-base-content/65">{t.currencyCode}</dt>
                 <dd>{detail}</dd>
               </div>
+
+              <div>
+                <dt class="text-sm text-base-content/65">{t.metadataName}</dt>
+                <dd>{displayName(detail)}</dd>
+              </div>
+
               <div>
                 <dt class="text-sm text-base-content/65">{t.fiatDecimalPlaces}</dt>
                 <dd>{currencyCatalog[detail].scale}</dd>

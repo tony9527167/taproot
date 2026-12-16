@@ -1,6 +1,7 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import type { CustomUnitType } from '../models/customUnitType';
-import { ArrowLeft, ChevronRight, Plus, Search, X } from 'lucide-preact';
+import { ArrowLeft, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -113,25 +114,6 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const customRows = types.filter((type) => matches(type.id, `${type.displayName} ${type.displayDescription} ${groupNames[type.displayGroupRawValue]}`));
   const builtinRows = builtinAssetTypes.filter((type) => matches(type, assetTypeName(type, language)));
 
-  function row(id: AssetType, displayName: string, groupName: string) {
-    const info = groupName !== displayName ? `${groupName} · ${displayName}` : `${displayName}`;
-
-    return (
-      <li key={id}>
-        <button
-          type="button"
-          class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-          onClick={() => open(id)}
-        >
-          <span class="min-w-0 flex-1">
-            <span class="font-semibold wrap-anywhere">{info}</span>
-          </span>
-          <ChevronRight size={18} aria-hidden="true" />
-        </button>
-      </li>
-    );
-  }
-
   return (
     <>
       <header class="page-header">
@@ -159,7 +141,9 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
             {t.customRate}
           </h3>
           <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-            {customRows.map((type) => row(type.id, type.displayName, groupNames[type.displayGroupRawValue]))}
+            {customRows.map((type) => (
+              <MetadataRow key={type.id} title={type.displayName} onClick={() => open(type.id)} />
+            ))}
           </ul>
         </section>
       )}
@@ -169,7 +153,9 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
             {t.builtinTypes}
           </h3>
           <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-            {builtinRows.map((type) => row(type, assetTypeName(type, language), groupNames[builtinAssetTypeGroups[type]]))}
+            {builtinRows.map((type) => (
+              <MetadataRow key={type} title={assetTypeName(type, language)} onClick={() => open(type)} />
+            ))}
           </ul>
         </section>
       )}

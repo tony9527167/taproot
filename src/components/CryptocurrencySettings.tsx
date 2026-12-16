@@ -1,5 +1,6 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
+import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -132,30 +133,20 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       {notice && <p role="status">{notice}</p>}
-      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
+      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
         {rows.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-              onClick={() => {
-                setError('');
-                const custom = cryptocurrencies.find((currency) => currency.code === item.id);
-                if (custom) {
-                  setOriginalCode(custom.code);
-                  setDraft({ ...custom });
-                } else setBuiltin(item.id as BuiltinCryptocurrency);
-              }}
-            >
-              <span class="flex-1">
-                <span class="block font-semibold">{item.name}</span>
-                <span class="block text-sm text-base-content/65">
-                  {item.id} · {item.description}
-                </span>
-              </span>
-              <ChevronRight size={18} />
-            </button>
-          </li>
+          <MetadataRow
+            key={item.id}
+            title={item.name}
+            onClick={() => {
+              setError('');
+              const custom = cryptocurrencies.find((currency) => currency.code === item.id);
+              if (custom) {
+                setOriginalCode(custom.code);
+                setDraft({ ...custom });
+              } else setBuiltin(item.id as BuiltinCryptocurrency);
+            }}
+          />
         ))}
       </ul>
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}

@@ -1,3 +1,4 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { builtinCryptocurrencies, cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
 import { ArrowLeft, ChevronRight, Plus, Search, Trash2, X } from 'lucide-preact';
@@ -143,13 +144,28 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           {title}
         </h3>
         <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-          {codes.map((currency) => (
-            <li key={currency}>
-              <button
-                type="button"
+          {codes.map((currency) => {
+            const title = (
+              <>
+                <span aria-hidden="true" class="mr-1 text-3xl align-middle">
+                  {currencyFlag(currency)}
+                </span>
+                {displayName(currency)}
+              </>
+            );
+
+            return (
+              <MetadataRow
+                key={currency}
+                title={title}
                 data-rate-code={currency}
                 aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
-                class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
+                rightContent={
+                  <>
+                    <span class="min-w-0 font-semibold tabular-nums wrap-anywhere">{displayRate(rates[currency] ?? bundledRates[currency]!, language)}</span>
+                    <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
+                  </>
+                }
                 onClick={() => {
                   returnCode.current = currency;
                   if (rates[currency] === undefined && bundledRates[currency] === undefined) {
@@ -161,21 +177,9 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                     setDetail(currency);
                   }
                 }}
-              >
-                <span aria-hidden="true" class="w-10 shrink-0 text-center text-3xl">
-                  {currencyFlag(currency)}
-                </span>
-                <span class="min-w-0 flex-1">
-                  <span class="block font-semibold">{displayName(currency)}</span>
-                  <span class="block text-sm text-base-content/65">{currency}</span>
-                </span>
-                <span class="max-w-[45%] text-right font-semibold tabular-nums wrap-anywhere">
-                  {displayRate(rates[currency] ?? bundledRates[currency]!, language)}
-                </span>
-                <ChevronRight size={16} class="shrink-0 text-base-content/50" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
+              />
+            );
+          })}
         </ul>
       </section>
     );

@@ -1,12 +1,13 @@
+import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
+import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
 import type { CustomAssetType } from '../models/customAssetType';
-import { assetTypeGroups } from '../models/customAssetType';
+import { UnitTypeEditor } from './UnitTypeEditor';
 import type { CustomUnitType } from '../models/customUnitType';
-import { assetUnitName, builtinAssetUnits } from '../models/assetMetadata';
+import { assetUnitName, builtinAssetUnits, builtinUnitTypeMetadata, customUnitTypeMetadata, type UnitTypeMetadata } from '../models/assetMetadata';
 
 interface Props {
   units: readonly CustomUnitType[];
@@ -17,47 +18,27 @@ interface Props {
   onBack: () => void;
 }
 
-export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, onBack }: Props) {
+function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Props) {
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<CustomUnitType | null>(null);
-  const [builtin, setBuiltin] = useState('');
+  const [builtin, setBuiltin] = useState<UnitTypeMetadata | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const open = draft !== null || builtin !== '';
+  const open = draft !== null || builtin !== null;
   const inUse = draft && (assets.some((asset) => asset.unitType === draft.id) || assetTypes.some((type) => type.defaultUnitType === draft.id));
   const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
-  useEffect(() => {
-    heading.current?.focus();
-  }, []);
-
-  useEffect(() => {
-    if (!open) return;
-    const previous = document.activeElement;
-    const modal = dialog.current;
-    modal?.showModal();
-    return () => {
-      modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
-      else heading.current?.focus();
-    };
-  }, [open]);
-
-  useEffect(() => {
-    if (!notice) return;
-    const timer = window.setTimeout(() => setNotice(''), 5000);
-    return () => window.clearTimeout(timer);
-  }, [notice]);
+  useUnitTypeDialogLifecycle(open, notice, dialog, heading, setNotice);
 
   function close() {
     if (working.current || saving) return;
     setDraft(null);
-    setBuiltin('');
+    setBuiltin(null);
     setDeleting(false);
     setError('');
   }
@@ -89,15 +70,46 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
     }
   }
 
-  const rows = [
-    ...units.map((unit) => ({ id: unit.id, name: unit.displayName, description: unit.displayDescription })),
-    ...builtinAssetUnits.map((unit) => ({
-      id: unit,
-      name: assetUnitName(unit, language),
-      description: `${assetUnitName(unit, 'en')} ${assetUnitName(unit, 'zh-CN')}`,
-    })),
-  ].filter((item) => `${item.id} ${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
+  const rows = [...units.map(customUnitTypeMetadata), ...builtinAssetUnits.map((id) => builtinUnitTypeMetadata(id, language))].filter((item) => {
+    const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => `${assetUnitName(id, 'en')} ${assetUnitName(id, 'zh-CN')}`);
+    return `${item.id} ${item.name} ${item.description ?? ''} ${item.group} ${groups[item.group]} ${aliases.join(' ')}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase());
+  });
 
+  return {
+    t,
+    heading,
+    setError,
+    setDraft,
+    query,
+    setQuery,
+    notice,
+    rows,
+    groups,
+    setBuiltin,
+    open,
+    dialog,
+    deleting,
+    setDeleting,
+    close,
+    builtin,
+    draft,
+    inUse,
+    persist,
+    error,
+  };
+}
+
+export function UnitTypeSettings(props: Props) {
+  const state = useUnitTypeSettings(props);
+  return <UnitTypeSettingsContent {...props} {...state} />;
+}
+
+type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'units' | 'saving' | 'onBack'>;
+
+function UnitTypeSettingsContent(props: ContentProps) {
+  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, units, setBuiltin, onBack } = props;
   return (
     <>
       <header class="page-header">
@@ -131,31 +143,52 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       {notice && <p role="status">{notice}</p>}
-      <ul class="divide-y divide-base-300 rounded-box border border-base-300 bg-base-200">
+      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
         {rows.map((item) => (
-          <li key={item.id}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-              onClick={() => {
-                setError('');
-                const custom = units.find((unit) => unit.id === item.id);
-                if (custom) setDraft({ ...custom });
-                else setBuiltin(item.id);
-              }}
-            >
-              <span class="flex-1">
-                <span class="block font-semibold">{item.name}</span>
-                <span class="block text-sm text-base-content/65">
-                  {item.id} · {item.description}
-                </span>
-              </span>
-              <ChevronRight size={18} />
-            </button>
-          </li>
+          <MetadataRow
+            key={item.id}
+            title={item.name}
+            onClick={() => {
+              setError('');
+
+              const custom = units.find((unit) => unit.id === item.id);
+              if (custom) {
+                setDraft({ ...custom });
+              } else {
+                setBuiltin(item);
+              }
+            }}
+          />
         ))}
       </ul>
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}
+      <UnitTypeDialog {...props} />
+    </>
+  );
+}
+
+function UnitTypeDialog({
+  t,
+  saving,
+  units,
+  open,
+  dialog,
+  deleting,
+  setDeleting,
+  close,
+  builtin,
+  draft,
+  inUse,
+  persist,
+  error,
+  setDraft,
+}: Pick<
+  ContentProps,
+  't' | 'saving' | 'units' | 'open' | 'dialog' | 'deleting' | 'setDeleting' | 'close' | 'builtin' | 'draft' | 'inUse' | 'persist' | 'error' | 'setDraft'
+>) {
+  const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
+  return (
+    <>
       {open && (
         <dialog
           ref={dialog}
@@ -176,11 +209,15 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
                 <dl class="metadata-details">
                   <div>
                     <dt>ID</dt>
-                    <dd>{builtin}</dd>
+                    <dd>{builtin.id}</dd>
                   </div>
                   <div>
                     <dt>{t.metadataName}</dt>
-                    <dd>{assetUnitName(builtin as (typeof builtinAssetUnits)[number], language)}</dd>
+                    <dd>{builtin.name}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.assetTypeGroup}</dt>
+                    <dd>{groups[builtin.group]}</dd>
                   </div>
                 </dl>
                 <BuiltInMetadataReadOnlyHint />
@@ -205,60 +242,17 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
                   </div>
                 </>
               ) : (
-                <form
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    void persist();
-                  }}
-                >
-                  <fieldset disabled={saving} class="space-y-3">
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.metadataName}</span>
-                      <input
-                        required
-                        class="input w-full"
-                        value={draft.displayName}
-                        onInput={(event) => setDraft({ ...draft, displayName: event.currentTarget.value })}
-                      />
-                    </label>
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.assetTypeGroup}</span>
-                      <select
-                        class="select w-full"
-                        value={draft.displayGroupRawValue}
-                        onChange={(event) => setDraft({ ...draft, displayGroupRawValue: event.currentTarget.value as CustomUnitType['displayGroupRawValue'] })}
-                      >
-                        {assetTypeGroups.map((group) => (
-                          <option value={group}>{groups[group]}</option>
-                        ))}
-                      </select>
-                    </label>
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.metadataDescription}</span>
-                      <textarea
-                        class="textarea w-full"
-                        value={draft.displayDescription}
-                        onInput={(event) => setDraft({ ...draft, displayDescription: event.currentTarget.value })}
-                      />
-                    </label>
-                    <p class="break-all text-xs text-base-content/65">{draft.id}</p>
-                    {inUse && <p class="text-sm">{t.metadataInUse}</p>}
-                    {error && <p role="alert">{error}</p>}
-                    <div class="modal-action">
-                      {units.some((unit) => unit.id === draft.id) && (
-                        <button type="button" class="btn btn-ghost btn-sm mr-auto text-error" disabled={!!inUse} onClick={() => setDeleting(true)}>
-                          {t.delete}
-                        </button>
-                      )}
-                      <button type="button" class="btn" onClick={close}>
-                        {t.cancel}
-                      </button>
-                      <button type="submit" class="btn btn-primary">
-                        {t.save}
-                      </button>
-                    </div>
-                  </fieldset>
-                </form>
+                <UnitTypeEditor
+                  draft={draft}
+                  saving={saving}
+                  inUse={!!inUse}
+                  existing={units.some((unit) => unit.id === draft.id)}
+                  error={error}
+                  onChange={setDraft}
+                  onSave={persist}
+                  onDelete={() => setDeleting(true)}
+                  onClose={close}
+                />
               ))
             )}
           </div>
@@ -266,4 +260,34 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
       )}
     </>
   );
+}
+
+function useUnitTypeDialogLifecycle(
+  open: boolean,
+  notice: string,
+  dialog: { current: HTMLDialogElement | null },
+  heading: { current: HTMLHeadingElement | null },
+  setNotice: (notice: string) => void
+) {
+  useEffect(() => {
+    heading.current?.focus();
+  }, [heading]);
+
+  useEffect(() => {
+    if (!open) return;
+    const previous = document.activeElement;
+    const modal = dialog.current;
+    modal?.showModal();
+    return () => {
+      modal?.close();
+      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      else heading.current?.focus();
+    };
+  }, [open, dialog, heading]);
+
+  useEffect(() => {
+    if (!notice) return;
+    const timer = window.setTimeout(() => setNotice(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice, setNotice]);
 }

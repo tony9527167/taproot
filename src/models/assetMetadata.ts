@@ -38,18 +38,35 @@ export const builtinAssetUnits = [
   'percent',
   'other',
 ] as const satisfies readonly BuiltinAssetUnitType[];
-const unitKeys = {
-  unit: 'quantityUnit',
-  share: 'unitShare',
-  gram: 'unitGram',
-  ping: 'unitPing',
-  sqFoot: 'unitSqFoot',
-  sqMeter: 'unitSqMeter',
-  acre: 'unitAcre',
-  hectare: 'unitHectare',
-  percent: 'unitPercent',
-  other: 'other',
-} as const;
+// Source: Taproot iOS Models/AssetUnitType+Presentation.swift.
+const builtinUnitMetadata = {
+  unit: { nameKey: 'quantityUnit', group: 'liquid' },
+  share: { nameKey: 'unitShare', group: 'market' },
+  gram: { nameKey: 'unitGram', group: 'tangible' },
+  ping: { nameKey: 'unitPing', group: 'tangible' },
+  sqFoot: { nameKey: 'unitSqFoot', group: 'tangible' },
+  sqMeter: { nameKey: 'unitSqMeter', group: 'tangible' },
+  acre: { nameKey: 'unitAcre', group: 'tangible' },
+  hectare: { nameKey: 'unitHectare', group: 'tangible' },
+  percent: { nameKey: 'unitPercent', group: 'market' },
+  other: { nameKey: 'other', group: 'other' },
+} as const satisfies Record<BuiltinAssetUnitType, { nameKey: keyof typeof messages.en; group: AssetTypeGroup }>;
+
+export interface UnitTypeMetadata {
+  id: AssetUnitType;
+  name: string;
+  group: AssetTypeGroup;
+  description?: string;
+}
+
+export function builtinUnitTypeMetadata(id: BuiltinAssetUnitType, language: Language): UnitTypeMetadata {
+  const metadata = builtinUnitMetadata[id];
+  return { id, name: messages[language][metadata.nameKey], group: metadata.group };
+}
+
+export function customUnitTypeMetadata(unit: CustomUnitType): UnitTypeMetadata {
+  return { id: unit.id, name: unit.displayName, group: unit.displayGroupRawValue, description: unit.displayDescription || undefined };
+}
 
 export function assetTypeName(type: AssetType, language: Language, customTypes: readonly CustomAssetType[] = []): string {
   const custom = customTypes.find((item) => item.id === type);
@@ -60,7 +77,7 @@ export function assetTypeName(type: AssetType, language: Language, customTypes: 
 export function assetUnitName(unit: AssetUnitType, language: Language, customUnits: readonly CustomUnitType[] = []): string {
   const custom = customUnits.find((item) => item.id === unit);
   if (custom) return custom.displayName;
-  return builtinAssetUnits.includes(unit as BuiltinAssetUnitType) ? messages[language][unitKeys[unit as BuiltinAssetUnitType]] : unit;
+  return builtinAssetUnits.includes(unit as BuiltinAssetUnitType) ? messages[language][builtinUnitMetadata[unit as BuiltinAssetUnitType].nameKey] : unit;
 }
 
 export function requiresValuation(type: AssetType): boolean {

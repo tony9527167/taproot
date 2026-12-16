@@ -45,7 +45,7 @@ async function click(label: string) {
 async function clickRow(label: string) {
   await act(async () => {
     Array.from(container.querySelectorAll('li button'))
-      .find((button) => button.querySelector('.font-semibold')?.textContent?.endsWith(` · ${label}`))!
+      .find((button) => button.querySelector('.font-semibold')?.textContent === label)!
       .dispatchEvent(new MouseEvent('click', { bubbles: true }));
   });
 }
