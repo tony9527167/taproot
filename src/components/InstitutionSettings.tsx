@@ -150,13 +150,19 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                 setConfirmDelete(false);
               }}
             >
-              <span class="min-w-0 flex-1">
-                <span class="block font-semibold">{item.displayName}</span>
-                <span class="block text-sm text-base-content/65">
-                  {item.regionCode} · {item.description ?? item.id}
+              <span class="flex min-w-0 flex-1 items-center justify-between gap-3">
+                <span class="min-w-0 flex-1 space-y-1 wrap-anywhere">
+                  <span class="block">
+                    <span class="text-sm text-base-content/65">{categoryNames[item.category ?? 'other']} · </span>
+                    <span class="font-semibold">{item.displayName}</span>
+                  </span>
+                  {item.description?.trim() && <span class="block text-sm text-base-content/65">{item.description}</span>}
+                </span>
+                <span class="shrink-0 whitespace-nowrap text-right text-sm">
+                  {item.regionCode} <span aria-hidden="true">{regionFlag(item.regionCode)}</span>
                 </span>
               </span>
-              <ChevronRight size={18} aria-hidden="true" />
+              <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
             </button>
           </li>
         ))}
