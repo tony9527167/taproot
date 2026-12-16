@@ -16,6 +16,17 @@ import { SearchableSelect } from './SearchableSelect';
 /** Maximum decimal places shown for exchange rates in the list view. */
 const LIST_RATE_MAX_FRACTION_DIGITS = 2;
 
+function cryptocurrencyUSDPrice(rate: string): string {
+  const [whole, fraction = ''] = rate.split('.');
+  const denominator = BigInt(whole + fraction);
+  const scale = 10n ** BigInt(LIST_RATE_MAX_FRACTION_DIGITS);
+  const numerator = 10000n * 10n ** BigInt(fraction.length) * scale;
+  const rounded = (numerator + denominator / 2n) / denominator;
+  const decimals = (rounded % scale).toString().padStart(LIST_RATE_MAX_FRACTION_DIGITS, '0').replace(/0+$/, '');
+
+  return (rounded / scale).toString() + (decimals ? '.' + decimals : '');
+}
+
 /** Group decimal strings for display without passing their precision through Number. */
 function displayRate(rate: string, language: string, maximumFractionDigits?: number): string {
   const [whole, fraction = ''] = rate.split('.');
@@ -153,11 +164,24 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
     if (!codes.length) return null;
     return (
       <section aria-labelledby={id} class="mb-6">
-        <h3 id={id} class="mb-2 text-sm font-semibold text-base-content/65">
-          {title}
-        </h3>
+        <div class="mb-2 flex items-center justify-between gap-3 text-sm text-base-content/65">
+          <h3 id={id} class="font-semibold">
+            {title}
+          </h3>
+          {id === 'fiat-rates-title' && <span>{t.exchangeRateBase}</span>}
+          {id === 'crypto-rates-title' && <span>{t.cryptoExchangeRateBase}</span>}
+        </div>
         <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
           {codes.map((currency) => {
+            const rate = rates[currency] ?? bundledRates[currency];
+            const isFiat = builtinCurrencies.some((code) => code === currency);
+            const value =
+              rate === undefined
+                ? '—'
+                : isFiat
+                  ? displayRate(rate, language, LIST_RATE_MAX_FRACTION_DIGITS)
+                  : displayRate(cryptocurrencyUSDPrice(rate), language);
+
             return (
               <MetadataRow
                 key={currency}
@@ -165,7 +189,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                 leadingContent={<CurrencyIcon code={currency} class="h-full w-full" />}
                 data-rate-code={currency}
                 aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
-                value={<span class="tabular-nums">{displayRate(rates[currency] ?? bundledRates[currency]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}</span>}
+                value={<span class="tabular-nums">{value}</span>}
                 onClick={() => {
                   returnCode.current = currency;
                   if (rates[currency] === undefined && bundledRates[currency] === undefined) {
@@ -256,7 +280,6 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
               </button>
             )}
           </label>
-          <p class="mb-3 text-right text-sm font-medium text-base-content/65">{t.exchangeRateBase}</p>
           {section(t.customRate, customCodes, 'custom-rates-title')}
           <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', formatDate(exchangeRateDate, dateFormat))}</p>
           {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}

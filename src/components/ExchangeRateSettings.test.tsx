@@ -310,7 +310,7 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="USD"]')).not.toBeNull();
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="ETH"]')).toBeNull();
   expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="ETH"]')).not.toBeNull();
-  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="custom:TEST"]')?.textContent).toContain('50');
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="custom:TEST"]')?.textContent).toContain('200');
   expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
 });
