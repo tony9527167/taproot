@@ -99,6 +99,13 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
               </div>
 
               <div>
+                <dt class="text-sm text-base-content/65">{t.regionFlags}</dt>
+                <dd>
+                  <Flag code={currencyFlagCode(detail)} class="ml-1 inline-block h-7 w-7 align-middle" />
+                </dd>
+              </div>
+
+              <div>
                 <dt class="text-sm text-base-content/65">{t.fiatDecimalPlaces}</dt>
                 <dd>{currencyCatalog[detail].scale}</dd>
               </div>

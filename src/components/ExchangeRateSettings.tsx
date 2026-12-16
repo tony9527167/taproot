@@ -210,15 +210,16 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
               <dt>{t.currency}</dt>
               <dd class="text-right">
                 <CurrencyIcon code={detail} class="mr-1 inline-block h-5 w-5 align-middle" />
-                <span class="font-semibold">{detail}</span>
                 <span class="block text-sm text-base-content/65">{displayName(detail)}</span>
               </dd>
             </div>
+
             <div class="flex items-start justify-between gap-4 p-4">
               <dt>{t.exchangeRateValue}</dt>
               <dd class="min-w-0 text-right text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(currentRate, language)}</dd>
             </div>
           </dl>
+
           <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
             USD 100 = {detail} {displayRate(currentRate, language)}
           </p>
@@ -294,9 +295,10 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                     <dt class="text-sm text-base-content/65">{t.currency}</dt>
                     <dd>
                       <CurrencyIcon code={code} class="mr-1 inline-block h-5 w-5 align-middle" />
-                      {code} · {displayName(code)}
+                      {displayName(code)}
                     </dd>
                   </div>
+
                   <div>
                     <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
                     <dd class="text-xl font-semibold tabular-nums wrap-anywhere">{displayRate(bundledRates[code]!, language)}</dd>
@@ -345,7 +347,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                         setCode(currency);
                         setError('');
                       }}
-                      displayValue={`${code} · ${displayName(code)}`}
+                      displayValue={`${code}`}
                       emptyMessage={t.noCurrenciesFound}
                       options={currencyCodes
                         .filter((currency) => currency !== 'USD')

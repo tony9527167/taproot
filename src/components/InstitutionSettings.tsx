@@ -199,21 +199,29 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                       <dt>ID</dt>
                       <dd>{draft.id}</dd>
                     </div>
+
                     <div>
                       <dt>{t.metadataName}</dt>
                       <dd>{draft.displayName}</dd>
                     </div>
+
                     <div>
                       <dt>{t.institutionRegion}</dt>
+                      <dd>{draft.regionCode}</dd>
+                    </div>
+
+                    <div>
+                      <dt>{t.regionFlags}</dt>
                       <dd>
-                        {draft.regionCode}
                         <Flag code={draft.regionCode} class="ml-1 inline-block h-7 w-7 align-middle" />
                       </dd>
                     </div>
+
                     <div>
                       <dt>{t.metadataDescriptionLabel}</dt>
                       <dd>{draft.description ?? ''}</dd>
                     </div>
+
                     <div>
                       <dt>{t.institutionCategory}</dt>
                       <dd>{categoryNames[draft.category ?? 'other']}</dd>

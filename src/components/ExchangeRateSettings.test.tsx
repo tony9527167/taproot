@@ -151,7 +151,8 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.click());
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
-  expect(container.querySelector('dialog dl')!.textContent).toContain('USD');
+  expect(container.querySelector('dialog dl dd')!.textContent).toBe(new Intl.DisplayNames('en', { type: 'currency' }).of('USD'));
+  expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = USD 100');
   expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.details);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
   expect(container.querySelector('dialog')!.textContent).toContain(messages.en.builtInMetadataReadOnly);

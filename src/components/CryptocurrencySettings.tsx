@@ -172,19 +172,26 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                 <dl class="metadata-details">
                   <div>
                     <dt>{t.currencyCode}</dt>
-                    <dd>
-                      <CryptoIcon code={builtin} class="mr-1 inline-block h-5 w-5 align-middle" />
-                      {builtin}
-                    </dd>
+                    <dd>{builtin}</dd>
                   </div>
+
                   <div>
                     <dt>{t.metadataName}</dt>
                     <dd>{cryptocurrencyName(builtin, language)}</dd>
                   </div>
+
+                  <div>
+                    <dt>{t.cryptoIcons}</dt>
+                    <dd>
+                      <CryptoIcon code={builtin} class="ml-1 inline-block h-7 w-7 align-middle" />
+                    </dd>
+                  </div>
+
                   <div>
                     <dt>{t.currencyPrecision}</dt>
                     <dd>{Math.min(9, cryptoCatalog[builtin].minorUnit)}</dd>
                   </div>
+
                   <div>
                     <dt>{t.exchangeRateValue}</dt>
                     <dd>
