@@ -1,3 +1,4 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, ChevronRight } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -102,6 +103,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
                 <dd>{currencyCatalog[detail].scale}</dd>
               </div>
             </dl>
+            <BuiltInMetadataReadOnlyHint />
             <div class="modal-action">
               <button type="button" class="btn" onClick={() => setDetail(null)}>
                 {t.close}

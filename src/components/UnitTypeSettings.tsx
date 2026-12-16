@@ -1,3 +1,4 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -182,6 +183,7 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
                     <dd>{assetUnitName(builtin as (typeof builtinAssetUnits)[number], language)}</dd>
                   </div>
                 </dl>
+                <BuiltInMetadataReadOnlyHint />
                 <div class="modal-action">
                   <button type="button" class="btn" onClick={close}>
                     {t.close}

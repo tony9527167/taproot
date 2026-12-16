@@ -137,7 +137,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   expect(container.querySelector('dialog dl')!.textContent).toContain('USD');
   expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.details);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
-  expect(container.textContent).toContain(messages.en.bundledRateReadOnly);
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.builtInMetadataReadOnly);
   expect(container.querySelector('form')).toBeNull();
   expect(save).not.toHaveBeenCalled();
 });

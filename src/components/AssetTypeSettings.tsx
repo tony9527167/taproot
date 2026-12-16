@@ -1,5 +1,6 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import type { CustomUnitType } from '../models/customUnitType';
-import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, X } from 'lucide-preact';
+import { ArrowLeft, ChevronRight, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -214,10 +215,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
                     <dd>{assetUnitName(unit, language, customUnits)}</dd>
                   </div>
                 </dl>
-                <p class="mt-4 flex items-center gap-2 text-sm text-base-content/65">
-                  <LockKeyhole size={16} aria-hidden="true" />
-                  {t.builtinTypeReadOnly}
-                </p>
+                <BuiltInMetadataReadOnlyHint />
                 <div class="modal-action">
                   <button autoFocus class="btn" type="button" onClick={close}>
                     {t.cancel}

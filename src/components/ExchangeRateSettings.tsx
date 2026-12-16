@@ -1,5 +1,6 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { builtinCryptocurrencies, cryptocurrencyName, type CustomCryptocurrency } from '../models/cryptocurrency';
-import { ArrowLeft, ChevronRight, LockKeyhole, Plus, Search, Trash2, X } from 'lucide-preact';
+import { ArrowLeft, ChevronRight, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
 import { useLanguage } from '../language';
@@ -218,10 +219,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             USD 100 = {detail} {displayRate(currentRate, language)}
           </p>
           {rates[detail] === undefined ? (
-            <p class="flex items-center justify-center gap-2 text-sm text-base-content/65">
-              <LockKeyhole size={16} aria-hidden="true" />
-              {t.bundledRateReadOnly}
-            </p>
+            <BuiltInMetadataReadOnlyHint />
           ) : (
             <div class="flex flex-wrap justify-center gap-3">
               <button class="btn" type="button" onClick={() => openEditor(detail)}>
@@ -303,10 +301,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                 <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
                   USD 100 = {code} {displayRate(bundledRates[code]!, language)}
                 </p>
-                <p class="flex items-center gap-2 text-sm text-base-content/65">
-                  <LockKeyhole size={16} class="shrink-0" aria-hidden="true" />
-                  {t.bundledRateReadOnly}
-                </p>
+                <BuiltInMetadataReadOnlyHint />
                 <div class="modal-action">
                   <button autoFocus class="btn" type="button" onClick={closeModal}>
                     {t.cancel}

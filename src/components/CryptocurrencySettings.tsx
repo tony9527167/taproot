@@ -1,3 +1,4 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -195,6 +196,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                     </dd>
                   </div>
                 </dl>
+                <BuiltInMetadataReadOnlyHint />
                 <div class="modal-action">
                   <button type="button" class="btn" onClick={close}>
                     {t.close}

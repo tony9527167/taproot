@@ -127,6 +127,6 @@ it('opens built-ins as read-only and searches both language names', async () => 
   await clickRow(messages.en.realEstate);
 
   expect(container.querySelector('form')).toBeNull();
-  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.builtinTypeReadOnly);
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.builtInMetadataReadOnly);
   expect(save).not.toHaveBeenCalled();
 });

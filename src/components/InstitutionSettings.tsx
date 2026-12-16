@@ -1,3 +1,4 @@
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, ChevronRight, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../language';
@@ -260,6 +261,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                     </fieldset>
                   </>
                 )}
+                {readOnly && <BuiltInMetadataReadOnlyHint />}
                 {inUse && !readOnly && <p class="mt-3 text-sm">{t.metadataInUse}</p>}
                 {error && (
                   <p role="alert" class="mt-3">
