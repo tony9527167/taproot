@@ -1,5 +1,6 @@
 import { FiatCurrencySettings } from '../components/FiatCurrencySettings';
 import { builtinCurrencies } from '../models/currency';
+import { builtinAssetTypes } from '../models/assetMetadata';
 import { cryptocurrencyRates } from '../models/cryptocurrency';
 import { SnapshotSettings } from '../components/SnapshotSettings';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
@@ -331,7 +332,7 @@ export function SettingsView({
                 ref={typesButton}
                 disabled={busy || savingVault}
                 onClick={() => setShowTypes(true)}
-                value={customAssetTypes.length}
+                value={builtinAssetTypes.length + customAssetTypes.length}
                 icon={Shapes}
                 label={t.assetTypes}
               />
