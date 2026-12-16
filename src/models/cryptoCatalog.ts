@@ -1,5 +1,5 @@
 // cspell:disable
-// Generated from Taproot iOS source copies in scripts/data.
+// Generated from scripts/data/crypto-catalog.json.
 // Regenerate: node scripts/sync-crypto-catalog.mjs
 export const cryptoCatalog = {
   BTC: { name: 'Bitcoin', chineseName: '比特币', nativeName: 'Bitcoin', minorUnit: 8, rate: '0.0013178351' },

@@ -2,7 +2,6 @@ import { cryptoCatalog } from '../models/cryptoCatalog';
 
 /** Historical offline snapshot, quoted as currency units per 100 USD.
  * Source: https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@2026-04-30/v1/currencies/usd.json
- * Ported from Taproot iOS Sources/Models/ExchangeRates.swift.
  * To refresh, use a dated currency-api USD snapshot, multiply quotes by 100,
  * and update the effective date together with the decimal strings.
  */
