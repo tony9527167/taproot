@@ -4,6 +4,7 @@
 
 - Format TypeScript, TSX, CSS, JavaScript and HTML with the project's Prettier configuration (`esbenp.prettier-vscode`) before saving.
 - Use UTF-8 encoding, LF line endings, and descriptive English names. Keep the spelling dictionary minimal.
+- Name function parameters after the domain meaning of their arguments, using consistent terminology at call sites and inside functions (for example, `id`, `displayName`, and `groupName`).
 - Keep authored source files below 500 lines and functions below 100 lines; split by responsibility. Change generators or module boundaries for generated code instead of manually splitting generated output.
 - Prefer YAML configuration whenever the tool supports it, including cspell configuration.
 - Keep tests readable for humans: use blank lines between setup, actions, and assertions, and between test cases, lifecycle hooks, and helper functions. Keep closely related statements together; follow the existing `*.test.ts` style in `*.test.tsx` files as well.
@@ -45,6 +46,7 @@
 - Reuse established layouts and interaction patterns for similar UI, including navigation placement, button styling, and focus behavior. Place settings subpage back buttons at the top left, before the title.
 - Keep settings consistent: group related items under short section titles; use an icon, text, current value when relevant, and a navigation indicator for items that open another view.
 - Keep settings pages focused on actions. Open forms and searchable pickers in a modal or dedicated view instead of displaying every field inline.
+- Use short shared search placeholders such as "Search" when the surrounding view identifies the content; avoid content-specific variants. Display read-only detail fields as key-value pairs on the same row, allowing long values to wrap.
 - Keep similar interactions consistent and use generic action labels wherever the surrounding context makes the action clear: use "Save" instead of "Save xxx", and "Yes" or "Confirm" instead of "Remove all xxx". Put action-specific details in the surrounding title or description, and reuse shared components and translation keys rather than creating special cases.
 - Keep operation feedback non-blocking. After an action succeeds or fails, dismiss its confirmation UI and show an automatically disappearing notification or hint; do not require an extra "OK" or acknowledgment. Keep failed operations retryable.
 - Ask for information only when needed. For imports, select the file first and request a password only if the file is encrypted.

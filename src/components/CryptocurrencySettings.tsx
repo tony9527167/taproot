@@ -125,8 +125,8 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
       <input
         type="search"
         class="input mb-6 w-full"
-        aria-label={t.cryptocurrencies}
-        placeholder={t.cryptocurrencies}
+        aria-label={t.search}
+        placeholder={t.search}
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
@@ -175,15 +175,26 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
             </h3>
             {builtin ? (
               <>
-                <p>
-                  {cryptocurrencyName(builtin, language)} · {builtin}
-                </p>
-                <p>
-                  {t.currencyPrecision}: {Math.min(9, cryptoCatalog[builtin].minorUnit)}
-                </p>
-                <p>
-                  USD 100 = {cryptoCatalog[builtin].rate} {builtin}
-                </p>
+                <dl class="metadata-details">
+                  <div>
+                    <dt>{t.currencyCode}</dt>
+                    <dd>{builtin}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.metadataName}</dt>
+                    <dd>{cryptocurrencyName(builtin, language)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.currencyPrecision}</dt>
+                    <dd>{Math.min(9, cryptoCatalog[builtin].minorUnit)}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.exchangeRateValue}</dt>
+                    <dd>
+                      USD 100 = {cryptoCatalog[builtin].rate} {builtin}
+                    </dd>
+                  </div>
+                </dl>
                 <div class="modal-action">
                   <button type="button" class="btn" onClick={close}>
                     {t.close}

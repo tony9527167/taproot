@@ -52,8 +52,8 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
       <input
         type="search"
         class="input mb-6 w-full"
-        aria-label={t.searchCurrencies}
-        placeholder={t.searchCurrencies}
+        aria-label={t.search}
+        placeholder={t.search}
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
@@ -92,7 +92,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
             <h3 id="fiat-detail-title" class="mb-4 text-lg font-semibold">
               {currencyFlag(detail)} {detail} · {displayName(detail)}
             </h3>
-            <dl class="space-y-3">
+            <dl class="metadata-details">
               <div>
                 <dt class="text-sm text-base-content/65">{t.currencyCode}</dt>
                 <dd>{detail}</dd>
@@ -100,10 +100,6 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
               <div>
                 <dt class="text-sm text-base-content/65">{t.fiatDecimalPlaces}</dt>
                 <dd>{currencyCatalog[detail].scale}</dd>
-              </div>
-              <div>
-                <dt class="text-sm text-base-content/65">{t.currencyAliases}</dt>
-                <dd>{currencyCatalog[detail].names.join(' · ')}</dd>
               </div>
             </dl>
             <div class="modal-action">

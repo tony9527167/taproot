@@ -112,17 +112,18 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const customRows = types.filter((type) => matches(type.id, `${type.displayName} ${type.displayDescription} ${groupNames[type.displayGroupRawValue]}`));
   const builtinRows = builtinAssetTypes.filter((type) => matches(type, assetTypeName(type, language)));
 
-  function row(code: AssetType, label: string, secondary: string) {
+  function row(id: AssetType, displayName: string, groupName: string) {
+    const info = groupName !== displayName ? `${groupName} · ${displayName}` : `${displayName}`;
+
     return (
-      <li key={code}>
+      <li key={id}>
         <button
           type="button"
           class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary"
-          onClick={() => open(code)}
+          onClick={() => open(id)}
         >
           <span class="min-w-0 flex-1">
-            <span class="block font-semibold wrap-anywhere">{label}</span>
-            <span class="block text-sm text-base-content/65 wrap-anywhere">{secondary}</span>
+            <span class="font-semibold wrap-anywhere">{info}</span>
           </span>
           <ChevronRight size={18} aria-hidden="true" />
         </button>
@@ -148,8 +149,8 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
       </header>
       <label class="input mb-6 flex w-full items-center gap-2">
         <Search size={18} aria-hidden="true" />
-        <span class="sr-only">{t.searchAssetTypes}</span>
-        <input type="search" value={query} placeholder={t.searchAssetTypes} onInput={(event) => setQuery(event.currentTarget.value)} />
+        <span class="sr-only">{t.search}</span>
+        <input type="search" value={query} placeholder={t.search} onInput={(event) => setQuery(event.currentTarget.value)} />
       </label>
       {customRows.length > 0 && (
         <section class="mb-6" aria-labelledby="custom-types-title">
@@ -167,7 +168,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
             {t.builtinTypes}
           </h3>
           <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-            {builtinRows.map((type) => row(type, assetTypeName(type, language), `${type} · ${groupNames[builtinAssetTypeGroups[type]]}`))}
+            {builtinRows.map((type) => row(type, assetTypeName(type, language), groupNames[builtinAssetTypeGroups[type]]))}
           </ul>
         </section>
       )}
@@ -195,7 +196,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
             </div>
             {readOnly ? (
               <>
-                <dl class="space-y-3">
+                <dl class="metadata-details">
                   <div>
                     <dt class="text-sm text-base-content/65">ID</dt>
                     <dd>{editing}</dd>

@@ -126,8 +126,8 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
       <input
         class="input mb-6 w-full"
         type="search"
-        aria-label={t.institutions}
-        placeholder={t.institutions}
+        aria-label={t.search}
+        placeholder={t.search}
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
@@ -194,45 +194,72 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                   void persist();
                 }}
               >
-                <p class="mb-3 break-all text-sm text-base-content/65">{draft.id}</p>
-                <fieldset disabled={readOnly || saving} class="space-y-3">
-                  <label class="fieldset">
-                    <span class="fieldset-label">{t.metadataName}</span>
-                    <input
-                      class="input w-full"
-                      required
-                      value={draft.displayName}
-                      onInput={(event) => setDraft({ ...draft, displayName: event.currentTarget.value })}
-                    />
-                  </label>
-                  <label class="fieldset">
-                    <span class="fieldset-label">{t.institutionRegion}</span>
-                    <input
-                      class="input w-full"
-                      required
-                      pattern="[A-Za-z]{2}"
-                      maxLength={2}
-                      value={draft.regionCode}
-                      onInput={(event) => setDraft({ ...draft, regionCode: event.currentTarget.value.toUpperCase() })}
-                    />
-                  </label>
-                  <label class="fieldset">
-                    <span class="fieldset-label">{t.metadataDescription}</span>
-                    <textarea
-                      class="textarea w-full"
-                      value={draft.description ?? ''}
-                      onInput={(event) => setDraft({ ...draft, description: event.currentTarget.value })}
-                    />
-                  </label>
-                  <SearchableSelect
-                    label={t.institutionCategory}
-                    value={draft.category ?? 'other'}
-                    displayValue={categoryNames[draft.category ?? 'other']}
-                    options={institutionCategories.map((value) => ({ value, label: categoryNames[value] }))}
-                    emptyMessage={t.noInstitutionsFound}
-                    onChange={(category) => setDraft({ ...draft, category })}
-                  />
-                </fieldset>
+                {readOnly ? (
+                  <dl class="metadata-details">
+                    <div>
+                      <dt>ID</dt>
+                      <dd>{draft.id}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.metadataName}</dt>
+                      <dd>{draft.displayName}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.institutionRegion}</dt>
+                      <dd>{draft.regionCode}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.metadataDescription}</dt>
+                      <dd>{draft.description ?? ''}</dd>
+                    </div>
+                    <div>
+                      <dt>{t.institutionCategory}</dt>
+                      <dd>{categoryNames[draft.category ?? 'other']}</dd>
+                    </div>
+                  </dl>
+                ) : (
+                  <>
+                    <p class="mb-3 break-all text-sm text-base-content/65">{draft.id}</p>
+                    <fieldset disabled={readOnly || saving} class="space-y-3">
+                      <label class="fieldset">
+                        <span class="fieldset-label">{t.metadataName}</span>
+                        <input
+                          class="input w-full"
+                          required
+                          value={draft.displayName}
+                          onInput={(event) => setDraft({ ...draft, displayName: event.currentTarget.value })}
+                        />
+                      </label>
+                      <label class="fieldset">
+                        <span class="fieldset-label">{t.institutionRegion}</span>
+                        <input
+                          class="input w-full"
+                          required
+                          pattern="[A-Za-z]{2}"
+                          maxLength={2}
+                          value={draft.regionCode}
+                          onInput={(event) => setDraft({ ...draft, regionCode: event.currentTarget.value.toUpperCase() })}
+                        />
+                      </label>
+                      <label class="fieldset">
+                        <span class="fieldset-label">{t.metadataDescription}</span>
+                        <textarea
+                          class="textarea w-full"
+                          value={draft.description ?? ''}
+                          onInput={(event) => setDraft({ ...draft, description: event.currentTarget.value })}
+                        />
+                      </label>
+                      <SearchableSelect
+                        label={t.institutionCategory}
+                        value={draft.category ?? 'other'}
+                        displayValue={categoryNames[draft.category ?? 'other']}
+                        options={institutionCategories.map((value) => ({ value, label: categoryNames[value] }))}
+                        emptyMessage={t.noInstitutionsFound}
+                        onChange={(category) => setDraft({ ...draft, category })}
+                      />
+                    </fieldset>
+                  </>
+                )}
                 {inUse && !readOnly && <p class="mt-3 text-sm">{t.metadataInUse}</p>}
                 {error && (
                   <p role="alert" class="mt-3">

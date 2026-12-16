@@ -245,8 +245,8 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
         <>
           <label class="input mb-3 flex w-full items-center gap-2">
             <Search size={18} aria-hidden="true" />
-            <span class="sr-only">{t.searchCurrencies}</span>
-            <input type="search" value={query} placeholder={t.searchCurrencies} onInput={(event) => setQuery(event.currentTarget.value)} />
+            <span class="sr-only">{t.search}</span>
+            <input type="search" value={query} placeholder={t.search} onInput={(event) => setQuery(event.currentTarget.value)} />
             {query && (
               <button class="btn btn-ghost btn-xs btn-square" type="button" aria-label={t.clearSearch} onClick={() => setQuery('')}>
                 <X size={16} aria-hidden="true" />
@@ -287,7 +287,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             </div>
             {modal === 'readonly' ? (
               <>
-                <dl class="space-y-3">
+                <dl class="metadata-details">
                   <div>
                     <dt class="text-sm text-base-content/65">{t.currency}</dt>
                     <dd>

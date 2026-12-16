@@ -83,7 +83,8 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
 
   await open('ICBC');
 
-  expect(container.querySelector('fieldset')!.disabled).toBe(true);
+  expect(container.querySelector('dl')?.textContent).toContain('ICBC');
+  expect(container.querySelector('fieldset')).toBeNull();
   expect(container.querySelector('button[type="submit"]')).toBeNull();
 });
 

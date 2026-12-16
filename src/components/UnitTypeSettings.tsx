@@ -124,8 +124,8 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
       <input
         type="search"
         class="input mb-6 w-full"
-        aria-label={t.unitTypes}
-        placeholder={t.unitTypes}
+        aria-label={t.search}
+        placeholder={t.search}
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
@@ -172,9 +172,16 @@ export function UnitTypeSettings({ units, assets, assetTypes, saving, onSave, on
             </h3>
             {builtin ? (
               <>
-                <p>
-                  {assetUnitName(builtin as (typeof builtinAssetUnits)[number], language)} · {builtin}
-                </p>
+                <dl class="metadata-details">
+                  <div>
+                    <dt>ID</dt>
+                    <dd>{builtin}</dd>
+                  </div>
+                  <div>
+                    <dt>{t.metadataName}</dt>
+                    <dd>{assetUnitName(builtin as (typeof builtinAssetUnits)[number], language)}</dd>
+                  </div>
+                </dl>
                 <div class="modal-action">
                   <button type="button" class="btn" onClick={close}>
                     {t.close}
