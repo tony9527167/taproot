@@ -62,6 +62,23 @@ it('searches native names without saving and provides empty results', async () =
   expect(container.querySelector('[role="status"]')!.textContent).toBe(messages.en.noExchangeRatesFound);
 });
 
+it('shows at most two decimal places in the list while keeping full precision in details', () => {
+  const row = container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!;
+
+  expect(row.textContent).toContain('85.12');
+  expect(row.textContent).not.toContain('85.123');
+
+  act(() => row.click());
+
+  expect(container.querySelector('dl')!.textContent).toContain('85.12345678901234567890');
+});
+
+it('rounds list rates to two decimal places with locale grouping', () => {
+  act(() => render(<ExchangeRateSettings rates={{ EUR: '1234.567' }} onSave={save} onBack={() => {}} />, container));
+
+  expect(container.querySelector('[data-rate-code="EUR"]')!.textContent).toContain('1,234.57');
+});
+
 it('preserves full precision and saves only after submission', async () => {
   edit();
 

@@ -13,12 +13,29 @@ import { exchangeRateDate, exchangeRates } from '../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { SearchableSelect } from './SearchableSelect';
 
+/** Maximum decimal places shown for exchange rates in the list view. */
+const LIST_RATE_MAX_FRACTION_DIGITS = 2;
+
 /** Group decimal strings for display without passing their precision through Number. */
-function displayRate(rate: string, language: string): string {
-  const [whole, fraction] = rate.split('.');
+function displayRate(rate: string, language: string, maximumFractionDigits?: number): string {
+  const [whole, fraction = ''] = rate.split('.');
   const formatter = new Intl.NumberFormat(language);
   const separator = formatter.formatToParts(1.1).find((part) => part.type === 'decimal')?.value ?? '.';
-  return formatter.format(BigInt(whole)) + (fraction ? separator + fraction : '');
+  let wholeValue = BigInt(whole);
+  let displayedFraction = fraction;
+
+  if (maximumFractionDigits !== undefined && fraction.length > maximumFractionDigits) {
+    // Round with integers so long stored rates never pass through Number.
+    const kept = BigInt(fraction.slice(0, maximumFractionDigits) || '0');
+    const dropped = BigInt(fraction.slice(maximumFractionDigits));
+    const discardedScale = 10n ** BigInt(fraction.length - maximumFractionDigits);
+    const scale = 10n ** BigInt(maximumFractionDigits);
+    const rounded = BigInt(whole) * scale + kept + (dropped * 2n >= discardedScale ? 1n : 0n);
+    wholeValue = rounded / scale;
+    displayedFraction = maximumFractionDigits === 0 ? '' : (rounded % scale).toString().padStart(maximumFractionDigits, '0').replace(/0+$/, '');
+  }
+
+  return formatter.format(wholeValue) + (displayedFraction ? separator + displayedFraction : '');
 }
 
 function currencyFlag(code: AssetCurrency): string {
@@ -163,7 +180,9 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                 aria-haspopup={rates[currency] === undefined ? 'dialog' : undefined}
                 rightContent={
                   <>
-                    <span class="min-w-0 font-semibold tabular-nums wrap-anywhere">{displayRate(rates[currency] ?? bundledRates[currency]!, language)}</span>
+                    <span class="min-w-0 font-semibold tabular-nums wrap-anywhere">
+                      {displayRate(rates[currency] ?? bundledRates[currency]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
+                    </span>
                     <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
                   </>
                 }
