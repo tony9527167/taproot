@@ -1,8 +1,9 @@
-import { Check, Search } from 'lucide-preact';
+import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { useLanguage } from '../language';
 import { regionCurrencies, type HomeRegion } from '../homeRegion';
 import { Flag } from './Flag';
+import { SettingsRow } from './SettingsRow';
 
 export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange: (region: HomeRegion) => void }) {
   const { t, language } = useLanguage();
@@ -30,20 +31,12 @@ export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange:
       <ul class="max-h-[50dvh] divide-y divide-base-300 overflow-y-auto rounded-box border border-base-300" aria-label={t.homeRegion}>
         {regions.map((code) => (
           <li key={code}>
-            <button
-              type="button"
-              class="flex w-full items-center gap-3 p-3 text-left hover:bg-base-300 focus-visible:bg-base-300"
-              aria-pressed={code === value}
+            <SettingsRow
+              label={names.of(code)}
+              leadingContent={<Flag code={code} class="h-full w-full" />}
+              selected={code === value}
               onClick={() => onChange(code)}
-            >
-              <span class="w-10 shrink-0 text-center" aria-hidden="true">
-                <Flag code={code} class="h-7 w-7 align-middle" />
-              </span>
-              <span class="min-w-0 flex-1 break-words">{names.of(code)}</span>
-              <span class="badge badge-ghost badge-sm shrink-0">{code}</span>
-              <span class="w-10 shrink-0 text-right text-sm font-semibold text-base-content/65">{regionCurrencies[code]}</span>
-              <span class="w-4 shrink-0">{code === value && <Check size={16} aria-hidden="true" />}</span>
-            </button>
+            />
           </li>
         ))}
       </ul>

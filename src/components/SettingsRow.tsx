@@ -1,5 +1,5 @@
 import type { ComponentChildren, ComponentType, Ref } from 'preact';
-import { ChevronRight } from 'lucide-preact';
+import { Check, ChevronRight } from 'lucide-preact';
 
 interface SettingsRowProps {
   icon?: ComponentType<{ size: number; 'aria-hidden': 'true' }>;
@@ -10,11 +10,12 @@ interface SettingsRowProps {
   'aria-haspopup'?: 'dialog';
   value?: ComponentChildren;
   disabled?: boolean;
+  selected?: boolean;
   onClick: () => void;
   ref?: Ref<HTMLButtonElement>;
 }
 
-export function SettingsRow({ icon: Icon, leadingContent, label, description, value, disabled, onClick, ref, ...attributes }: SettingsRowProps) {
+export function SettingsRow({ icon: Icon, leadingContent, label, description, value, disabled, selected, onClick, ref, ...attributes }: SettingsRowProps) {
   return (
     <button
       {...attributes}
@@ -22,6 +23,7 @@ export function SettingsRow({ icon: Icon, leadingContent, label, description, va
       class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 focus-visible:outline focus-visible:outline-primary disabled:opacity-50"
       type="button"
       disabled={disabled}
+      aria-pressed={selected}
       onClick={onClick}
     >
       {(Icon || leadingContent != null) && (
@@ -34,7 +36,11 @@ export function SettingsRow({ icon: Icon, leadingContent, label, description, va
         {description && <span class="block text-sm text-base-content/65">{description}</span>}
       </span>
       {value != null && <span class="min-w-0 text-right text-sm text-base-content/65 wrap-anywhere">{value}</span>}
-      <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
+      {selected === undefined ? (
+        <ChevronRight size={18} class="shrink-0" aria-hidden="true" />
+      ) : (
+        <span class="w-4 shrink-0">{selected && <Check size={16} aria-hidden="true" />}</span>
+      )}
     </button>
   );
 }

@@ -191,8 +191,8 @@ it('exposes the residential region setting and sends changes to the app', async 
   const selected = container.querySelector('button[aria-pressed="true"]')!;
 
   expect(selected.querySelector('img')?.getAttribute('src')).toBe('/flags/hk.svg');
-  expect(selected.textContent).toContain('HK');
-  expect(selected.textContent).toContain('HKD');
+  expect(selected.textContent).not.toContain('HK');
+  expect(selected.textContent).not.toContain('HKD');
 
   const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
 
@@ -209,7 +209,7 @@ it('exposes the residential region setting and sends changes to the app', async 
 
   search('中国');
 
-  expect(container.querySelector('dialog ul')!.textContent).toContain('CNY');
+  expect(container.querySelector('dialog ul')!.textContent).toContain('China');
   expect(onHomeRegionChange).not.toHaveBeenCalled();
 
   act(() => {
@@ -236,8 +236,8 @@ it('exposes the residential region setting and sends changes to the app', async 
 
   expect(regions).toHaveLength(1);
   expect(regions[0].querySelector('img')?.getAttribute('src')).toBe('/flags/jp.svg');
-  expect(regions[0].textContent).toContain('JP');
-  expect(regions[0].textContent).toContain('JPY');
+  expect(regions[0].textContent).toContain('Japan');
+  expect(regions[0].textContent).not.toContain('JPY');
 
   act(() => regions[0].click());
 
@@ -352,7 +352,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
 
   const selected = container.querySelector<HTMLButtonElement>('dialog button[aria-pressed="false"]')!;
 
-  expect(selected.textContent).toContain('JPY');
+  expect(selected.textContent).not.toContain('JPY');
   expect(selected.querySelector('img')?.getAttribute('src')).toBe('/flags/jp.svg');
   expect(onPrimaryCurrencyChange).not.toHaveBeenCalled();
 
