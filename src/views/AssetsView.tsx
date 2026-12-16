@@ -162,6 +162,15 @@ export function AssetsView({
     };
   }, [editingAsset, deletingAsset]);
 
+  useEffect(() => {
+    if (!saved && !deleted) return;
+    const timer = window.setTimeout(() => {
+      setSaved(false);
+      setDeleted(false);
+    }, 5000);
+    return () => window.clearTimeout(timer);
+  }, [saved, deleted]);
+
   function closeForm() {
     if (!savingVault && !submitting.current) {
       setEditingAsset(null);

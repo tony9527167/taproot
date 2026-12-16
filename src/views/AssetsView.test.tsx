@@ -932,3 +932,23 @@ it('groups filtered assets by institution with converted subtotals', async () =>
   expect(container.querySelector('h3')?.textContent).toContain('1.00 USD');
   expect(saveAssets).not.toHaveBeenCalled();
 });
+
+it('automatically dismisses successful save feedback without an acknowledgment', async () => {
+  vi.useFakeTimers();
+  try {
+    await draw();
+    fill('100.00');
+    await submit();
+
+    expect(container.textContent).toContain(messages.en.assetSaved);
+    expect(container.querySelector('dialog')).toBeNull();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(5000);
+    });
+
+    expect(container.textContent).not.toContain(messages.en.assetSaved);
+  } finally {
+    vi.useRealTimers();
+  }
+});
