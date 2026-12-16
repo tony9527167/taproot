@@ -1,22 +1,12 @@
-import { ArrowLeft, Flag as FlagIcon, Trash2 } from 'lucide-preact';
+import { ArrowLeft, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SettingsRow } from '../components/SettingsRow';
 import { useLanguage } from '../language';
-import { RegionFlagsView } from './RegionFlagsView';
 import type { SettingsViewProps } from './settingsTypes';
 
-export function SettingsMoreView({
-  assets,
-  snapshots = [],
-  savingVault,
-  saveVaultError,
-  saveAssets,
-  onBack,
-}: Pick<SettingsViewProps, 'assets' | 'snapshots' | 'savingVault' | 'saveVaultError' | 'saveAssets'> & { onBack: () => void }) {
+type Props = Pick<SettingsViewProps, 'assets' | 'snapshots' | 'savingVault' | 'saveVaultError' | 'saveAssets'> & { onBack: () => void };
+
+export function DataMoreView({ assets, snapshots = [], savingVault, saveVaultError, saveAssets, onBack }: Props) {
   const { t } = useLanguage();
-  const [showRegionFlags, setShowRegionFlags] = useState(false);
-  const regionFlagsButton = useRef<HTMLButtonElement>(null);
-  const restoreRegionFlagsFocus = useRef(false);
   const [stage, setStage] = useState<'confirm' | null>(null);
   const [removedCount, setRemovedCount] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -43,13 +33,6 @@ export function SettingsMoreView({
     const timer = window.setTimeout(() => setResult(null), 5000);
     return () => window.clearTimeout(timer);
   }, [result]);
-
-  useEffect(() => {
-    if (!showRegionFlags && restoreRegionFlagsFocus.current) {
-      regionFlagsButton.current?.focus();
-      restoreRegionFlagsFocus.current = false;
-    }
-  }, [showRegionFlags]);
 
   function close() {
     if (!working.current && !savingVault) setStage(null);
@@ -78,17 +61,6 @@ export function SettingsMoreView({
     }
   }
 
-  if (showRegionFlags) {
-    return (
-      <RegionFlagsView
-        onBack={() => {
-          restoreRegionFlagsFocus.current = true;
-          setShowRegionFlags(false);
-        }}
-      />
-    );
-  }
-
   return (
     <>
       <header class="page-header">
@@ -99,9 +71,6 @@ export function SettingsMoreView({
           <h2>{t.more}</h2>
         </div>
       </header>
-      <div class="mb-6 overflow-hidden rounded-box border border-base-300 bg-base-200">
-        <SettingsRow ref={regionFlagsButton} disabled={busy || savingVault} onClick={() => setShowRegionFlags(true)} icon={FlagIcon} label={t.regionFlags} />
-      </div>
       <div class="overflow-hidden rounded-box border border-base-300 bg-base-200">
         <button
           ref={removeButton}
