@@ -31,12 +31,9 @@ export function CryptoIconsView({ onBack }: { onBack: () => void }) {
       </header>
       <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {cryptoCodes.map((code) => (
-          <div key={code} class="flex items-center gap-3 rounded-box border border-base-300 bg-base-200 p-3">
+          <div key={code} class="flex items-center justify-center gap-3 rounded-box border border-base-300 bg-base-200 p-3">
             <CryptoIcon code={code} class="h-7 w-7 shrink-0" />
-            <span class="min-w-0">
-              <span class="block font-medium">{code}</span>
-              <span class="block truncate text-sm text-base-content/65">{cryptocurrencyName(code, language)}</span>
-            </span>
+            <span class="font-medium">{cryptocurrencyName(code, language)}</span>
           </div>
         ))}
       </div>
