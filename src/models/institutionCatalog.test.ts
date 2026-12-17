@@ -144,3 +144,91 @@ it.each([
   expect(matches[0].category).toBeDefined();
 });
 // cspell:enable
+
+// Domestic systemic coverage: CN and HK regulators, MAS, UK PRA O-SIIs, and US Federal Reserve Category I-IV firms.
+// cspell:disable
+it.each([
+  [
+    'CN',
+    [
+      'BKNBCN2NXXX',
+      'BOJSCNBNXXX',
+      'BJCNCNBJXXX',
+      'NJCBCNBNXXX',
+      'ZJCBCN2NXXX',
+      'BOSHCNSHXXX',
+      'ICBKCNBJXXX',
+      'PCBCCNBJXXX',
+      'ABOCCNBJXXX',
+      'BKCHCNBJXXX',
+      'COMMCNSHXXX',
+      'PSBCCNBJXXX',
+      'CMBCCNBSXXX',
+      'MSBCCNBJXXX',
+      'CIBKCNBJXXX',
+      'SPDBCNSHXXX',
+      'FJIBCNBAXXX',
+      'SZDBCNBSXXX',
+      'EVERCNBJXXX',
+      'HXBKCNBJXXX',
+      'GDBKCN22XXX',
+    ],
+  ],
+  ['HK', ['HSBCHKHHXXX', 'BKCHHKHHXXX', 'SCBLHKHHXXX', 'HASEHKHHXXX', 'UBHKHKHHXXX']],
+  ['SG', ['DBSSSGSGXXX', 'OCBCSGSGXXX', 'UOVBSGSGXXX', 'SCBLSG22XXX', 'CITISGSLXXX', 'HSBCSGS2XXX', 'MBBESGS2XXX']],
+  [
+    'GB',
+    [
+      'SBILGB2LXXX',
+      'GSILGB2XXXX',
+      'CHASGB22XXX',
+      'LOYDGB2LXXX',
+      'MLILGB3LXXX',
+      'MSLNGB2XXXX',
+      'NAIAGB21XXX',
+      'NWBKGB2LXXX',
+      'NOMAGB2LXXX',
+      'ABBYGB2LXXX',
+      'MIDLGB22XXX',
+      'BARCGB22XXX',
+      'SCBLGB2LXXX',
+    ],
+  ],
+  [
+    'US',
+    [
+      'CHASUS33XXX',
+      'BOFAUS3NXXX',
+      'IRVTUS3NXXX',
+      'CITIUS33XXX',
+      'GOLDUS33XXX',
+      'MSAMUS33XXX',
+      'SBOSUS3NXXX',
+      'WFBIUS6SXXX',
+      'CNORUS44XXX',
+      '_AMEXUSNY',
+      'HIBKUS44XXX',
+      'CSCHUS6SXXX',
+      'PNCCUS33XXX',
+      'BRBTUS33XXX',
+      'USBKUS44XXX',
+      'ALLYUS31XXX',
+      'CTZIUS33XXX',
+      'FTBCUS3CXXX',
+      'FCBTUS33XXX',
+      'HUNTUS33XXX',
+      'KEYBUS33XXX',
+      'MANTUS33XXX',
+      'UPNBUS44XXX',
+      'SYFNUS33XXX',
+    ],
+  ],
+])('covers the domestic systemic institution scope for %s', (regionCode, ids) => {
+  for (const id of ids) {
+    const matches = institutionCatalog.filter((institution) => institution.regionCode === regionCode && institution.id === id);
+
+    expect(matches, id).toHaveLength(1);
+    expect(matches[0].category).toBeDefined();
+  }
+});
+// cspell:enable

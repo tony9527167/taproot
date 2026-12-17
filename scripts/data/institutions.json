@@ -1,6 +1,118 @@
 [
   {
+    "id": "SBILGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "Citigroup Global Markets",
+    "description": "Citigroup Global Markets Limited",
+    "category": "brokerage"
+  },
+  {
+    "id": "GSILGB2XXXX",
+    "regionCode": "GB",
+    "displayName": "Goldman Sachs UK",
+    "description": "Goldman Sachs Group UK Limited; represented by subsidiary Goldman Sachs International",
+    "category": "brokerage"
+  },
+  {
+    "id": "CHASGB22XXX",
+    "regionCode": "GB",
+    "displayName": "J.P. Morgan Capital Holdings",
+    "description": "J.P. Morgan Capital Holdings Limited; represented by subsidiary J.P. Morgan Europe Limited",
+    "category": "bank"
+  },
+  {
+    "id": "LOYDGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "Lloyds",
+    "description": "Lloyds Banking Group plc; represented by subsidiary Lloyds Bank plc",
+    "category": "bank"
+  },
+  {
+    "id": "MLILGB3LXXX",
+    "regionCode": "GB",
+    "displayName": "Merrill Lynch International",
+    "description": "Merrill Lynch International",
+    "category": "brokerage"
+  },
+  {
+    "id": "MSLNGB2XXXX",
+    "regionCode": "GB",
+    "displayName": "Morgan Stanley International",
+    "description": "Morgan Stanley International Limited; represented by subsidiary Morgan Stanley & Co. International plc",
+    "category": "brokerage"
+  },
+  {
+    "id": "NAIAGB21XXX",
+    "regionCode": "GB",
+    "displayName": "Nationwide",
+    "description": "Nationwide Building Society",
+    "category": "bank"
+  },
+  {
+    "id": "NWBKGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "NatWest",
+    "description": "NatWest Group plc; represented by subsidiary National Westminster Bank plc",
+    "category": "bank"
+  },
+  {
+    "id": "NOMAGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "Nomura Europe",
+    "description": "Nomura Europe Holdings plc; represented by subsidiary Nomura International plc",
+    "category": "brokerage"
+  },
+  {
+    "id": "ABBYGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "Santander UK",
+    "description": "Santander UK Group Holdings plc; represented by subsidiary Santander UK plc",
+    "category": "bank"
+  },
+  {
     "id": "__COMMENT_BANK_CN"
+  },
+  {
+    "id": "BKNBCN2NXXX",
+    "regionCode": "CN",
+    "displayName": "Bank of Ningbo",
+    "description": "Bank of Ningbo Co., Ltd. 宁波银行",
+    "category": "bank"
+  },
+  {
+    "id": "BOJSCNBNXXX",
+    "regionCode": "CN",
+    "displayName": "Bank of Jiangsu",
+    "description": "Bank of Jiangsu Co., Ltd. 江苏银行",
+    "category": "bank"
+  },
+  {
+    "id": "BJCNCNBJXXX",
+    "regionCode": "CN",
+    "displayName": "Bank of Beijing",
+    "description": "Bank of Beijing Co., Ltd. 北京银行",
+    "category": "bank"
+  },
+  {
+    "id": "NJCBCNBNXXX",
+    "regionCode": "CN",
+    "displayName": "Bank of Nanjing",
+    "description": "Bank of Nanjing Co., Ltd. 南京银行",
+    "category": "bank"
+  },
+  {
+    "id": "ZJCBCN2NXXX",
+    "regionCode": "CN",
+    "displayName": "China Zheshang Bank",
+    "description": "China Zheshang Bank Co., Ltd. 浙商银行",
+    "category": "bank"
+  },
+  {
+    "id": "BOSHCNSHXXX",
+    "regionCode": "CN",
+    "displayName": "Bank of Shanghai",
+    "description": "Bank of Shanghai Co., Ltd. 上海银行",
+    "category": "bank"
   },
   {
     "id": "ICBKCNBJXXX",
@@ -429,6 +541,62 @@
   },
   {
     "id": "__COMMENT_BANK_US"
+  },
+  {
+    "id": "CNORUS44XXX",
+    "regionCode": "US",
+    "displayName": "Northern Trust",
+    "description": "The Northern Trust Company",
+    "category": "bank"
+  },
+  {
+    "id": "_AMEXUSNY",
+    "regionCode": "US",
+    "displayName": "American Express",
+    "description": "American Express Company; consumer deposits provided by American Express National Bank",
+    "category": "bank"
+  },
+  {
+    "id": "FTBCUS3CXXX",
+    "regionCode": "US",
+    "displayName": "Fifth Third Bank",
+    "description": "Fifth Third Bank, National Association",
+    "category": "bank"
+  },
+  {
+    "id": "FCBTUS33XXX",
+    "regionCode": "US",
+    "displayName": "First Citizens Bank",
+    "description": "First-Citizens Bank & Trust Company",
+    "category": "bank"
+  },
+  {
+    "id": "HUNTUS33XXX",
+    "regionCode": "US",
+    "displayName": "Huntington Bank",
+    "description": "The Huntington National Bank",
+    "category": "bank"
+  },
+  {
+    "id": "MANTUS33XXX",
+    "regionCode": "US",
+    "displayName": "M&T Bank",
+    "description": "Manufacturers and Traders Trust Company",
+    "category": "bank"
+  },
+  {
+    "id": "UPNBUS44XXX",
+    "regionCode": "US",
+    "displayName": "Regions Bank",
+    "description": "Regions Bank",
+    "category": "bank"
+  },
+  {
+    "id": "SYFNUS33XXX",
+    "regionCode": "US",
+    "displayName": "Synchrony",
+    "description": "Synchrony Financial",
+    "category": "bank"
   },
   {
     "id": "CHASUS33XXX",
