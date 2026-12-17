@@ -43,6 +43,14 @@ one region must not share it. Custom IDs must also be unique across regions on
 creation and import. The BIC country may differ from the catalog region when an
 associated entity is abroad.
 
+## Looking up and verifying BIC/SWIFT codes
+
+1. Find the exact legal entity in [GLEIF Search](https://search.gleif.org/#/record/213800U4GNTXRFYZKG18), checking its name, country, and address.
+2. Open its [GLEIF API record](https://api.gleif.org/api/v1/lei-records/213800U4GNTXRFYZKG18) and inspect `data.attributes.bic` for associated codes. An LEI is not a BIC; missing codes do not prove that none exists.
+3. Cross-check the code, entity, country, and branch with the institution's official website or a directory such as [Wise](https://wise.com/us/swift-codes/TRWIGB2BXXX). These links illustrate different institutions, not a matching pair.
+
+Normalize verified 8-character codes by appending `XXX`. A valid format alone does not verify ownership; if no code can be verified, use an internal ID.
+
 ## Catalog maintenance
 
 Edit [scripts/data/institutions.json](../scripts/data/institutions.json) directly.

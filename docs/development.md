@@ -37,6 +37,5 @@ Use `npm run preview` to serve the production build locally. Tests use Vitest; r
 - Regenerate bundled catalogs with the matching `scripts/sync-*-catalog.mjs` script. Check each script's source and options before running it; do not edit generated data manually.
 - Edit the financial institution catalog in `scripts/data/institutions.json` directly; the app reads this local data without a sync script.
 - Follow the [institution ID rules](institution-ids.md) when adding or updating financial institutions.
-- See the [institution ID audit](institution-id-audit.md) for catalog-wide classification, sources, and legal entity matches.
 
 See [implementation](implementation.md) for backup behavior and asset attribution.

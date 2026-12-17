@@ -187,77 +187,77 @@
     "id": "HSBCHKHHXXX",
     "regionCode": "HK",
     "displayName": "HSBC",
-    "description": "Hongkong and Shanghai Banking Corporation 汇丰银行",
+    "description": "Hongkong and Shanghai Banking Corporation 滙豐銀行",
     "category": "bank"
   },
   {
     "id": "BKCHHKHHXXX",
     "regionCode": "HK",
     "displayName": "BOCHK",
-    "description": "Bank of China (Hong Kong) 中银香港",
+    "description": "Bank of China (Hong Kong) 中銀香港",
     "category": "bank"
   },
   {
     "id": "SCBLHKHHXXX",
     "regionCode": "HK",
     "displayName": "Standard Chartered Hong Kong",
-    "description": "渣打银行（香港）",
+    "description": "渣打銀行（香港）",
     "category": "bank"
   },
   {
     "id": "HASEHKHHXXX",
     "regionCode": "HK",
     "displayName": "Hang Seng Bank",
-    "description": "恒生银行",
+    "description": "恒生銀行",
     "category": "bank"
   },
   {
     "id": "BEASHKHHXXX",
     "regionCode": "HK",
     "displayName": "BEA",
-    "description": "东亚银行",
+    "description": "東亞銀行",
     "category": "bank"
   },
   {
     "id": "UBHKHKHHXXX",
     "regionCode": "HK",
     "displayName": "ICBC Asia",
-    "description": "工银亚洲",
+    "description": "工銀亞洲",
     "category": "bank"
   },
   {
     "id": "CCBQHKAXXXX",
     "regionCode": "HK",
     "displayName": "CCB Asia",
-    "description": "建银亚洲",
+    "description": "建銀亞洲",
     "category": "bank"
   },
   {
     "id": "DHBKHKHHXXX",
     "regionCode": "HK",
     "displayName": "DBS Hong Kong",
-    "description": "The Development Bank of Singapore Limited 星展银行（香港）",
+    "description": "The Development Bank of Singapore Limited 星展銀行（香港）",
     "category": "bank"
   },
   {
     "id": "NYCBHKHHXXX",
     "regionCode": "HK",
     "displayName": "Nanyang Commercial Bank",
-    "description": "南洋商业银行",
+    "description": "南洋商業銀行",
     "category": "bank"
   },
   {
     "id": "KWHKHKHHXXX",
     "regionCode": "HK",
     "displayName": "China CITIC Bank International",
-    "description": "中信银行（国际）",
+    "description": "中信銀行（國際）",
     "category": "bank"
   },
   {
     "id": "WUBAHKHHXXX",
     "regionCode": "HK",
     "displayName": "CMB Wing Lung Bank",
-    "description": "招商永隆银行",
+    "description": "招商永隆銀行",
     "category": "bank"
   },
   {
@@ -274,89 +274,91 @@
     "id": "HCBSHKHHXXX",
     "regionCode": "HK",
     "displayName": "HSBC Broking",
-    "description": "HSBC Broking Services (Asia) Limited 汇丰金融服务（亚洲）",
+    "description": "HSBC Broking Services (Asia) Limited 滙豐金融服務（亞洲）",
     "category": "brokerage"
   },
   {
     "id": "BOCIHKHHXXX",
     "regionCode": "HK",
     "displayName": "BOCI Securities",
-    "description": "中银国际证券",
+    "description": "中銀國際證券",
     "category": "brokerage"
   },
   {
     "id": "CCNSHKHHXXX",
     "regionCode": "HK",
     "displayName": "CCB International Securities",
-    "description": "建银国际证券",
+    "description": "建銀國際證券",
     "category": "brokerage"
   },
   {
     "id": "CMBIHKH1XXX",
     "regionCode": "HK",
     "displayName": "CMB International",
-    "description": "招银国际",
+    "description": "招銀國際",
     "category": "brokerage"
   },
   {
     "id": "HISMHKH1XXX",
     "regionCode": "HK",
     "displayName": "Haitong International",
-    "description": "海通国际",
+    "description": "海通國際",
     "category": "brokerage"
   },
   {
     "id": "GJIHHKH1XXX",
     "regionCode": "HK",
     "displayName": "Guotai Junan International",
-    "description": "国泰君安国际",
+    "description": "國泰君安國際",
     "category": "brokerage"
   },
   {
     "id": "FUTUHKH2XXX",
     "regionCode": "HK",
     "displayName": "Futu Securities",
-    "description": "富途证券",
+    "description": "富途證券",
     "category": "brokerage"
   },
   {
     "id": "_TIGERHKHK",
     "regionCode": "HK",
     "displayName": "Tiger Brokers Hong Kong",
-    "description": "老虎证券（香港）",
+    "description": "老虎證券（香港）",
     "category": "brokerage"
   },
   {
     "id": "_LONGBRHKHK",
     "regionCode": "HK",
     "displayName": "Longbridge Securities Hong Kong",
-    "description": "长桥证券（香港）",
+    "description": "長橋證券（香港）",
     "category": "brokerage"
   },
   {
     "id": "IBKRHKHHXXX",
     "regionCode": "HK",
     "displayName": "Interactive Brokers Hong Kong",
-    "description": "IBKR 盈透证券（香港）",
+    "description": "IBKR 盈透證券（香港）",
     "category": "brokerage"
   },
   {
     "id": "CIEAHKH1XXX",
     "regionCode": "HK",
     "displayName": "Soochow Securities International",
-    "description": "东吴证券国际",
+    "description": "東吳證券國際",
     "category": "brokerage"
   },
   {
     "id": "_USMARTHKHK",
     "regionCode": "HK",
     "displayName": "uSMART",
+    "description": "盈立證券",
     "category": "brokerage"
   },
   {
     "id": "_WEBULLHKHK",
     "regionCode": "HK",
     "displayName": "Webull Securities",
+    "description": "微牛證券",
     "category": "brokerage"
   },
   {
@@ -366,70 +368,63 @@
     "id": "AABLHKHHXXX",
     "regionCode": "HK",
     "displayName": "ZA Bank",
-    "description": "众安银行",
+    "description": "眾安銀行",
     "category": "bank"
   },
   {
     "id": "MOXBHKHKXXX",
     "regionCode": "HK",
     "displayName": "Mox Bank",
-    "description": "Mox 虚拟银行",
+    "description": "Mox 虛擬銀行",
     "category": "bank"
   },
   {
     "id": "WEDIHKHHXXX",
     "regionCode": "HK",
     "displayName": "WeLab Bank",
-    "description": "汇立银行",
+    "description": "滙立銀行",
     "category": "bank"
   },
   {
     "id": "LIVIHKHHXXX",
     "regionCode": "HK",
     "displayName": "livi Bank",
-    "description": "理慧银行",
+    "description": "理慧銀行",
     "category": "bank"
   },
   {
     "id": "IFFUHKHHXXX",
     "regionCode": "HK",
     "displayName": "Fusion Bank",
-    "description": "富融银行",
+    "description": "富融銀行",
     "category": "bank"
   },
   {
     "id": "AIRRHKHHXXX",
     "regionCode": "HK",
     "displayName": "Airstar Bank",
-    "description": "天星银行",
+    "description": "象象銀行",
     "category": "bank"
   },
   {
     "id": "ASEHHKHHXXX",
     "regionCode": "HK",
     "displayName": "Ant Bank (Hong Kong)",
-    "description": "蚂蚁银行（香港）",
+    "description": "螞蟻銀行（香港）",
     "category": "bank"
   },
   {
     "id": "PONCHKHHXXX",
     "regionCode": "HK",
-    "displayName": "PAO Bank",
-    "description": "平安壹账通银行",
-    "category": "bank"
-  },
-  {
-    "id": "_PINGANHKHK",
-    "regionCode": "HK",
-    "displayName": "Ping An OneConnect Bank",
-    "description": "平安壹账通",
+    "displayName": "Ping An Digital Bank",
+    "description": "平安數字銀行",
     "category": "bank"
   },
   {
     "id": "IBALHKHHXXX",
     "regionCode": "HK",
     "displayName": "Fubon Bank (Hong Kong)",
-    "description": "Fubon Bank (Hong Kong) Limited 富邦银行（香港）",
+    "description": "Fubon Bank (Hong Kong) Limited 富邦銀行（香港）",
     "category": "bank"
   },
   {
@@ -855,13 +850,6 @@
     "category": "bank"
   },
   {
-    "id": "ANTPSGSGXXX",
-    "regionCode": "SG",
-    "displayName": "ANEXT Bank",
-    "description": "Ant Group digital wholesale bank",
-    "category": "bank"
-  },
-  {
     "id": "TRWISGSGXXX",
     "regionCode": "SG",
     "displayName": "Wise Singapore",
@@ -873,13 +861,6 @@
     "regionCode": "SG",
     "displayName": "Revolut Singapore",
     "description": "Revolut digital account",
-    "category": "bank"
-  },
-  {
-    "id": "APPTSGS2XXX",
-    "regionCode": "SG",
-    "displayName": "Aspire Business Account",
-    "description": "Digital business banking platform",
     "category": "bank"
   },
   {
@@ -897,20 +878,6 @@
     "regionCode": "US",
     "displayName": "PayPal",
     "description": "PayPal Inc.",
-    "category": "paymentProvider"
-  },
-  {
-    "id": "GOOGUS66XXX",
-    "regionCode": "US",
-    "displayName": "Google Pay",
-    "description": "Google Payment Corp",
-    "category": "paymentProvider"
-  },
-  {
-    "id": "APLEUS66XXX",
-    "regionCode": "US",
-    "displayName": "Apple Pay",
-    "description": "Apple Inc.",
     "category": "paymentProvider"
   },
   {

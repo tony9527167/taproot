@@ -2,7 +2,7 @@
 
 <!-- cspell:disable -->
 
-First batch; superseded for current catalog status by the [complete audit](institution-id-audit.md).
+Historical first batch; consult the current catalog for current IDs.
 
 Checked on 2026-12-17 against the [ID policy](institution-ids.md). Updated 42 catalog IDs using matched legal entities. GLEIF links below are live BIC-to-LEI records; other rows link to clearing-house, bank, government, BIC directories, or published account instructions. Eight-character codes are normalized with `XXX`. This is an entity-identity audit, not verification of transfer routing or Swift connectivity.
 
@@ -70,4 +70,4 @@ Checked on 2026-12-17 against the [ID policy](institution-ids.md). Updated 42 ca
 
 ## Follow-up
 
-See the [complete catalog audit](institution-id-audit.md) for the subsequent prefix corrections, entity aliases, and current IDs. The tables above preserve the first batch of 42 BIC replacements.
+The tables above preserve the first batch of 42 BIC replacements. See the [ID policy](institution-ids.md) for lookup and verification steps.

@@ -24,6 +24,29 @@ it('keeps regional catalog identities unique', () => {
   expect(new Set(identities).size).toBe(identities.length);
 });
 
+it('uses traditional Chinese for Hong Kong institution descriptions', () => {
+  const institutions = institutionCatalog.filter((institution) => institution.regionCode === 'HK');
+
+  for (const institution of institutions) {
+    expect(institution.description, institution.displayName).toMatch(/\p{Script=Han}/u);
+    expect(institution.description, institution.displayName).not.toMatch(/[汇丰银东亚际证长桥吴虚拟蚂蚁业国务]/u);
+  }
+});
+
+it.each([
+  ['HK', 'HSBC', 'Hongkong and Shanghai Banking Corporation 滙豐銀行'],
+  ['HK', 'uSMART', '盈立證券'],
+  ['HK', 'Webull Securities', '微牛證券'],
+  ['CN', 'BOC', 'Bank of China 中国银行'],
+  ['SG', 'UOB', 'United Overseas Bank 大华银行'],
+  ['US', 'Citibank', 'Citibank, N.A.'],
+  ['GB', 'Wise', 'Wise Payments Limited'],
+])('keeps the regional description for %s %s', (regionCode, displayName, description) => {
+  const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
+
+  expect(institution?.description).toBe(description);
+});
+
 it('loads complete local institution records without comment rows', () => {
   expect(institutionCatalog.length).toBeGreaterThan(0);
 
