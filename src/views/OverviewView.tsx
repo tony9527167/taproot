@@ -8,6 +8,8 @@ import { formatCurrencyTotal } from '../finance/currencyTotal';
 import { useLanguage } from '../language';
 import { exchangeRateDate } from '../finance/exchange-rates';
 import { defaultCurrency } from '../configs';
+import { AssetSummaryCard } from '../components/AssetSummaryCard';
+import type { CustomAssetType } from '../models/customAssetType';
 
 export function OverviewView({
   assets,
@@ -19,8 +21,10 @@ export function OverviewView({
   rates,
   customRateCodes = [],
   primaryCurrency = defaultCurrency,
+  customAssetTypes = [],
 }: {
   assets: readonly Asset[];
+  customAssetTypes?: readonly CustomAssetType[];
   snapshots?: readonly Snapshot[];
   saving?: boolean;
   onCapture?: (snapshot: Snapshot) => Promise<boolean>;
@@ -57,7 +61,7 @@ export function OverviewView({
 
       <section class="card bg-base-200 border border-base-300">
         <div class="card-body">
-          <p class="text-base-content/65">{t.totalNetWorth}</p>
+          <h3 class="text-lg font-semibold">{t.totalNetWorth}</h3>
           <p class="net-worth-value font-bold">
             {total === null ? (
               t.totalUnavailable
@@ -75,6 +79,9 @@ export function OverviewView({
           )}
         </div>
       </section>
+
+      <AssetSummaryCard assets={assets} rates={rates} currency={primaryCurrency} customAssetTypes={customAssetTypes} />
+
       {onCapture && <HistoryCard snapshots={snapshots} currency={primaryCurrency} total={total} saving={saving} onCapture={onCapture} />}
     </>
   );

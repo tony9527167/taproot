@@ -148,7 +148,7 @@ export function HistoryCard({
     <section class="mt-6 card border border-base-300 bg-base-200" aria-labelledby="history-title">
       <div class="card-body">
         <h3 class="text-lg font-semibold" id="history-title">
-          {t.historyTitle} · {currency}
+          {t.historyTitle}
         </h3>
         <div class="join">
           {[6, 12, 0].map((period) => (

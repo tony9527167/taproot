@@ -70,6 +70,54 @@ it('omits currency summaries for an empty portfolio', () => {
 
   expect(container.querySelector('table')).toBeNull();
   expect(container.textContent).toContain('0.00');
+  expect(container.querySelector('[aria-labelledby="summary-title"]')!.textContent).toContain(messages.en.noAssets);
+});
+
+it('summarizes asset types in descending value with converted totals and percentages', () => {
+  const asset: Asset = {
+    id: 'cash',
+    type: 'cash',
+    value: 2000n,
+    currency: 'USD',
+    currencyScale: 2,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: '',
+  };
+
+  act(() =>
+    render(
+      <OverviewView
+        assets={[asset, { ...asset, id: 'euro', value: 800n, currency: 'EUR' }, { ...asset, id: 'custom', type: 'custom:fund', value: 7000n }]}
+        rates={{ EUR: '80' }}
+        customAssetTypes={[
+          {
+            id: 'custom:fund',
+            displayName: 'Family fund',
+            displayDescription: '',
+            displayGroupRawValue: 'other',
+            defaultUnitType: 'unit',
+          },
+        ]}
+        onAddAsset={() => {}}
+        onCapture={vi.fn()}
+      />,
+      container
+    )
+  );
+
+  const rows = container.querySelectorAll('[aria-labelledby="summary-title"] dl > div');
+  expect(rows).toHaveLength(2);
+  expect(rows[0].textContent).toContain('Family fund');
+  expect(rows[0].textContent).toContain('70%');
+  expect(rows[0].textContent).toContain('70.00 USD');
+  expect(rows[1].textContent).toContain('30%');
+  expect(rows[1].textContent).toContain('30.00 USD');
+  const headings = [...container.querySelectorAll('h3')];
+  expect(headings.map((heading) => heading.textContent)).toEqual(['Total net worth', 'Snapshot history', 'Summary']);
+  expect(new Set(headings.map((heading) => heading.className)).size).toBe(1);
 });
 
 it('applies custom rates and restores the bundled total when overrides are removed', () => {

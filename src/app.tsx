@@ -131,6 +131,7 @@ export function App() {
             )}{' '}
             {activeView === ViewOverview && (
               <OverviewView
+                customAssetTypes={vaultState.customAssetTypes}
                 snapshots={vaultState.snapshots}
                 saving={savingVault}
                 onVisit={(trigger) => {
