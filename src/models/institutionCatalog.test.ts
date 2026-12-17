@@ -59,7 +59,7 @@ it('loads complete local institution records without comment rows', () => {
 });
 
 it('uses official BIC shapes or explicit internal prefixes throughout the catalog', () => {
-  const isoCountryCodes = new Set(['CN', 'HK', 'US', 'SG', 'GB', 'DK']);
+  const isoCountryCodes = new Set(['CN', 'HK', 'US', 'SG', 'GB', 'DK', 'FR', 'DE', 'NL', 'ES', 'CH', 'JP', 'CA']);
 
   for (const institution of institutionCatalog) {
     const internal = institution.id.startsWith('_');
@@ -71,7 +71,6 @@ it('uses official BIC shapes or explicit internal prefixes throughout the catalo
   }
 });
 
-// Sources and legal entity matches: docs/institution-bic-corrections.md.
 it.each([
   ['CN', 'CITIC Securities', 'CSCLCNBJXXX'],
   ['CN', 'Huatai Securities', 'HUSECNBNXXX'],
@@ -105,3 +104,43 @@ it.each([
   expect(institution?.id).toBe(id);
   expect(institution?.id).toMatch(/^_[A-Z0-9]{1,6}[A-Z]{4}$/);
 });
+
+// FSB November 2026 list: https://www.fsb.org/uploads/P251126.pdf.
+// cspell:disable
+it.each([
+  ['CN', 'ICBKCNBJXXX'],
+  ['CN', 'PCBCCNBJXXX'],
+  ['CN', 'ABOCCNBJXXX'],
+  ['CN', 'BKCHCNBJXXX'],
+  ['CN', 'COMMCNSHXXX'],
+  ['US', 'CHASUS33XXX'],
+  ['US', 'BOFAUS3NXXX'],
+  ['US', 'CITIUS33XXX'],
+  ['US', 'WFBIUS6SXXX'],
+  ['US', 'IRVTUS3NXXX'],
+  ['US', 'MSAMUS33XXX'],
+  ['US', 'GOLDUS33XXX'],
+  ['US', 'SBOSUS3NXXX'],
+  ['GB', 'MIDLGB22XXX'],
+  ['GB', 'BARCGB22XXX'],
+  ['GB', 'SCBLGB2LXXX'],
+  ['FR', 'BNPAFRPPXXX'],
+  ['FR', 'AGRIFRPPXXX'],
+  ['FR', 'BPCEFRPPXXX'],
+  ['FR', 'SOGEFRPPXXX'],
+  ['DE', 'DEUTDEFFXXX'],
+  ['NL', 'INGBNL2AXXX'],
+  ['ES', 'BSCHESMMXXX'],
+  ['CH', 'UBSGCHZHXXX'],
+  ['JP', 'MHCBJPJTXXX'],
+  ['JP', 'BOTKJPJTXXX'],
+  ['JP', 'SMBCJPJTXXX'],
+  ['CA', 'ROYCCAT2XXX'],
+  ['CA', 'TDOMCATTTOR'],
+])('covers the November 2026 global systemic banking group represented by %s %s', (regionCode, id) => {
+  const matches = institutionCatalog.filter((institution) => institution.regionCode === regionCode && institution.id === id);
+
+  expect(matches).toHaveLength(1);
+  expect(matches[0].category).toBeDefined();
+});
+// cspell:enable

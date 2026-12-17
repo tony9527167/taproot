@@ -893,5 +893,134 @@
     "displayName": "WeChat Pay",
     "description": "财付通支付科技有限公司 微信支付",
     "category": "paymentProvider"
+  },
+  {
+    "id": "__COMMENT_GSIB_2026_ADDITIONS"
+  },
+  {
+    "id": "GOLDUS33XXX",
+    "regionCode": "US",
+    "displayName": "Goldman Sachs",
+    "description": "The Goldman Sachs Group, Inc.",
+    "category": "bank"
+  },
+  {
+    "id": "SBOSUS3NXXX",
+    "regionCode": "US",
+    "displayName": "State Street",
+    "description": "State Street Corporation",
+    "category": "bank"
+  },
+  {
+    "id": "MIDLGB22XXX",
+    "regionCode": "GB",
+    "displayName": "HSBC",
+    "description": "HSBC Holdings plc",
+    "category": "bank"
+  },
+  {
+    "id": "BARCGB22XXX",
+    "regionCode": "GB",
+    "displayName": "Barclays",
+    "description": "Barclays PLC",
+    "category": "bank"
+  },
+  {
+    "id": "SCBLGB2LXXX",
+    "regionCode": "GB",
+    "displayName": "Standard Chartered",
+    "description": "Standard Chartered PLC",
+    "category": "bank"
+  },
+  {
+    "id": "BNPAFRPPXXX",
+    "regionCode": "FR",
+    "displayName": "BNP Paribas",
+    "description": "BNP Paribas S.A.",
+    "category": "bank"
+  },
+  {
+    "id": "AGRIFRPPXXX",
+    "regionCode": "FR",
+    "displayName": "Groupe Crédit Agricole",
+    "description": "Crédit Agricole Group",
+    "category": "bank"
+  },
+  {
+    "id": "BPCEFRPPXXX",
+    "regionCode": "FR",
+    "displayName": "Groupe BPCE",
+    "description": "Groupe BPCE",
+    "category": "bank"
+  },
+  {
+    "id": "SOGEFRPPXXX",
+    "regionCode": "FR",
+    "displayName": "Société Générale",
+    "description": "Société Générale S.A.",
+    "category": "bank"
+  },
+  {
+    "id": "DEUTDEFFXXX",
+    "regionCode": "DE",
+    "displayName": "Deutsche Bank",
+    "description": "Deutsche Bank AG",
+    "category": "bank"
+  },
+  {
+    "id": "INGBNL2AXXX",
+    "regionCode": "NL",
+    "displayName": "ING",
+    "description": "ING Groep N.V.",
+    "category": "bank"
+  },
+  {
+    "id": "BSCHESMMXXX",
+    "regionCode": "ES",
+    "displayName": "Santander",
+    "description": "Banco Santander, S.A.",
+    "category": "bank"
+  },
+  {
+    "id": "UBSGCHZHXXX",
+    "regionCode": "CH",
+    "displayName": "UBS",
+    "description": "UBS Group AG",
+    "category": "bank"
+  },
+  {
+    "id": "MHCBJPJTXXX",
+    "regionCode": "JP",
+    "displayName": "Mizuho Financial Group",
+    "description": "Mizuho Financial Group, Inc.",
+    "category": "bank"
+  },
+  {
+    "id": "BOTKJPJTXXX",
+    "regionCode": "JP",
+    "displayName": "Mitsubishi UFJ Financial Group",
+    "description": "Mitsubishi UFJ Financial Group, Inc. (MUFG)",
+    "category": "bank"
+  },
+  {
+    "id": "SMBCJPJTXXX",
+    "regionCode": "JP",
+    "displayName": "Sumitomo Mitsui Financial Group",
+    "description": "Sumitomo Mitsui Financial Group, Inc. (SMFG)",
+    "category": "bank"
+  },
+  {
+    "id": "ROYCCAT2XXX",
+    "regionCode": "CA",
+    "displayName": "Royal Bank of Canada",
+    "description": "Royal Bank of Canada (RBC)",
+    "category": "bank"
+  },
+  {
+    "id": "TDOMCATTTOR",
+    "regionCode": "CA",
+    "displayName": "Toronto-Dominion Bank",
+    "description": "The Toronto-Dominion Bank",
+    "category": "bank"
   }
 ]

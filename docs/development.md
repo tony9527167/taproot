@@ -35,7 +35,7 @@ Use `npm run preview` to serve the production build locally. Tests use Vitest; r
 - Register navigation in `src/routing.ts` and connect views through `src/app.tsx`.
 - Update codecs, validation, migration, and import/export tests together when changing stored data. Keep the [vault specification](vault-format.md) aligned.
 - Regenerate bundled catalogs with the matching `scripts/sync-*-catalog.mjs` script. Check each script's source and options before running it; do not edit generated data manually.
-- Edit the financial institution catalog in `scripts/data/institutions.json` directly; the app reads this local data without a sync script.
+- `scripts/data/institutions.json` contains banks, brokerages, payment tools, and cryptocurrency exchanges that provide savings or investment services to individuals. Because the full list is vast, default additions focus on representative entities in CN, HK, SG, US, and the UK (region code `GB`). Edit this local catalog directly; no sync script is required.
 - Follow the [institution ID rules](institution-ids.md) when adding or updating financial institutions.
 
 See [implementation](implementation.md) for backup behavior and asset attribution.
