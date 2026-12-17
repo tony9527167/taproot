@@ -2,7 +2,10 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { SettingsView } from './SettingsView';
+import { SettingsView as RoutedSettingsView } from './SettingsView';
+import type { SettingsViewProps } from './settingsTypes';
+import { Router } from 'wouter-preact';
+import { memoryLocation } from 'wouter-preact/memory-location';
 import { messages } from '../i18n';
 import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '../storage/vaultBackup';
 
@@ -18,8 +21,18 @@ vi.mock('../storage/vaultBackup', () => ({
 
 const saveAssets = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
+let location = memoryLocation({ path: '/settings' });
+
+function SettingsView(props: SettingsViewProps) {
+  return (
+    <Router hook={location.hook}>
+      <RoutedSettingsView {...props} />
+    </Router>
+  );
+}
 
 beforeEach(() => {
+  location = memoryLocation({ path: '/settings' });
   vi.resetAllMocks();
   vi.mocked(isMetadataBackup).mockReturnValue(false);
   vi.mocked(parseBackup).mockReturnValue({ envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: '{}' });

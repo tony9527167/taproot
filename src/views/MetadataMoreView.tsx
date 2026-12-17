@@ -1,5 +1,6 @@
+import { useAppRoute, routes } from '../routing';
 import { ArrowLeft, ArrowLeftRight, CircleDollarSign, Globe, Hash } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRouteFocus } from '../useRouteFocus';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
 import { FiatCurrencySettings } from '../components/FiatCurrencySettings';
@@ -28,45 +29,15 @@ export function MetadataMoreView({
   onBack,
 }: Props) {
   const { t } = useLanguage();
-  const [showUnits, setShowUnits] = useState(false);
-  const unitsButton = useRef<HTMLButtonElement>(null);
-  const restoreUnitsFocus = useRef(false);
-  const [showFiat, setShowFiat] = useState(false);
-  const fiatButton = useRef<HTMLButtonElement>(null);
-  const restoreFiatFocus = useRef(false);
-  const [showCrypto, setShowCrypto] = useState(false);
-  const cryptoButton = useRef<HTMLButtonElement>(null);
-  const restoreCryptoFocus = useRef(false);
-  const [showRates, setShowRates] = useState(false);
-  const ratesButton = useRef<HTMLButtonElement>(null);
-  const restoreRatesFocus = useRef(false);
-  useEffect(() => {
-    if (!showUnits && restoreUnitsFocus.current) {
-      unitsButton.current?.focus();
-      restoreUnitsFocus.current = false;
-    }
-  }, [showUnits]);
-
-  useEffect(() => {
-    if (!showFiat && restoreFiatFocus.current) {
-      fiatButton.current?.focus();
-      restoreFiatFocus.current = false;
-    }
-  }, [showFiat]);
-
-  useEffect(() => {
-    if (!showCrypto && restoreCryptoFocus.current) {
-      cryptoButton.current?.focus();
-      restoreCryptoFocus.current = false;
-    }
-  }, [showCrypto]);
-
-  useEffect(() => {
-    if (!showRates && restoreRatesFocus.current) {
-      ratesButton.current?.focus();
-      restoreRatesFocus.current = false;
-    }
-  }, [showRates]);
+  const [route, navigate] = useAppRoute();
+  const showUnits = route === routes.units;
+  const unitsButton = useRouteFocus(showUnits);
+  const showFiat = route === routes.fiat;
+  const fiatButton = useRouteFocus(showFiat);
+  const showCrypto = route === routes.cryptocurrencies;
+  const cryptoButton = useRouteFocus(showCrypto);
+  const showRates = route === routes.exchangeRates;
+  const ratesButton = useRouteFocus(showRates);
 
   if (showUnits && onSaveUnits) {
     return (
@@ -77,8 +48,7 @@ export function MetadataMoreView({
         saving={savingVault}
         onSave={onSaveUnits}
         onBack={() => {
-          restoreUnitsFocus.current = true;
-          setShowUnits(false);
+          navigate(routes.metadata);
         }}
       />
     );
@@ -88,8 +58,7 @@ export function MetadataMoreView({
     return (
       <FiatCurrencySettings
         onBack={() => {
-          restoreFiatFocus.current = true;
-          setShowFiat(false);
+          navigate(routes.metadata);
         }}
       />
     );
@@ -103,8 +72,7 @@ export function MetadataMoreView({
         saving={savingVault}
         onSave={onSaveCryptocurrencies}
         onBack={() => {
-          restoreCryptoFocus.current = true;
-          setShowCrypto(false);
+          navigate(routes.metadata);
         }}
       />
     );
@@ -118,8 +86,7 @@ export function MetadataMoreView({
         cryptocurrencies={catalogs?.cryptocurrencies}
         onSave={onSaveRates}
         onBack={() => {
-          restoreRatesFocus.current = true;
-          setShowRates(false);
+          navigate(routes.metadata);
         }}
       />
     );
@@ -140,7 +107,7 @@ export function MetadataMoreView({
           <SettingsRow
             ref={unitsButton}
             disabled={savingVault}
-            onClick={() => setShowUnits(true)}
+            onClick={() => navigate(routes.units)}
             value={assetUnits(catalogs?.unitTypes).length}
             icon={Hash}
             label={t.unitTypes}
@@ -149,7 +116,7 @@ export function MetadataMoreView({
         <SettingsRow
           ref={fiatButton}
           disabled={savingVault}
-          onClick={() => setShowFiat(true)}
+          onClick={() => navigate(routes.fiat)}
           icon={Globe}
           label={t.fiatCurrencies}
           value={builtinCurrencies.length}
@@ -158,7 +125,7 @@ export function MetadataMoreView({
           <SettingsRow
             ref={cryptoButton}
             disabled={savingVault}
-            onClick={() => setShowCrypto(true)}
+            onClick={() => navigate(routes.cryptocurrencies)}
             icon={CircleDollarSign}
             label={t.cryptocurrencies}
             value={cryptocurrencies(catalogs?.cryptocurrencies).length}
@@ -168,7 +135,7 @@ export function MetadataMoreView({
           <SettingsRow
             ref={ratesButton}
             disabled={savingVault}
-            onClick={() => setShowRates(true)}
+            onClick={() => navigate(routes.exchangeRates)}
             value={currencies(catalogs?.cryptocurrencies).length}
             icon={ArrowLeftRight}
             label={t.exchangeRates}

@@ -4,6 +4,7 @@ import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 import { useState } from 'preact/hooks';
+import { useAppRoute, routes } from './routing';
 
 import { OverviewView } from './views/OverviewView';
 import { cryptocurrencyRates } from './models/cryptocurrency';
@@ -17,16 +18,15 @@ import { useVault, VaultStateError, VaultStateLoading, VaultStateLocked, VaultSt
 
 import './app.css';
 
-const ViewOverview = 'overview';
-const ViewAssets = 'assets';
-const ViewSettings = 'settings';
-
-type View = typeof ViewOverview | typeof ViewAssets | typeof ViewSettings;
+const ViewOverview = routes.overview;
+const ViewAssets = routes.assets;
+const ViewSettings = routes.settings;
 
 export function App() {
   const [primaryCurrency, setPrimaryCurrency] = useState(readPrimaryCurrency);
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
-  const [activeView, setActiveView] = useState<View>(ViewOverview);
+  const [route, setActiveView] = useAppRoute();
+  const activeView = route.startsWith(ViewSettings) ? ViewSettings : route;
   const [addAssetRequested, setAddAssetRequested] = useState(false);
 
   const { themePreference, setThemePreference } = useThemePreference();

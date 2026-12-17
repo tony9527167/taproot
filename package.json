@@ -17,7 +17,8 @@
   },
   "dependencies": {
     "lucide-preact": "^1.91.0",
-    "preact": "^11.1.1"
+    "preact": "^11.1.1",
+    "wouter-preact": "^3.13.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

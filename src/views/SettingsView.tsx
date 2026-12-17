@@ -1,3 +1,4 @@
+import { useAppRoute, routes } from '../routing';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import { InstitutionSettings } from '../components/InstitutionSettings';
 import { SettingsDialog } from '../components/SettingsDialog';
@@ -7,7 +8,7 @@ import { defaultCurrency } from '../configs';
 import { defaultDateFormat } from '../dateFormat';
 import { Flag } from '../components/Flag';
 import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRouteFocus } from '../useRouteFocus';
 import { useLanguage } from '../language';
 import { institutions, assetTypes } from '../models/metadata';
 import { useSettingsActions } from './useSettingsActions';
@@ -41,55 +42,23 @@ export function SettingsView({
   onSaveAssetTypes,
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
-  const [showSnapshots, setShowSnapshots] = useState(false);
-  const snapshotsButton = useRef<HTMLButtonElement>(null);
-  const restoreSnapshotsFocus = useRef(false);
+  const [route, navigate] = useAppRoute();
+  const showSnapshots = route === routes.snapshots;
+  const snapshotsButton = useRouteFocus(showSnapshots);
 
-  useEffect(() => {
-    if (!showSnapshots && restoreSnapshotsFocus.current) {
-      snapshotsButton.current?.focus();
-      restoreSnapshotsFocus.current = false;
-    }
-  }, [showSnapshots]);
+  const showInstitutions = route === routes.institutions;
+  const institutionButton = useRouteFocus(showInstitutions);
 
-  const [showInstitutions, setShowInstitutions] = useState(false);
-  const institutionButton = useRef<HTMLButtonElement>(null);
-  const restoreInstitutionFocus = useRef(false);
+  const moreView = [routes.metadata, routes.units, routes.fiat, routes.cryptocurrencies, routes.exchangeRates].some((path) => path === route)
+    ? 'metadata'
+    : route === routes.data
+      ? 'data'
+      : null;
+  const moreButton = useRouteFocus(moreView === 'data');
+  const metadataMoreButton = useRouteFocus(moreView === 'metadata');
 
-  useEffect(() => {
-    if (!showInstitutions && restoreInstitutionFocus.current) {
-      institutionButton.current?.focus();
-      restoreInstitutionFocus.current = false;
-    }
-  }, [showInstitutions]);
-
-  const [moreView, setMoreView] = useState<'metadata' | 'data' | null>(null);
-  const moreButton = useRef<HTMLButtonElement>(null);
-  const metadataMoreButton = useRef<HTMLButtonElement>(null);
-  const restoreMoreFocus = useRef(false);
-  const restoreMetadataMoreFocus = useRef(false);
-
-  useEffect(() => {
-    if (moreView !== null) return;
-    if (restoreMetadataMoreFocus.current) {
-      metadataMoreButton.current?.focus();
-      restoreMetadataMoreFocus.current = false;
-    } else if (restoreMoreFocus.current) {
-      moreButton.current?.focus();
-      restoreMoreFocus.current = false;
-    }
-  }, [moreView]);
-
-  const [showTypes, setShowTypes] = useState(false);
-  const typesButton = useRef<HTMLButtonElement>(null);
-  const restoreTypesFocus = useRef(false);
-
-  useEffect(() => {
-    if (!showTypes && restoreTypesFocus.current) {
-      typesButton.current?.focus();
-      restoreTypesFocus.current = false;
-    }
-  }, [showTypes]);
+  const showTypes = route === routes.assetTypes;
+  const typesButton = useRouteFocus(showTypes);
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs, primaryCurrency });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
@@ -105,8 +74,7 @@ export function SettingsView({
         onDayChange={onSnapshotCycleDayChange}
         onClear={onClearHistory}
         onBack={() => {
-          restoreSnapshotsFocus.current = true;
-          setShowSnapshots(false);
+          navigate(routes.settings);
         }}
       />
     );
@@ -120,8 +88,7 @@ export function SettingsView({
         saving={savingVault}
         onSave={onSaveInstitutions}
         onBack={() => {
-          restoreInstitutionFocus.current = true;
-          setShowInstitutions(false);
+          navigate(routes.settings);
         }}
       />
     );
@@ -138,7 +105,7 @@ export function SettingsView({
         onSaveUnits={onSaveUnits}
         onSaveCryptocurrencies={onSaveCryptocurrencies}
         onSaveRates={onSaveRates}
-        onBack={() => setMoreView(null)}
+        onBack={() => navigate(routes.settings)}
       />
     );
   }
@@ -151,7 +118,7 @@ export function SettingsView({
         savingVault={savingVault}
         saveVaultError={saveVaultError}
         saveAssets={saveAssets}
-        onBack={() => setMoreView(null)}
+        onBack={() => navigate(routes.settings)}
       />
     );
   }
@@ -166,8 +133,7 @@ export function SettingsView({
         saveError={saveVaultError}
         onSave={onSaveAssetTypes}
         onBack={() => {
-          restoreTypesFocus.current = true;
-          setShowTypes(false);
+          navigate(routes.settings);
         }}
       />
     );
@@ -233,7 +199,7 @@ export function SettingsView({
             label={t.autoSnapshots}
             value={t[snapshotInterval]}
             disabled={busy || savingVault}
-            onClick={() => setShowSnapshots(true)}
+            onClick={() => navigate(routes.snapshots)}
           />
         </div>
       )}
@@ -246,7 +212,7 @@ export function SettingsView({
             <SettingsRow
               ref={typesButton}
               disabled={busy || savingVault}
-              onClick={() => setShowTypes(true)}
+              onClick={() => navigate(routes.assetTypes)}
               value={assetTypes(customAssetTypes).length}
               icon={Shapes}
               label={t.assetTypes}
@@ -256,7 +222,7 @@ export function SettingsView({
             <SettingsRow
               ref={institutionButton}
               disabled={busy || savingVault}
-              onClick={() => setShowInstitutions(true)}
+              onClick={() => navigate(routes.institutions)}
               value={institutions(customInstitutions).length}
               icon={Landmark}
               label={t.institutions}
@@ -266,9 +232,7 @@ export function SettingsView({
             ref={metadataMoreButton}
             disabled={busy || savingVault}
             onClick={() => {
-              restoreMetadataMoreFocus.current = true;
-              restoreMoreFocus.current = false;
-              setMoreView('metadata');
+              navigate(routes.metadata);
             }}
             icon={Ellipsis}
             label={t.more}
@@ -305,9 +269,7 @@ export function SettingsView({
             ref={moreButton}
             disabled={busy || savingVault}
             onClick={() => {
-              restoreMoreFocus.current = true;
-              restoreMetadataMoreFocus.current = false;
-              setMoreView('data');
+              navigate(routes.data);
             }}
             icon={Ellipsis}
             label={t.more}

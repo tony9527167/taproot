@@ -39,3 +39,9 @@ Country flags in `public/flags/` come from [circle-flags](https://github.com/Hat
 <!-- cspell:ignore cryptofonts cryptoicons -->
 
 Cryptocurrency icons in `public/crypto-icons/` come from [cryptoicons](https://github.com/Cryptofonts/cryptoicons) (GNU license). They are vendored locally for the same reasons. Run `node scripts/sync-crypto-icons.mjs` to refresh the icons for all built-in cryptocurrencies.
+
+## Navigation
+
+Views use hash routes, so direct links and refreshes work on static hosting without server rewrite rules. For example, `https://<domain>/#/settings/cryptocurrencies` opens Settings → Metadata → Cryptocurrencies after the local vault loads. Mixed-case links such as `/#/Settings/Cryptocurrencies` are normalized to lowercase.
+
+Main routes are `/#/`, `/#/assets`, and `/#/settings`. Settings pages use `/settings/` followed by `snapshots`, `asset-types`, `institutions`, `metadata`, `unit-types`, `fiat-currencies`, `cryptocurrencies`, `exchange-rates`, or `data`. Unknown routes return to Overview. Browser Back/Forward follows navigation history; subpage Back buttons return to their parent view.
