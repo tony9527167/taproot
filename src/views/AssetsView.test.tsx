@@ -694,7 +694,7 @@ describe('asset types and metadata', () => {
       currencyScale: 6,
       quantity: 123456789012345678n,
       quantityScale: 18,
-      unitType: 'custom:lot' as const,
+      unitType: '_:LOT' as const,
       symbol: 'AAPL',
       note: 'Keep',
       valuationAtUnixMs: 1797141000123,
@@ -735,7 +735,7 @@ describe('asset types and metadata', () => {
 
 it('selects named custom types with their default units and preserves existing assets after renaming', async () => {
   const type = {
-    id: 'custom:private-loan' as const,
+    id: '_:LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Private loan',
     displayDescription: 'Family lending',

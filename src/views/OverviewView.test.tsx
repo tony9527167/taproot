@@ -91,11 +91,11 @@ it('summarizes asset types in descending value with converted totals and percent
   act(() =>
     render(
       <OverviewView
-        assets={[asset, { ...asset, id: 'euro', value: 800n, currency: 'EUR' }, { ...asset, id: 'custom', type: 'custom:fund', value: 7000n }]}
+        assets={[asset, { ...asset, id: 'euro', value: 800n, currency: 'EUR' }, { ...asset, id: 'custom', type: '_:FUND', value: 7000n }]}
         rates={{ EUR: '80' }}
         customAssetTypes={[
           {
-            id: 'custom:fund',
+            id: '_:FUND',
             displayName: 'Family fund',
             displayDescription: '',
             displayGroupRawValue: 'other',

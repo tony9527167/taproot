@@ -228,7 +228,7 @@ describe('useVault saving', () => {
 
 it('saves custom metadata atomically, preserves it on asset edits, and blocks referenced deletions', async () => {
   const type = {
-    id: 'custom:loan' as const,
+    id: '_:LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Private loan',
     displayDescription: '',
@@ -271,7 +271,7 @@ it('saves custom metadata atomically, preserves it on asset edits, and blocks re
 it('keeps both assets and definitions unchanged when a replacement import fails', async () => {
   await mount();
   const type = {
-    id: 'custom:loan' as const,
+    id: '_:LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Private loan',
     displayDescription: '',
@@ -378,7 +378,7 @@ describe('automatic snapshots', () => {
 });
 
 it('renames institution snapshots atomically, preserves failed edits and rejects deletion in use', async () => {
-  const institution = { id: 'custom:community', regionCode: 'US', displayName: 'Community bank' };
+  const institution = { id: '_:COMMUNITY', regionCode: 'US', displayName: 'Community bank' };
   const linked = { ...asset, institution, accountName: 'Joint savings' };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([linked], [], [], [institution]));
   await mount();
@@ -405,8 +405,8 @@ it('renames institution snapshots atomically, preserves failed edits and rejects
 });
 
 it('protects units referenced by assets or custom asset-type defaults', async () => {
-  const unit = { id: 'custom:barrel' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
-  const type = { id: 'custom:oil' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
+  const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const type = { id: '_:OIL' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [type], [], [], { unitTypes: [unit] }));
   await mount();
 

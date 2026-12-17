@@ -1056,7 +1056,7 @@
     "category": "paymentProvider"
   },
   {
-    "id": "_WECHATPAYCNSZ",
+    "id": "_TENPAYCNSZ",
     "regionCode": "CN",
     "displayName": "WeChat Pay",
     "description": "财付通支付科技有限公司 微信支付",

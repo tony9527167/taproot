@@ -27,7 +27,7 @@ export function CurrencyInput({
       options={codes.map((code) => ({
         value: code,
         label: code,
-        description: cryptocurrencyName(code, language ?? 'en', cryptocurrencies) ?? (code.startsWith('custom:') ? '' : names.of(code)),
+        description: cryptocurrencyName(code, language ?? 'en', cryptocurrencies) ?? (code.startsWith('_:') ? '' : names.of(code)),
         searchText: currencySearchNames(code).join(' '),
         leadingContent: <CurrencyIcon code={code} class="h-full w-full" />,
       }))}

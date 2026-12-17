@@ -1,3 +1,4 @@
+import { createCustomIdentifier } from '../models/customType';
 import { unitTypeMetadata } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -128,7 +129,7 @@ function UnitTypeSettingsContent(props: ContentProps) {
           disabled={saving}
           onClick={() => {
             setError('');
-            setDraft({ id: `custom:${globalThis.crypto.randomUUID()}`, displayName: '', displayDescription: '', displayGroupRawValue: 'tangible' });
+            setDraft({ id: createCustomIdentifier(), displayName: '', displayDescription: '', displayGroupRawValue: 'tangible' });
           }}
         >
           <Plus size={18} />

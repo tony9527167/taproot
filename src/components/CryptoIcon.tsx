@@ -1,7 +1,7 @@
 const CRYPTO_DIRECTORY = '/crypto-icons/';
 const FALLBACK_ICON = 'generic';
-const CUSTOM_PREFIX = 'custom:';
-const TICKER_CODE = /^[a-z0-9]{1,10}$/;
+const CUSTOM_PREFIX = '_:';
+const TICKER_CODE = /^[a-z0-9]{1,14}$/;
 
 /** Local asset path for a cryptocurrency ticker, or the generic fallback. */
 export function cryptoIconSource(code: string): string {

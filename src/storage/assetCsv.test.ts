@@ -15,7 +15,7 @@ const asset: Asset = {
   note: 'A "quoted", multiline\r\nnote',
   valuationAtUnixMs: 1700000000123,
   accountName: 'Joint savings',
-  institution: { id: 'custom:bank', regionCode: 'US', displayName: 'Community, bank', category: 'bank' },
+  institution: { id: '_:BANK', regionCode: 'US', displayName: 'Community, bank', category: 'bank' },
 };
 
 it('round trips columns, large integer amounts, quotes, newlines and history', () => {

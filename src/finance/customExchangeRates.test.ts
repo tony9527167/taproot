@@ -2,7 +2,7 @@ import { expect, it } from 'vitest';
 import { validateCustomRates, validExchangeRate } from './customExchangeRates';
 
 it('preserves decimal precision and accepts custom currency rates', () => {
-  const rates = { EUR: '85.12345678901234567890', 'custom:TEST': '0.000000000000000001' };
+  const rates = { EUR: '85.12345678901234567890', '_:TEST': '0.000000000000000001' };
 
   expect(validateCustomRates(rates)).toEqual(rates);
 });

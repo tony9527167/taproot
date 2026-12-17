@@ -118,7 +118,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           onClick={() => {
             setError('');
             setOriginalCode('');
-            setDraft({ code: 'custom:' as const, name: '', minorUnit: 8 });
+            setDraft({ code: '_:' as const, name: '', minorUnit: 8 });
           }}
         >
           <Plus size={18} />
@@ -233,11 +233,11 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                       <input
                         class="input w-full"
                         required
-                        maxLength={10}
+                        maxLength={14}
                         pattern="[A-Za-z0-9]{1,10}"
                         disabled={!!originalCode}
-                        value={draft.code.slice(7)}
-                        onInput={(event) => setDraft({ ...draft, code: `custom:${event.currentTarget.value.toUpperCase()}` })}
+                        value={draft.code.slice(2)}
+                        onInput={(event) => setDraft({ ...draft, code: `_:${event.currentTarget.value.toUpperCase()}` })}
                       />
                     </label>
                     <label class="fieldset">

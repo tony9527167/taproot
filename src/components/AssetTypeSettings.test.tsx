@@ -9,7 +9,7 @@ import type { Asset } from '../models/asset';
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
 const type = {
-  id: 'custom:loan' as const,
+  id: '_:LOAN' as const,
   displayGroupRawValue: 'other' as const,
   displayName: 'Private loan',
   displayDescription: 'For family',
@@ -71,7 +71,7 @@ it('adds a custom type in a modal with a generated stable ID', async () => {
   field(messages.en.metadataName, 'Venture investment');
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^custom:/), displayName: 'Venture investment', defaultUnitType: 'unit' });
+  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Venture investment', defaultUnitType: 'unit' });
   expect(container.querySelector('dialog')).toBeNull();
 });
 

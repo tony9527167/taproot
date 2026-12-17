@@ -41,7 +41,7 @@ describe('vault codec', () => {
   });
 
   it('preserves custom identifiers and a market valuation timestamp', () => {
-    const custom: Asset = { ...asset, type: 'custom:rewards', currency: 'custom:points', unitType: 'custom:tola' };
+    const custom: Asset = { ...asset, type: '_:REWARDS', currency: '_:POINTS', unitType: '_:TOLA' };
     const market: Asset = { ...asset, type: 'securities', valuationAtUnixMs: 1795392000000 };
     for (const value of [custom, market]) {
       expect(decodeVaultPayload(encodeVaultPayload([value]))).toEqual([value]);
@@ -62,11 +62,15 @@ describe('vault codec', () => {
   it.each([
     ['id', 'invalid'],
     ['type', 'unknown'],
-    ['type', 'custom: '],
+    ['type', 'custom:LOAN'],
+    ['currency', 'custom:POINTS'],
+    ['unitType', 'custom:LOT'],
+    ['institution', { id: 'custom:BANK', regionCode: 'US', displayName: 'Bank' }],
+    ['type', '_: '],
     ['currency', 'usd'],
-    ['currency', 'custom:'],
+    ['currency', '_:'],
     ['unitType', 'unknown'],
-    ['unitType', 'custom:\t'],
+    ['unitType', '_:\t'],
     ['currencyScale', 10],
     ['currencyScale', -1],
     ['quantityScale', 19],
@@ -104,12 +108,12 @@ describe('vault codec', () => {
     expect(() => encodeVaultPayload([invalid])).toThrow('value');
     expect(invalid.value).toBe(-1n);
     expect(() => encodeVaultPayload([{ ...asset, currencyScale: 10 }])).toThrow('currencyScale');
-    expect(() => encodeVaultPayload([{ ...asset, type: 'custom:' }])).toThrow('type');
+    expect(() => encodeVaultPayload([{ ...asset, type: '_:' }])).toThrow('type');
   });
 });
 
 it('rejects malformed institution metadata and duplicate custom identities', () => {
-  const institution = { id: 'custom:bank', regionCode: 'US', displayName: 'Community bank' };
+  const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Community bank' };
 
   expect(() => decodeVaultPayload(payload({ institution: { ...institution, regionCode: 'USA' } }))).toThrow('region');
   expect(() => decodeVaultPayload(payload({ accountName: 12 }))).toThrow('accountName');
@@ -117,12 +121,12 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 });
 
 it('stores all custom metadata in one required container', () => {
-  const unit = { id: 'custom:lot' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
-  const type = { id: 'custom:bond' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
-  const institution = { id: 'custom:bank', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
+  const unit = { id: '_:LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
+  const type = { id: '_:BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
+  const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
     unitTypes: [unit],
-    cryptocurrencies: [{ code: 'custom:TEST' as const, name: 'Test', minorUnit: 8 }],
+    cryptocurrencies: [{ code: '_:TEST' as const, name: 'Test', minorUnit: 8 }],
     exchangeRates: { EUR: '85.12345678901234567890' },
   };
 

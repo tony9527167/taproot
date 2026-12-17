@@ -43,7 +43,7 @@ it('creates a custom currency with an explicit code, precision and exact decimal
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 
-  expect(save).toHaveBeenCalledWith([{ code: 'custom:TEST', name: 'Test currency', minorUnit: 6, rate: '0.123456789123456789' }]);
+  expect(save).toHaveBeenCalledWith([{ code: '_:TEST', name: 'Test currency', minorUnit: 6, rate: '0.123456789123456789' }]);
   expect(container.querySelector('dialog')).toBeNull();
 });
 

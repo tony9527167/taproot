@@ -8,7 +8,7 @@ import type { Asset } from '../models/asset';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
-const unit = { id: 'custom:barrel' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
@@ -79,7 +79,7 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
   name('Crate');
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^custom:/), displayName: 'Crate' });
+  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Crate' });
 
   await open('Unit');
 

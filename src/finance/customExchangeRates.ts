@@ -1,3 +1,4 @@
+import { isCustomIdentifier } from '../models/customType';
 import { builtinCryptocurrencies } from '../models/cryptocurrency';
 import { builtinCurrencies } from '../models/currency';
 
@@ -15,7 +16,7 @@ export function validateCustomRates(value: unknown): CustomExchangeRates {
     // USD is the fixed base and cannot be overridden.
     if (
       code === 'USD' ||
-      !([...builtinCurrencies, ...builtinCryptocurrencies].some((currency) => currency === code) || /^custom:[A-Z0-9]{1,10}$/.test(code)) ||
+      !([...builtinCurrencies, ...builtinCryptocurrencies].some((currency) => currency === code) || isCustomIdentifier(code)) ||
       typeof rate !== 'string' ||
       !validExchangeRate(rate)
     ) {

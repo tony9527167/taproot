@@ -132,8 +132,8 @@ export function AssetsView({
   const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
-  const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('custom:') ? [assetType] : [])])];
-  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unitType.startsWith('custom:') ? [unitType] : [])])];
+  const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('_:') ? [assetType] : [])])];
+  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unitType.startsWith('_:') ? [unitType] : [])])];
 
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -401,7 +401,7 @@ export function AssetsView({
                 )}
                 <details
                   key={requiresQuantity(assetType) ? 'required' : 'optional'}
-                  open={requiresQuantity(assetType) || assetType === 'other' || assetType.startsWith('custom:')}
+                  open={requiresQuantity(assetType) || assetType === 'other' || assetType.startsWith('_:')}
                   class="rounded-box border border-base-300 p-3 sm:col-span-2"
                 >
                   <summary class="cursor-pointer font-medium">{requiresQuantity(assetType) ? t.quantity : t.assetMetadata}</summary>

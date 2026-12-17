@@ -23,7 +23,7 @@ describe('currency catalog', () => {
     expect(matchesCurrencySearch('CNY', 'renminbi', '人民币')).toBe(true);
     expect(matchesCurrencySearch('EUR', ' eUr ')).toBe(true);
     expect(matchesCurrencySearch('USD', 'japanese')).toBe(false);
-    expect(matchesCurrencySearch('custom:example', 'example')).toBe(true);
+    expect(matchesCurrencySearch('_:EXAMPLE', 'example')).toBe(true);
   });
 });
 

@@ -9,7 +9,7 @@ import type { Asset } from '../models/asset';
 
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
-const institution = { id: 'custom:community', regionCode: 'US', displayName: 'Community bank', category: 'bank' as const };
+const institution = { id: '_:COMMUNITY', regionCode: 'US', displayName: 'Community bank', category: 'bank' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
@@ -80,7 +80,7 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
   name('Private bank');
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^custom:/), displayName: 'Private bank' });
+  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Private bank' });
 
   await open(`${messages.en.institutionBank} - ICBC`);
 

@@ -153,8 +153,7 @@ arithmetic, not floating-point conversion. For example, `"123456"` at scale `2`
 means `1234.56`; quantity `"52310000"` at scale `6` means `52.31`. Stored scales
 are authoritative for interpreting amounts, independently of display precision.
 
-Custom identifiers have the case-sensitive prefix `custom:` and a suffix that
-is not empty or whitespace-only. Custom references should have matching metadata
+Custom identifiers have the case-sensitive prefix `_:` and 1–14 uppercase ASCII letters or digits (16 characters total at most). Custom references should have matching metadata
 definitions so a reader can display their names and units. Current payload
 validation does not enforce reference completeness. Built-in currency codes are
 uppercase stable currency identifiers (for example `USD`, `CNY`, `BTC`, `ETH`);
@@ -182,18 +181,18 @@ Optional `trigger` is one of `appLaunch`, `appForeground`, `assetsChanged`,
 | `cryptocurrencies` | `code`, `name`, `minorUnit`; optional `rate`.                                         |
 | `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.                       |
 
-Asset type and unit IDs use `custom:`; names must not be blank, descriptions are
+Asset type and unit IDs use `_:`; names must not be blank, descriptions are
 strings (empty allowed), and groups are `liquid`, `market`, `tangible`, or `other`.
 `defaultUnitType` uses the same identifiers as asset `unitType`. IDs are unique
 ignoring case within each collection.
 
 Institutions require nonempty `id` and `displayName` (whitespace alone is invalid), plus a two-letter ASCII
-`regionCode`, normalized to uppercase. In metadata, IDs must use `custom:` and
+`regionCode`, normalized to uppercase. In metadata, IDs must use `_:` and
 be unique ignoring case. Embedded asset institutions can also use built-in IDs.
 Optional `category` is `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`,
 `wallet`, or `other`; optional `description` is a string.
 
-Custom cryptocurrency codes match `custom:[A-Z0-9]{1,10}` and are unique; their
+Custom cryptocurrency codes match `_:[A-Z0-9]{1,14}` and are unique; their
 suffix must not collide with a built-in currency or cryptocurrency code. `name`
 must not be blank; `minorUnit` is an integer from 0 through 9 specifying display
 precision. It does not replace an asset's stored `currencyScale`.
@@ -214,3 +213,5 @@ A metadata backup wraps the same envelope as
 have `assets: []`; metadata and snapshots are retained. The encryption rules are
 unchanged. This file supplies metadata/history for merging, rather than replacing
 the current asset balances.
+
+Shared metadata identity rules are documented in [metadata-ids.md](metadata-ids.md).

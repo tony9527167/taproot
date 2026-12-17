@@ -21,20 +21,20 @@ function makeAsset(overrides: Partial<Asset> = {}): Asset {
 
 describe('validateAsset', () => {
   describe.each(['type', 'currency', 'unitType'] as const)('custom identifier suffix for %s', (field) => {
-    it.each(['custom:', 'custom: ', 'custom:\t\n'] as const)('rejects an empty or whitespace-only suffix in %j', (identifier) => {
+    it.each(['_:', '_: ', '_:\t\n'] as const)('rejects an empty or whitespace-only suffix in %j', (identifier) => {
       const asset = makeAsset({ [field]: identifier });
       const original = { ...asset };
 
       expect(validateAsset(asset)).toEqual([
         {
           field,
-          message: 'Custom identifier must have a non-empty suffix.',
+          message: 'Invalid custom identifier.',
         },
       ]);
       expect(asset).toEqual(original);
     });
 
-    it.each(['custom:equipment', 'custom:tola', 'custom:积分'] as const)('accepts a non-empty suffix in %j', (identifier) => {
+    it.each(['_:EQUIPMENT', '_:TOLA', '_:POINTS'] as const)('accepts a non-empty suffix in %j', (identifier) => {
       expect(validateAsset(makeAsset({ [field]: identifier }))).toEqual([]);
     });
   });
@@ -42,9 +42,9 @@ describe('validateAsset', () => {
   it('reports all empty custom suffixes alongside a timestamp error', () => {
     const errors = validateAsset(
       makeAsset({
-        type: 'custom:',
-        currency: 'custom:',
-        unitType: 'custom:',
+        type: '_:',
+        currency: '_:',
+        unitType: '_:',
         valuationAtUnixMs: -1,
       })
     );
@@ -54,7 +54,7 @@ describe('validateAsset', () => {
       expect.arrayContaining([
         ...(['type', 'currency', 'unitType'] as const).map((field) => ({
           field,
-          message: 'Custom identifier must have a non-empty suffix.',
+          message: 'Invalid custom identifier.',
         })),
         {
           field: 'valuationAtUnixMs',
@@ -77,7 +77,7 @@ describe('validateAsset', () => {
     ]);
   });
 
-  it.each(['cash', 'bankAccount', 'realEstate', 'commodities', 'collectibles', 'other', 'custom:equipment'] as const)(
+  it.each(['cash', 'bankAccount', 'realEstate', 'commodities', 'collectibles', 'other', '_:EQUIPMENT'] as const)(
     'allows %s without a valuation time',
     (type) => {
       expect(validateAsset(makeAsset({ type }))).toEqual([]);

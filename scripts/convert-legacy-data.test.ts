@@ -39,7 +39,7 @@ it.each([0, 1])('converts raw and plain v%s data without losing precision, histo
     expect(document.assets[0]).toEqual({ ...asset, value: 9007199254740993n, quantity: 1n });
     expect(document.snapshots).toEqual(previous.snapshots);
     expect(document.customAssetTypes[0].defaultUnitType).toBe('unit');
-    expect(document.customInstitutions).toEqual(previous.customInstitutions);
+    expect(document.customInstitutions).toEqual([{ ...previous.customInstitutions[0], id: '_:BANK' }]);
     expect(document.catalogs.exchangeRates).toEqual(previous.catalogs.exchangeRates);
     expect(output).toHaveProperty('revision', 0);
   }
@@ -139,4 +139,32 @@ it('preserves embedded custom metadata and multi-currency history from account-b
   expect(document.assets[0].value).toBe(9007199254740993n);
   expect(document.snapshots).toEqual(previous.snapshots);
   expect(document.catalogs.exchangeRates).toEqual(previous.catalogs.exchangeRates);
+});
+
+it('converts metadata, asset references, and rate keys together without rewriting user text', async () => {
+  const typeId = 'custom:private-loan-with-a-long-identifier';
+  const output = await convertLegacyJson({
+    ...previous,
+    assets: [{ ...asset, type: typeId, currency: 'custom:POINTS', unitType: 'custom:lot', note: typeId, institution: previous.customInstitutions[0] }],
+    customAssetTypes: [{ ...previous.customAssetTypes[0], id: typeId, defaultUnitType: 'custom:lot' }],
+    catalogs: {
+      unitTypes: [{ id: 'custom:lot', displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' }],
+      cryptocurrencies: [{ code: 'custom:POINTS', name: 'Points', minorUnit: 2 }],
+      exchangeRates: { 'custom:POINTS': '100' },
+    },
+  });
+
+  const document = await importBackupDocument(JSON.stringify(output));
+
+  expect(document.assets[0].type).toBe(document.customAssetTypes[0].id);
+  expect(document.customAssetTypes[0].id).toMatch(/^_:[A-Z0-9]{1,14}$/);
+  expect(document.assets[0].unitType).toBe('_:LOT');
+  expect(document.customAssetTypes[0].defaultUnitType).toBe('_:LOT');
+  expect(document.catalogs.unitTypes?.[0].id).toBe('_:LOT');
+  expect(document.assets[0].currency).toBe('_:POINTS');
+  expect(document.catalogs.cryptocurrencies?.[0].code).toBe('_:POINTS');
+  expect(document.catalogs.exchangeRates).toEqual({ '_:POINTS': '100' });
+  expect(document.assets[0].institution?.id).toBe(document.customInstitutions[0].id);
+  expect(document.assets[0].note).toBe(typeId);
+  expect(document.assets[0].id).toBe(asset.id);
 });

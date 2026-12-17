@@ -287,7 +287,7 @@ it('opens a dedicated rates page from Metadata More and restores focus when retu
 
 it('previews custom definitions and restores them with assets only after confirmation', async () => {
   const type = {
-    id: 'custom:loan' as const,
+    id: '_:LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Family loan',
     displayDescription: '',

@@ -17,9 +17,9 @@ it('defaults to USD and persists the primary currency', () => {
 });
 
 it('rejects unknown currencies and handles unavailable storage', () => {
-  localStorage.setItem('taproot.primaryCurrency', 'custom:missing');
+  localStorage.setItem('taproot.primaryCurrency', '_:MISSING');
   expect(readPrimaryCurrency()).toBe('USD');
-  expect(isPrimaryCurrency('custom:missing')).toBe(false);
+  expect(isPrimaryCurrency('_:MISSING')).toBe(false);
   expect(isPrimaryCurrency('CNY')).toBe(true);
 
   vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {

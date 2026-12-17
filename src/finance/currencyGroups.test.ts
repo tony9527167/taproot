@@ -33,7 +33,7 @@ describe('currency groups', () => {
     expect(groupAssetsByCurrency([])).toEqual([]);
     expect(formatAssetTotal([])).toBe('0');
     expect(formatAssetTotal([{ ...asset, value: 0n, currencyScale: 3 }])).toBe('0.000');
-    expect(groupAssetsByCurrency([{ ...asset, currency: 'custom:example' }])[0].currency).toBe('custom:example');
+    expect(groupAssetsByCurrency([{ ...asset, currency: '_:EXAMPLE' }])[0].currency).toBe('_:EXAMPLE');
     expect(
       formatAssetTotal([
         { ...asset, value: 9223372036854775807n },

@@ -1,3 +1,4 @@
+import { isCustomIdentifier } from './customType';
 import { validateCustomRates, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
 import type { CustomUnitType } from './customUnitType';
@@ -18,7 +19,7 @@ function decodeUnitTypes(value: unknown): CustomUnitType[] {
     }
 
     const { id, displayName, displayDescription, displayGroupRawValue } = item;
-    if (typeof id !== 'string' || !id.startsWith('custom:') || !id.slice(7).trim() || ids.has(id.toLowerCase())) {
+    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate unit ID.');
     }
 

@@ -32,17 +32,17 @@ it('stores crypto amounts exactly and converts using units per 100 USD', () => {
 
   expect(decodeVaultPayload(encodeVaultPayload([asset]))).toEqual([asset]);
   expect(formatCurrencyTotal([asset], { BTC: '0.000001' })).toBe('1.00');
-  expect(formatCurrencyTotal([{ ...asset, currency: 'custom:TEST' }], {})).toBeNull();
+  expect(formatCurrencyTotal([{ ...asset, currency: '_:TEST' }], {})).toBeNull();
 });
 
 it('rejects duplicate codes, invalid precision, invalid rates and built-in collisions', () => {
-  const currency = { code: 'custom:TEST', name: 'Test currency', minorUnit: 8 };
+  const currency = { code: '_:TEST', name: 'Test currency', minorUnit: 8 };
 
   expect(decodeCryptocurrencies([currency])).toEqual([currency]);
   for (const invalid of [
     { ...currency, minorUnit: 10 },
-    { ...currency, code: 'custom:BTC' },
-    { ...currency, code: 'custom:bad code' },
+    { ...currency, code: '_:BTC' },
+    { ...currency, code: '_:BAD code' },
     { ...currency, rate: '0' },
   ]) {
     expect(() => decodeCryptocurrencies([invalid])).toThrow();

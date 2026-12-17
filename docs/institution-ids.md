@@ -7,6 +7,8 @@ Special case: records whose `id` starts with `__COMMENT_` are comments, not
 institutions. Skip them before ID classification and validation; they are exempt
 from institution field and length requirements and never appear in the app.
 
+Shared custom metadata rules: [metadata-ids.md](metadata-ids.md).
+
 ## Formats
 
 | Type               | Format                                                        | Example                                       |

@@ -38,7 +38,7 @@ describe('USD totals', () => {
   });
 
   it('reports incomplete totals when any currency is not USD', () => {
-    expect(formatUsdTotal([asset, { ...asset, currency: 'custom:missing' }])).toBeNull();
+    expect(formatUsdTotal([asset, { ...asset, currency: '_:MISSING' }])).toBeNull();
   });
 
   it('converts with rates quoted per 100 USD', () => {
@@ -54,7 +54,7 @@ describe('USD totals', () => {
 
   it('rounds half cents up and handles tiny rates', () => {
     expect(formatUsdTotal([{ ...asset, currency: 'EUR', value: 1n }], { EUR: '200' })).toBe('0.01');
-    expect(formatUsdTotal([{ ...asset, currency: 'custom:tiny', value: 1n, currencyScale: 8 }], { 'custom:tiny': '0.00000001' })).toBe('100.00');
+    expect(formatUsdTotal([{ ...asset, currency: '_:TINY', value: 1n, currencyScale: 8 }], { '_:TINY': '0.00000001' })).toBe('100.00');
   });
 
   it('rejects invalid rates without presenting a partial total', () => {

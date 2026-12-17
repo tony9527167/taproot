@@ -1,3 +1,4 @@
+import { createCustomIdentifier } from '../models/customType';
 import { assetUnits } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -26,7 +27,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<AssetType | 'new' | null>(null);
-  const [id, setId] = useState<`custom:${string}`>('custom:');
+  const [id, setId] = useState<`_:${string}`>('_:');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [group, setGroup] = useState<AssetTypeGroup>('other');
@@ -36,9 +37,9 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const readOnly = editing !== null && editing !== 'new' && !editing.startsWith('custom:');
+  const readOnly = editing !== null && editing !== 'new' && !editing.startsWith('_:');
   const usage = assets.filter((asset) => asset.type === editing).length;
-  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unit.startsWith('custom:') ? [unit] : [])])];
+  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unit.startsWith('_:') ? [unit] : [])])];
   const groupNames = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
   useEffect(() => {
@@ -65,7 +66,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
 
   function open(type: AssetType | 'new') {
     const custom = types.find((item) => item.id === type);
-    setId(custom?.id ?? `custom:${globalThis.crypto.randomUUID()}`);
+    setId(custom?.id ?? createCustomIdentifier());
     setName(custom?.displayName ?? (type === 'new' ? '' : assetTypeName(type, language)));
     setDescription(custom?.displayDescription ?? '');
     setGroup(custom?.displayGroupRawValue ?? builtinAssetTypeGroups[type as BuiltinAssetType] ?? 'other');

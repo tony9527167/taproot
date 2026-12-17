@@ -75,8 +75,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const returnCode = useRef<AssetCurrency | null>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
   const currencyCodes = currencies(cryptocurrencies);
-  const displayName = (code: AssetCurrency) =>
-    cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('custom:') ? code.slice(7) : names.of(code));
+  const displayName = (code: AssetCurrency) => cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('_:') ? code.slice(2) : names.of(code));
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   // Overrides replace their built-in row; a currency appears in exactly one section.

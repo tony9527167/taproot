@@ -7,7 +7,7 @@ import { assetTypeName, defaultAssetUnit } from './assetMetadata';
 import type { Asset } from './asset';
 
 const type: CustomAssetType = {
-  id: 'custom:loan',
+  id: '_:LOAN',
   displayGroupRawValue: 'other',
   displayName: 'Private loan',
   displayDescription: 'Loan to friends',
@@ -61,11 +61,11 @@ it('preserves custom identifiers without metadata definitions', () => {
 it.each(
   [
     [{ ...type, id: 'cash' }],
-    [{ ...type, id: 'custom:' }],
+    [{ ...type, id: '_:' }],
     [{ ...type, displayName: '  ' }],
     [{ ...type, displayGroupRawValue: 'unknown' }],
     [{ ...type, defaultUnitType: 'invalid' }],
-    [type, { ...type, id: 'custom:LOAN' }],
+    [type, { ...type, id: '_:LOAN' }],
   ].map((customAssetTypes) => ({ customAssetTypes }))
 )('rejects malformed definitions and duplicate IDs', ({ customAssetTypes }) => {
   expect(() =>

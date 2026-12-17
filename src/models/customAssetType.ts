@@ -1,3 +1,4 @@
+import { isCustomIdentifier } from './customType';
 import { builtinAssetUnits } from './assetMetadata';
 import type { AssetUnitType } from './assetUnitType';
 import type { Asset } from './asset';
@@ -7,7 +8,7 @@ export type AssetTypeGroup = (typeof assetTypeGroups)[number];
 
 // Custom asset types include a default unit for newly created assets.
 export interface CustomAssetType {
-  id: `custom:${string}`;
+  id: `_:${string}`;
   displayGroupRawValue: AssetTypeGroup;
   displayName: string;
   displayDescription: string;
@@ -33,15 +34,13 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
     const { id, displayGroupRawValue, displayName, displayDescription, defaultUnitType } = item;
     const group = assetTypeGroups.find((group) => group === displayGroupRawValue);
 
-    if (typeof id !== 'string' || !id.startsWith('custom:') || !id.slice(7).trim() || ids.has(id.toLowerCase()))
-      throw new Error('Invalid or duplicate custom asset type ID.');
+    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) throw new Error('Invalid or duplicate custom asset type ID.');
 
     if (!group || typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string')
       throw new Error('Invalid custom asset type metadata.');
 
     const unit = builtinAssetUnits.find((unit) => unit === defaultUnitType);
-    if (!unit && (typeof defaultUnitType !== 'string' || !defaultUnitType.startsWith('custom:') || !defaultUnitType.slice(7).trim()))
-      throw new Error('Invalid default asset unit.');
+    if (!unit && !isCustomIdentifier(defaultUnitType)) throw new Error('Invalid default asset unit.');
 
     ids.add(id.toLowerCase());
 
@@ -50,7 +49,7 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
       displayGroupRawValue: group,
       displayName,
       displayDescription,
-      defaultUnitType: unit ?? (defaultUnitType as `custom:${string}`),
+      defaultUnitType: unit ?? (defaultUnitType as `_:${string}`),
     };
   });
 }

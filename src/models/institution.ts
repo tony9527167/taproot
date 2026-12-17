@@ -1,3 +1,4 @@
+import { isCustomIdentifier } from './customType';
 export type InstitutionCategory = 'bank' | 'brokerage' | 'cryptoExchange' | 'paymentProvider' | 'wallet' | 'other';
 
 export interface Institution {
@@ -21,6 +22,9 @@ export function decodeInstitution(value: unknown): Institution {
   for (const key of ['id', 'regionCode', 'displayName'] as const) {
     if (typeof source[key] !== 'string' || !source[key].trim()) throw new Error(`Invalid institution ${key}.`);
   }
+  if ((source.id as string).includes(':') && !isCustomIdentifier(source.id)) {
+    throw new Error('Invalid institution ID.');
+  }
   if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) throw new Error('Invalid institution region.');
   if (source.description !== undefined && typeof source.description !== 'string') throw new Error('Invalid institution description.');
   if (source.category !== undefined && !institutionCategories.includes(source.category as InstitutionCategory))
@@ -40,8 +44,7 @@ export function decodeInstitutions(value: unknown): Institution[] {
   return value.map((item) => {
     const institution = decodeInstitution(item);
     const key = institution.id.toLowerCase();
-    if (!institution.id.startsWith('custom:') || !institution.id.slice(7).trim() || seen.has(key))
-      throw new Error('Invalid or duplicate custom institution ID.');
+    if (!isCustomIdentifier(institution.id) || seen.has(key)) throw new Error('Invalid or duplicate custom institution ID.');
     seen.add(key);
     return institution;
   });

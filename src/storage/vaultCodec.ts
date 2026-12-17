@@ -8,7 +8,7 @@ import type { Asset } from '../models/asset';
 import * as currencies from '../models/assetCurrency';
 import * as assetTypes from '../models/assetType';
 import * as units from '../models/assetUnitType';
-import { customIdentifierPrefix } from '../models/customType';
+import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
 import { validateAsset } from '../finance/validateAsset';
 
 import { isPrimaryCurrency } from '../primaryCurrency';
@@ -61,8 +61,7 @@ function text(value: unknown, path: string): string {
 
 function identifier<T extends string>(value: unknown, builtins: readonly T[], path: string): T | `${typeof customIdentifierPrefix}:${string}` {
   const id = text(value, path);
-  const prefix = `${customIdentifierPrefix}:` as const;
-  if (id.startsWith(prefix) && id.slice(prefix.length).trim().length > 0) {
+  if (isCustomIdentifier(id)) {
     return id as `${typeof customIdentifierPrefix}:${string}`;
   }
   if (builtins.includes(id as T)) {

@@ -1,9 +1,10 @@
+import { isCustomIdentifier } from './customType';
 import { currencyCatalog } from './currencyCatalog';
 import { cryptoCatalog } from './cryptoCatalog';
 import type { AssetCurrency } from './assetCurrency';
 
 export interface CustomCryptocurrency {
-  code: `custom:${string}`;
+  code: `_:${string}`;
   name: string;
   minorUnit: number;
   // Currency units per 100 USD; omitted rates leave converted totals unavailable.
@@ -18,13 +19,7 @@ export function decodeCryptocurrencies(value: unknown): CustomCryptocurrency[] {
   return value.map((item): CustomCryptocurrency => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Invalid cryptocurrency.');
     const { code, name, minorUnit, rate } = item;
-    if (
-      typeof code !== 'string' ||
-      !/^custom:[A-Z0-9]{1,10}$/.test(code) ||
-      seen.has(code) ||
-      Object.hasOwn(cryptoCatalog, code.slice(7)) ||
-      Object.hasOwn(currencyCatalog, code.slice(7))
-    )
+    if (!isCustomIdentifier(code) || seen.has(code) || Object.hasOwn(cryptoCatalog, code.slice(2)) || Object.hasOwn(currencyCatalog, code.slice(2)))
       throw new Error('Invalid or duplicate cryptocurrency code.');
     if (typeof name !== 'string' || !name.trim() || !Number.isInteger(minorUnit) || minorUnit < 0 || minorUnit > 9)
       throw new Error('Invalid cryptocurrency metadata.');

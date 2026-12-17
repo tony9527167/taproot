@@ -19,6 +19,38 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Rewrite only identity fields and rate keys; preserve user text and asset UUIDs. */
+function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
+  if (typeof value === 'string') {
+    if (!['id', 'type', 'currency', 'unitType', 'defaultUnitType', 'code'].includes(field) || !value.toLowerCase().startsWith('custom:')) {
+      return value;
+    }
+    const suffix = value.slice(7).toUpperCase();
+    if (/^[A-Z0-9]{1,14}$/.test(suffix)) {
+      return `_:${suffix}`;
+    }
+    // Keep arbitrary legacy names distinct, including UUIDs and non-ASCII IDs.
+    let hash = 2166136261;
+    for (const character of value.toLowerCase()) {
+      hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;
+    }
+    return `_:${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 6)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
+  }
+  if (Array.isArray(value)) {
+    return value.map((item) => convertLegacyIdentifiers(item));
+  }
+  if (isRecord(value)) {
+    const entries = Object.entries(value).map(
+      ([key, item]) => [field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : key, convertLegacyIdentifiers(item, key)] as const
+    );
+    if (new Set(entries.map(([key]) => key)).size !== entries.length) {
+      throw new Error('Duplicate converted exchange rate code.');
+    }
+    return Object.fromEntries(entries);
+  }
+  return value;
+}
+
 /** Convert a raw legacy (v0/v1) payload object into the current v2 document. */
 export function convertLegacyPayload(value: unknown): VaultDocument {
   const payload = asRecord(value, 'vault');
@@ -33,21 +65,23 @@ export function convertLegacyPayload(value: unknown): VaultDocument {
   }
 
   return decodeVaultDocument(
-    JSON.stringify({
-      schemaVersion: 2,
-      assets: payload.assets,
-      snapshots: payload.snapshots === undefined ? [] : payload.snapshots,
-      metadata: {
-        assetTypes: assetTypes.map((entry: unknown) => {
-          const type = asRecord(entry, 'customAssetType');
-          return { ...type, defaultUnitType: type.defaultUnitType === undefined ? 'unit' : type.defaultUnitType };
-        }),
-        institutions: payload.customInstitutions === undefined ? [] : payload.customInstitutions,
-        unitTypes: catalogs.unitTypes === undefined ? [] : catalogs.unitTypes,
-        cryptocurrencies: catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies,
-        exchangeRates: catalogs.exchangeRates === undefined ? {} : catalogs.exchangeRates,
-      },
-    })
+    JSON.stringify(
+      convertLegacyIdentifiers({
+        schemaVersion: 2,
+        assets: payload.assets,
+        snapshots: payload.snapshots === undefined ? [] : payload.snapshots,
+        metadata: {
+          assetTypes: assetTypes.map((entry: unknown) => {
+            const type = asRecord(entry, 'customAssetType');
+            return { ...type, defaultUnitType: type.defaultUnitType === undefined ? 'unit' : type.defaultUnitType };
+          }),
+          institutions: payload.customInstitutions === undefined ? [] : payload.customInstitutions,
+          unitTypes: catalogs.unitTypes === undefined ? [] : catalogs.unitTypes,
+          cryptocurrencies: catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies,
+          exchangeRates: catalogs.exchangeRates === undefined ? {} : catalogs.exchangeRates,
+        },
+      })
+    )
   );
 }
 
@@ -153,13 +187,13 @@ const legacyUnits: Record<string, string> = {
   '% ownership': 'percent',
   percent: 'percent',
   other: 'other',
-  item: 'custom:ITEM',
-  contract: 'custom:CONTRACT',
-  kilogram: 'custom:KILOGRAM',
-  'kilogram (kg)': 'custom:KILOGRAM',
-  troyounce: 'custom:TROY_OUNCE',
-  'troy ounce (ozt)': 'custom:TROY_OUNCE',
-  tael: 'custom:TAEL',
+  item: '_:ITEM',
+  contract: '_:CONTRACT',
+  kilogram: '_:KILOGRAM',
+  'kilogram (kg)': '_:KILOGRAM',
+  troyounce: '_:TROYOUNCE',
+  'troy ounce (ozt)': '_:TROYOUNCE',
+  tael: '_:TAEL',
 };
 
 function legacyUnitIdentifier(raw: string): string {
@@ -167,12 +201,12 @@ function legacyUnitIdentifier(raw: string): string {
   if (!value) {
     throw new Error('Unit identifier is required.');
   }
-  return legacyUnits[value.toLowerCase()] ?? value;
+  return legacyUnits[value.toLowerCase()] ?? String(convertLegacyIdentifiers(value, 'unitType'));
 }
 
 function legacyCurrencyIdentifier(raw: string): string {
   const value = raw.trim();
-  return value.toLowerCase().startsWith('custom:') ? `custom:${value.slice(7).toUpperCase()}` : value.toUpperCase();
+  return String(convertLegacyIdentifiers(value, 'currency')).toUpperCase();
 }
 
 const magic = new TextEncoder().encode('TAPROOT1');
@@ -280,12 +314,14 @@ function decodeCoreVault(text: string): Document {
     metadata = JSON.parse(JSON.stringify(metadata), (key, value) => (['schemaVersion', 'at', 'minorUnit'].includes(key) ? safeInteger(value) : value));
   }
   return decodeVaultDocument(
-    JSON.stringify({
-      schemaVersion: 2,
-      snapshots: metadata.snapshots ?? snapshots,
-      assets,
-      metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
-    })
+    JSON.stringify(
+      convertLegacyIdentifiers({
+        schemaVersion: 2,
+        snapshots: metadata.snapshots ?? snapshots,
+        assets,
+        metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+      })
+    )
   );
 }
 
@@ -350,6 +386,8 @@ export async function convertLegacyData(data: Uint8Array<ArrayBuffer>, password 
     for (const [header, normalize] of [
       ['asset.unitType', legacyUnitIdentifier],
       ['asset.currency', legacyCurrencyIdentifier],
+      ['asset.type', (value: string) => String(convertLegacyIdentifiers(value, 'type'))],
+      ['institution.id', (value: string) => String(convertLegacyIdentifiers(value, 'id'))],
     ] as const) {
       const index = headers.indexOf(header);
       if (index >= 0 && row[index]) {

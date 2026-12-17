@@ -22,7 +22,7 @@ export interface Asset {
   quantityScale: number;
 
   // Stable unit identifier for quantity measurement.
-  // Example: "share", "gram", "custom:tola", "unit".
+  // Example: "share", "gram", "_:TOLA", "unit".
   unitType: AssetUnitType;
 
   // Human-readable symbol for the asset (e.g. "QQQ", "AAPL").

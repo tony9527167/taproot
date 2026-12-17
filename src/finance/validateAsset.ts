@@ -1,6 +1,6 @@
 import type { Asset } from '../models/asset';
 import { AssetTypeCrypto, AssetTypeSecurities } from '../models/assetType';
-import { customIdentifierPrefix } from '../models/customType';
+import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
 
 export interface AssetValidationError {
   field: keyof Asset;
@@ -11,8 +11,6 @@ export function validateAsset(asset: Asset): AssetValidationError[] {
   const errors: AssetValidationError[] = [];
 
   const requiresValuation = asset.type === AssetTypeSecurities || asset.type === AssetTypeCrypto;
-
-  const isCustomIdentifier = (identifier: string) => identifier.startsWith(`${customIdentifierPrefix}:`);
 
   if (asset.valuationAtUnixMs === undefined) {
     if (requiresValuation) {
@@ -29,11 +27,11 @@ export function validateAsset(asset: Asset): AssetValidationError[] {
   }
 
   (['type', 'currency', 'unitType'] as const).forEach((field) => {
-    if (isCustomIdentifier(asset[field])) {
-      if (!asset[field].slice(customIdentifierPrefix.length + 1).trim()) {
+    if (asset[field].startsWith(`${customIdentifierPrefix}:`)) {
+      if (!isCustomIdentifier(asset[field])) {
         errors.push({
           field,
-          message: 'Custom identifier must have a non-empty suffix.',
+          message: 'Invalid custom identifier.',
         });
       }
     }

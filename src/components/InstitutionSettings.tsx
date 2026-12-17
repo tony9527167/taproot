@@ -1,3 +1,4 @@
+import { createCustomIdentifier } from '../models/customType';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, Plus } from 'lucide-preact';
@@ -27,7 +28,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const readOnly = draft !== null && !draft.id.startsWith('custom:');
+  const readOnly = draft !== null && !draft.id.startsWith('_:');
   const inUse = draft !== null && assets.some((asset) => asset.institution && institutionKey(asset.institution) === institutionKey(draft));
   const categoryNames = {
     bank: t.institutionBank,
@@ -135,7 +136,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           class="btn btn-primary"
           disabled={saving}
           onClick={() => {
-            setDraft({ id: `custom:${globalThis.crypto.randomUUID()}`, displayName: '', regionCode: 'US', description: '', category: 'other' });
+            setDraft({ id: createCustomIdentifier(), displayName: '', regionCode: 'US', description: '', category: 'other' });
             setError('');
             setConfirmDelete(false);
           }}

@@ -36,7 +36,7 @@ it('distinguishes regional institutions and converts subtotals using exact rates
 });
 
 it('keeps missing-rate groups visible without a misleading converted subtotal', () => {
-  const groups = groupAssetsByInstitution([{ ...asset, currency: 'custom:TEST' }], {}, 'USD', 'en');
+  const groups = groupAssetsByInstitution([{ ...asset, currency: '_:TEST' }], {}, 'USD', 'en');
 
   expect(groups[0]).toMatchObject({ amount: null, percent: '' });
 });
