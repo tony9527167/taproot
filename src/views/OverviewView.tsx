@@ -1,3 +1,4 @@
+import { groupAmountDigits } from '../fiatDecimals';
 import { useEffect, useRef } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
 import type { Snapshot, SnapshotTrigger } from '../models/snapshot';
@@ -67,7 +68,8 @@ export function OverviewView({
               t.totalUnavailable
             ) : (
               <>
-                {displayTotal} <span class="text-xl text-base-content/65">{primaryCurrency}</span>
+                {displayTotal === null ? t.totalUnavailable : groupAmountDigits(displayTotal)}{' '}
+                <span class="text-xl text-base-content/65">{primaryCurrency}</span>
               </>
             )}
           </p>

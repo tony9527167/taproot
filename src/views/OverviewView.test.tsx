@@ -24,7 +24,7 @@ it('shows a converted USD total with the rate date', () => {
   const asset: Asset = {
     id: 'usd',
     type: 'cash',
-    value: 12345n,
+    value: 123456789n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
@@ -39,8 +39,9 @@ it('shows a converted USD total with the rate date', () => {
   );
 
   expect(container.textContent).not.toContain(messages.en.totalUnavailable);
-  expect(container.querySelector('.net-worth-value')!.textContent).toContain('124.07');
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain('1,234,568.51');
   expect(container.querySelector('time')!.dateTime).toBe('2026-04-30');
+  expect(container.querySelector('[aria-labelledby="summary-title"]')!.textContent).toContain('1,234,568.51 USD');
   expect(container.querySelector('table')).toBeNull();
 });
 

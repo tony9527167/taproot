@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { displayFiatAmount, readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
+import { displayFiatAmount, groupAmountDigits, readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
 
 afterEach(() => {
   localStorage.clear();
@@ -15,7 +15,7 @@ it('defaults to enabled and persists the preference', () => {
 });
 
 it('rounds fiat half up without losing large integer precision', () => {
-  expect(displayFiatAmount('9007199254740993.50', 'USD', false)).toBe('9007199254740994');
+  expect(displayFiatAmount('9007199254740993.50', 'USD', false)).toBe('9,007,199,254,740,994');
   expect(displayFiatAmount('123.49', 'USD', false)).toBe('123');
   expect(displayFiatAmount('123.50', 'USD')).toBe('123.50');
   expect(displayFiatAmount('123', 'JPY', false)).toBe('123');
@@ -23,4 +23,12 @@ it('rounds fiat half up without losing large integer precision', () => {
 
 it('preserves currencies outside the fiat catalog', () => {
   expect(displayFiatAmount('0.12345678', 'BTC', false)).toBe('0.12345678');
+});
+
+it('groups exact amounts while preserving signs and decimal precision', () => {
+  expect(groupAmountDigits('1234567.8900')).toBe('1,234,567.8900');
+  expect(groupAmountDigits('-1234567.89')).toBe('-1,234,567.89');
+  expect(groupAmountDigits('123')).toBe('123');
+  expect(displayFiatAmount('12345.67890123', 'BTC', false)).toBe('12,345.67890123');
+  expect(displayFiatAmount('999.50', 'USD', false)).toBe('1,000');
 });

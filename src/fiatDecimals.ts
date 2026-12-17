@@ -24,7 +24,17 @@ export function hidesFiatDecimals(currency: string, show = true): boolean {
 
 /** Round half up only for display; never feed this text back into stored amounts. */
 export function displayFiatAmount(amount: string, currency: string, show = true): string {
-  if (!hidesFiatDecimals(currency, show)) return amount;
+  if (!hidesFiatDecimals(currency, show)) {
+    return groupAmountDigits(amount);
+  }
   const [whole, fraction = ''] = amount.split('.');
-  return (BigInt(whole) + (fraction[0] >= '5' ? 1n : 0n)).toString();
+  return groupAmountDigits((BigInt(whole) + (fraction[0] >= '5' ? 1n : 0n)).toString());
+}
+
+/** Group the integer digits without converting exact amounts to floating point. */
+export function groupAmountDigits(amount: string): string {
+  const [whole, fraction] = amount.split('.');
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
+  return fraction === undefined ? grouped : `${grouped}.${fraction}`;
 }

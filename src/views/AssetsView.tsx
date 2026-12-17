@@ -3,7 +3,7 @@ import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
 import { builtinInstitutions, assetTypes, assetUnits } from '../models/metadata';
-import { displayFiatAmount } from '../fiatDecimals';
+import { displayFiatAmount, groupAmountDigits } from '../fiatDecimals';
 import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
 import type { AssetType } from '../models/assetType';
@@ -87,12 +87,12 @@ export function AssetsView({
           label: row.name,
           assets: row.assets,
           percent: row.percent,
-          subtotal: row.amount === null ? t.totalUnavailable : row.amount + ' ' + primaryCurrency,
+          subtotal: row.amount === null ? t.totalUnavailable : groupAmountDigits(row.amount) + ' ' + primaryCurrency,
         }))
       : grouping === 'institution'
         ? groupAssetsByInstitution(orderedAssets, rates, primaryCurrency, language, showFiatDecimals).map((group) => ({
             ...group,
-            subtotal: group.amount === null ? t.totalUnavailable : group.amount + ' ' + primaryCurrency,
+            subtotal: group.amount === null ? t.totalUnavailable : groupAmountDigits(group.amount) + ' ' + primaryCurrency,
           }))
         : grouping === 'currency'
           ? groupAssetsByCurrency(orderedAssets).map((group) => ({

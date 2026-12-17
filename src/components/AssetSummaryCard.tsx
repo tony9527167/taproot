@@ -1,3 +1,4 @@
+import { groupAmountDigits } from '../fiatDecimals';
 import { summarizeAssetsByType } from '../finance/assetTypeSummary';
 import { useLanguage } from '../language';
 import type { Asset } from '../models/asset';
@@ -33,7 +34,9 @@ export function AssetSummaryCard({
                 <dt class="font-medium">
                   {row.name} <span class="text-sm text-base-content/65">{row.percent}</span>
                 </dt>
-                <dd class="font-semibold tabular-nums break-all">{row.amount === null ? t.totalUnavailable : `${row.amount} ${currency}`}</dd>
+                <dd class="font-semibold tabular-nums break-all">
+                  {row.amount === null ? t.totalUnavailable : `${groupAmountDigits(row.amount)} ${currency}`}
+                </dd>
               </div>
             ))}
           </dl>
