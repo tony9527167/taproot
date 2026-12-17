@@ -1,21 +1,41 @@
-// Usage: node scripts/sync-currency-catalog.mjs /path/to/iso4217.swift
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFile, writeFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
+import { format, resolveConfig } from 'prettier';
 
-const sourcePath = process.argv[2];
-if (!sourcePath) throw new Error('Provide the Iso3166 iso4217.swift source path.');
-const source = readFileSync(sourcePath, 'utf8');
-const model = readFileSync(new URL('../src/models/assetCurrency.ts', import.meta.url), 'utf8');
+// Edit the versioned currency metadata, then run node scripts/sync-currency-catalog.mjs.
+const MAX_CURRENCY_SCALE = 9;
+const source = JSON.parse(await readFile(new URL('./data/currency-catalog.json', import.meta.url), 'utf8'));
+const model = await readFile(new URL('../src/models/assetCurrency.ts', import.meta.url), 'utf8');
 const codes = [...model.matchAll(/export const AssetCurrency\w+ = '([A-Z]+)'/g)].map((match) => match[1]);
+if (!source || typeof source !== 'object' || Array.isArray(source)) {
+  throw new Error('Expected currency catalog object.');
+}
+if (Object.keys(source).length !== codes.length) {
+  throw new Error('Currency catalog must contain exactly the built-in currency codes.');
+}
 const catalog = {};
 for (const code of codes) {
-  const block = source.match(new RegExp(`public let ${code} = Entity4217\\(([\\s\\S]*?)^\\)`, 'm'))?.[1];
-  if (!block) throw new Error(`Missing currency: ${code}`);
-  const field = (name) => JSON.parse(block.match(new RegExp(`\\b${name}: ("(?:[^"\\\\]|\\\\.)*")`))?.[1] ?? 'null');
-  const scale = Number(block.match(/minorUnit: (\d+)/)?.[1]);
-  if (!Number.isInteger(scale) || scale < 0 || scale > 9) throw new Error(`Invalid precision: ${code}`);
-  catalog[code] = { scale, names: [field('currency'), field('currencyInCN'), field('currencyInNative')].filter(Boolean) };
+  const item = source[code];
+  if (!item || typeof item !== 'object' || Array.isArray(item)) {
+    throw new Error(`Missing currency metadata: ${code}`);
+  }
+  const { scale, names } = item;
+  if (!Number.isInteger(scale) || scale < 0 || scale > MAX_CURRENCY_SCALE) {
+    throw new Error(`Invalid currency precision: ${code}`);
+  }
+  if (!Array.isArray(names) || !names.length || names.some((name) => typeof name !== 'string' || !name.trim())) {
+    throw new Error(`Invalid currency names: ${code}`);
+  }
+  catalog[code] = { scale, names };
 }
-writeFileSync(
-  new URL('../src/models/currencyCatalog.ts', import.meta.url),
-  `// Generated from the Iso3166 iso4217.swift catalog.\n// Refresh with scripts/sync-currency-catalog.mjs, then format with Prettier.\n// cspell:disable\nimport type { BuiltinAssetCurrency } from './assetCurrency';\n\nexport const currencyCatalog = ${JSON.stringify(catalog, null, 2)} as const satisfies Record<BuiltinAssetCurrency, { scale: number; names: readonly string[] }>;\n`
+const output = new URL('../src/models/currencyCatalog.ts', import.meta.url);
+await writeFile(
+  output,
+  await format(
+    '// cspell:disable\n// Generated from scripts/data/currency-catalog.json: decimal precision and searchable names.\n' +
+      '// Regenerate: node scripts/sync-currency-catalog.mjs\n' +
+      "import type { BuiltinAssetCurrency } from './assetCurrency';\n\n" +
+      `export const currencyCatalog = ${JSON.stringify(catalog, null, 2)} as const satisfies Record<BuiltinAssetCurrency, { scale: number; names: readonly string[] }>;\n`,
+    { ...(await resolveConfig(fileURLToPath(output))), parser: 'typescript' }
+  )
 );

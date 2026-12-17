@@ -4,7 +4,7 @@ import type { AssetType, BuiltinAssetType } from './assetType';
 import type { AssetUnitType, BuiltinAssetUnitType } from './assetUnitType';
 import { messages, type Language } from '../i18n';
 
-// Keep identifiers compatible with TaprootCore and the vault format.
+// Built-in identifiers are persisted in vault payloads; changing them requires migration.
 export const builtinAssetTypes = [
   'cash',
   'bankAccount',
@@ -38,7 +38,7 @@ export const builtinAssetUnits = [
   'percent',
   'other',
 ] as const satisfies readonly BuiltinAssetUnitType[];
-// Source: Taproot iOS Models/AssetUnitType+Presentation.swift.
+// Unit labels are localized; groups organize units in metadata settings.
 const builtinUnitMetadata = {
   unit: { nameKey: 'quantityUnit', group: 'liquid' },
   share: { nameKey: 'unitShare', group: 'market' },
@@ -86,7 +86,6 @@ export function requiresValuation(type: AssetType): boolean {
 
 // Property and commodities require a quantity. Other types may retain optional
 // quantity metadata. Total value already includes quantity and is never multiplied.
-// Reference: Taproot iOS Views/AssetType/AddAssetView.swift.
 export function requiresQuantity(type: AssetType): boolean {
   return type === 'realEstate' || type === 'commodities';
 }

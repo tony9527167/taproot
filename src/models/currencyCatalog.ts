@@ -1,6 +1,6 @@
-// Generated from the Iso3166 iso4217.swift catalog.
-// Refresh with scripts/sync-currency-catalog.mjs, then format with Prettier.
 // cspell:disable
+// Generated from scripts/data/currency-catalog.json: decimal precision and searchable names.
+// Regenerate: node scripts/sync-currency-catalog.mjs
 import type { BuiltinAssetCurrency } from './assetCurrency';
 
 export const currencyCatalog = {

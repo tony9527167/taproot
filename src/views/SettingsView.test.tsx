@@ -12,7 +12,6 @@ import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } fro
 vi.mock('../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 vi.mock('../storage/vaultBackup', () => ({
   exportBackup: vi.fn(),
-  exportMetadataBackup: vi.fn(),
   isMetadataBackup: vi.fn(),
   importBackupDocument: vi.fn(),
   parseBackup: vi.fn(),

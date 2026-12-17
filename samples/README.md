@@ -20,6 +20,6 @@ History is empty so importing does not invent historical performance. Set the
 primary currency to CNY, HKD or USD respectively when reviewing each profile;
 backups do not change application preferences.
 
-The structure follows the iOS asset model (scaled integer amounts, quantities and
+The structure follows the original asset model (scaled integer amounts, quantities and
 market valuation timestamps) and the shared [Vault format](../docs/vault-format.md).
 Each file contains the complete unencrypted envelope, with a JSON-string payload.

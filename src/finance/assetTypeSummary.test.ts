@@ -50,7 +50,7 @@ describe('asset type summaries', () => {
     expect(rows).toMatchObject([{ type: custom.id, name: 'Private loan', amount: '0.50', percent: '100%' }]);
   });
 
-  it('matches iOS percent rules', () => {
+  it('formats whole percentages and tiny positive shares', () => {
     const total = { numerator: 10n, denominator: 1n, scale: 2 };
 
     expect(formatSharePercent({ numerator: 0n, denominator: 1n, scale: 2 }, total)).toBe('0%');

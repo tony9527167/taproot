@@ -8,8 +8,20 @@ number alone does not migrate the data. Loading and importing never convert v0/v
 payloads automatically. Convert older backups with the CLI before importing:
 
 ```sh
-node scripts/convert-vault-v1.mjs input.json output.json
+node scripts/convert-legacy-data.mjs input.tdf output.json
 ```
+
+The same command accepts legacy `.tdf`, `.csv`, and `.json` inputs. It detects
+formats by content and writes a validated v2 JSON backup without overwriting an
+existing output file. JSON inputs support raw v0/v1 payloads, plain or encrypted
+backup envelopes, metadata wrappers, and original account-based v1 exports.
+CSV conversion normalizes legacy currency and unit labels while preserving amounts
+and history. TDF conversion authenticates the encrypted container and preserves
+any embedded web metadata. Fields absent from the input cannot be reconstructed.
+
+For encrypted input, set `TAPROOT_VAULT_PASSWORD` in your environment before
+running the command. Encrypted input produces an encrypted v2 backup using the
+same password; plain inputs produce plain backups. Passwords are never printed.
 
 ## Storage and encoding
 

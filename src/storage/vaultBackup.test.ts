@@ -162,30 +162,6 @@ it.each(['', 'backup password'])('preserves exact manual exchange rates through 
   expect(restored.catalogs).toEqual(Object.assign({ unitTypes: [], cryptocurrencies: [], exchangeRates: {} }, catalogs));
 });
 
-it.each(['', 'backup password'])('restores companion metadata without restoring stale asset amounts %j', async (password) => {
-  const { exportMetadataBackup, isMetadataBackup } = await import('./vaultBackup');
-  const { mergeVaultDocuments } = await import('./mergeImport');
-  const catalogs = { exchangeRates: { EUR: '85.12345678901234567890' } };
-  const before = {
-    customInstitutions: [],
-    assets: [asset],
-    customAssetTypes: [],
-    snapshots: [{ at: 1700000000000, currency: 'USD' as const, total: '100.00' }],
-    catalogs,
-  };
-
-  const backup = await exportMetadataBackup(before, password);
-  const metadata = await importBackupDocument(backup, password);
-  const returned = { customInstitutions: [], catalogs: {}, assets: [{ ...asset, value: 123n }], customAssetTypes: [], snapshots: [] };
-  const restored = mergeVaultDocuments(returned, metadata);
-
-  expect(isMetadataBackup(backup)).toBe(true);
-  expect(metadata.assets).toEqual([]);
-  expect(restored.assets[0].value).toBe(123n);
-  expect(restored.catalogs?.exchangeRates).toEqual(catalogs.exchangeRates);
-  expect(restored.snapshots).toEqual(before.snapshots);
-});
-
 it('rejects metadata wrappers that contain asset records', async () => {
   const envelope = JSON.parse(await exportBackup([asset]));
 

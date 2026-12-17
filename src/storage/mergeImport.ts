@@ -4,7 +4,7 @@ import { encodeVaultPayload } from './vaultCodec';
 type Document = ReturnType<typeof decodeVaultDocument>;
 
 // Preserve order and stable identity. Incoming records update matching IDs;
-// unrelated records remain. Source: Taproot iOS AssetStore.importStoredAssets.
+// unrelated records remain.
 function mergeBy<T>(current: readonly T[], incoming: readonly T[], identity: (item: T) => string): T[] {
   const records = new Map(current.map((item) => [identity(item), item]));
   for (const item of incoming) records.set(identity(item), item);

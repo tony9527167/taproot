@@ -16,7 +16,7 @@ export interface AssetTypeSummaryRow {
   percent: string;
 }
 
-/** Match iOS: floor to whole percent, show <1% for tiny positive shares. */
+/** Floor to whole percent and show <1% for tiny positive shares. */
 export function formatSharePercent(amount: ExactCurrencyAmount, total: ExactCurrencyAmount, language: Language = 'en'): string {
   if (amount.numerator <= 0n || total.numerator <= 0n) return '0%';
 

@@ -1,0 +1,362 @@
+// cspell:ignore squaremeter sqmeter sqfoot ownershippercent troyounce
+import { decodeVaultDocument, isLegacySchemaVersion, type VaultDocument } from '../src/storage/vaultCodec';
+import { createEncryptedVault, createPlainVault, decodeBase64, validateVaultEnvelope } from '../src/storage/vaultEnvelope';
+import { formatAmount } from '../src/finance/fixedPoint';
+import { importAssetCsv, parseCsv } from '../src/storage/assetCsv';
+import { MAX_BACKUP_BYTES } from '../src/storage/vaultBackup';
+import { decryptPayload, deriveVaultKey } from '../src/storage/vaultCrypto';
+
+export { MAX_BACKUP_BYTES };
+
+function asRecord(value: unknown, path: string): Record<string, unknown> {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`${path}: expected an object.`);
+  }
+  return value as Record<string, unknown>;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** Convert a raw legacy (v0/v1) payload object into the current v2 document. */
+export function convertLegacyPayload(value: unknown): VaultDocument {
+  const payload = asRecord(value, 'vault');
+  if (!isLegacySchemaVersion(payload.schemaVersion)) {
+    throw new Error('schemaVersion: expected a legacy vault payload.');
+  }
+
+  const catalogs = payload.catalogs === undefined ? {} : asRecord(payload.catalogs, 'catalogs');
+  const assetTypes = payload.customAssetTypes === undefined ? [] : payload.customAssetTypes;
+  if (!Array.isArray(assetTypes)) {
+    throw new Error('customAssetTypes: expected an array.');
+  }
+
+  return decodeVaultDocument(
+    JSON.stringify({
+      schemaVersion: 2,
+      assets: payload.assets,
+      snapshots: payload.snapshots === undefined ? [] : payload.snapshots,
+      metadata: {
+        assetTypes: assetTypes.map((entry: unknown) => {
+          const type = asRecord(entry, 'customAssetType');
+          return { ...type, defaultUnitType: type.defaultUnitType === undefined ? 'unit' : type.defaultUnitType };
+        }),
+        institutions: payload.customInstitutions === undefined ? [] : payload.customInstitutions,
+        unitTypes: catalogs.unitTypes === undefined ? [] : catalogs.unitTypes,
+        cryptocurrencies: catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies,
+        exchangeRates: catalogs.exchangeRates === undefined ? {} : catalogs.exchangeRates,
+      },
+    })
+  );
+}
+
+function makePlainEnvelope(document: VaultDocument): string {
+  return JSON.stringify(createPlainVault(document.assets, document.customAssetTypes, document.snapshots, document.customInstitutions, document.catalogs));
+}
+
+async function makeEncryptedEnvelope(document: VaultDocument, password: string): Promise<string> {
+  const { envelope, session } = await createEncryptedVault(
+    password,
+    document.assets,
+    document.customAssetTypes,
+    document.snapshots,
+    document.customInstitutions,
+    document.catalogs
+  );
+  session.lock();
+  return JSON.stringify(envelope);
+}
+
+/** Convert one backup value to v2, or return null when it is already current. */
+async function convertValue(value: unknown, password: string): Promise<string | null> {
+  if (!isRecord(value)) {
+    return null;
+  }
+
+  if (value.format === 'taproot-metadata') {
+    if (value.version !== 1) {
+      throw new Error('Unsupported metadata backup version.');
+    }
+    const envelope = await convertValue(value.envelope, password);
+    if (envelope === null) {
+      return null;
+    }
+    return JSON.stringify({ ...value, envelope: JSON.parse(envelope) });
+  }
+
+  let payload: unknown;
+  let encrypted = false;
+  if (value.envelopeVersion !== undefined) {
+    if (value.envelopeVersion !== 1 || !Number.isSafeInteger(value.revision) || Number(value.revision) < 0) {
+      return null;
+    }
+    const encryption = asRecord(value.encryption, 'encryption');
+    encrypted = encryption.name !== 'none';
+    if (encrypted) {
+      // Encrypted payloads can only be inspected after the user supplies a password.
+      if (!password) {
+        return null;
+      }
+      const envelope = validateVaultEnvelope(value);
+      const key = await deriveVaultKey(password, decodeBase64(envelope.kdf.salt), envelope.kdf.iterations);
+      const additionalData = new TextEncoder().encode(
+        JSON.stringify(['taproot-vault', 1, envelope.revision, 'PBKDF2', 'SHA-256', envelope.kdf.iterations, envelope.kdf.salt, 'AES-GCM', 128])
+      );
+      payload = JSON.parse(
+        await decryptPayload({ iv: decodeBase64(envelope.encryption.iv), ciphertext: decodeBase64(envelope.ciphertext).buffer }, key, additionalData)
+      );
+    } else {
+      if (typeof value.payload !== 'string' || 'kdf' in value || 'ciphertext' in value) {
+        return null;
+      }
+      payload = JSON.parse(value.payload);
+    }
+  } else {
+    payload = value;
+  }
+
+  if (!isRecord(payload) || !isLegacySchemaVersion(payload.schemaVersion)) {
+    return null;
+  }
+
+  const document = convertLegacyPayload(payload);
+  return encrypted ? makeEncryptedEnvelope(document, password) : makePlainEnvelope(document);
+}
+
+export async function convertLegacyJson(value: unknown, password = ''): Promise<unknown> {
+  const source = asRecord(value, 'vault');
+  const converted = await convertValue(source, password);
+  if (converted === null) {
+    throw new Error('schemaVersion: expected a legacy vault payload.');
+  }
+  return JSON.parse(converted);
+}
+
+// Preserve unsupported measurements as distinct custom IDs; never rescale quantity.
+const legacyUnits: Record<string, string> = {
+  unit: 'unit',
+  token: 'unit',
+  share: 'share',
+  gram: 'gram',
+  'gram (g)': 'gram',
+  squaremeter: 'sqMeter',
+  'sq. meter': 'sqMeter',
+  sqmeter: 'sqMeter',
+  sqfoot: 'sqFoot',
+  'sq. foot': 'sqFoot',
+  acre: 'acre',
+  hectare: 'hectare',
+  ping: 'ping',
+  'ping (坪)': 'ping',
+  ownershippercent: 'percent',
+  '% ownership': 'percent',
+  percent: 'percent',
+  other: 'other',
+  item: 'custom:ITEM',
+  contract: 'custom:CONTRACT',
+  kilogram: 'custom:KILOGRAM',
+  'kilogram (kg)': 'custom:KILOGRAM',
+  troyounce: 'custom:TROY_OUNCE',
+  'troy ounce (ozt)': 'custom:TROY_OUNCE',
+  tael: 'custom:TAEL',
+};
+
+function legacyUnitIdentifier(raw: string): string {
+  const value = raw.trim();
+  if (!value) {
+    throw new Error('Unit identifier is required.');
+  }
+  return legacyUnits[value.toLowerCase()] ?? value;
+}
+
+function legacyCurrencyIdentifier(raw: string): string {
+  const value = raw.trim();
+  return value.toLowerCase().startsWith('custom:') ? `custom:${value.slice(7).toUpperCase()}` : value.toUpperCase();
+}
+
+const magic = new TextEncoder().encode('TAPROOT1');
+const LEGACY_HEADER_BYTES = 14;
+const NONCE_BYTES = 12;
+const TAG_BYTES = 16;
+const MAX_KEY_ITERATIONS = 1_000_000;
+type Document = VaultDocument;
+function record(value: unknown): Record<string, unknown> {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid legacy vault object.');
+  }
+  return value as Record<string, unknown>;
+}
+
+// Legacy exports store signed 64-bit integers as JSON numbers. Quote tokens before JSON.parse
+// so values above Number.MAX_SAFE_INTEGER never pass through floating point.
+function parseCoreJson(text: string): unknown {
+  let result = '';
+  let quoted = false;
+  const numberPattern = /-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?/y;
+  for (let i = 0; i < text.length; i++) {
+    const char = text[i];
+    if (quoted) {
+      result += char;
+      if (char === '\\') {
+        result += text[++i] ?? '';
+      } else if (char === '"') {
+        quoted = false;
+      }
+    } else if (char === '"') {
+      quoted = true;
+      result += char;
+    } else if (char === '-' || /[0-9]/.test(char)) {
+      numberPattern.lastIndex = i;
+      const token = numberPattern.exec(text)?.[0];
+      if (!token) {
+        throw new Error('Invalid JSON number.');
+      }
+      result += JSON.stringify(token);
+      i += token.length - 1;
+    } else {
+      result += char;
+    }
+  }
+  return JSON.parse(result);
+}
+
+function safeInteger(value: unknown): number {
+  if ((typeof value !== 'string' && typeof value !== 'number') || !/^\d+$/.test(String(value)) || !Number.isSafeInteger(Number(value))) {
+    throw new Error('Invalid legacy vault integer.');
+  }
+  return Number(value);
+}
+
+function decodeCoreVault(text: string): Document {
+  const vault = record(parseCoreJson(text));
+  if (vault.version !== '1' || !Array.isArray(vault.accounts)) {
+    throw new Error('Unsupported legacy vault version.');
+  }
+  const assets: Record<string, unknown>[] = [];
+  for (const raw of vault.accounts) {
+    const account = record(raw);
+    if (!Array.isArray(account.assets) || typeof account.displayName !== 'string') {
+      throw new Error('Invalid legacy account.');
+    }
+    for (const item of account.assets) {
+      const source = record(item);
+      if (typeof source.currency !== 'string' || typeof source.unitType !== 'string') {
+        throw new Error('Invalid legacy asset identifiers.');
+      }
+      const asset: Record<string, unknown> = {
+        ...source,
+        currency: legacyCurrencyIdentifier(source.currency),
+        unitType: legacyUnitIdentifier(source.unitType),
+        currencyScale: safeInteger(source.currencyScale),
+        quantityScale: safeInteger(source.quantityScale),
+        accountName: account.displayName,
+      };
+      if (source.valuationAtUnixMs !== undefined && source.valuationAtUnixMs !== null) {
+        asset.valuationAtUnixMs = safeInteger(source.valuationAtUnixMs);
+      } else {
+        delete asset.valuationAtUnixMs;
+      }
+      const institution = record(account.institution);
+      if (institution.id !== 'default') {
+        asset.institution = institution;
+      }
+      assets.push(asset);
+    }
+  }
+  const snapshots = (Array.isArray(vault.snapshots) ? vault.snapshots : []).map((raw) => {
+    const snapshot = record(raw);
+    const scale = safeInteger(snapshot.totalValueScale);
+    if (scale > 9 || typeof snapshot.totalValue !== 'string' || !/^\d+$/.test(snapshot.totalValue)) {
+      throw new Error('Invalid legacy snapshot.');
+    }
+    return { at: safeInteger(snapshot.capturedAtUnixMs), currency: snapshot.baseCurrency, total: formatAmount(BigInt(snapshot.totalValue), scale) };
+  });
+  // Optional legacy extensions preserve catalog definitions and multi-currency history.
+  let metadata: Record<string, unknown> = {};
+  if (vault.taprootWeb !== undefined) {
+    metadata = record(vault.taprootWeb);
+    // The lossless tokenizer quoted all numbers; restore schema metadata explicitly.
+    metadata = JSON.parse(JSON.stringify(metadata), (key, value) => (['schemaVersion', 'at', 'minorUnit'].includes(key) ? safeInteger(value) : value));
+  }
+  return decodeVaultDocument(
+    JSON.stringify({
+      schemaVersion: 2,
+      snapshots: metadata.snapshots ?? snapshots,
+      assets,
+      metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+    })
+  );
+}
+
+async function keyFor(password: string, salt: Uint8Array<ArrayBuffer>, count: number): Promise<CryptoKey> {
+  if (!password) {
+    throw new Error('A legacy vault password is required.');
+  }
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: count }, key, { name: 'AES-GCM', length: 256 }, false, [
+    'encrypt',
+    'decrypt',
+  ]);
+}
+
+function inspectLegacyVault(data: Uint8Array<ArrayBuffer>) {
+  if (
+    data.length > MAX_BACKUP_BYTES ||
+    data.length < LEGACY_HEADER_BYTES + 1 + NONCE_BYTES + TAG_BYTES ||
+    !magic.every((byte, index) => data[index] === byte) ||
+    data[8] !== 1
+  ) {
+    throw new Error('Invalid legacy vault header.');
+  }
+  const count = new DataView(data.buffer, data.byteOffset, data.byteLength).getUint32(9);
+  const saltLength = data[13];
+  if (count < 1 || count > MAX_KEY_ITERATIONS || saltLength < 1 || data.length < LEGACY_HEADER_BYTES + saltLength + NONCE_BYTES + TAG_BYTES) {
+    throw new Error('Invalid legacy vault parameters.');
+  }
+  return {
+    count,
+    salt: data.slice(LEGACY_HEADER_BYTES, LEGACY_HEADER_BYTES + saltLength),
+    iv: data.slice(LEGACY_HEADER_BYTES + saltLength, LEGACY_HEADER_BYTES + saltLength + NONCE_BYTES),
+    ciphertext: data.slice(LEGACY_HEADER_BYTES + saltLength + NONCE_BYTES),
+  };
+}
+
+async function importLegacyVault(data: Uint8Array<ArrayBuffer>, password: string): Promise<Document> {
+  const { count, salt, iv, ciphertext } = inspectLegacyVault(data);
+  const plaintext = await crypto.subtle.decrypt({ name: 'AES-GCM', iv, tagLength: 128 }, await keyFor(password, salt, count), ciphertext);
+  return decodeCoreVault(new TextDecoder('utf-8', { fatal: true }).decode(plaintext));
+}
+
+/** Convert legacy iOS TDF/CSV exports and earlier web JSON backups to v2. */
+export async function convertLegacyData(data: Uint8Array<ArrayBuffer>, password = ''): Promise<unknown> {
+  if (data.length > MAX_BACKUP_BYTES) {
+    throw new Error('Input exceeds 32 MiB.');
+  }
+  if (magic.every((byte, index) => data[index] === byte)) {
+    return JSON.parse(await makeEncryptedEnvelope(await importLegacyVault(data, password), password));
+  }
+  const text = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
+  if (/^\s*\{/.test(text)) {
+    const value = parseCoreJson(text);
+    if (isRecord(value) && value.version === '1' && Array.isArray(value.accounts)) {
+      return JSON.parse(makePlainEnvelope(decodeCoreVault(text)));
+    }
+    return convertLegacyJson(JSON.parse(text), password);
+  }
+  const rows = parseCsv(text);
+  const headers = rows[0] ?? [];
+  for (const row of rows.slice(1)) {
+    for (const [header, normalize] of [
+      ['asset.unitType', legacyUnitIdentifier],
+      ['asset.currency', legacyCurrencyIdentifier],
+    ] as const) {
+      const index = headers.indexOf(header);
+      if (index >= 0 && row[index]) {
+        row[index] = normalize(row[index]);
+      }
+    }
+  }
+  const csv = rows.map((row) => row.map((value) => '"' + value.replaceAll('"', '""') + '"').join(',')).join('\n');
+  return JSON.parse(makePlainEnvelope(importAssetCsv(csv)));
+}

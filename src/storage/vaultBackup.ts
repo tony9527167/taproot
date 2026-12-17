@@ -62,12 +62,6 @@ export async function importBackup(text: string, password = ''): Promise<Asset[]
   return (await importBackupDocument(text, password)).assets;
 }
 
-/** A separate file survives iOS apps that discard unknown vault fields. */
-export async function exportMetadataBackup(document: ReturnType<typeof decodeVaultDocument>, password = ''): Promise<string> {
-  const envelope = JSON.parse(await exportBackup([], password, document.customAssetTypes, document.snapshots, document.customInstitutions, document.catalogs));
-  return JSON.stringify({ format: 'taproot-metadata', version: 1, envelope });
-}
-
 export function isMetadataBackup(text: string): boolean {
   if (text.length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds the supported size.');
   const value: unknown = JSON.parse(text);

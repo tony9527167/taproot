@@ -29,5 +29,5 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "scripts/convert-vault-v1.ts", "scripts/convert-vault-v1.test.ts"]
+  "include": ["src", "scripts/convert-legacy-data.ts", "scripts/convert-legacy-data.test.ts"]
 }

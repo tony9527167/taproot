@@ -1,4 +1,3 @@
-// Synced from taproot-core-swift/Sources/TaprootCore/Config/TaprootLimitsV1.swift.
 // Global financial constraints protect fixed-point arithmetic against overflow,
 // corruption, and unrealistic precision.
 export const TaprootLimitsV1 = {

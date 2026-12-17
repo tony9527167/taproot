@@ -64,5 +64,5 @@
 ## Reference code and comments
 
 - Carry over applicable comments that explain business rules, boundaries, or design decisions when adapting reference code. Keep them accurate for the adapted implementation.
-- Describe the rule directly; omit comparison wording such as "as in iOS." Keep concrete source attribution and regeneration instructions for generated data.
+- Describe the rule directly; omit comparison wording to other platforms. Keep concrete source attribution and regeneration instructions for generated data.
 - Use an explicit, reproducible source for shared domain metadata, such as currency precision, rather than relying on platform-dependent defaults.

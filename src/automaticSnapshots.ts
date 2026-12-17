@@ -56,7 +56,7 @@ export function saveSnapshotInterval(interval: SnapshotInterval) {
 
 const months = { monthly: 1, quarterly: 3, halfYearly: 6 };
 
-// Source calendar rules: Taproot iOS NetWorthSnapshotStore.periodStart.
+// Snapshot cycles follow local calendar months and the configured start day.
 // Clamp the requested day in short months and calculate the prior cycle when
 // this month's boundary is still in the future.
 export function snapshotPeriodStart(interval: Exclude<SnapshotInterval, 'off'>, at: number, day: SnapshotCycleDay = 1): number {

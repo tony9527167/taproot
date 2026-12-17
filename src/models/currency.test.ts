@@ -1,3 +1,6 @@
+/// <reference types="node" />
+import { readFile } from 'node:fs/promises';
+import { currencyCatalog } from './currencyCatalog';
 import { describe, expect, it } from 'vitest';
 import { builtinCurrencies, defaultCurrencyScale, matchesCurrencySearch } from './currency';
 import * as currencies from './assetCurrency';
@@ -22,4 +25,10 @@ describe('currency catalog', () => {
     expect(matchesCurrencySearch('USD', 'japanese')).toBe(false);
     expect(matchesCurrencySearch('custom:example', 'example')).toBe(true);
   });
+});
+
+it('keeps generated currency precision and aliases aligned with the versioned source', async () => {
+  const source: unknown = JSON.parse(await readFile(new URL('../../scripts/data/currency-catalog.json', import.meta.url), 'utf8'));
+
+  expect(currencyCatalog).toEqual(source);
 });

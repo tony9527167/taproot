@@ -23,7 +23,7 @@
           "unitType": "share",
           "symbol": "TEST",
           "valuationAtUnixMs": 1700000000123,
-          "note": "Swift fixture"
+          "note": "Legacy fixture"
         }
       ]
     }

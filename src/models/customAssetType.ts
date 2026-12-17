@@ -5,7 +5,7 @@ import type { Asset } from './asset';
 export const assetTypeGroups = ['liquid', 'market', 'tangible', 'other'] as const;
 export type AssetTypeGroup = (typeof assetTypeGroups)[number];
 
-// Fields mirror CustomAssetType in Taproot iOS; defaultUnitType is a web extension.
+// Custom asset types include a default unit for newly created assets.
 export interface CustomAssetType {
   id: `custom:${string}`;
   displayGroupRawValue: AssetTypeGroup;

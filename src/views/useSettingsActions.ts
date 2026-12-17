@@ -1,5 +1,5 @@
 import { mergeVaultDocuments } from '../storage/mergeImport';
-import { CsvCompatibilityError, exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
+import { exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -81,8 +81,8 @@ export function useSettingsActions({
     setRestored(false);
     try {
       await task();
-    } catch (error) {
-      setError(error instanceof CsvCompatibilityError ? t.csvCompatibilityHint : t.backupFailed);
+    } catch {
+      setError(t.backupFailed);
     } finally {
       working.current = false;
       setBusy(false);

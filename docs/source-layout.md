@@ -10,16 +10,20 @@
 | `src/models/`                     | Domain contracts and metadata catalogs                         |
 | `src/finance/`                    | Financial calculations, rates, and validation                  |
 | `src/storage/`                    | Vault codecs, encryption, persistence, CSV transfers           |
-| `src/storage/fixtures/`           | Interoperability test fixtures                                 |
+| `scripts/fixtures/`               | Legacy conversion test fixtures                                |
 | `src/useVault.ts`                 | Vault lifecycle and state coordination                         |
 | `src/automaticSnapshots.ts`       | Snapshot scheduling                                            |
 | `src/i18n.ts`, `src/language.tsx` | Translations and language context                              |
 | `src/*.css`                       | Global styles and application layout                           |
 | `public/`                         | Static assets, flags, and cryptocurrency icons                 |
-| `scripts/`                        | Catalog generation, conversion, and interoperability tools     |
+| `scripts/`                        | Catalog generation and legacy conversion tools                 |
 | `samples/`                        | Fictional JSON backups and import testing instructions         |
 | `docs/`                           | Design, implementation, development, and format specifications |
 | `.husky/`                         | Version-controlled Git hooks                                   |
 | `package.json`, `vite.config.ts`  | Commands, dependencies, build and test configuration           |
 
 Tests live beside the modules they cover as `*.test.ts` or `*.test.tsx`.
+
+Currency precision and searchable names are maintained in `scripts/data/currency-catalog.json`.
+Run `node scripts/sync-currency-catalog.mjs` to regenerate `src/models/currencyCatalog.ts`
+using the project formatter.

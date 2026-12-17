@@ -18,7 +18,7 @@ const asset: Asset = {
   institution: { id: 'custom:bank', regionCode: 'US', displayName: 'Community, bank', category: 'bank' },
 };
 
-it('round trips iOS columns, large integer amounts, quotes, newlines and history', () => {
+it('round trips columns, large integer amounts, quotes, newlines and history', () => {
   const snapshots = [{ at: 1700000000123, total: '123456.123456789', currency: 'USD' as const, trigger: 'manual' as const }];
 
   const csv = exportAssetCsv([asset], snapshots);
@@ -29,12 +29,6 @@ it('round trips iOS columns, large integer amounts, quotes, newlines and history
   expect(document.snapshots).toEqual(snapshots);
 });
 
-it('accepts legacy iOS unit labels and BOM headers without rounding', () => {
-  const csv = '\uFEFF' + exportAssetCsv([{ ...asset, unitType: 'custom:test' }]).replace('custom:test', 'Sq. Foot');
-
-  expect(importAssetCsv(csv).assets[0]).toMatchObject({ unitType: 'sqFoot', quantity: asset.quantity, quantityScale: 18 });
-});
-
 it('rejects malformed or invalid rows rather than silently importing a partial file', () => {
   expect(() => parseCsv('a,b\n"unclosed')).toThrow('quote');
   expect(() => parseCsv('a,b\n"closed"oops,b')).toThrow('quoting');
@@ -42,7 +36,8 @@ it('rejects malformed or invalid rows rather than silently importing a partial f
   expect(() => importAssetCsv(exportAssetCsv([asset]).replace(String(asset.value), '-12'))).toThrow();
 });
 
-it('rejects exports the iOS importer would silently skip', () => {
-  expect(() => exportAssetCsv([{ ...asset, quantity: 0n }])).toThrow('Incompatible');
-  expect(() => exportAssetCsv([{ ...asset, valuationAtUnixMs: 0 }])).toThrow('Incompatible');
+it('preserves zero quantities and valuation timestamps', () => {
+  const source = { ...asset, quantity: 0n, valuationAtUnixMs: 0 };
+
+  expect(importAssetCsv(exportAssetCsv([source])).assets).toEqual([source]);
 });

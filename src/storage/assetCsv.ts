@@ -1,10 +1,9 @@
-import { iosUnitIdentifier, iosCurrencyIdentifier } from './iosIdentifiers';
 import type { Asset } from '../models/asset';
 import type { Snapshot } from '../models/snapshot';
 import { builtinInstitutions } from '../models/metadata';
 import { decodeVaultDocument, encodeVaultPayload } from './vaultCodec';
 
-// Source contract: Taproot iOS Models/AssetCSVCodec.swift.
+// Account, institution and asset fields share a row; optional snapshot columns carry history.
 export const assetCsvHeaders = [
   'account.id',
   'account.displayName',
@@ -31,14 +30,9 @@ export const assetCsvHeaders = [
 const snapshotHeaders = ['snapshot.capturedAtUnixMs', 'snapshot.totalNetWorth', 'snapshot.primaryCurrency'];
 const triggerHeader = 'snapshot.trigger';
 
-export class CsvCompatibilityError extends Error {}
-
 export function exportAssetCsv(assets: readonly Asset[], snapshots: readonly Snapshot[] = []): string {
   // Validate the same boundary used for local saves before exporting.
   encodeVaultPayload(assets, [], snapshots);
-  // The iOS CSV importer skips zero quantities and invalid valuation timestamps.
-  // Reject the export rather than reporting success for a lossy transfer.
-  if (assets.some((asset) => asset.quantity === 0n || asset.valuationAtUnixMs === 0)) throw new CsvCompatibilityError('Incompatible iOS CSV asset.');
   const headers: readonly string[] = snapshots.length ? [...assetCsvHeaders, ...snapshotHeaders, triggerHeader] : assetCsvHeaders;
   const rows: string[][] = [Array.from(headers)];
   for (const asset of assets) {
@@ -141,8 +135,8 @@ export function importAssetCsv(text: string) {
     }
     const asset: Record<string, unknown> = {};
     for (const key of ['id', 'type', 'value', 'currency', 'quantity', 'unitType', 'symbol', 'note']) asset[key] = get(`asset.${key}`);
-    asset.unitType = iosUnitIdentifier(get('asset.unitType'));
-    asset.currency = iosCurrencyIdentifier(get('asset.currency'));
+    asset.unitType = get('asset.unitType');
+    asset.currency = get('asset.currency');
     asset.currencyScale = numeric('asset.currencyScale');
     asset.quantityScale = numeric('asset.quantityScale');
     if (get('asset.valuationAtUnixMs')) asset.valuationAtUnixMs = numeric('asset.valuationAtUnixMs');
