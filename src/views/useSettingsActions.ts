@@ -1,5 +1,4 @@
 import { mergeVaultDocuments } from '../storage/mergeImport';
-import { exportIosVault, importIosVault, inspectIosVault } from '../storage/iosVault';
 import { CsvCompatibilityError, exportAssetCsv, importAssetCsv } from '../storage/assetCsv';
 import type { VaultCatalogs } from '../models/vaultCatalogs';
 import type { Institution } from '../models/institution';
@@ -9,7 +8,7 @@ import { defaultDateFormat, localDateTime } from '../dateFormat';
 import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { Asset } from '../models/asset';
-import { exportBackup, exportMetadataBackup, isMetadataBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
+import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
 import { normalizeLegacyBackup } from '../storage/vaultMigration';
 import type { SettingsViewProps } from './settingsTypes';
 
@@ -23,19 +22,13 @@ export function useSettingsActions({
   snapshots = [],
   customInstitutions = [],
   catalogs = {},
-  primaryCurrency,
-}: Pick<
-  SettingsViewProps,
-  'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs' | 'primaryCurrency'
->) {
+}: Pick<SettingsViewProps, 'assets' | 'savingVault' | 'saveAssets' | 'customAssetTypes' | 'snapshots' | 'customInstitutions' | 'catalogs'>) {
   const { t, dateFormat = defaultDateFormat } = useLanguage();
   const [metadataOnly, setMetadataOnly] = useState(false);
-  const [metadataDownloaded, setMetadataDownloaded] = useState(false);
   const [action, setAction] = useState<Action>(null);
   const [importMode, setImportMode] = useState<'replace' | 'merge'>('replace');
-  const [exportFormat, setExportFormat] = useState<'web' | 'csv' | 'tdf'>('web');
+  const [exportFormat, setExportFormat] = useState<'json' | 'csv'>('json');
   const [password, setPassword] = useState('');
-  const [iosBackup, setIosBackup] = useState<Uint8Array<ArrayBuffer> | null>(null);
   const [backup, setBackup] = useState('');
   const [pendingCatalogs, setPendingCatalogs] = useState<VaultCatalogs>({});
   const [pendingInstitutions, setPendingInstitutions] = useState<Institution[]>([]);
@@ -66,24 +59,12 @@ export function useSettingsActions({
     return () => window.clearTimeout(timer);
   }, [restored]);
 
-  useEffect(() => {
-    setMetadataDownloaded(false);
-  }, [password]);
-
-  useEffect(() => {
-    if (!metadataDownloaded) return;
-    const timer = window.setTimeout(() => setMetadataDownloaded(false), 5000);
-    return () => window.clearTimeout(timer);
-  }, [metadataDownloaded]);
-
   function close() {
     if (working.current || savingVault) return;
     setAction(null);
     setMetadataOnly(false);
-    setMetadataDownloaded(false);
     setPassword('');
     setBackup('');
-    setIosBackup(null);
     setPending([]);
     setPendingTypes([]);
     setPendingHistory([]);
@@ -114,25 +95,11 @@ export function useSettingsActions({
       const text =
         exportFormat === 'csv'
           ? exportAssetCsv(assets, snapshots)
-          : exportFormat === 'tdf'
-            ? await exportIosVault(
-                {
-                  assets: [...assets],
-                  customAssetTypes: [...customAssetTypes],
-                  snapshots: [...snapshots],
-                  customInstitutions: [...customInstitutions],
-                  catalogs,
-                },
-                password,
-                primaryCurrency
-              )
-            : await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
-      const url = URL.createObjectURL(
-        new Blob([text], { type: exportFormat === 'csv' ? 'text/csv;charset=utf-8' : exportFormat === 'tdf' ? 'application/octet-stream' : 'application/json' })
-      );
+          : await exportBackup(assets, password, customAssetTypes, snapshots, customInstitutions, catalogs);
+      const url = URL.createObjectURL(new Blob([text], { type: exportFormat === 'csv' ? 'text/csv;charset=utf-8' : 'application/json' }));
       const anchor = document.createElement('a');
       anchor.href = url;
-      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.${exportFormat === 'csv' ? 'csv' : exportFormat === 'tdf' ? 'tdf' : 'json'}`;
+      anchor.download = `taproot-backup-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.${exportFormat}`;
       document.body.append(anchor);
       try {
         anchor.click();
@@ -145,49 +112,14 @@ export function useSettingsActions({
     });
   }
 
-  async function downloadMetadata() {
-    if (!password) return;
-    await run(async () => {
-      const text = await exportMetadataBackup(
-        {
-          assets: [],
-          customAssetTypes: [...customAssetTypes],
-          snapshots: [...snapshots],
-          customInstitutions: [...customInstitutions],
-          catalogs,
-        },
-        password
-      );
-      const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
-      const anchor = document.createElement('a');
-      anchor.href = url;
-      anchor.download = `taproot-metadata-${localDateTime(Date.now(), dateFormat).split(' ')[0].replaceAll('/', '-')}.json`;
-      document.body.append(anchor);
-      try {
-        anchor.click();
-      } finally {
-        anchor.remove();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-      setMetadataDownloaded(true);
-    });
-  }
-
   async function selectFile(file: File) {
     await run(async () => {
       setImportMode('replace');
       setMetadataOnly(false);
       if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
-      if (file.name.toLowerCase().endsWith('.tdf')) {
-        const data = new Uint8Array(await file.arrayBuffer());
-        inspectIosVault(data);
-        setIosBackup(data);
-        setBackup('');
-        setPassword('');
-        setAction('import');
-        return;
+      if (!/\.(json|csv)$/i.test(file.name)) {
+        throw new Error('Unsupported backup format.');
       }
-      setIosBackup(null);
       const fileText = await file.text();
       if (file.name.toLowerCase().endsWith('.csv')) {
         const document = importAssetCsv(fileText);
@@ -229,7 +161,7 @@ export function useSettingsActions({
     } else if (action === 'import') {
       if (!password) return;
       await run(async () => {
-        const document = iosBackup ? await importIosVault(iosBackup, password) : await importBackupDocument(backup, password);
+        const document = await importBackupDocument(backup, password);
         setPending(document.assets);
         setPendingTypes(document.customAssetTypes);
         setPendingHistory(document.snapshots);
@@ -237,7 +169,6 @@ export function useSettingsActions({
         setPendingCatalogs(document.catalogs);
         setPassword('');
         setBackup('');
-        setIosBackup(null);
         setAction('confirm');
       });
     } else if (action === 'confirm') {
@@ -296,8 +227,6 @@ export function useSettingsActions({
     pendingInstitutions,
     pendingCatalogs,
     metadataOnly,
-    metadataDownloaded,
-    downloadMetadata,
     pendingHistory,
     busy,
     error,

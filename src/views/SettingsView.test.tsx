@@ -559,31 +559,55 @@ it('previews a CSV import without asking for a password and saves only after con
   expect(saveAssets.mock.lastCall![0]).toEqual([asset]);
 });
 
-it('keeps CSV export unencrypted and does not ask for a password', async () => {
+it('exports CSV without encryption even after entering a JSON password', async () => {
+  const createObjectURL = vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:backup');
+  let filename = '';
+  vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
+    filename = this.download;
+  });
+
   await click(messages.en.exportData);
+  password('secret');
 
   act(() => {
-    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
-    select.value = 'csv';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    container.querySelector<HTMLInputElement>('input[value="csv"]')!.click();
   });
 
   expect(container.querySelector('input[type="password"]')).toBeNull();
   expect(container.textContent).toContain(messages.en.csvBackupHint);
-});
 
-it('requires a password for iOS vault export while leaving web encryption optional', async () => {
   await click(messages.en.exportData);
 
-  act(() => {
-    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
-    select.value = 'tdf';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
-  });
+  const blob = createObjectURL.mock.calls[0]![0] as Blob;
+  expect(blob.type).toBe('text/csv;charset=utf-8');
+  expect(await blob.text()).toContain('account.id,account.displayName,');
+  expect(filename).toMatch(/\.csv$/);
+  expect(exportBackup).not.toHaveBeenCalled();
+  expect(container.querySelector('dialog')).toBeNull();
+});
 
-  expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.required).toBe(true);
-  expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(true);
-  expect(container.textContent).toContain(messages.en.iosVaultHint);
+it('offers only JSON and CSV and restores optional encryption when switching back to JSON', async () => {
+  await click(messages.en.exportData);
+
+  expect(Array.from(container.querySelectorAll<HTMLInputElement>('input[name="exportFormat"]'), (input) => input.value)).toEqual(['json', 'csv']);
+  expect(container.querySelector<HTMLInputElement>('input[type="file"]')!.accept).toBe('.json,.csv,application/json,text/csv');
+
+  act(() => container.querySelector<HTMLInputElement>('input[value="csv"]')!.click());
+  expect(container.querySelector('input[type="password"]')).toBeNull();
+
+  act(() => container.querySelector<HTMLInputElement>('input[value="json"]')!.click());
+  expect(container.querySelector<HTMLInputElement>('input[type="password"]')!.required).toBe(false);
+  expect(container.querySelector<HTMLButtonElement>('button[type="submit"]')!.disabled).toBe(false);
+});
+
+it('rejects unsupported import formats without changing saved data', async () => {
+  file('backup.tdf');
+
+  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupFailed));
+
+  expect(importBackupDocument).not.toHaveBeenCalled();
+  expect(saveAssets).not.toHaveBeenCalled();
+  expect(container.querySelector('dialog')).toBeNull();
 });
 
 it('previews merge counts, preserves unrelated assets and keeps failed imports retryable', async () => {

@@ -35,8 +35,6 @@ export function SettingsDialog({
     pendingInstitutions,
     pendingCatalogs,
     metadataOnly,
-    metadataDownloaded,
-    downloadMetadata,
     password,
     setPassword,
     error,
@@ -123,18 +121,24 @@ export function SettingsDialog({
               <form onSubmit={submit}>
                 <fieldset disabled={busy || savingVault} class="flex flex-col gap-4">
                   {action === 'export' && (
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.exportFormat}</span>
-                      <select
-                        class="select w-full"
-                        value={exportFormat}
-                        onChange={(event) => setExportFormat(event.currentTarget.value as 'web' | 'csv' | 'tdf')}
-                      >
-                        <option value="web">{t.webBackup}</option>
-                        <option value="csv">{t.csvBackup}</option>
-                        <option value="tdf">{t.iosVault}</option>
-                      </select>
-                    </label>
+                    <fieldset class="fieldset">
+                      <legend class="fieldset-label">{t.exportFormat}</legend>
+                      <div class="flex gap-4">
+                        {(['json', 'csv'] as const).map((format) => (
+                          <label class="flex items-center gap-2" key={format}>
+                            <input
+                              class="radio"
+                              type="radio"
+                              name="exportFormat"
+                              value={format}
+                              checked={exportFormat === format}
+                              onChange={() => setExportFormat(format)}
+                            />
+                            {format.toUpperCase()}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   )}
                   {action === 'confirm' && !metadataOnly && (
                     <label class="fieldset">
@@ -173,31 +177,20 @@ export function SettingsDialog({
                     <p>{t.csvBackupHint}</p>
                   ) : (
                     <>
-                      <p>{action === 'export' ? (exportFormat === 'tdf' ? t.iosVaultHint : t.exportPasswordHint) : t.importPasswordHint}</p>
+                      <p>{action === 'export' ? t.exportPasswordHint : t.importPasswordHint}</p>
                       <label class="fieldset">
-                        <span class="fieldset-label text-base-content">
-                          {action === 'export' && exportFormat !== 'tdf' ? t.optionalPassword : t.backupPassword}
-                        </span>
+                        <span class="fieldset-label text-base-content">{action === 'export' ? t.optionalPassword : t.backupPassword}</span>
                         <input
                           autoFocus
                           class="input w-full"
                           type="password"
                           autoComplete="off"
-                          required={action === 'import' || exportFormat === 'tdf'}
+                          required={action === 'import'}
                           value={password}
                           onInput={(event) => setPassword(event.currentTarget.value)}
                         />
                       </label>
                     </>
-                  )}
-                  {action === 'export' && exportFormat === 'tdf' && (
-                    <div class="mt-3 space-y-2">
-                      <p class="text-sm text-base-content/65">{t.metadataTransferHint}</p>
-                      <button class="btn btn-outline" type="button" disabled={!password} onClick={() => void downloadMetadata()}>
-                        {t.exportMetadata}
-                      </button>
-                      {metadataDownloaded && <p role="status">{t.metadataDownloaded}</p>}
-                    </div>
                   )}
                   <div class="modal-action">
                     <button class="btn" type="button" onClick={close}>
@@ -206,7 +199,7 @@ export function SettingsDialog({
                     <button
                       class={action === 'confirm' && importMode === 'replace' ? 'btn btn-error' : 'btn btn-primary'}
                       type="submit"
-                      disabled={(action === 'import' || (action === 'export' && exportFormat === 'tdf')) && !password}
+                      disabled={action === 'import' && !password}
                     >
                       {action === 'export' ? t.exportData : action === 'confirm' ? (importMode === 'merge' ? t.merge : t.replace) : t.importData}
                     </button>

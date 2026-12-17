@@ -60,7 +60,7 @@ export function SettingsView({
   const showTypes = route === routes.assetTypes;
   const typesButton = useRouteFocus(showTypes);
 
-  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs, primaryCurrency });
+  const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
 
   if (showSnapshots && onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory) {
@@ -280,7 +280,7 @@ export function SettingsView({
           class="hidden"
           aria-label={t.backupFile}
           type="file"
-          accept=".json,.csv,.tdf,application/json,text/csv,application/octet-stream"
+          accept=".json,.csv,application/json,text/csv"
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
