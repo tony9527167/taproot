@@ -962,6 +962,19 @@ it('names the add dialog and defaults new assets to the shared default instituti
   expect(selectInput(messages.en.institution).value).toBe('default');
   expect(institutions().at(-1)).toEqual(defaultInstitution);
 
+  await act(async () => {
+    selectInput(messages.en.institution).dispatchEvent(new MouseEvent('click', { bubbles: true }));
+  });
+
+  const institutionOptions = [...container.querySelectorAll('[role="option"]')];
+
+  expect(institutionOptions.some((option) => option.textContent === messages.en.none)).toBe(false);
+  expect(institutionOptions.some((option) => option.textContent?.includes(defaultInstitution.displayName))).toBe(true);
+
+  await act(async () => {
+    selectInput(messages.en.institution).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+  });
+
   fill('1234567.89');
 
   expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('1,234,567.89');

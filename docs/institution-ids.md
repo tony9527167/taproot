@@ -1,75 +1,52 @@
-# Institution IDs
+# Institution IDs (v2)
 
-<!-- cspell:ignore BKCH BKCHCNBJXXX -->
+Institution IDs are uppercase and at most 16 characters, including prefixes.
+Keep IDs unchanged when names or other metadata change.
 
-Institution IDs are persistent identifiers, separate from display names. Keep an
-existing ID when changing an institution's name, description, or category: saved
-assets and backups contain institution IDs.
+Special case: records whose `id` starts with `__COMMENT_` are comments, not
+institutions. Skip them before ID classification and validation; they are exempt
+from institution field and length requirements and never appear in the app.
 
-## Built-in catalog
+## Formats
 
-The source is [`scripts/data/institutions.json`](../scripts/data/institutions.json),
-copied from the iOS app's `Taproot/Resources/Data/institutions.json`. IDs are
-assigned in that data file; the catalog sync script does not generate them.
+| Type               | Format                                                        | Example                                       |
+| ------------------ | ------------------------------------------------------------- | --------------------------------------------- |
+| Official BIC/SWIFT | Verified 11-character BIC; append `XXX` to an 8-character BIC | `CHASUS33XXX`                                 |
+| Built-in internal  | `_` + entity (1–6) + country (2) + location (2)               | `_USMARTHKHK` a Hong Kong broker uSMART       |
+| Custom             | `_:` + entity (1–10) + country (2) + location (2)             | `_:TENCENTHKHK` a payment provider WeChat Pay |
 
-Many existing IDs follow an 11-character BIC/SWIFT-style structure:
+Check `_:` before `_` when identifying the type. Unprefixed IDs require BIC
+verification; matching the format alone is insufficient.
 
-```text
-BKCH CN BJ XXX
-|    |  |  +-- Branch identifier
-|    |  +----- Location identifier
-|    +-------- Country code
-+------------- Institution identifier
-```
+- Entity: recognizable abbreviation using `A–Z` and `0–9`.
+- Country/region: uppercase **ISO 3166-1 alpha-2** code, such as `CN`, `HK`, or `US`.
+- Location: common two-letter uppercase headquarters abbreviation, such as `BJ`
+  for Beijing, `NY` for New York, `HK` for Hong Kong, or `SG` for Singapore.
+- Use the specific legal entity's registered country and actual headquarters.
+  Keep abbreviations consistent. Internal and custom IDs have no branch suffix.
+- For official BICs, preserve the verified country, location, and branch fields.
 
-For example, the catalog stores `BKCHCNBJXXX` for Bank of China. This describes the
-stored value's structure; neither the JSON nor the sync script verifies that it
-is an officially assigned BIC/SWIFT code. Do not infer official registration from
-the shape of an ID or generate a supposed official code from an institution name.
+The custom example illustrates the format, not a verified Tencent entity location.
 
-When adding a built-in institution:
+## Choosing IDs
 
-1. Reuse its existing ID if it is already represented in the source catalog.
-2. Prefer a verified official institution identifier when one is available. Record
-   the source in the change description so reviewers can verify it.
-3. Otherwise, assign a stable, descriptive internal ID. The implementation does
-   not require a BIC-shaped value. Reserve the `custom:` prefix for user metadata.
-4. Supply a two-letter `regionCode`, a `displayName`, and the appropriate category.
-   Add a description when it helps users recognize the institution.
-5. Check for duplicates using the case-insensitive combination of region and ID.
-   The same ID may appear in different regions; the catalog identity is
-   `${regionCode}:${id}` converted to uppercase.
-6. Keep the iOS source and this repository's JSON aligned, then regenerate:
+1. Prefer the institution's verified head-office BIC.
+2. Otherwise, use a verified associated parent or subsidiary BIC, recording the
+   legal entity, relationship, and source.
+3. If neither is available, or associated-code reuse causes a regional identity
+   collision, assign a built-in internal ID. Keep the BIC for its owning entry.
+4. For account-defined institutions, assign a custom ID. Resolve collisions with
+   a different recognizable entity abbreviation within the length limit.
 
-   ```sh
-   node scripts/sync-institution-catalog.mjs
-   ```
+Catalog identity is `regionCode:id`, compared without case. Distinct entries in
+one region must not share it. Custom IDs must also be unique across regions on
+creation and import. The BIC country may differ from the catalog region when an
+associated entity is abroad.
 
-The script filters comment and incomplete records and keeps the first entry for
-each catalog identity. Review the JSON for duplicates before running it; duplicate
-records are silently omitted from the generated output. Do not edit
-[`src/models/institutionCatalog.ts`](../src/models/institutionCatalog.ts) directly.
+## Catalog maintenance
 
-## Custom institutions
-
-The web editor generates an ID when a new custom institution draft is created:
-
-```ts
-const id = `custom:${globalThis.crypto.randomUUID()}`;
-```
-
-See [`InstitutionSettings.tsx`](../src/components/InstitutionSettings.tsx). Editing
-an existing institution retains its ID. Web imports require a lowercase `custom:`
-prefix, a nonempty suffix, and unique custom IDs ignoring case, even across regions.
-
-The iOS institution editor instead accepts a user-entered ID and normalizes it
-through `CustomMetadataID.normalizedTokenStorageID`: uppercase letters and digits
-are retained, spaces and punctuation become separators, repeated separators are
-collapsed, and the `custom:` prefix is added. For example, `my bank` becomes
-`custom:MY_BANK`. Its source files are
-`Taproot/Sources/Views/Institution/InstitutionEditorView.swift` and
-`Taproot/Sources/Models/CustomMetadataID.swift` in the iOS repository.
-
-Treat imported custom IDs as opaque identifiers. Preserve them rather than
-regenerating them from display names or converting them to the other platform's
-creation format.
+Edit [scripts/data/institutions.json](../scripts/data/institutions.json) directly.
+The app reads and validates this local catalog; no synchronization or generation
+step is required. Supply `id`, `regionCode`, `displayName`, and `category`; add a
+legal entity description when helpful. Check regional identity uniqueness before
+saving.

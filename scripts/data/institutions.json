@@ -1,6 +1,6 @@
 [
   {
-    "id": "_COMMENT_BANK_CN"
+    "id": "__COMMENT_BANK_CN"
   },
   {
     "id": "ICBKCNBJXXX",
@@ -108,195 +108,80 @@
     "category": "bank"
   },
   {
-    "id": "BJCNCNBJXXX",
-    "regionCode": "CN",
-    "displayName": "Bank of Beijing",
-    "description": "北京银行",
-    "category": "bank"
+    "id": "__COMMENT_SECURITIES_CN"
   },
   {
-    "id": "BOSHCNSHXXX",
-    "regionCode": "CN",
-    "displayName": "Bank of Shanghai",
-    "description": "上海银行",
-    "category": "bank"
-  },
-  {
-    "id": "BOJSCNBNXXX",
-    "regionCode": "CN",
-    "displayName": "Bank of Jiangsu",
-    "description": "江苏银行",
-    "category": "bank"
-  },
-  {
-    "id": "BKNBCN22XXX",
-    "regionCode": "CN",
-    "displayName": "Bank of Ningbo",
-    "description": "宁波银行",
-    "category": "bank"
-  },
-  {
-    "id": "NJCBCNBNXXX",
-    "regionCode": "CN",
-    "displayName": "Bank of Nanjing",
-    "description": "南京银行",
-    "category": "bank"
-  },
-  {
-    "id": "_COMMENT_SECURITIES_CN"
-  },
-  {
-    "id": "CITICSECCN01",
+    "id": "CSCLCNBJXXX",
     "regionCode": "CN",
     "displayName": "CITIC Securities",
     "description": "中信证券",
     "category": "brokerage"
   },
   {
-    "id": "HUATAISECCN1",
+    "id": "HUSECNBNXXX",
     "regionCode": "CN",
     "displayName": "Huatai Securities",
     "description": "华泰证券",
     "category": "brokerage"
   },
   {
-    "id": "GTJASECCN001",
+    "id": "GTJACNSHXXX",
     "regionCode": "CN",
     "displayName": "Guotai Junan Securities",
     "description": "国泰君安证券",
     "category": "brokerage"
   },
   {
-    "id": "GALAXYSECCN1",
+    "id": "CGSCCNB1XXX",
     "regionCode": "CN",
     "displayName": "China Galaxy Securities",
     "description": "中国银河证券",
     "category": "brokerage"
   },
   {
-    "id": "CICCSECCN001",
+    "id": "CICPCNBBXXX",
     "regionCode": "CN",
     "displayName": "CICC",
     "description": "中国国际金融股份有限公司",
     "category": "brokerage"
   },
   {
-    "id": "HAITONGSECCN",
+    "id": "HSEUCNS1XXX",
     "regionCode": "CN",
     "displayName": "Haitong Securities",
     "description": "海通证券",
     "category": "brokerage"
   },
   {
-    "id": "GFSECCN00001",
+    "id": "SEOOCN21XXX",
     "regionCode": "CN",
     "displayName": "GF Securities",
     "description": "广发证券",
     "category": "brokerage"
   },
   {
-    "id": "CSCFSECCN001",
+    "id": "CHSPCNS1XXX",
     "regionCode": "CN",
     "displayName": "CSC Financial",
     "description": "中信建投证券",
     "category": "brokerage"
   },
   {
-    "id": "SWHYSECCN001",
+    "id": "SWHYCNSHXXX",
     "regionCode": "CN",
     "displayName": "Shenwan Hongyuan Securities",
     "description": "申万宏源证券",
     "category": "brokerage"
   },
   {
-    "id": "CMBSSECCN001",
+    "id": "CHMCCNBSXXX",
     "regionCode": "CN",
     "displayName": "China Merchants Securities",
     "description": "招商证券",
     "category": "brokerage"
   },
   {
-    "id": "LONGBRIDGECN1",
-    "regionCode": "CN",
-    "displayName": "Longbridge Securities",
-    "description": "长桥证券",
-    "category": "brokerage"
-  },
-  {
-    "id": "_COMMENT_VIRTUAL_BANK_CN"
-  },
-  {
-    "id": "WEBANKCN0001",
-    "regionCode": "CN",
-    "displayName": "WeBank",
-    "description": "腾讯微众银行",
-    "category": "bank"
-  },
-  {
-    "id": "MYBANKCN0001",
-    "regionCode": "CN",
-    "displayName": "MYbank",
-    "description": "网商银行",
-    "category": "bank"
-  },
-  {
-    "id": "AIBANKCN0001",
-    "regionCode": "CN",
-    "displayName": "aiBank",
-    "description": "百信银行",
-    "category": "bank"
-  },
-  {
-    "id": "NEWUPBANKCN1",
-    "regionCode": "CN",
-    "displayName": "NewUp Bank",
-    "description": "新网银行",
-    "category": "bank"
-  },
-  {
-    "id": "BAIXINBANKC1",
-    "regionCode": "CN",
-    "displayName": "Baixin Bank",
-    "description": "中信百信银行",
-    "category": "bank"
-  },
-  {
-    "id": "SUNINGBANKC1",
-    "regionCode": "CN",
-    "displayName": "Suning Bank",
-    "description": "苏宁银行",
-    "category": "bank"
-  },
-  {
-    "id": "YILIONBANKCN",
-    "regionCode": "CN",
-    "displayName": "Yillion Bank",
-    "description": "亿联银行",
-    "category": "bank"
-  },
-  {
-    "id": "KINCHENGBKCN",
-    "regionCode": "CN",
-    "displayName": "Kincheng Bank",
-    "description": "金城银行",
-    "category": "bank"
-  },
-  {
-    "id": "ZGCBANKCN001",
-    "regionCode": "CN",
-    "displayName": "ZGC Bank",
-    "description": "中关村银行",
-    "category": "bank"
-  },
-  {
-    "id": "YUEBANKCN001",
-    "regionCode": "CN",
-    "displayName": "Yuehai Bank Digital",
-    "description": "数字银行服务（区域）",
-    "category": "bank"
-  },
-  {
-    "id": "_COMMENT_BANK_HK"
+    "id": "__COMMENT_BANK_HK"
   },
   {
     "id": "HSBCHKHHXXX",
@@ -383,160 +268,172 @@
     "category": "bank"
   },
   {
-    "id": "_COMMENT_SECURITIES_HK"
+    "id": "__COMMENT_SECURITIES_HK"
   },
   {
-    "id": "HSBCHKBROKR1",
+    "id": "HCBSHKHHXXX",
     "regionCode": "HK",
     "displayName": "HSBC Broking",
-    "description": "汇丰证券服务",
+    "description": "HSBC Broking Services (Asia) Limited 汇丰金融服务（亚洲）",
     "category": "brokerage"
   },
   {
-    "id": "BOCISECHK001",
+    "id": "BOCIHKHHXXX",
     "regionCode": "HK",
     "displayName": "BOCI Securities",
     "description": "中银国际证券",
     "category": "brokerage"
   },
   {
-    "id": "CCBISECHK001",
+    "id": "CCNSHKHHXXX",
     "regionCode": "HK",
     "displayName": "CCB International Securities",
     "description": "建银国际证券",
     "category": "brokerage"
   },
   {
-    "id": "CMBISECHK001",
+    "id": "CMBIHKH1XXX",
     "regionCode": "HK",
     "displayName": "CMB International",
     "description": "招银国际",
     "category": "brokerage"
   },
   {
-    "id": "HTISSECHK001",
+    "id": "HISMHKH1XXX",
     "regionCode": "HK",
     "displayName": "Haitong International",
     "description": "海通国际",
     "category": "brokerage"
   },
   {
-    "id": "GTJASECHK001",
+    "id": "GJIHHKH1XXX",
     "regionCode": "HK",
     "displayName": "Guotai Junan International",
     "description": "国泰君安国际",
     "category": "brokerage"
   },
   {
-    "id": "FUTUSECHK001",
+    "id": "FUTUHKH2XXX",
     "regionCode": "HK",
     "displayName": "Futu Securities",
     "description": "富途证券",
     "category": "brokerage"
   },
   {
-    "id": "TIGRSECHK001",
+    "id": "_TIGERHKHK",
     "regionCode": "HK",
     "displayName": "Tiger Brokers Hong Kong",
     "description": "老虎证券（香港）",
     "category": "brokerage"
   },
   {
-    "id": "LONGBRIDGEHK1",
+    "id": "_LONGBRHKHK",
     "regionCode": "HK",
     "displayName": "Longbridge Securities Hong Kong",
     "description": "长桥证券（香港）",
     "category": "brokerage"
   },
   {
-    "id": "IBKRSECHK001",
+    "id": "IBKRHKHHXXX",
     "regionCode": "HK",
     "displayName": "Interactive Brokers Hong Kong",
     "description": "IBKR 盈透证券（香港）",
     "category": "brokerage"
   },
   {
-    "id": "SOOCSECHK001",
+    "id": "CIEAHKH1XXX",
     "regionCode": "HK",
     "displayName": "Soochow Securities International",
     "description": "东吴证券国际",
     "category": "brokerage"
   },
   {
-    "id": "_COMMENT_VIRTUAL_BANK_HK"
+    "id": "_USMARTHKHK",
+    "regionCode": "HK",
+    "displayName": "uSMART",
+    "category": "brokerage"
   },
   {
-    "id": "ZABANKHK0001",
+    "id": "_WEBULLHKHK",
+    "regionCode": "HK",
+    "displayName": "Webull Securities",
+    "category": "brokerage"
+  },
+  {
+    "id": "__COMMENT_VIRTUAL_BANK_HK"
+  },
+  {
+    "id": "AABLHKHHXXX",
     "regionCode": "HK",
     "displayName": "ZA Bank",
     "description": "众安银行",
     "category": "bank"
   },
   {
-    "id": "MOXBANKHK001",
+    "id": "MOXBHKHKXXX",
     "regionCode": "HK",
     "displayName": "Mox Bank",
     "description": "Mox 虚拟银行",
     "category": "bank"
   },
   {
-    "id": "WELABBANKHK1",
+    "id": "WEDIHKHHXXX",
     "regionCode": "HK",
     "displayName": "WeLab Bank",
     "description": "汇立银行",
     "category": "bank"
   },
   {
-    "id": "LIVIBANKHK01",
+    "id": "LIVIHKHHXXX",
     "regionCode": "HK",
     "displayName": "livi Bank",
     "description": "理慧银行",
     "category": "bank"
   },
   {
-    "id": "FUSIONBANKHK1",
+    "id": "IFFUHKHHXXX",
     "regionCode": "HK",
     "displayName": "Fusion Bank",
     "description": "富融银行",
     "category": "bank"
   },
   {
-    "id": "AIRSTARBANKHK",
+    "id": "AIRRHKHHXXX",
     "regionCode": "HK",
     "displayName": "Airstar Bank",
     "description": "天星银行",
     "category": "bank"
   },
   {
-    "id": "ANTBANKHK001",
+    "id": "ASEHHKHHXXX",
     "regionCode": "HK",
     "displayName": "Ant Bank (Hong Kong)",
     "description": "蚂蚁银行（香港）",
     "category": "bank"
   },
   {
-    "id": "PAOBANKHK001",
+    "id": "PONCHKHHXXX",
     "regionCode": "HK",
     "displayName": "PAO Bank",
     "description": "平安壹账通银行",
     "category": "bank"
   },
   {
-    "id": "ONECONNECTHK1",
+    "id": "_PINGANHKHK",
     "regionCode": "HK",
     "displayName": "Ping An OneConnect Bank",
     "description": "平安壹账通",
     "category": "bank"
   },
   {
-    "id": "FUBONVBANKHK",
+    "id": "IBALHKHHXXX",
     "regionCode": "HK",
-    "displayName": "Fubon Virtual Bank",
-    "description": "富邦（数字银行服务）",
+    "displayName": "Fubon Bank (Hong Kong)",
+    "description": "Fubon Bank (Hong Kong) Limited 富邦银行（香港）",
     "category": "bank"
   },
   {
-    "id": "_COMMENT_BANK_US"
+    "id": "__COMMENT_BANK_US"
   },
   {
     "id": "CHASUS33XXX",
@@ -623,153 +520,159 @@
     "category": "bank"
   },
   {
-    "id": "_COMMENT_SECURITIES_US"
+    "id": "__COMMENT_SECURITIES_US"
   },
   {
-    "id": "FIDELITYUS01",
+    "id": "_FIDELIUSSM",
     "regionCode": "US",
     "displayName": "Fidelity Investments",
     "description": "Fidelity Brokerage Services LLC",
     "category": "brokerage"
   },
   {
-    "id": "SCHWABUS001",
+    "id": "CSCHUS6SXXX",
     "regionCode": "US",
     "displayName": "Charles Schwab",
     "description": "Charles Schwab & Co., Inc.",
     "category": "brokerage"
   },
   {
-    "id": "VANGUARDUS1",
+    "id": "VGRDUS33XXX",
     "regionCode": "US",
     "displayName": "Vanguard",
     "description": "The Vanguard Group",
     "category": "brokerage"
   },
   {
-    "id": "ETRADEUS001",
+    "id": "DWRIUS3AXXX",
     "regionCode": "US",
     "displayName": "E*TRADE",
     "description": "Morgan Stanley Smith Barney LLC",
     "category": "brokerage"
   },
   {
-    "id": "ROBINHOODUS1",
+    "id": "_ROBINHUSLM",
     "regionCode": "US",
     "displayName": "Robinhood",
     "description": "Robinhood Financial LLC",
     "category": "brokerage"
   },
   {
-    "id": "IBKRUS00001",
+    "id": "IBKRUS33XXX",
     "regionCode": "US",
     "displayName": "Interactive Brokers US",
     "description": "IBKR Interactive Brokers LLC",
     "category": "brokerage"
   },
   {
-    "id": "MERRILLEDGE1",
+    "id": "MLPFUS31XXX",
     "regionCode": "US",
     "displayName": "Merrill Edge",
     "description": "Merrill Lynch, Pierce, Fenner & Smith",
     "category": "brokerage"
   },
   {
-    "id": "MORGANSTANUS",
+    "id": "MSAMUS33XXX",
     "regionCode": "US",
-    "displayName": "Morgan Stanley Wealth",
+    "displayName": "Morgan Stanley",
     "description": "Morgan Stanley Wealth Management",
     "category": "brokerage"
   },
   {
-    "id": "WEBULLUS0001",
+    "id": "_WEBULLUSSP",
     "regionCode": "US",
     "displayName": "Webull",
     "description": "Webull Financial LLC",
     "category": "brokerage"
   },
   {
-    "id": "PUBLICUS0001",
+    "id": "_PUBLICUSNY",
     "regionCode": "US",
     "displayName": "Public.com",
     "description": "Open to the Public Investing, Inc.",
     "category": "brokerage"
   },
   {
-    "id": "_COMMENT_VIRTUAL_BANK_US"
+    "id": "_JPMORGUSNY",
+    "regionCode": "US",
+    "displayName": "J.P. Morgan",
+    "category": "brokerage"
   },
   {
-    "id": "ALLYBANKUS01",
+    "id": "__COMMENT_VIRTUAL_BANK_US"
+  },
+  {
+    "id": "ALLYUS31XXX",
     "regionCode": "US",
     "displayName": "Ally Bank",
     "description": "Ally Financial Inc.",
     "category": "bank"
   },
   {
-    "id": "SOFIBANKUS01",
+    "id": "SNSOUS52XXX",
     "regionCode": "US",
     "displayName": "SoFi Bank",
     "description": "SoFi Bank, N.A.",
     "category": "bank"
   },
   {
-    "id": "CHIMEBANKUS1",
+    "id": "_CHIMEUSSF",
     "regionCode": "US",
     "displayName": "Chime",
     "description": "Digital banking services via partner banks",
     "category": "bank"
   },
   {
-    "id": "VAROBANKUS01",
+    "id": "_VAROUSDR",
     "regionCode": "US",
     "displayName": "Varo Bank",
     "description": "Varo Bank, N.A.",
     "category": "bank"
   },
   {
-    "id": "CURRENTUS001",
+    "id": "_CURRENUSNY",
     "regionCode": "US",
     "displayName": "Current",
     "description": "Current (digital banking app)",
     "category": "bank"
   },
   {
-    "id": "LCBANKUS0001",
+    "id": "_LENDCLUSLH",
     "regionCode": "US",
     "displayName": "LendingClub Bank",
     "description": "LendingClub Bank, N.A.",
     "category": "bank"
   },
   {
-    "id": "AXOSBANKUS01",
+    "id": "BOFDUS66XXX",
     "regionCode": "US",
     "displayName": "Axos Bank",
     "description": "Axos Bank (digital-first)",
     "category": "bank"
   },
   {
-    "id": "DISCOVERUS01",
+    "id": "_DISCOVUSMC",
     "regionCode": "US",
     "displayName": "Discover Bank",
-    "description": "Discover Bank online banking",
+    "description": "Discover banking brand of Capital One, N.A.",
     "category": "bank"
   },
   {
-    "id": "CAPONE360US1",
+    "id": "_CAP360USMC",
     "regionCode": "US",
     "displayName": "Capital One 360",
     "description": "Capital One digital banking",
     "category": "bank"
   },
   {
-    "id": "MARCUSUS0001",
+    "id": "GSCMUS33XXX",
     "regionCode": "US",
     "displayName": "Marcus by Goldman Sachs",
     "description": "Marcus online savings products",
     "category": "bank"
   },
   {
-    "id": "_COMMENT_BANK_SG"
+    "id": "__COMMENT_BANK_SG"
   },
   {
     "id": "DBSSSGSGXXX",
@@ -793,31 +696,31 @@
     "category": "bank"
   },
   {
-    "id": "SCBLSGSGXXX",
+    "id": "SCBLSG22XXX",
     "regionCode": "SG",
     "displayName": "Standard Chartered Singapore",
-    "description": "渣打 新加坡",
+    "description": "Standard Chartered Bank (Singapore) Limited",
     "category": "bank"
   },
   {
-    "id": "CITISGSGXXX",
+    "id": "CITISGSLXXX",
     "regionCode": "SG",
     "displayName": "Citibank Singapore",
-    "description": "花旗 新加坡",
+    "description": "Citibank Singapore Limited",
     "category": "bank"
   },
   {
-    "id": "HSBCSGSGXXX",
+    "id": "HSBCSGS2XXX",
     "regionCode": "SG",
     "displayName": "HSBC Singapore",
-    "description": "汇丰 新加坡",
+    "description": "HSBC Bank (Singapore) Limited",
     "category": "bank"
   },
   {
-    "id": "MBBESGSGXXX",
+    "id": "MBBESGS2XXX",
     "regionCode": "SG",
     "displayName": "Maybank Singapore",
-    "description": "马来亚银行 新加坡",
+    "description": "Maybank Singapore Limited",
     "category": "bank"
   },
   {
@@ -828,7 +731,7 @@
     "category": "bank"
   },
   {
-    "id": "ANZBSGSGXXX",
+    "id": "ANZBSGSXXXX",
     "regionCode": "SG",
     "displayName": "ANZ Singapore",
     "description": "Australia and New Zealand Banking Group Singapore",
@@ -842,157 +745,149 @@
     "category": "bank"
   },
   {
-    "id": "_COMMENT_SECURITIES_SG"
+    "id": "__COMMENT_SECURITIES_SG"
   },
   {
-    "id": "DBSVICKERS01",
+    "id": "_LONGBRSGSG",
+    "regionCode": "SG",
+    "displayName": "Longbridge Securities",
+    "description": "长桥证券",
+    "category": "brokerage"
+  },
+  {
+    "id": "DBSESGSGXXX",
     "regionCode": "SG",
     "displayName": "DBS Vickers",
     "description": "DBS Vickers Securities",
     "category": "brokerage"
   },
   {
-    "id": "OCBCSECURSG1",
+    "id": "OCSPSGSGXXX",
     "regionCode": "SG",
     "displayName": "OCBC Securities",
     "description": "OCBC Securities Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "UOBKHSG0001",
+    "id": "KHPLSGSGXXX",
     "regionCode": "SG",
     "displayName": "UOB Kay Hian",
     "description": "UOB Kay Hian Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "PHILLIPSG001",
+    "id": "PHSESGS1XXX",
     "regionCode": "SG",
     "displayName": "Phillip Securities",
     "description": "Phillip Securities Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "FSMONESG0001",
+    "id": "_FSMONESGSG",
     "regionCode": "SG",
     "displayName": "FSMOne",
     "description": "iFAST Financial Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "SAXOSG000001",
+    "id": "SAXODKKKXXX",
     "regionCode": "SG",
     "displayName": "Saxo Markets Singapore",
     "description": "Saxo Capital Markets Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "TIGERSG00001",
+    "id": "_TIGERSGSG",
     "regionCode": "SG",
     "displayName": "Tiger Brokers Singapore",
     "description": "Tiger Brokers (Singapore) Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "MOOMOOSG0001",
+    "id": "_MOOMOOSGSG",
     "regionCode": "SG",
     "displayName": "Moomoo Singapore",
     "description": "Moomoo Financial Singapore",
     "category": "brokerage"
   },
   {
-    "id": "IBKRSG000001",
+    "id": "IBKRSGSGXXX",
     "regionCode": "SG",
     "displayName": "Interactive Brokers Singapore",
     "description": "IBKR Interactive Brokers Singapore Pte Ltd",
     "category": "brokerage"
   },
   {
-    "id": "CGSISG000001",
+    "id": "GKGTSGS1XXX",
     "regionCode": "SG",
     "displayName": "CGS International Securities Singapore",
     "description": "CGS International Securities Singapore Pte. Ltd.",
     "category": "brokerage"
   },
   {
-    "id": "_COMMENT_VIRTUAL_BANK_SG"
+    "id": "_IFASTSGSG",
+    "regionCode": "SG",
+    "displayName": "FSM Global",
+    "category": "brokerage"
   },
   {
-    "id": "GXSBANKSG001",
+    "id": "__COMMENT_VIRTUAL_BANK_SG"
+  },
+  {
+    "id": "GXSPSGSGXXX",
     "regionCode": "SG",
     "displayName": "GXS Bank",
     "description": "Digital bank by Grab and Singtel",
     "category": "bank"
   },
   {
-    "id": "TRUSTBANKSG1",
+    "id": "TRBUSGSGXXX",
     "regionCode": "SG",
     "displayName": "Trust Bank",
     "description": "Digital bank backed by Standard Chartered and FairPrice",
     "category": "bank"
   },
   {
-    "id": "MARIBANKSG01",
+    "id": "SSPISGSGXXX",
     "regionCode": "SG",
     "displayName": "MariBank",
     "description": "Sea Group digital bank in Singapore",
     "category": "bank"
   },
   {
-    "id": "ANEXTBANKSG1",
+    "id": "ANTPSGSGXXX",
     "regionCode": "SG",
     "displayName": "ANEXT Bank",
     "description": "Ant Group digital wholesale bank",
     "category": "bank"
   },
   {
-    "id": "WISEACCTSG01",
+    "id": "TRWISGSGXXX",
     "regionCode": "SG",
     "displayName": "Wise Singapore",
     "description": "Wise multi-currency digital account",
     "category": "bank"
   },
   {
-    "id": "REVOLUTSG001",
+    "id": "REVOSGS2XXX",
     "regionCode": "SG",
     "displayName": "Revolut Singapore",
     "description": "Revolut digital account",
     "category": "bank"
   },
   {
-    "id": "YOUTRIPSG001",
-    "regionCode": "SG",
-    "displayName": "YouTrip",
-    "description": "YouTrip multicurrency wallet",
-    "category": "bank"
-  },
-  {
-    "id": "CHOCFINSG001",
-    "regionCode": "SG",
-    "displayName": "Chocolate Finance",
-    "description": "Digital cash management account",
-    "category": "bank"
-  },
-  {
-    "id": "SINGLIFESG01",
-    "regionCode": "SG",
-    "displayName": "Singlife Account",
-    "description": "Digital insurance-linked account",
-    "category": "bank"
-  },
-  {
-    "id": "ASPIRESG0001",
+    "id": "APPTSGS2XXX",
     "regionCode": "SG",
     "displayName": "Aspire Business Account",
     "description": "Digital business banking platform",
     "category": "bank"
   },
   {
-    "id": "_COMMENT_PAYMENT_PROVIDER_GLOBAL"
+    "id": "__COMMENT_PAYMENT_PROVIDER_GLOBAL"
   },
   {
     "id": "TRWIGB2BXXX",
-    "regionCode": "UK",
+    "regionCode": "GB",
     "displayName": "Wise",
     "description": "Wise Payments Limited",
     "category": "paymentProvider"
@@ -1019,17 +914,17 @@
     "category": "paymentProvider"
   },
   {
-    "id": "BABACNHZXXX",
+    "id": "_ALIPAYCNHZ",
     "regionCode": "CN",
     "displayName": "Alipay",
     "description": "Alibaba Group Holding Limited 支付宝",
     "category": "paymentProvider"
   },
   {
-    "id": "TCHLCNSZXXX",
+    "id": "_WECHATPAYCNSZ",
     "regionCode": "CN",
     "displayName": "WeChat Pay",
-    "description": "Tencent Holdings Ltd. 微信支付",
+    "description": "财付通支付科技有限公司 微信支付",
     "category": "paymentProvider"
   }
 ]

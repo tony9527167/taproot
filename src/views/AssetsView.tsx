@@ -367,14 +367,11 @@ export function AssetsView({
                   value={institution ? institutionKey(institution) : ''}
                   displayValue={institution?.displayName ?? t.none}
                   emptyMessage={t.noInstitutionsFound}
-                  options={[
-                    { value: '', label: t.none },
-                    ...institutions.map((item) => ({
-                      value: institutionKey(item),
-                      label: item.displayName,
-                      description: `${item.regionCode} · ${item.id} · ${item.description ?? ''}`,
-                    })),
-                  ]}
+                  options={institutions.map((item) => ({
+                    value: institutionKey(item),
+                    label: item.displayName,
+                    description: item.description ?? '',
+                  }))}
                   onChange={(key) => setInstitution(institutions.find((item) => institutionKey(item) === key))}
                 />
                 <label class="fieldset">

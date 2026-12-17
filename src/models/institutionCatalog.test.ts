@@ -1,0 +1,84 @@
+// cspell:ignore uSMART Futu Webull moomoo Saxo Robinhood USMARTHKHK WEBULLHKHK IFASTSGSG JPMORGUSNY
+// cspell:ignore Huatai CICC CSCLCNBJXXX HUSECNBNXXX CICPCNBBXXX FUTUHKH SSPISGSGXXX
+// cspell:ignore ALIPAYCNHZ TENPAYCNSZ
+import { expect, it } from 'vitest';
+import { institutionCatalog } from './institutionCatalog';
+import { institutionKey } from './institution';
+
+it.each([
+  ['HK', ['uSMART', 'Futu Securities', 'Webull Securities', 'Tiger Brokers Hong Kong']],
+  ['SG', ['Moomoo Singapore', 'FSM Global', 'Saxo Markets Singapore']],
+  ['US', ['Fidelity Investments', 'Charles Schwab', 'Vanguard', 'Morgan Stanley', 'J.P. Morgan', 'Robinhood']],
+])('includes the requested brokerages in %s', (regionCode, names) => {
+  for (const displayName of names) {
+    const matches = institutionCatalog.filter((institution) => institution.regionCode === regionCode && institution.displayName === displayName);
+
+    expect(matches).toHaveLength(1);
+    expect(matches[0].category).toBe('brokerage');
+  }
+});
+
+it('keeps regional catalog identities unique', () => {
+  const identities = institutionCatalog.map(institutionKey);
+
+  expect(new Set(identities).size).toBe(identities.length);
+});
+
+it('loads complete local institution records without comment rows', () => {
+  expect(institutionCatalog.length).toBeGreaterThan(0);
+
+  for (const institution of institutionCatalog) {
+    expect(institution.id).not.toMatch(/^__COMMENT_/);
+    expect(institution.regionCode).toMatch(/^[A-Z]{2}$/);
+    expect(institution.displayName.trim()).not.toBe('');
+    expect(institution.category).toBeDefined();
+  }
+});
+
+it('uses official BIC shapes or explicit internal prefixes throughout the catalog', () => {
+  const isoCountryCodes = new Set(['CN', 'HK', 'US', 'SG', 'GB', 'DK']);
+
+  for (const institution of institutionCatalog) {
+    const internal = institution.id.startsWith('_');
+    const countryCode = internal ? institution.id.slice(-4, -2) : institution.id.slice(4, 6);
+
+    expect(institution.id, institution.displayName).toMatch(internal ? /^_[A-Z0-9]{1,6}[A-Z]{4}$/ : /^[A-Z]{4}[A-Z]{2}[A-Z0-9]{5}$/);
+    expect(isoCountryCodes.has(countryCode), institution.displayName).toBe(true);
+    expect(isoCountryCodes.has(institution.regionCode), institution.displayName).toBe(true);
+  }
+});
+
+// Sources and legal entity matches: docs/institution-bic-corrections.md.
+it.each([
+  ['CN', 'CITIC Securities', 'CSCLCNBJXXX'],
+  ['CN', 'Huatai Securities', 'HUSECNBNXXX'],
+  ['CN', 'CICC', 'CICPCNBBXXX'],
+  ['HK', 'Futu Securities', 'FUTUHKH2XXX'],
+  ['SG', 'MariBank', 'SSPISGSGXXX'],
+])('uses the verified BIC for %s %s', (regionCode, displayName, id) => {
+  const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
+
+  expect(institution?.id).toBe(id);
+});
+
+it.each([
+  ['HK', 'uSMART', '_USMARTHKHK'],
+  ['HK', 'Webull Securities', '_WEBULLHKHK'],
+  ['SG', 'FSM Global', '_IFASTSGSG'],
+  ['US', 'J.P. Morgan', '_JPMORGUSNY'],
+])('uses the assigned internal brokerage ID for %s %s', (regionCode, displayName, id) => {
+  const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
+
+  expect(institution?.id).toBe(id);
+  expect(institution?.id).toMatch(/^_[A-Z0-9]{1,6}[A-Z]{4}$/);
+});
+
+it.each([
+  ['Alipay', '_ALIPAYCNHZ'],
+  ['WeChat Pay', '_TENPAYCNSZ'],
+])('uses a prefixed internal ID without a branch suffix for %s', (displayName, id) => {
+  const institution = institutionCatalog.find((item) => item.regionCode === 'CN' && item.displayName === displayName);
+
+  expect(institution?.id).toBe(id);
+  expect(institution?.id).toMatch(/^_[A-Z0-9]{1,6}[A-Z]{4}$/);
+});
