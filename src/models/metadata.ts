@@ -12,7 +12,8 @@ import type { Language } from '../i18n';
 
 // Generated catalogs contain full built-in records; application lists combine
 // those records or their stable identifiers with the vault's custom entries.
-export const builtinInstitutions: readonly Institution[] = institutionCatalog;
+export const defaultInstitution: Institution = { id: 'default', regionCode: 'ZZ', displayName: 'default' };
+export const builtinInstitutions: readonly Institution[] = [...institutionCatalog, defaultInstitution];
 
 export function assetTypes(customAssetTypes: readonly CustomAssetType[] = []): AssetType[] {
   return [...builtinAssetTypes, ...customAssetTypes.map((item) => item.id)];

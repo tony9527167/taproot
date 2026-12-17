@@ -6,6 +6,7 @@ import { act } from 'preact/test-utils';
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { builtinAssetTypes } from '../models/assetMetadata';
+import { defaultInstitution, institutions } from '../models/metadata';
 import { valuationInput } from '../finance/assetForm';
 import { decodeVaultPayload, encodeVaultPayload } from '../storage/vaultCodec';
 import { AssetsView } from './AssetsView';
@@ -175,7 +176,7 @@ describe('cash asset entry', () => {
     const dialog = container.querySelector('dialog')!;
 
     expect(dialog.open).toBe(true);
-    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(messages.en.add);
+    expect(document.getElementById(dialog.getAttribute('aria-labelledby')!)?.textContent).toBe(messages.en.addAsset);
 
     act(() => {
       dialog.dispatchEvent(new Event('cancel', { cancelable: true }));
@@ -363,7 +364,7 @@ describe('cash asset entry', () => {
 
     expect(saveAssets).not.toHaveBeenCalled();
     expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.invalidAmount.replace('{scale}', '2'));
-    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe(amount);
+    expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value.replaceAll(',', '')).toBe(amount);
   });
 
   it('preserves draft values after failure and displays the storage error', async () => {
@@ -453,7 +454,7 @@ describe('cash asset entry', () => {
 
       act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.duplicate}"]`)!.click());
 
-      expect(container.querySelector('h3')!.textContent).toBe(messages.en.add);
+      expect(container.querySelector('h3')!.textContent).toBe(messages.en.addAsset);
       expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('123.45');
       expect(container.querySelector('textarea')!.value).toBe('Original savings');
       expect(saveAssets).not.toHaveBeenCalled();
@@ -952,4 +953,32 @@ it('automatically dismisses successful save feedback without an acknowledgment',
   } finally {
     vi.useRealTimers();
   }
+});
+
+it('names the add dialog and defaults new assets to the shared default institution', async () => {
+  await draw();
+
+  expect(container.querySelector('#asset-dialog-title')?.textContent).toBe('Add asset');
+  expect(selectInput(messages.en.institution).value).toBe('default');
+  expect(institutions().at(-1)).toEqual(defaultInstitution);
+
+  fill('1234567.89');
+
+  expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('1,234,567.89');
+
+  await submit();
+
+  expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ value: 123456789n, institution: defaultInstitution });
+});
+
+it('preserves decimal precision and groups pasted amounts', async () => {
+  await draw();
+  fill('1,234,567.890');
+
+  expect(container.querySelector<HTMLInputElement>('input[inputmode="decimal"]')!.value).toBe('1,234,567.890');
+
+  await submit();
+
+  expect(saveAssets).not.toHaveBeenCalled();
+  expect(container.querySelector('[role="alert"]')).not.toBeNull();
 });

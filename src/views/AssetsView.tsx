@@ -2,7 +2,7 @@ import { groupAssetsByInstitution } from '../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
-import { builtinInstitutions, assetTypes, assetUnits } from '../models/metadata';
+import { builtinInstitutions, defaultInstitution, assetTypes, assetUnits } from '../models/metadata';
 import { displayFiatAmount, groupAmountDigits } from '../fiatDecimals';
 import type { CustomAssetType } from '../models/customAssetType';
 import { SearchableSelect } from '../components/SearchableSelect';
@@ -114,7 +114,7 @@ export function AssetsView({
   const [currency, setCurrency] = useState<AssetCurrency>(newAssetCurrency);
   const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency));
   const [amount, setAmount] = useState('');
-  const [institution, setInstitution] = useState<Institution>();
+  const [institution, setInstitution] = useState<Institution | undefined>(defaultInstitution);
   const [accountName, setAccountName] = useState('');
   const institutions = [
     ...new Map(
@@ -181,7 +181,7 @@ export function AssetsView({
   }
 
   function loadMetadata(asset?: Asset) {
-    setInstitution(asset?.institution);
+    setInstitution(asset ? asset.institution : defaultInstitution);
     setAccountName(asset?.accountName ?? '');
     setAssetType(asset?.type ?? AssetTypeCash);
     setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
@@ -305,9 +305,9 @@ export function AssetsView({
         >
           <div class="modal-box w-11/12 max-w-4xl bg-base-200">
             <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
-              {creatingAsset ? t.add : t.details}
+              {creatingAsset ? t.addAsset : t.details}
             </h3>
-            <form onSubmit={submit} aria-label={creatingAsset ? t.add : t.details}>
+            <form onSubmit={submit} aria-label={creatingAsset ? t.addAsset : t.details}>
               <fieldset class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2" disabled={savingVault}>
                 <legend class="sr-only">{t.details}</legend>
                 <SearchableSelect
@@ -346,11 +346,11 @@ export function AssetsView({
                     class="input w-full"
                     type="text"
                     inputMode="decimal"
-                    value={amount}
+                    value={/^[0-9]*(?:\.[0-9]*)?$/.test(amount) ? groupAmountDigits(amount) : amount}
                     aria-invalid={invalidAmount}
                     aria-describedby={invalidAmount ? 'asset-amount-error' : undefined}
                     onInput={(event) => {
-                      setAmount(event.currentTarget.value);
+                      setAmount(event.currentTarget.value.replaceAll(',', ''));
                       setInvalidAmount(false);
                     }}
                   />
