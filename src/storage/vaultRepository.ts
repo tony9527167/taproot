@@ -15,17 +15,6 @@ export function loadVaultEnvelope(): Promise<StoredVaultEnvelope | null> {
   });
 }
 
-/** Read the stored value without decoding its payload, for legacy migration. */
-export function loadRawVaultEnvelope(): Promise<unknown> {
-  return transaction('readonly', (store) => {
-    const request = store.get(VAULT_KEY);
-    return () => {
-      const value: unknown = request.result;
-      return value === undefined ? null : value;
-    };
-  });
-}
-
 export async function createVaultEnvelope(envelope: StoredVaultEnvelope): Promise<void> {
   const candidate = validateStoredVaultEnvelope(envelope);
   if (candidate.revision !== 0) {
@@ -38,7 +27,7 @@ export async function createVaultEnvelope(envelope: StoredVaultEnvelope): Promis
   });
 }
 
-async function writeVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevision: number, readCurrentRevision: (value: unknown) => number): Promise<void> {
+export async function saveVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevision: number): Promise<void> {
   const candidate = validateStoredVaultEnvelope(envelope);
   if (!Number.isSafeInteger(expectedRevision) || expectedRevision < 0 || expectedRevision >= Number.MAX_SAFE_INTEGER) {
     throw new Error('Invalid expected revision.');
@@ -52,7 +41,7 @@ async function writeVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevisio
       try {
         const value: unknown = request.result;
         if (value === undefined) throw new Error('No saved vault exists.');
-        if (readCurrentRevision(value) !== expectedRevision) {
+        if (validateStoredVaultEnvelope(value).revision !== expectedRevision) {
           throw new Error('Vault revision conflict. Reload before saving.');
         }
         // Keep comparison and replacement within this same transaction.
@@ -63,26 +52,6 @@ async function writeVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevisio
     };
     return () => undefined;
   });
-}
-
-export function saveVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevision: number): Promise<void> {
-  return writeVaultEnvelope(envelope, expectedRevision, (value) => validateStoredVaultEnvelope(value).revision);
-}
-
-/**
- * Replace a legacy stored vault during migration. The current payload cannot be
- * decoded yet, so only its envelope header is checked before the atomic write.
- */
-export function replaceVaultEnvelope(envelope: StoredVaultEnvelope, expectedRevision: number): Promise<void> {
-  return writeVaultEnvelope(envelope, expectedRevision, readLegacyEnvelopeRevision);
-}
-
-function readLegacyEnvelopeRevision(value: unknown): number {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error('envelope: expected an object.');
-  const source = value as Record<string, unknown>;
-  if (source.envelopeVersion !== 1) throw new Error('Unsupported envelopeVersion.');
-  if (typeof source.revision !== 'number' || !Number.isSafeInteger(source.revision) || source.revision < 0) throw new Error('Invalid stored revision.');
-  return source.revision;
 }
 
 /** Resolve only after commit. Every operation owns and closes its connection. */

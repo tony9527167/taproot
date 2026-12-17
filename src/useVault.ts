@@ -8,14 +8,13 @@ import type { Snapshot, SnapshotTrigger } from './models/snapshot';
 import { assertUnusedAssetTypes, type CustomAssetType } from './models/customAssetType';
 import { formatCurrencyTotal } from './finance/currencyTotal';
 import { exchangeRates } from './finance/exchange-rates';
-import { decodeVaultDocument, LegacyVaultVersionError, type VaultDocument } from './storage/vaultCodec';
-import { migrateLegacyStoredEnvelope } from './storage/vaultMigration';
+import { decodeVaultDocument, type VaultDocument } from './storage/vaultCodec';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
 import type { Asset } from './models/asset';
 
 import { createPlainVault, savePlainVault, type PlainVaultEnvelopeV1 } from './storage/vaultEnvelope';
-import { createVaultEnvelope, loadRawVaultEnvelope, loadVaultEnvelope, replaceVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
+import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './storage/vaultRepository';
 
 export const VaultStateLoading = 'loading';
 export const VaultStateReady = 'ready';
@@ -40,7 +39,7 @@ type VaultState =
       status: typeof VaultStateError;
     };
 
-async function readVaultState(): Promise<VaultState> {
+export async function loadInitialVaultState(): Promise<VaultState> {
   let envelope = await loadVaultEnvelope();
 
   if (envelope === null) {
@@ -70,19 +69,6 @@ async function readVaultState(): Promise<VaultState> {
   const document = decodeVaultDocument(envelope.payload);
 
   return { status: VaultStateReady, envelope, ...document };
-}
-
-export async function loadInitialVaultState(): Promise<VaultState> {
-  try {
-    return await readVaultState();
-  } catch (error) {
-    if (!(error instanceof LegacyVaultVersionError)) throw error;
-
-    // A pre-v2 vault is stored locally. Convert it in place, then load once more.
-    const migrated = migrateLegacyStoredEnvelope(await loadRawVaultEnvelope());
-    await replaceVaultEnvelope(migrated, migrated.revision - 1);
-    return await readVaultState();
-  }
 }
 
 export function useVault(schedule?: SnapshotSchedule) {

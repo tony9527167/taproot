@@ -9,7 +9,6 @@ import type { Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { Asset } from '../models/asset';
 import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '../storage/vaultBackup';
-import { normalizeLegacyBackup } from '../storage/vaultMigration';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Action = 'date' | 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;
@@ -131,9 +130,7 @@ export function useSettingsActions({
         setAction('confirm');
         return;
       }
-      // Convert pre-v2 payloads before validation; encrypted legacy backups are
-      // converted after password entry in submit().
-      const text = await normalizeLegacyBackup(fileText);
+      const text = fileText;
       const onlyMetadata = isMetadataBackup(text);
       setMetadataOnly(onlyMetadata);
       if (onlyMetadata) setImportMode('merge');

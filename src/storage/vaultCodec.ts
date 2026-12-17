@@ -152,7 +152,7 @@ export interface VaultDocument {
   catalogs: VaultCatalogs;
 }
 
-/** True for vault payload versions that predate v2 and can be converted on import. */
+/** True for vault payload versions that predate v2 and require conversion before import. */
 export function isLegacySchemaVersion(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 2;
 }

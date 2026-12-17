@@ -2,7 +2,8 @@
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { loadInitialVaultState } from './useVault';
-import { loadVaultEnvelope } from './storage/vaultRepository';
+import { createVaultEnvelope, loadVaultEnvelope } from './storage/vaultRepository';
+import { createPlainVault } from './storage/vaultEnvelope';
 
 const v1Payload = {
   schemaVersion: 1,
@@ -49,16 +50,34 @@ async function writeRaw(value: unknown): Promise<void> {
   });
 }
 
-it('converts a locally stored v1 vault to v2 on first load', async () => {
-  await writeRaw({ envelopeVersion: 1, revision: 5, encryption: { name: 'none' }, payload: JSON.stringify(v1Payload) });
+it.each([0, 1])('rejects a stored v%s vault without modifying it', async (schemaVersion) => {
+  const stored = { envelopeVersion: 1, revision: 5, encryption: { name: 'none' }, payload: JSON.stringify({ ...v1Payload, schemaVersion }) };
+  await writeRaw(stored);
 
-  const state = await loadInitialVaultState();
+  await expect(loadInitialVaultState()).rejects.toThrow('unsupported vault payload version.');
 
-  expect(state.status).toBe('ready');
-  if (state.status !== 'ready') return;
-  expect(state.assets[0].value).toBe(12345n);
-  const stored = await loadVaultEnvelope();
-  if (!stored || !('payload' in stored)) throw new Error('Expected a plain vault.');
-  expect(JSON.parse(stored.payload).schemaVersion).toBe(2);
-  expect(stored.revision).toBe(6);
+  const request = indexedDB.open('taproot', 1);
+  const value = await new Promise<unknown>((resolve, reject) => {
+    request.onsuccess = () => {
+      const db = request.result;
+      const transaction = db.transaction('vaults', 'readonly');
+      const read = transaction.objectStore('vaults').get('primary');
+      transaction.oncomplete = () => {
+        db.close();
+        resolve(read.result);
+      };
+      transaction.onabort = () => reject(transaction.error);
+    };
+    request.onerror = () => reject(request.error);
+  });
+
+  expect(value).toEqual(stored);
+});
+
+it('loads a v2 vault without rewriting its revision', async () => {
+  const envelope = createPlainVault();
+  await createVaultEnvelope(envelope);
+
+  expect(await loadInitialVaultState()).toMatchObject({ status: 'ready', envelope });
+  expect(await loadVaultEnvelope()).toEqual(envelope);
 });

@@ -25,8 +25,10 @@ const previous = {
   catalogs: { exchangeRates: { EUR: '85.12345678901234567890' } },
 };
 
-it('converts raw and plain v1 data without losing precision, history or metadata', async () => {
-  for (const input of [previous, { envelopeVersion: 1, revision: 12, encryption: { name: 'none' }, payload: JSON.stringify(previous) }]) {
+it.each([0, 1])('converts raw and plain v%s data without losing precision, history or metadata', async (schemaVersion) => {
+  const previousPayload = { ...previous, schemaVersion };
+  for (const input of [previousPayload, { envelopeVersion: 1, revision: 12, encryption: { name: 'none' }, payload: JSON.stringify(previousPayload) }]) {
+    await expect(importBackupDocument(JSON.stringify(input))).rejects.toThrow();
     const output = await convertVaultV1(input);
     const document = await importBackupDocument(JSON.stringify(output));
 
@@ -39,7 +41,7 @@ it('converts raw and plain v1 data without losing precision, history or metadata
   }
 });
 
-it('authenticates encrypted v1 input and re-encrypts the converted document', async () => {
+it.each([0, 1])('authenticates encrypted v%s input and re-encrypts the converted document', async (schemaVersion) => {
   const password = 'conversion password';
   const { envelope, session } = await createEncryptedVault(password);
   session.lock();
@@ -47,12 +49,14 @@ it('authenticates encrypted v1 input and re-encrypts the converted document', as
   const aad = new TextEncoder().encode(
     JSON.stringify(['taproot-vault', 1, 0, 'PBKDF2', 'SHA-256', envelope.kdf.iterations, envelope.kdf.salt, 'AES-GCM', 128])
   );
-  const encrypted = await encryptPayload(JSON.stringify(previous), key, aad);
+  const encrypted = await encryptPayload(JSON.stringify({ ...previous, schemaVersion }), key, aad);
   const input = {
     ...envelope,
     encryption: { name: 'AES-GCM', iv: encodeBase64(encrypted.iv) },
     ciphertext: encodeBase64(new Uint8Array(encrypted.ciphertext)),
   };
+
+  await expect(importBackupDocument(JSON.stringify(input), password)).rejects.toThrow('unsupported vault payload version.');
 
   const output = await convertVaultV1(input, password);
   const document = await importBackupDocument(JSON.stringify(output), password);
@@ -66,6 +70,8 @@ it('authenticates encrypted v1 input and re-encrypts the converted document', as
 
 it('converts metadata-only backups and rejects invalid or already converted payloads', async () => {
   const envelope = { envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: JSON.stringify({ ...previous, assets: [] }) };
+  await expect(importBackupDocument(JSON.stringify({ format: 'taproot-metadata', version: 1, envelope }))).rejects.toThrow();
+
   const output = await convertVaultV1({ format: 'taproot-metadata', version: 1, envelope });
 
   expect((await importBackupDocument(JSON.stringify(output))).assets).toEqual([]);

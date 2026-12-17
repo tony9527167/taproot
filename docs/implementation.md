@@ -2,7 +2,7 @@
 
 The app uses Preact, TypeScript, Vite, Tailwind CSS, and daisyUI. Domain models and financial calculations are separate from views and persistence. Amounts and quantities use scaled integers to preserve precision.
 
-`useVault` coordinates loading, saving, and snapshots. The storage layer validates documents, handles encryption and legacy migration, and persists vault envelopes in IndexedDB. See [Vault Format v2](vault-format.md) for the data contract.
+`useVault` coordinates loading, saving, and snapshots. The storage layer validates documents, handles encryption, and persists vault envelopes in IndexedDB. See [Vault Format v2](vault-format.md) for the data contract.
 
 ## Data transfer
 

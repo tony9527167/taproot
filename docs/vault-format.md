@@ -4,7 +4,12 @@ This document specifies Taproot Vault Format v2 independently of any implementat
 The format has two layers: an envelope (storage and encryption) and a payload
 (assets, history, and custom metadata). Supported versions are **envelope 1**
 and **payload 2**. Earlier payload versions are rejected; changing a version
-number alone does not migrate the data.
+number alone does not migrate the data. Loading and importing never convert v0/v1
+payloads automatically. Convert older backups with the CLI before importing:
+
+```sh
+node scripts/convert-vault-v1.mjs input.json output.json
+```
 
 ## Storage and encoding
 
