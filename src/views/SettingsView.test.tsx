@@ -421,54 +421,6 @@ it('opens More from Data, disables removal for an empty vault, and restores focu
   expect(document.activeElement?.textContent).toBe(entry.textContent);
 });
 
-it('opens Region flags from Metadata More and restores focus on both returns', async () => {
-  const metadataEntry = Array.from(container.querySelectorAll('button'))
-    .filter((button) => button.textContent === messages.en.more)
-    .at(0)!;
-
-  await click(messages.en.more);
-
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
-
-  const regionFlagsEntry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.regionFlags)!;
-  await click(messages.en.regionFlags);
-
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.regionFlags);
-  expect(container.querySelector('img[src="/flags/us.svg"]')).not.toBeNull();
-  expect(container.querySelectorAll('img[src^="/flags/"]').length).toBe(33);
-
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
-  expect(document.activeElement?.textContent).toBe(regionFlagsEntry.textContent);
-
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
-  expect(document.activeElement?.textContent).toBe(metadataEntry.textContent);
-});
-
-it('opens Crypto icons from Metadata More and restores focus on both returns', async () => {
-  const metadataEntry = Array.from(container.querySelectorAll('button'))
-    .filter((button) => button.textContent === messages.en.more)
-    .at(0)!;
-
-  await click(messages.en.more);
-
-  const cryptoIconsEntry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.cryptoIcons)!;
-  await click(messages.en.cryptoIcons);
-
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.cryptoIcons);
-  expect(container.querySelectorAll('img[src^="/crypto-icons/"]').length).toBe(13);
-  expect(container.querySelector('img[src="/crypto-icons/btc.svg"]')).not.toBeNull();
-
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
-  expect(document.activeElement?.textContent).toBe(cryptoIconsEntry.textContent);
-
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
-  expect(document.activeElement?.textContent).toBe(metadataEntry.textContent);
-});
-
 it('keeps the metadata and data More lists distinct', async () => {
   act(() =>
     render(
@@ -494,8 +446,8 @@ it('keeps the metadata and data More lists distinct', async () => {
   expect(has(messages.en.fiatCurrencies)).toBe(true);
   expect(has(messages.en.cryptocurrencies)).toBe(true);
   expect(has(messages.en.exchangeRates)).toBe(true);
-  expect(has(messages.en.regionFlags)).toBe(true);
-  expect(has(messages.en.cryptoIcons)).toBe(true);
+  expect(has(messages.en.regionFlags)).toBe(false);
+  expect(has(messages.en.cryptoIcons)).toBe(false);
   expect(has(messages.en.removeAllAssets)).toBe(false);
   expect(has(messages.en.assetTypes)).toBe(false);
   expect(has(messages.en.institutions)).toBe(false);

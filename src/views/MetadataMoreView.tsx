@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowLeftRight, Bitcoin, CircleDollarSign, Flag as FlagIcon, Globe, Hash } from 'lucide-preact';
+import { ArrowLeft, ArrowLeftRight, CircleDollarSign, Globe, Hash } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { CryptocurrencySettings } from '../components/CryptocurrencySettings';
 import { ExchangeRateSettings } from '../components/ExchangeRateSettings';
@@ -9,8 +9,6 @@ import { useLanguage } from '../language';
 import { builtinCurrencies } from '../models/currency';
 import { cryptocurrencyRates } from '../models/cryptocurrency';
 import { assetUnits, cryptocurrencies, currencies } from '../models/metadata';
-import { CryptoIconsView } from './CryptoIconsView';
-import { RegionFlagsView } from './RegionFlagsView';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Props = Pick<
@@ -42,13 +40,6 @@ export function MetadataMoreView({
   const [showRates, setShowRates] = useState(false);
   const ratesButton = useRef<HTMLButtonElement>(null);
   const restoreRatesFocus = useRef(false);
-  const [showRegionFlags, setShowRegionFlags] = useState(false);
-  const regionFlagsButton = useRef<HTMLButtonElement>(null);
-  const restoreRegionFlagsFocus = useRef(false);
-  const [showCryptoIcons, setShowCryptoIcons] = useState(false);
-  const cryptoIconsButton = useRef<HTMLButtonElement>(null);
-  const restoreCryptoIconsFocus = useRef(false);
-
   useEffect(() => {
     if (!showUnits && restoreUnitsFocus.current) {
       unitsButton.current?.focus();
@@ -76,20 +67,6 @@ export function MetadataMoreView({
       restoreRatesFocus.current = false;
     }
   }, [showRates]);
-
-  useEffect(() => {
-    if (!showRegionFlags && restoreRegionFlagsFocus.current) {
-      regionFlagsButton.current?.focus();
-      restoreRegionFlagsFocus.current = false;
-    }
-  }, [showRegionFlags]);
-
-  useEffect(() => {
-    if (!showCryptoIcons && restoreCryptoIconsFocus.current) {
-      cryptoIconsButton.current?.focus();
-      restoreCryptoIconsFocus.current = false;
-    }
-  }, [showCryptoIcons]);
 
   if (showUnits && onSaveUnits) {
     return (
@@ -148,28 +125,6 @@ export function MetadataMoreView({
     );
   }
 
-  if (showRegionFlags) {
-    return (
-      <RegionFlagsView
-        onBack={() => {
-          restoreRegionFlagsFocus.current = true;
-          setShowRegionFlags(false);
-        }}
-      />
-    );
-  }
-
-  if (showCryptoIcons) {
-    return (
-      <CryptoIconsView
-        onBack={() => {
-          restoreCryptoIconsFocus.current = true;
-          setShowCryptoIcons(false);
-        }}
-      />
-    );
-  }
-
   return (
     <>
       <header class="page-header">
@@ -219,8 +174,6 @@ export function MetadataMoreView({
             label={t.exchangeRates}
           />
         )}
-        <SettingsRow ref={regionFlagsButton} disabled={savingVault} onClick={() => setShowRegionFlags(true)} icon={FlagIcon} label={t.regionFlags} />
-        <SettingsRow ref={cryptoIconsButton} disabled={savingVault} onClick={() => setShowCryptoIcons(true)} icon={Bitcoin} label={t.cryptoIcons} />
       </div>
     </>
   );
