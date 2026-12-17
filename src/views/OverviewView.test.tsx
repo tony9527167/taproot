@@ -117,7 +117,7 @@ it('summarizes asset types in descending value with converted totals and percent
   expect(rows[1].textContent).toContain('30%');
   expect(rows[1].textContent).toContain('30.00 USD');
   const headings = [...container.querySelectorAll('h3')];
-  expect(headings.map((heading) => heading.textContent)).toEqual(['Total net worth', 'Snapshot history', 'Summary']);
+  expect(headings.map((heading) => heading.textContent)).toEqual(['Total net worth', 'Summary', 'Snapshot history']);
   expect(new Set(headings.map((heading) => heading.className)).size).toBe(1);
 });
 
