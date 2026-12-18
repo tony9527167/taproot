@@ -3,11 +3,14 @@ interface NavigationBlocker {
   message: string;
 }
 
+export type NavigationKind = 'push' | 'pop';
+
 const historyPositionKey = 'taprootNavigationPosition';
 let blocker: NavigationBlocker | null = null;
 let disposeNavigationGuard: (() => void) | null = null;
 let currentPosition = 0;
 let restoringPosition: number | null = null;
+let lastNavigationKind: NavigationKind = 'push';
 
 function historyStateFields(state: unknown): object {
   return typeof state === 'object' && state !== null ? state : {};
@@ -30,7 +33,8 @@ function onHashChange(event: Event) {
     return;
   }
 
-  let nextPosition = historyPosition();
+  const existingPosition = historyPosition();
+  let nextPosition = existingPosition;
 
   if (nextPosition === null) {
     nextPosition = currentPosition + 1;
@@ -60,7 +64,20 @@ function onHashChange(event: Event) {
     blocker = null;
   }
 
+  // A brand-new history entry is a forward navigation; revisiting an existing
+  // position is browser back/forward traversal. Restores are filtered above.
+  if (existingPosition === null && nextPosition !== currentPosition) {
+    lastNavigationKind = 'push';
+  } else if (existingPosition !== null && nextPosition !== currentPosition) {
+    lastNavigationKind = 'pop';
+  }
+
   currentPosition = nextPosition;
+}
+
+/** Whether the most recent completed navigation pushed a new entry or traversed history. */
+export function navigationKind(): NavigationKind {
+  return lastNavigationKind;
 }
 
 function onBeforeUnload(event: BeforeUnloadEvent) {
@@ -81,6 +98,10 @@ export function installNavigationGuard() {
   currentPosition = historyPosition() ?? 0;
   const history = window.history;
   const replaceState = history.replaceState;
+  const previousScrollRestoration = history.scrollRestoration;
+
+  // The app restores scroll positions itself per view on history traversal.
+  history.scrollRestoration = 'manual';
 
   // Route normalization must retain the position of the entry it replaces.
   window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
@@ -102,6 +123,7 @@ export function installNavigationGuard() {
     window.removeEventListener('hashchange', onHashChange, true);
     window.removeEventListener('beforeunload', onBeforeUnload);
     history.replaceState = replaceState;
+    history.scrollRestoration = previousScrollRestoration;
     blocker = null;
     restoringPosition = null;
     disposeNavigationGuard = null;

@@ -55,7 +55,9 @@ export function OverviewView({
     <>
       <header class="page-header">
         <div>
-          <h2>{t.overview}</h2>
+          <h2 data-page-heading tabIndex={-1}>
+            {t.overview}
+          </h2>
         </div>
 
         <button class="btn btn-primary" type="button" onClick={onAddAsset}>

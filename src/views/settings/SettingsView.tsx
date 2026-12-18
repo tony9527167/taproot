@@ -152,7 +152,9 @@ export function SettingsView({
   return (
     <>
       <header class="page-header">
-        <h2>{t.settings}</h2>
+        <h2 data-page-heading tabIndex={-1}>
+          {t.settings}
+        </h2>
       </header>
       {(onPrimaryCurrencyChange || onHomeRegionChange) && (
         <div class="mb-6 divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">

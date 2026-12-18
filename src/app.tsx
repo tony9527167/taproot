@@ -6,12 +6,14 @@ import { appName } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useAppRoute, routes } from './routing';
+import { formatPageTitle, pageLabelForRoute } from './pageTitle';
+import { useRoutePresentation } from './useRoutePresentation';
 
 import { OverviewView } from './views/overview/OverviewView';
 import { cryptocurrencyRates } from './models/cryptocurrency';
-import { AssetsView } from './views/assets/AssetsView';
+import { AssetsView, type AssetGrouping } from './views/assets/AssetsView';
 import { SettingsView } from './views/settings/SettingsView';
 import { type LanguagePreference } from './i18n';
 import { useLanguage } from './language';
@@ -33,9 +35,18 @@ export function App() {
   const [route, setActiveView] = useAppRoute();
   const activeView = route.startsWith(ViewSettings) ? ViewSettings : route;
   const [addAssetRequested, setAddAssetRequested] = useState(false);
+  const [assetQuery, setAssetQuery] = useState('');
+  const [assetGrouping, setAssetGrouping] = useState<AssetGrouping>('type');
+
+  useRoutePresentation(route, activeView);
 
   const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, language, t } = useLanguage();
+
+  useEffect(() => {
+    document.title = formatPageTitle(pageLabelForRoute(route, t));
+  }, [route, t]);
+
   const ThemeIcon = themePreference === 'system' ? Monitor : themePreference === 'light' ? Sun : Moon;
   const shortThemeLabel = themePreference === 'system' ? t.auto : themePreference === 'light' ? t.light : t.dark;
   const shortLanguageLabel = language === 'zh-CN' ? '中' : 'EN';
@@ -181,6 +192,10 @@ export function App() {
                 cryptocurrencies={mergeCryptocurrencies(vaultState.catalogs?.cryptocurrencies, online.data.cryptocurrencies)}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
+                query={assetQuery}
+                onQueryChange={setAssetQuery}
+                grouping={assetGrouping}
+                onGroupingChange={setAssetGrouping}
                 assets={vaultState.assets}
                 savingVault={savingVault}
                 saveVaultError={saveVaultError}

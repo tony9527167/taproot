@@ -244,4 +244,24 @@ describe('navigation guard', () => {
 
     expect(event.defaultPrevented).toBe(true);
   });
+
+  it('reports pushed entries and history traversals distinctly', async () => {
+    expect(guard.navigationKind()).toBe('push');
+
+    browser.navigate('#/assets');
+    expect(guard.navigationKind()).toBe('push');
+
+    await traverse(-1, '#/');
+    expect(guard.navigationKind()).toBe('pop');
+  });
+
+  it('keeps a cancelled navigation from changing the reported kind', async () => {
+    browser.navigate('#/assets');
+    guard.setNavigationBlocker(() => true, 'Unsaved changes');
+
+    browser.navigate('#/settings');
+    await vi.waitFor(() => expect(new URL(browser.location.href).hash).toBe('#/assets'));
+
+    expect(guard.navigationKind()).toBe('push');
+  });
 });

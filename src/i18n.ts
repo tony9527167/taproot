@@ -271,7 +271,7 @@ const en = {
   version: 'Version',
 };
 
-type Messages = Record<keyof typeof en, string>;
+export type Messages = Record<keyof typeof en, string>;
 
 const zhCN: Messages = {
   ...onlineMetadataChinese,

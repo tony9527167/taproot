@@ -29,6 +29,8 @@ import { AssetUnitTypeUnit } from '../../models/assetUnitType';
 import { defaultCurrency } from '../../configs';
 import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGuard';
 
+export type AssetGrouping = 'none' | 'currency' | 'type' | 'institution';
+
 interface AssetsViewProps {
   primaryCurrency?: BuiltinAssetCurrency;
   rates?: Readonly<Record<string, string>>;
@@ -39,6 +41,10 @@ interface AssetsViewProps {
   cryptocurrencies?: readonly CustomCryptocurrency[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
+  query?: string;
+  onQueryChange?: (query: string) => void;
+  grouping?: AssetGrouping;
+  onGroupingChange?: (grouping: AssetGrouping) => void;
   savingVault: boolean;
   saveVaultError: string;
   saveAssets: (assets: readonly Asset[]) => Promise<boolean>;
@@ -57,11 +63,19 @@ export function AssetsView({
   primaryCurrency = defaultCurrency,
   rates,
   newAssetCurrency = defaultCurrency,
+  query: controlledQuery,
+  onQueryChange,
+  grouping: controlledGrouping,
+  onGroupingChange,
 }: AssetsViewProps) {
   const { t, dateFormat = defaultDateFormat, language = 'en', showFiatDecimals = true } = useLanguage();
-  const [query, setQuery] = useState('');
+  const [localQuery, setLocalQuery] = useState('');
+  const [localGrouping, setLocalGrouping] = useState<AssetGrouping>('type');
+  const query = controlledQuery ?? localQuery;
+  const grouping = controlledGrouping ?? localGrouping;
+  const setQuery = onQueryChange ?? setLocalQuery;
+  const setGrouping = onGroupingChange ?? setLocalGrouping;
   const searchInput = useRef<HTMLInputElement>(null);
-  const [grouping, setGrouping] = useState<'none' | 'currency' | 'type' | 'institution'>('type');
   // Assets are stored in creation order (newest appended last); show newest first.
   const orderedAssets = [...assets].reverse().filter((asset) => {
     const searchable = [
@@ -306,7 +320,9 @@ export function AssetsView({
   return (
     <>
       <header class="page-header">
-        <h2>{t.assets}</h2>
+        <h2 data-page-heading tabIndex={-1}>
+          {t.assets}
+        </h2>
         <button class="btn btn-primary" type="button" disabled={savingVault} onClick={() => openForm('new')}>
           + {t.add}
         </button>
