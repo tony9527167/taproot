@@ -346,7 +346,7 @@ export function AssetsView({
             closeForm();
           }}
         >
-          <div class="modal-box w-11/12 max-w-4xl bg-base-200">
+          <div class="modal-box w-11/12 max-w-4xl bg-base-200 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             <h3 id="asset-dialog-title" class="mb-4 text-lg font-semibold">
               {creatingAsset ? t.addAsset : t.details}
             </h3>

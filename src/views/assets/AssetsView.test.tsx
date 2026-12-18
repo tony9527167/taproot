@@ -158,6 +158,12 @@ describe('cash asset entry', () => {
 
     expect(container.querySelector('textarea')!.value).toBe(note);
 
+    const modalBox = container.querySelector('.modal-box')!;
+
+    expect(modalBox.classList.contains('[scrollbar-width:none]')).toBe(true);
+    expect(modalBox.classList.contains('[&::-webkit-scrollbar]:hidden')).toBe(true);
+    expect(modalBox.classList.contains('overflow-hidden')).toBe(false);
+
     await submit();
 
     expect(saveAssets.mock.lastCall![0][0].note).toBe(note);
