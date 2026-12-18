@@ -140,20 +140,43 @@ export function SettingsDialog({
                       </div>
                     </fieldset>
                   )}
-                  {action === 'confirm' && !metadataOnly && (
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.importMode}</span>
-                      <select class="select w-full" value={importMode} onChange={(event) => setImportMode(event.currentTarget.value as 'replace' | 'merge')}>
-                        <option value="replace">{t.replace}</option>
-                        <option value="merge">{t.merge}</option>
-                      </select>
-                    </label>
+                  {action === 'confirm' && !metadataOnly && currentAssetCount > 0 && (
+                    <fieldset class="fieldset">
+                      <legend class="fieldset-label">{t.importMode}</legend>
+                      <div class="flex gap-4">
+                        {(['replace', 'merge'] as const).map((mode) => (
+                          <label class="flex items-center gap-2" key={mode}>
+                            <input
+                              class="radio"
+                              type="radio"
+                              name="importMode"
+                              value={mode}
+                              checked={importMode === mode}
+                              onChange={() => setImportMode(mode)}
+                            />
+                            {t[mode]}
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   )}
                   {action === 'confirm' ? (
                     <p>
-                      {metadataOnly ? t.metadataRestoreHint : importMode === 'merge' ? t.mergeHint : t.restoreConfirmation} {pending.length}
-                      <br />
-                      {t.currentAssets}: {currentAssetCount} · {t.resultingAssets}: {importMode === 'merge' ? currentAssetCount + addedCount : pending.length}
+                      {metadataOnly
+                        ? t.metadataRestoreHint
+                        : currentAssetCount === 0
+                          ? t.assets + ':'
+                          : importMode === 'merge'
+                            ? t.mergeHint
+                            : t.restoreConfirmation}{' '}
+                      {pending.length}
+                      {currentAssetCount > 0 && (
+                        <>
+                          <br />
+                          {t.currentAssets}: {currentAssetCount} · {t.resultingAssets}:{' '}
+                          {importMode === 'merge' ? currentAssetCount + addedCount : pending.length}
+                        </>
+                      )}
                       {importMode === 'merge' && (
                         <>
                           <br />
@@ -197,11 +220,17 @@ export function SettingsDialog({
                       {t.cancel}
                     </button>
                     <button
-                      class={action === 'confirm' && importMode === 'replace' ? 'btn btn-error' : 'btn btn-primary'}
+                      class={action === 'confirm' && currentAssetCount > 0 && importMode === 'replace' ? 'btn btn-error' : 'btn btn-primary'}
                       type="submit"
                       disabled={action === 'import' && !password}
                     >
-                      {action === 'export' ? t.exportData : action === 'confirm' ? (importMode === 'merge' ? t.merge : t.replace) : t.importData}
+                      {action === 'export'
+                        ? t.exportData
+                        : action === 'confirm' && currentAssetCount > 0
+                          ? importMode === 'merge'
+                            ? t.merge
+                            : t.replace
+                          : t.importData}
                     </button>
                   </div>
                 </fieldset>

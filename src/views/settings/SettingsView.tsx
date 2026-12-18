@@ -67,7 +67,7 @@ export function SettingsView({
   const typesButton = useRouteFocus(showTypes);
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
-  const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+  const { action, setAction, setPassword, busy, error, setError, fileInput, selectFile } = actions;
 
   if (showOnline) {
     return <OnlineMetadataView onBack={() => navigate(routes.settings)} />;
@@ -259,7 +259,6 @@ export function SettingsView({
             disabled={busy || savingVault}
             onClick={() => {
               setError('');
-              setRestored(false);
               setPassword('');
               setAction('export');
             }}
@@ -270,7 +269,6 @@ export function SettingsView({
             disabled={busy || savingVault}
             onClick={() => {
               setError('');
-              setRestored(false);
               fileInput.current?.click();
             }}
             icon={Download}
@@ -310,7 +308,6 @@ export function SettingsView({
       />
       {(busy || savingVault) && <p role="status">{t.loading}</p>}
       {action === null && error && <p role="alert">{error}</p>}
-      {restored && <p role="status">{t.backupRestored}</p>}
     </>
   );
 }

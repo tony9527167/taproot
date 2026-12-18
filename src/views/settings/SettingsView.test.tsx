@@ -114,9 +114,11 @@ it('imports plaintext without a password, allows cancellation and retries failed
   vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [] });
 
   file();
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+  await vi.waitFor(() => expect(container.textContent).toContain(`${messages.en.assets}:`));
 
   expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(container.querySelector('input[name="importMode"]')).toBeNull();
+  expect(container.textContent).not.toContain(messages.en.restoreConfirmation);
   expect(saveAssets).not.toHaveBeenCalled();
 
   await click(messages.en.cancel);
@@ -124,15 +126,17 @@ it('imports plaintext without a password, allows cancellation and retries failed
   expect(saveAssets).not.toHaveBeenCalled();
 
   file();
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+  await vi.waitFor(() => expect(container.textContent).toContain(`${messages.en.assets}:`));
 
   saveAssets.mockResolvedValueOnce(false);
-  await click(messages.en.replace);
+  await click(messages.en.importData);
 
-  expect(container.textContent).toContain(messages.en.restoreConfirmation);
+  expect(container.textContent).toContain(`${messages.en.assets}:`);
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain(messages.en.assetSaveFailed);
 
-  await click(messages.en.replace);
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.backupRestored));
+  await click(messages.en.importData);
+  await vi.waitFor(() => expect(container.querySelector('dialog')).toBeNull());
+  expect(container.textContent).not.toContain(messages.en.backupRestored);
 
   expect(saveAssets).toHaveBeenLastCalledWith([], [], [], false, [], {});
 });
@@ -155,13 +159,14 @@ it('asks for a password only for encrypted files and retains the prompt on failu
 
   password('wrong');
   await click(messages.en.importData);
-  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.backupFailed));
+  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain(messages.en.backupFailed));
 
+  expect(container.querySelector('[role="alert"]')?.textContent).toContain('Incorrect password');
   expect(saveAssets).not.toHaveBeenCalled();
 
   password('correct');
   await click(messages.en.importData);
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+  await vi.waitFor(() => expect(container.textContent).toContain(`${messages.en.assets}:`));
 
   expect(container.querySelector('input[type="password"]')).toBeNull();
 });
@@ -172,7 +177,7 @@ it('rejects invalid files without saving', async () => {
   });
 
   file();
-  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.backupFailed));
+  await vi.waitFor(() => expect(container.querySelector('[role="alert"]')?.textContent).toContain(messages.en.backupFailed));
 
   expect(saveAssets).not.toHaveBeenCalled();
 });
@@ -296,12 +301,12 @@ it('previews custom definitions and restores them with assets only after confirm
   vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [type] });
 
   file();
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+  await vi.waitFor(() => expect(container.textContent).toContain(`${messages.en.assets}:`));
 
   expect(container.querySelector('dialog')!.textContent).toContain(`${messages.en.assetTypes}: 1`);
   expect(saveAssets).not.toHaveBeenCalled();
 
-  await click(messages.en.replace);
+  await click(messages.en.importData);
 
   expect(saveAssets).toHaveBeenCalledWith([], [type], [], false, [], {});
 });
@@ -548,12 +553,14 @@ it('previews a CSV import without asking for a password and saves only after con
   };
 
   file('assets.csv', exportAssetCsv([asset]));
-  await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
+  await vi.waitFor(() => expect(container.textContent).toContain(`${messages.en.assets}:`));
 
   expect(container.querySelector('input[type="password"]')).toBeNull();
+  expect(container.querySelector('input[name="importMode"]')).toBeNull();
+  expect(container.textContent).not.toContain(messages.en.restoreConfirmation);
   expect(saveAssets).not.toHaveBeenCalled();
 
-  await click(messages.en.replace);
+  await click(messages.en.importData);
 
   expect(saveAssets.mock.lastCall![0]).toEqual([asset]);
 });
@@ -630,9 +637,7 @@ it('previews merge counts, preserves unrelated assets and keeps failed imports r
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.restoreConfirmation));
 
   act(() => {
-    const select = container.querySelector<HTMLSelectElement>('dialog select')!;
-    select.value = 'merge';
-    select.dispatchEvent(new Event('change', { bubbles: true }));
+    container.querySelector<HTMLInputElement>('input[name="importMode"][value="merge"]')!.click();
   });
 
   expect(container.textContent).toContain(messages.en.mergeHint);
@@ -736,7 +741,7 @@ it('imports companion metadata as a merge without offering asset replacement', a
   file();
   await vi.waitFor(() => expect(container.textContent).toContain(messages.en.metadataRestoreHint));
 
-  expect(container.querySelector('dialog select')).toBeNull();
+  expect(container.querySelector('input[name="importMode"]')).toBeNull();
   expect(saveAssets).not.toHaveBeenCalled();
 
   await click(messages.en.merge);

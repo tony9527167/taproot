@@ -36,7 +36,6 @@ export function useSettingsActions({
   const [pending, setPending] = useState<Asset[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [restored, setRestored] = useState(false);
   const working = useRef(false);
   const fileInput = useRef<HTMLInputElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -51,12 +50,6 @@ export function useSettingsActions({
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
   }, [action]);
-
-  useEffect(() => {
-    if (!restored) return;
-    const timer = window.setTimeout(() => setRestored(false), 5000);
-    return () => window.clearTimeout(timer);
-  }, [restored]);
 
   function close() {
     if (working.current || savingVault) return;
@@ -78,11 +71,10 @@ export function useSettingsActions({
     working.current = true;
     setBusy(true);
     setError('');
-    setRestored(false);
     try {
       await task();
-    } catch {
-      setError(t.backupFailed);
+    } catch (failure) {
+      setError(failure instanceof Error && !(failure instanceof DOMException) ? `${t.backupFailed} ${failure.message}` : t.backupFailed);
     } finally {
       working.current = false;
       setBusy(false);
@@ -198,7 +190,8 @@ export function useSettingsActions({
           setPendingInstitutions([]);
           setPendingCatalogs({});
           setAction(null);
-          setRestored(true);
+        } else {
+          setError(t.assetSaveFailed);
         }
       });
     }
@@ -228,8 +221,6 @@ export function useSettingsActions({
     busy,
     error,
     setError,
-    restored,
-    setRestored,
     fileInput,
     dialog,
     close,
