@@ -2,7 +2,7 @@ import { replaceSnapshotDate } from './models/snapshot';
 import { useOnlineMetadata } from './onlineMetadata/context';
 import { mergeCryptocurrencies, mergeInstitutions } from './onlineMetadata/merge';
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
-import { appName } from './configs';
+import { appName, sourceCodeUrl } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
@@ -251,7 +251,12 @@ export function App() {
         <p>
           &copy; {thisYear} {appName}. {t.allRightsReserved}
         </p>
-        <p>{t.version} 2026.12</p>
+        <p class="page-footer-meta">
+          <span>{t.version} 2026.12</span>
+          <a href={sourceCodeUrl} target="_blank" rel="noopener noreferrer">
+            {t.sourceCode}
+          </a>
+        </p>
       </footer>
     </div>
   );
