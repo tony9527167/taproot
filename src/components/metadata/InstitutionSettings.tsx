@@ -123,8 +123,15 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
     return (
       <MetadataRow
         key={institutionKey(item)}
-        title={title}
-        description={item.description?.trim()}
+        title={
+          <span class="flex items-center gap-3">
+            <span class="flex h-5 w-5 shrink-0 items-center justify-center" aria-hidden="true">
+              <Flag code={item.regionCode} class="h-full w-full" />
+            </span>
+            <span class="min-w-0">{title}</span>
+          </span>
+        }
+        description={item.description?.trim() ? <span class="mt-3 block">{item.description.trim()}</span> : undefined}
         onClick={() => {
           setOnlineDetail(!customKeys.has(institutionKey(item)) && onlineKeys.has(institutionKey(item)));
           setDraft({ ...item });

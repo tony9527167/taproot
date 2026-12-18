@@ -59,6 +59,42 @@ async function submit() {
   });
 }
 
+it('centers the region flag within the title line before the institution category', () => {
+  const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('li button'));
+  const customTitle = `${messages.en.institutionBank} - ${institution.displayName}`;
+  const customRow = buttons.find((button) => button.querySelector('span > span')?.textContent === customTitle)!;
+  const titleLine = customRow.querySelector('span > span > span')!;
+  const flagSlot = titleLine.firstElementChild!;
+
+  expect(titleLine.classList.contains('flex')).toBe(true);
+  expect(titleLine.classList.contains('items-center')).toBe(true);
+  expect(flagSlot.querySelector('img')?.getAttribute('src')).toBe('/flags/us.svg');
+  expect(flagSlot.nextElementSibling?.textContent).toBe(customTitle);
+  expect(buttons.every((button) => button.querySelector('span > span > span img') !== null)).toBe(true);
+});
+
+it('spaces the description at least as far from the title as the flag is from its text', () => {
+  act(() =>
+    render(
+      <InstitutionSettings
+        institutions={[{ ...institution, description: 'Local banking services' }]}
+        assets={[]}
+        saving={false}
+        onSave={save}
+        onBack={() => {}}
+      />,
+      container
+    )
+  );
+
+  const row = Array.from(container.querySelectorAll('li button')).find((button) => button.textContent?.includes(institution.displayName))!;
+  const titleLine = row.querySelector('span > span > span')!;
+  const description = Array.from(row.querySelectorAll('span')).find((span) => span.textContent === 'Local banking services' && span.classList.contains('mt-3'));
+
+  expect(titleLine.classList.contains('gap-3')).toBe(true);
+  expect(description).toBeDefined();
+});
+
 it('keeps the failed draft retryable and preserves identity on rename', async () => {
   await open(`${messages.en.institutionBank} - ${institution.displayName}`);
   name('Local credit union');
