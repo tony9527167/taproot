@@ -1,14 +1,12 @@
 import { useOnlineMetadata } from '../onlineMetadata/context';
 import { groupAmountDigits } from '../fiatDecimals';
 import { useEffect, useRef } from 'preact/hooks';
-import { formatDate } from '../dateFormat';
 import type { Snapshot, SnapshotTrigger } from '../models/snapshot';
 import { HistoryCard } from '../components/HistoryCard';
 import type { Asset } from '../models/asset';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 import { formatCurrencyTotal } from '../finance/currencyTotal';
 import { useLanguage } from '../language';
-import { exchangeRateDate } from '../finance/exchange-rates';
 import { defaultCurrency } from '../configs';
 import { AssetSummaryCard } from '../components/AssetSummaryCard';
 import type { CustomAssetType } from '../models/customAssetType';
@@ -43,7 +41,7 @@ export function OverviewView({
     visit.current?.(previousCurrency.current && previousCurrency.current !== primaryCurrency ? 'primaryCurrencyChanged' : 'netWorthViewAppeared');
     previousCurrency.current = primaryCurrency;
   }, [primaryCurrency]);
-  const { t, dateFormat, showFiatDecimals = true } = useLanguage();
+  const { t, showFiatDecimals = true } = useLanguage();
   const online = useOnlineMetadata();
   const onlineRatesApplied = Object.keys(online.rates).some(
     (code) => !customRateCodes.includes(code) && (code === primaryCurrency || assets.some((asset) => asset.currency === code))
@@ -82,7 +80,6 @@ export function OverviewView({
             <p class="text-sm text-base-content/65">
               {customRatesApplied && <span>{t.customRatesApplied} </span>}
               {onlineRatesApplied && <span>{t.metadataOnlineRates} </span>}
-              {t.exchangeRateSnapshot} <time dateTime={exchangeRateDate}>{formatDate(exchangeRateDate, dateFormat)}</time>
             </p>
           )}
         </div>
