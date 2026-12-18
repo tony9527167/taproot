@@ -353,55 +353,59 @@ export function AssetsView({
             <form onSubmit={submit} aria-label={creatingAsset ? t.addAsset : t.details}>
               <fieldset class="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2" disabled={savingVault}>
                 <legend class="sr-only">{t.details}</legend>
-                <SearchableSelect
-                  label={t.assetType}
-                  value={assetType}
-                  displayValue={assetTypeName(assetType, language, customAssetTypes)}
-                  emptyMessage={t.noAssetTypesFound}
-                  options={types.map((type) => ({
-                    value: type,
-                    label: assetTypeName(type, language, customAssetTypes),
-                    leadingContent: <AssetTypeIcon type={type} />,
-                    searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.displayDescription ?? ''}`,
-                  }))}
-                  onChange={(type) => {
-                    setAssetType(type);
-                    if (!original) setUnitType(defaultAssetUnit(type, customAssetTypes));
-                    setFieldError(null);
-                    markFormDirty();
-                  }}
-                />
-                <CurrencyInput
-                  value={currency}
-                  cryptocurrencies={cryptocurrencies}
-                  onChange={(next) => {
-                    setCurrency(next);
-                    setCurrencyScale(
-                      editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, cryptocurrencies)
-                    );
-                    setInvalidAmount(false);
-                    markFormDirty();
-                  }}
-                />
-                <label class="fieldset">
-                  <span class="fieldset-label text-base-content">
-                    {t.assetValue} ({currency})
-                  </span>
-                  <input
-                    autoFocus
-                    class="input w-full"
-                    type="text"
-                    inputMode="decimal"
-                    value={/^[0-9]*(?:\.[0-9]*)?$/.test(amount) ? groupAmountDigits(amount) : amount}
-                    aria-invalid={invalidAmount}
-                    aria-describedby={invalidAmount ? 'asset-amount-error' : undefined}
-                    onInput={(event) => {
-                      setAmount(event.currentTarget.value.replaceAll(',', ''));
+                <div class="sm:col-span-2">
+                  <SearchableSelect
+                    label={t.assetType}
+                    value={assetType}
+                    displayValue={assetTypeName(assetType, language, customAssetTypes)}
+                    emptyMessage={t.noAssetTypesFound}
+                    options={types.map((type) => ({
+                      value: type,
+                      label: assetTypeName(type, language, customAssetTypes),
+                      leadingContent: <AssetTypeIcon type={type} />,
+                      searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.displayDescription ?? ''}`,
+                    }))}
+                    onChange={(type) => {
+                      setAssetType(type);
+                      if (!original) setUnitType(defaultAssetUnit(type, customAssetTypes));
+                      setFieldError(null);
+                      markFormDirty();
+                    }}
+                  />
+                </div>
+                <div class="grid min-w-0 grid-cols-2 gap-x-6 sm:col-span-2">
+                  <label class="fieldset">
+                    <span class="fieldset-label text-base-content">
+                      {t.assetValue} ({currency})
+                    </span>
+                    <input
+                      autoFocus
+                      class="input w-full"
+                      type="text"
+                      inputMode="decimal"
+                      value={/^[0-9]*(?:\.[0-9]*)?$/.test(amount) ? groupAmountDigits(amount) : amount}
+                      aria-invalid={invalidAmount}
+                      aria-describedby={invalidAmount ? 'asset-amount-error' : undefined}
+                      onInput={(event) => {
+                        setAmount(event.currentTarget.value.replaceAll(',', ''));
+                        setInvalidAmount(false);
+                        markFormDirty();
+                      }}
+                    />
+                  </label>
+                  <CurrencyInput
+                    value={currency}
+                    cryptocurrencies={cryptocurrencies}
+                    onChange={(next) => {
+                      setCurrency(next);
+                      setCurrencyScale(
+                        editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, cryptocurrencies)
+                      );
                       setInvalidAmount(false);
                       markFormDirty();
                     }}
                   />
-                </label>
+                </div>
 
                 {invalidAmount && (
                   <p id="asset-amount-error" class="sm:col-span-2" role="alert">
@@ -409,22 +413,24 @@ export function AssetsView({
                   </p>
                 )}
 
-                <SearchableSelect
-                  label={t.institution}
-                  value={institution ? institutionKey(institution) : ''}
-                  displayValue={institution?.displayName ?? t.none}
-                  emptyMessage={t.noInstitutionsFound}
-                  options={institutions.map((item) => ({
-                    value: institutionKey(item),
-                    label: item.displayName,
-                    leadingContent: <Flag code={item.regionCode} class="h-full w-full" />,
-                    description: item.description ?? '',
-                  }))}
-                  onChange={(key) => {
-                    setInstitution(institutions.find((item) => institutionKey(item) === key));
-                    markFormDirty();
-                  }}
-                />
+                <div class="sm:col-span-2">
+                  <SearchableSelect
+                    label={t.institution}
+                    value={institution ? institutionKey(institution) : ''}
+                    displayValue={institution?.displayName ?? t.none}
+                    emptyMessage={t.noInstitutionsFound}
+                    options={institutions.map((item) => ({
+                      value: institutionKey(item),
+                      label: item.displayName,
+                      leadingContent: <Flag code={item.regionCode} class="h-full w-full" />,
+                      description: item.description ?? '',
+                    }))}
+                    onChange={(key) => {
+                      setInstitution(institutions.find((item) => institutionKey(item) === key));
+                      markFormDirty();
+                    }}
+                  />
+                </div>
                 <label class="fieldset">
                   <span class="fieldset-label text-base-content">{t.accountName}</span>
                   <input
