@@ -2,7 +2,7 @@ import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { primaryCurrencyCodes } from '../../primaryCurrency';
 import { useLanguage } from '../../language';
-import { currencySearchNames } from '../../models/currency';
+import { currencyDisplayName, currencySearchNames } from '../../models/currency';
 import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
 import { currencyFlagCode } from '../../homeRegion';
 import { Flag } from '../icons/Flag';
@@ -35,7 +35,7 @@ export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAsset
         {currencies.map((code) => (
           <li key={code}>
             <SettingsRow
-              label={names.of(code)}
+              label={currencyDisplayName(code, names)}
               leadingContent={<Flag code={currencyFlagCode(code)} class="h-full w-full" />}
               selected={code === value}
               onClick={() => onChange(code)}

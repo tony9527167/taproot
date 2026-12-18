@@ -5,6 +5,12 @@ import { currencyCatalog } from './currencyCatalog';
 
 export const builtinCurrencies = Object.keys(currencyCatalog) as BuiltinAssetCurrency[];
 
+export function currencyDisplayName(currency: BuiltinAssetCurrency, names: Intl.DisplayNames): string {
+  const localized = names.of(currency);
+
+  return localized && localized !== currency ? localized : currencyCatalog[currency].names[0];
+}
+
 export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly CustomCryptocurrency[] = []): number {
   if (Object.hasOwn(currencyCatalog, currency)) return currencyCatalog[currency as BuiltinAssetCurrency].scale;
   // Asset value precision is bounded by the vault schema; excess input is rejected.

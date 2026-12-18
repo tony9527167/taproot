@@ -10,6 +10,7 @@ import { SnapshotSettings } from '../../components/settings/SnapshotSettings';
 import { defaultCurrency } from '../../configs';
 import { defaultDateFormat } from '../../dateFormat';
 import { Flag } from '../../components/icons/Flag';
+import { currencyFlagCode } from '../../homeRegion';
 import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
 import { useLanguage } from '../../language';
@@ -165,7 +166,11 @@ export function SettingsView({
                 setError('');
                 setAction('currency');
               }}
-              value={primaryCurrency}
+              value={
+                <>
+                  <Flag code={currencyFlagCode(primaryCurrency)} class="mr-1 inline-block h-5 w-5 align-middle" /> {primaryCurrency}
+                </>
+              }
               icon={CircleDollarSign}
               label={t.primaryCurrency}
             />

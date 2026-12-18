@@ -350,6 +350,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.primaryCurrency))!;
 
   expect(row.textContent).toContain('USD');
+  expect(row.querySelector('img')?.getAttribute('src')).toBe('/flags/us.svg');
   expect(container.querySelector('input[type="search"]')).toBeNull();
 
   act(() => {

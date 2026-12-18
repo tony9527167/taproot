@@ -4,7 +4,7 @@ import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import { currencyFlagCode } from '../../homeRegion';
-import { builtinCurrencies, matchesCurrencySearch } from '../../models/currency';
+import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '../../models/currency';
 import { Flag } from '../icons/Flag';
 import { currencyCatalog } from '../../models/currencyCatalog';
 import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
@@ -18,10 +18,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
-  const displayName = (code: BuiltinAssetCurrency) => {
-    const localized = names.of(code);
-    return localized && localized !== code ? localized : currencyCatalog[code].names[0];
-  };
+  const displayName = (code: BuiltinAssetCurrency) => currencyDisplayName(code, names);
   const rows = builtinCurrencies.filter((code) => matchesCurrencySearch(code, query, displayName(code)));
 
   useEffect(() => {
