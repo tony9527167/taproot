@@ -1,3 +1,4 @@
+import { InstitutionCategoryIcon } from './InstitutionCategoryIcon';
 import { regionCurrencies } from '../../homeRegion';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
@@ -297,7 +298,11 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                         label={t.institutionCategory}
                         value={draft.category ?? 'other'}
                         displayValue={categoryNames[draft.category ?? 'other']}
-                        options={institutionCategories.map((value) => ({ value, label: categoryNames[value] }))}
+                        options={institutionCategories.map((value) => ({
+                          value,
+                          label: categoryNames[value],
+                          leadingContent: <InstitutionCategoryIcon category={value} />,
+                        }))}
                         emptyMessage={t.noInstitutionsFound}
                         onChange={(category) => setDraft({ ...draft, category })}
                       />

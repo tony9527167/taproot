@@ -70,6 +70,7 @@ it('centers the region flag within the title line before the institution categor
   expect(titleLine.classList.contains('items-center')).toBe(true);
   expect(flagSlot.querySelector('img')?.getAttribute('src')).toBe('/flags/us.svg');
   expect(flagSlot.nextElementSibling?.textContent).toBe(customTitle);
+  expect(titleLine.querySelector('svg')).toBeNull();
   expect(buttons.every((button) => button.querySelector('span > span > span img') !== null)).toBe(true);
 });
 
@@ -172,4 +173,22 @@ it('selects an institution region by searching its code', async () => {
   await submit();
 
   expect(save).toHaveBeenLastCalledWith([{ ...institution, regionCode: 'HK' }]);
+});
+
+it('shows a decorative icon before every category option in the add modal', async () => {
+  await click(messages.en.add);
+
+  const category = Array.from(container.querySelectorAll<HTMLInputElement>('[role="combobox"]')).find((input) =>
+    input.closest('label')?.textContent?.includes(messages.en.institutionCategory)
+  )!;
+
+  act(() => category.focus());
+
+  const options = container.querySelectorAll('[role="option"]');
+  expect(options).toHaveLength(6);
+
+  for (const option of options) {
+    expect(option.firstElementChild?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
+    expect(option.lastElementChild?.textContent?.trim()).not.toBe('');
+  }
 });
