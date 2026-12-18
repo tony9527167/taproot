@@ -12,6 +12,12 @@ describe('assetRowNote', () => {
     expect(assetRowNote(note)).toBe(note);
   });
 
+  it('shows a share description in full', () => {
+    const note = 'some-company 12345 x 100 shares';
+
+    expect(assetRowNote(note)).toBe(note);
+  });
+
   it('truncates long notes with a trailing dot', () => {
     const note = 'a'.repeat(assetRowNoteMaxCharacters + 5);
     expect(assetRowNote(note)).toBe(`${'a'.repeat(assetRowNoteMaxCharacters - 1)}.`);

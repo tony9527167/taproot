@@ -4,6 +4,8 @@ import type { Asset } from '../models/asset';
 
 export { valuationInput };
 
+export const assetNoteInputMaxCharacters = 200;
+
 /** Infer input precision, retaining an existing scale when possible. Never round. */
 export function parseAssetQuantity(text: string, original?: Asset): { quantity: bigint; quantityScale: number } {
   const value = text.trim();

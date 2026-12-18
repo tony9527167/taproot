@@ -7,7 +7,8 @@ import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { builtinAssetTypes } from '../models/assetMetadata';
 import { defaultInstitution, institutions } from '../models/metadata';
-import { valuationInput } from '../finance/assetForm';
+import { assetNoteInputMaxCharacters, valuationInput } from '../finance/assetForm';
+import { assetRowNoteMaxCharacters } from '../finance/assetDisplay';
 import { decodeVaultPayload, encodeVaultPayload } from '../storage/vaultCodec';
 import { AssetsView } from './AssetsView';
 import { messages } from '../i18n';
@@ -95,7 +96,7 @@ describe('cash asset entry', () => {
 
   it('truncates long asset notes in the list', async () => {
     await draw();
-    fill('1', 'a'.repeat(40));
+    fill('1', 'a'.repeat(assetRowNoteMaxCharacters + 1));
     await submit();
 
     const asset = saveAssets.mock.lastCall![0][0];
@@ -104,7 +105,34 @@ describe('cash asset entry', () => {
       render(<AssetsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
     });
 
-    expect(container.querySelector('li p.mt-1')!.textContent).toBe(`${'a'.repeat(25)}.`);
+    expect(container.querySelector('li p.mt-1')!.textContent).toBe(`${'a'.repeat(assetRowNoteMaxCharacters - 1)}.`);
+  });
+
+  it('limits note input length', async () => {
+    await draw();
+
+    expect(container.querySelector('textarea')!.maxLength).toBe(assetNoteInputMaxCharacters);
+  });
+
+  it('preserves an existing note longer than the input limit when editing', async () => {
+    await draw();
+    fill('1');
+    await submit();
+
+    const note = 'a'.repeat(assetNoteInputMaxCharacters + 1);
+    const asset = { ...saveAssets.mock.lastCall![0][0], note };
+
+    await act(async () => {
+      render(<AssetsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container);
+    });
+
+    act(() => container.querySelector<HTMLButtonElement>('button[aria-label="Details"]')!.click());
+
+    expect(container.querySelector('textarea')!.value).toBe(note);
+
+    await submit();
+
+    expect(saveAssets.mock.lastCall![0][0].note).toBe(note);
   });
 
   it('lists assets newest first by default', async () => {

@@ -9,7 +9,7 @@ import { SearchableSelect } from '../components/SearchableSelect';
 import type { AssetType } from '../models/assetType';
 import type { AssetUnitType } from '../models/assetUnitType';
 import { assetTypeName, assetUnitName, requiresQuantity, requiresValuation, defaultAssetUnit } from '../models/assetMetadata';
-import { parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
+import { assetNoteInputMaxCharacters, parseAssetQuantity, valuationInput, parseValuationInput } from '../finance/assetForm';
 import { assetRowNote } from '../finance/assetDisplay';
 import { validateAsset } from '../finance/validateAsset';
 import { summarizeAssetsByType } from '../finance/assetTypeSummary';
@@ -450,7 +450,17 @@ export function AssetsView({
 
                 <label class="fieldset sm:col-span-2">
                   <span class="fieldset-label text-base-content">{t.assetNote}</span>
-                  <textarea class="textarea w-full" rows={3} value={note} onInput={(event) => setNote(event.currentTarget.value)} />
+                  <textarea
+                    class="textarea w-full"
+                    rows={3}
+                    maxLength={assetNoteInputMaxCharacters}
+                    aria-describedby="asset-note-length"
+                    value={note}
+                    onInput={(event) => setNote(event.currentTarget.value)}
+                  />
+                  <span id="asset-note-length" class="text-sm text-base-content/65">
+                    {note.length} / {assetNoteInputMaxCharacters}
+                  </span>
                 </label>
 
                 <div class="modal-action mt-1 items-center sm:col-span-2">
