@@ -1,6 +1,7 @@
 import { createCustomIdentifier } from '../../models/customType';
 import { assetUnits } from '../../models/metadata';
 import { MetadataRow } from './MetadataRow';
+import { AssetTypeIcon } from './AssetTypeIcon';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import type { CustomUnitType } from '../../models/customUnitType';
 import { ArrowLeft, Plus, Search, X } from 'lucide-preact';
@@ -142,7 +143,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
           </h3>
           <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
             {customRows.map((type) => (
-              <MetadataRow key={type.id} title={type.displayName} onClick={() => open(type.id)} />
+              <MetadataRow key={type.id} leadingContent={<AssetTypeIcon type={type.id} />} title={type.displayName} onClick={() => open(type.id)} />
             ))}
           </ul>
         </section>
@@ -154,7 +155,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
           </h3>
           <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
             {builtinRows.map((type) => (
-              <MetadataRow key={type} title={assetTypeName(type, language)} onClick={() => open(type)} />
+              <MetadataRow key={type} leadingContent={<AssetTypeIcon type={type} />} title={assetTypeName(type, language)} onClick={() => open(type)} />
             ))}
           </ul>
         </section>

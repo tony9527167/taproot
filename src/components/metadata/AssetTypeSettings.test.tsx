@@ -66,6 +66,18 @@ async function submit() {
   });
 }
 
+it('shows a decorative leading icon for every built-in and custom asset type', () => {
+  const rows = Array.from(container.querySelectorAll('li button'));
+
+  expect(rows).toHaveLength(11);
+
+  for (const row of rows) {
+    expect(row.firstElementChild?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.firstElementChild?.querySelector('svg')?.getAttribute('width')).toBe('20');
+    expect(row.querySelectorAll('svg')).toHaveLength(2);
+  }
+});
+
 it('adds a custom type in a modal with a generated stable ID', async () => {
   await click(messages.en.add);
   field(messages.en.metadataName, 'Venture investment');
