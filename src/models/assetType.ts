@@ -10,7 +10,9 @@ export const AssetTypeCrypto = 'crypto';
 
 // Tangible
 export const AssetTypeRealEstate = 'realEstate';
-export const AssetTypeCommodities = 'commodities';
+export const AssetTypeVehicles = 'vehicles';
+export const AssetTypeElectronics = 'electronics';
+export const AssetTypePreciousMetalsAndJewelry = 'preciousMetalsAndJewelry';
 export const AssetTypeCollectibles = 'collectibles';
 
 // Catch-all
@@ -22,7 +24,9 @@ export type BuiltinAssetType =
   | typeof AssetTypeSecurities
   | typeof AssetTypeCrypto
   | typeof AssetTypeRealEstate
-  | typeof AssetTypeCommodities
+  | typeof AssetTypeVehicles
+  | typeof AssetTypeElectronics
+  | typeof AssetTypePreciousMetalsAndJewelry
   | typeof AssetTypeCollectibles
   | typeof AssetTypeOther;
 

@@ -77,7 +77,7 @@ describe('validateAsset', () => {
     ]);
   });
 
-  it.each(['cash', 'bankAccount', 'realEstate', 'commodities', 'collectibles', 'other', '_:EQUIPMENT'] as const)(
+  it.each(['cash', 'bankAccount', 'realEstate', 'vehicles', 'preciousMetalsAndJewelry', 'electronics', 'collectibles', 'other', '_:EQUIPMENT'] as const)(
     'allows %s without a valuation time',
     (type) => {
       expect(validateAsset(makeAsset({ type }))).toEqual([]);

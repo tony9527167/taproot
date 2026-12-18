@@ -131,21 +131,21 @@ Labels are descriptive; stable identifiers carry identity.
 
 ### Assets
 
-| Field               | Meaning and encoding                                                                                                         |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | UUID string in `8-4-4-4-12` hexadecimal form; unique ignoring case within assets.                                            |
-| `type`              | `cash`, `bankAccount`, `securities`, `crypto`, `realEstate`, `commodities`, `collectibles`, `other`, or a custom identifier. |
-| `value`             | Total asset value, a nonnegative integer encoded as a decimal string. It is not a unit price.                                |
-| `currency`          | Built-in currency or cryptocurrency code, or a custom identifier.                                                            |
-| `currencyScale`     | Integer from 0 through 9; value in currency units is `value / 10^currencyScale`.                                             |
-| `quantity`          | Nonnegative integer encoded as a decimal string.                                                                             |
-| `quantityScale`     | Integer from 0 through 18; quantity in measurement units is `quantity / 10^quantityScale`.                                   |
-| `unitType`          | `unit`, `share`, `gram`, `ping`, `sqFoot`, `sqMeter`, `acre`, `hectare`, `percent`, `other`, or a custom identifier.         |
-| `symbol`            | String, possibly empty; for example `AAPL`.                                                                                  |
-| `note`              | String, possibly empty.                                                                                                      |
-| `valuationAtUnixMs` | Optional nonnegative safe integer, Unix milliseconds; required for `securities` and `crypto`.                                |
-| `institution`       | Optional institution object, described below; built-in or custom.                                                            |
-| `accountName`       | Optional string.                                                                                                             |
+| Field               | Meaning and encoding                                                                                                                                                 |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | UUID string in `8-4-4-4-12` hexadecimal form; unique ignoring case within assets.                                                                                    |
+| `type`              | `cash`, `bankAccount`, `securities`, `crypto`, `realEstate`, `vehicles`, `preciousMetalsAndJewelry`, `electronics`, `collectibles`, `other`, or a custom identifier. |
+| `value`             | Total asset value, a nonnegative integer encoded as a decimal string. It is not a unit price.                                                                        |
+| `currency`          | Built-in currency or cryptocurrency code, or a custom identifier.                                                                                                    |
+| `currencyScale`     | Integer from 0 through 9; value in currency units is `value / 10^currencyScale`.                                                                                     |
+| `quantity`          | Nonnegative integer encoded as a decimal string.                                                                                                                     |
+| `quantityScale`     | Integer from 0 through 18; quantity in measurement units is `quantity / 10^quantityScale`.                                                                           |
+| `unitType`          | `unit`, `share`, `gram`, `ping`, `sqFoot`, `sqMeter`, `acre`, `hectare`, `percent`, `other`, or a custom identifier.                                                 |
+| `symbol`            | String, possibly empty; for example `AAPL`.                                                                                                                          |
+| `note`              | String, possibly empty.                                                                                                                                              |
+| `valuationAtUnixMs` | Optional nonnegative safe integer, Unix milliseconds; required for `securities` and `crypto`.                                                                        |
+| `institution`       | Optional institution object, described below; built-in or custom.                                                                                                    |
+| `accountName`       | Optional string.                                                                                                                                                     |
 
 Unless marked optional, fields are required. Integer strings match
 `0|[1-9][0-9]*` and must not exceed `9223372036854775807`. Use integer/decimal

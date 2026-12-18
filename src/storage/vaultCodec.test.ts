@@ -24,6 +24,19 @@ function payload(overrides: Record<string, unknown> = {}): string {
 }
 
 describe('vault codec', () => {
+  it.each(['vehicles', 'preciousMetalsAndJewelry', 'electronics'] as const)('round trips %s holdings', (type) => {
+    const holding = { ...asset, type };
+
+    expect(decodeVaultPayload(encodeVaultPayload([holding]))).toEqual([holding]);
+  });
+
+  it('migrates legacy commodities without changing holding details', () => {
+    const decoded = decodeVaultPayload(payload({ type: 'commodities' }));
+
+    expect(decoded).toEqual([{ ...asset, type: 'preciousMetalsAndJewelry' }]);
+    expect(JSON.parse(encodeVaultPayload(decoded)).assets[0].type).toBe('preciousMetalsAndJewelry');
+  });
+
   it('round trips an empty vault', () => {
     expect(decodeVaultPayload(encodeVaultPayload([]))).toEqual([]);
   });

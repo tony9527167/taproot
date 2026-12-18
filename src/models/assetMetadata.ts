@@ -11,7 +11,9 @@ export const builtinAssetTypes = [
   'securities',
   'crypto',
   'realEstate',
-  'commodities',
+  'vehicles',
+  'preciousMetalsAndJewelry',
+  'electronics',
   'collectibles',
   'other',
 ] as const satisfies readonly BuiltinAssetType[];
@@ -21,7 +23,9 @@ export const builtinAssetTypeGroups: Record<BuiltinAssetType, AssetTypeGroup> = 
   securities: 'market',
   crypto: 'market',
   realEstate: 'tangible',
-  commodities: 'tangible',
+  vehicles: 'tangible',
+  preciousMetalsAndJewelry: 'tangible',
+  electronics: 'tangible',
   collectibles: 'tangible',
   other: 'other',
 };
@@ -84,16 +88,16 @@ export function requiresValuation(type: AssetType): boolean {
   return type === 'securities' || type === 'crypto';
 }
 
-// Property and commodities require a quantity. Other types may retain optional
+// Property and precious metals and jewelry require a quantity. Other types may retain optional
 // quantity metadata. Total value already includes quantity and is never multiplied.
 export function requiresQuantity(type: AssetType): boolean {
-  return type === 'realEstate' || type === 'commodities';
+  return type === 'realEstate' || type === 'preciousMetalsAndJewelry';
 }
 
 export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAssetType[] = []): AssetUnitType {
   const custom = customTypes.find((item) => item.id === type);
   if (custom) return custom.defaultUnitType;
   if (type === 'securities') return 'share';
-  if (type === 'commodities') return 'gram';
+  if (type === 'preciousMetalsAndJewelry') return 'gram';
   return 'unit';
 }

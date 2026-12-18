@@ -746,18 +746,24 @@ describe('asset types and metadata', () => {
   it('retains type, quantity, unit, symbol and valuation drafts after persistence fails', async () => {
     saveAssets.mockResolvedValueOnce(false);
     await draw();
-    choose(messages.en.assetType, 'commodities');
+    choose(messages.en.assetType, 'preciousMetalsAndJewelry');
     fill('100');
     field(messages.en.quantity, '12.345678901');
     field(messages.en.assetSymbol, 'GOLD');
     await submit();
 
     expect(container.querySelector('form')).not.toBeNull();
-    expect(selectInput(messages.en.assetType).value).toBe(messages.en.commodities);
+    expect(selectInput(messages.en.assetType).value).toBe(messages.en.preciousMetalsAndJewelry);
 
     await submit();
 
-    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'commodities', quantity: 12345678901n, quantityScale: 9, unitType: 'gram', symbol: 'GOLD' });
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({
+      type: 'preciousMetalsAndJewelry',
+      quantity: 12345678901n,
+      quantityScale: 9,
+      unitType: 'gram',
+      symbol: 'GOLD',
+    });
   });
 });
 

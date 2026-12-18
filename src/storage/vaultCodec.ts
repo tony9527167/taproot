@@ -101,7 +101,8 @@ function decodeAsset(value: unknown, index: number): Asset {
 
   const asset: Asset = {
     id,
-    type: identifier(source.type, Object.values(assetTypes), `${path}.type`),
+    // Legacy commodity holdings use the precious metals and jewelry category.
+    type: identifier(source.type === 'commodities' ? assetTypes.AssetTypePreciousMetalsAndJewelry : source.type, Object.values(assetTypes), `${path}.type`),
     value: integer(source.value, `${path}.value`),
     currency: identifier(source.currency, [...Object.values(currencies), ...builtinCryptocurrencies], `${path}.currency`),
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),
