@@ -4,6 +4,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ExchangeRateSettings } from './ExchangeRateSettings';
 import { messages } from '../../i18n';
+import { currencyCatalog } from '../../models/currencyCatalog';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
@@ -351,4 +352,19 @@ it('limits the rate and conversion in the fiat Details popup', () => {
 
   expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('85.70');
   expect(container.querySelector('dialog p.my-4')!.textContent).toBe('USD 100 = EUR 85.70');
+});
+
+it('shows the catalog name when the browser only returns the currency code', () => {
+  const originalName = Intl.DisplayNames.prototype.of;
+  vi.spyOn(Intl.DisplayNames.prototype, 'of').mockImplementation(function (this: Intl.DisplayNames, code: string) {
+    return code === 'CNH' ? code : originalName.call(this, code);
+  });
+
+  try {
+    act(() => render(<ExchangeRateSettings rates={{}} onSave={save} onBack={() => {}} />, container));
+
+    expect(container.querySelector('[data-rate-code="CNH"]')!.textContent).toContain(currencyCatalog.CNH.names[0]);
+  } finally {
+    vi.restoreAllMocks();
+  }
 });

@@ -8,7 +8,7 @@ import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { formatDate } from '../../dateFormat';
 import { useLanguage } from '../../language';
-import { builtinCurrencies, matchesCurrencySearch, currencySearchNames } from '../../models/currency';
+import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch, currencySearchNames } from '../../models/currency';
 import type { AssetCurrency } from '../../models/assetCurrency';
 import { exchangeRateDate, exchangeRates } from '../../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../../finance/customExchangeRates';
@@ -78,7 +78,14 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const returnCode = useRef<AssetCurrency | null>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
   const currencyCodes = currencies(cryptocurrencies);
-  const displayName = (code: AssetCurrency) => cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('_:') ? code.slice(2) : names.of(code));
+  const displayName = (code: AssetCurrency) => {
+    const fiatCurrency = builtinCurrencies.find((currency) => currency === code);
+
+    return (
+      cryptocurrencyName(code, language, cryptocurrencies) ??
+      (fiatCurrency ? currencyDisplayName(fiatCurrency, names) : code.startsWith('_:') ? code.slice(2) : names.of(code))
+    );
+  };
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   const onlineCodes = filtered.filter(
