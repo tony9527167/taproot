@@ -11,7 +11,7 @@ import type { Institution } from './institution';
 import { mergeInstitutions } from '../onlineMetadata/merge';
 import type { Language } from '../i18n';
 
-// Generated catalogs contain full built-in records; application lists combine
+// Local catalogs contain full built-in records; application lists combine
 // those records or their stable identifiers with the vault's custom entries.
 export const defaultInstitution: Institution = { id: 'default', regionCode: 'ZZ', displayName: 'default' };
 export const builtinInstitutions: readonly Institution[] = [...institutionCatalog, defaultInstitution];

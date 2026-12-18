@@ -4,9 +4,14 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const sourceUrl = 'https://raw.githubusercontent.com/Cryptofonts/cryptoicons/master/assets';
-const catalog = await readFile(new URL('../src/models/cryptoCatalog.ts', import.meta.url), 'utf8');
-const codes = [...catalog.matchAll(/^  ([A-Z0-9]+): \{/gm)].map((match) => match[1]);
-if (codes.length === 0) throw new Error('No cryptocurrency codes found in cryptoCatalog.ts.');
+const catalog = JSON.parse(await readFile(new URL('./data/crypto-catalog.json', import.meta.url), 'utf8'));
+if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
+  throw new Error('Expected cryptocurrency catalog object.');
+}
+const codes = Object.keys(catalog);
+if (codes.length === 0 || codes.some((code) => !/^[A-Z0-9]{1,10}$/.test(code))) {
+  throw new Error('Invalid or empty cryptocurrency catalog.');
+}
 
 const target = new URL('../public/crypto-icons/', import.meta.url);
 await mkdir(target, { recursive: true });

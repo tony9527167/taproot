@@ -1,6 +1,4 @@
-/// <reference types="node" />
-import { readFile } from 'node:fs/promises';
-import { currencyCatalog } from './currencyCatalog';
+import { currencyCatalog, validateCurrencyCatalog } from './currencyCatalog';
 import { describe, expect, it } from 'vitest';
 import { builtinCurrencies, defaultCurrencyScale, matchesCurrencySearch } from './currency';
 import * as currencies from './assetCurrency';
@@ -27,8 +25,18 @@ describe('currency catalog', () => {
   });
 });
 
-it('keeps generated currency precision and aliases aligned with the versioned source', async () => {
-  const source: unknown = JSON.parse(await readFile(new URL('../../scripts/data/currency-catalog.json', import.meta.url), 'utf8'));
+it('rejects incomplete currency coverage and invalid precision or names', () => {
+  expect(() => validateCurrencyCatalog(currencyCatalog)).not.toThrow();
 
-  expect(currencyCatalog).toEqual(source);
+  const { USD, ...remaining } = currencyCatalog;
+  expect(() => validateCurrencyCatalog(remaining)).toThrow('built-in currency codes');
+  expect(() => validateCurrencyCatalog({ ...remaining, BAD: USD })).toThrow('built-in currency codes');
+
+  for (const scale of [-1, 10, 1.5, '2']) {
+    expect(() => validateCurrencyCatalog({ ...currencyCatalog, USD: { ...USD, scale } })).toThrow('precision');
+  }
+
+  for (const names of [[], [' '], [2], null]) {
+    expect(() => validateCurrencyCatalog({ ...currencyCatalog, USD: { ...USD, names } })).toThrow('names');
+  }
 });

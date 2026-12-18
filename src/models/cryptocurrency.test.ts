@@ -5,6 +5,28 @@ import { formatCurrencyTotal } from '../finance/currencyTotal';
 import { encodeVaultPayload, decodeVaultPayload } from '../storage/vaultCodec';
 import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from './asset';
+import { cryptoCatalog, validateCryptoCatalog } from './cryptoCatalog';
+
+it('validates built-in cryptocurrency metadata, precision and positive decimal rates', () => {
+  expect(() => validateCryptoCatalog(cryptoCatalog)).not.toThrow();
+  expect(cryptocurrencyName('USDT', 'en')).toBe('Tether USD');
+
+  for (const catalog of [null, [], {}, { 'bad code': cryptoCatalog.BTC }, { BTC: null }]) {
+    expect(() => validateCryptoCatalog(catalog)).toThrow();
+  }
+
+  for (const metadata of [{ name: ' ' }, { chineseName: null }, { nativeName: '' }]) {
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, ...metadata } })).toThrow('metadata');
+  }
+
+  for (const minorUnit of [-1, 19, 1.5, '8']) {
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, minorUnit } })).toThrow('precision');
+  }
+
+  for (const rate of ['0', '0.000', '-1', '1e3', 'invalid', 1]) {
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, rate } })).toThrow('rate');
+  }
+});
 
 it('resolves crypto aliases and bounded value precision without hiding crypto decimals', () => {
   expect(matchesCurrencySearch('BTC', '比特币')).toBe(true);

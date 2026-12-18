@@ -17,7 +17,7 @@
 | `src/i18n.ts`, `src/language.tsx` | Translations and language context                              |
 | `src/*.css`                       | Global styles and application layout                           |
 | `public/`                         | Static assets, flags, and cryptocurrency icons                 |
-| `scripts/`                        | Catalog generation and legacy conversion tools                 |
+| `scripts/`                        | Icon synchronization and legacy conversion tools               |
 | `samples/`                        | Fictional JSON backups and import testing instructions         |
 | `docs/`                           | Design, implementation, development, and format specifications |
 | `.husky/`                         | Version-controlled Git hooks                                   |
@@ -25,6 +25,5 @@
 
 Tests live beside the modules they cover as `*.test.ts` or `*.test.tsx`.
 
-Currency precision and searchable names are maintained in `scripts/data/currency-catalog.json`.
-Run `node scripts/sync-currency-catalog.mjs` to regenerate `src/models/currencyCatalog.ts`
-using the project formatter.
+Institution, fiat currency, and cryptocurrency metadata are maintained in `scripts/data/`.
+The catalog modules in `src/models/` import and validate these JSON files directly.

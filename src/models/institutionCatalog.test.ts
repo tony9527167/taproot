@@ -5,6 +5,30 @@ import { expect, it } from 'vitest';
 import { institutionCatalog } from './institutionCatalog';
 import { institutionKey } from './institution';
 
+// Catalog selection: https://www.coingecko.com/en/exchanges
+// Entity locations: official terms, regulatory registers, and exchange disclosures.
+// cspell:disable
+it.each([
+  ['Coinbase Exchange', 'US'],
+  ['OKX', 'SC'],
+  ['Kraken', 'US'],
+  ['Binance', 'AE'],
+  ['Gate', 'MT'],
+  ['Bitget', 'SC'],
+  ['Bybit', 'AE'],
+  ['Bitstamp by Robinhood', 'LU'],
+  ['Bitvavo', 'NL'],
+  ['Crypto.com Exchange', 'KY'],
+])('includes the requested crypto exchange %s in %s', (displayName, regionCode) => {
+  const matches = institutionCatalog.filter((institution) => institution.displayName === displayName);
+
+  expect(matches).toHaveLength(1);
+  expect(matches[0].regionCode).toBe(regionCode);
+  expect(matches[0].category).toBe('cryptoExchange');
+  expect(matches[0].id).toMatch(/^_[A-Z0-9]{1,6}[A-Z]{4}$/);
+});
+// cspell:enable
+
 it.each([
   ['HK', ['uSMART', 'Futu Securities', 'Webull Securities', 'Tiger Brokers Hong Kong']],
   ['SG', ['Moomoo Singapore', 'FSM Global', 'Saxo Markets Singapore']],
@@ -59,7 +83,7 @@ it('loads complete local institution records without comment rows', () => {
 });
 
 it('uses official BIC shapes or explicit internal prefixes throughout the catalog', () => {
-  const isoCountryCodes = new Set(['CN', 'HK', 'US', 'SG', 'GB', 'DK', 'FR', 'DE', 'NL', 'ES', 'CH', 'JP', 'CA']);
+  const isoCountryCodes = new Set(['CN', 'HK', 'US', 'SG', 'GB', 'DK', 'FR', 'DE', 'NL', 'ES', 'CH', 'JP', 'CA', 'SC', 'AE', 'MT', 'LU', 'KY']);
 
   for (const institution of institutionCatalog) {
     const internal = institution.id.startsWith('_');
