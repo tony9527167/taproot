@@ -3,10 +3,29 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import type { SettingsViewProps } from './settingsTypes';
 
-type Props = Pick<SettingsViewProps, 'assets' | 'snapshots' | 'savingVault' | 'saveVaultError' | 'saveAssets'> & { onBack: () => void };
+type Props = Pick<
+  SettingsViewProps,
+  'assets' | 'snapshots' | 'customAssetTypes' | 'customInstitutions' | 'catalogs' | 'savingVault' | 'saveVaultError' | 'saveAssets'
+> & { onBack: () => void };
 
-export function DataMoreView({ assets, snapshots = [], savingVault, saveVaultError, saveAssets, onBack }: Props) {
+export function DataMoreView({
+  assets,
+  snapshots = [],
+  customAssetTypes = [],
+  customInstitutions = [],
+  catalogs = {},
+  savingVault,
+  saveVaultError,
+  saveAssets,
+  onBack,
+}: Props) {
   const { t } = useLanguage();
+  const hasCustomMetadata =
+    customAssetTypes.length > 0 ||
+    customInstitutions.length > 0 ||
+    (catalogs.unitTypes?.length ?? 0) > 0 ||
+    (catalogs.cryptocurrencies?.length ?? 0) > 0 ||
+    Object.keys(catalogs.exchangeRates ?? {}).length > 0;
   const [stage, setStage] = useState<'confirm' | null>(null);
   const [removedCount, setRemovedCount] = useState(0);
   const [busy, setBusy] = useState(false);
@@ -46,7 +65,7 @@ export function DataMoreView({ assets, snapshots = [], savingVault, saveVaultErr
     const count = assets.length;
     try {
       // Clear history explicitly to prevent an automatic snapshot of the empty vault.
-      if (await saveAssets([], undefined, [])) {
+      if (await saveAssets([], [], [], false, [], {})) {
         setRemovedCount(count);
         setResult('success');
       } else {
@@ -76,7 +95,7 @@ export function DataMoreView({ assets, snapshots = [], savingVault, saveVaultErr
           ref={removeButton}
           type="button"
           class="flex w-full items-center gap-3 p-4 text-left text-error hover:bg-base-300 disabled:opacity-50"
-          disabled={(!assets.length && !snapshots.length) || busy || savingVault}
+          disabled={(!assets.length && !snapshots.length && !hasCustomMetadata) || busy || savingVault}
           onClick={() => {
             setResult(null);
             setStage('confirm');

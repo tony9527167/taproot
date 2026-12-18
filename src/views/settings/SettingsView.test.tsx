@@ -517,15 +517,15 @@ it('confirms removal and shows automatically hidden results without acknowledgme
 
   expect(container.querySelector('dialog')).toBeNull();
   expect(container.querySelector('[role="alert"]')!.textContent).toContain('Disk full');
-  expect(saveAssets).toHaveBeenLastCalledWith([], undefined, []);
+  expect(saveAssets).toHaveBeenLastCalledWith([], [], [], false, [], {});
 
   await click(messages.en.removeAllAssets);
   vi.useFakeTimers();
   await click(messages.en.confirm);
 
   expect(container.querySelector('dialog')).toBeNull();
-  expect(container.querySelector('[role="status"]')!.textContent).toContain('Removed 1 asset(s).');
-  expect(saveAssets).toHaveBeenLastCalledWith([], undefined, []);
+  expect(container.querySelector('[role="status"]')!.textContent).toContain(messages.en.assetsRemoved.replace('{count}', '1'));
+  expect(saveAssets).toHaveBeenLastCalledWith([], [], [], false, [], {});
 
   act(() => {
     vi.advanceTimersByTime(5000);
@@ -770,6 +770,26 @@ it('allows removal when only snapshots remain', async () => {
   await click(messages.en.removeAllAssets);
   await click(messages.en.confirm);
 
-  expect(saveAssets).toHaveBeenCalledWith([], undefined, []);
+  expect(saveAssets).toHaveBeenCalledWith([], [], [], false, [], {});
+  expect(container.querySelector('dialog')).toBeNull();
+});
+
+it('allows clearing custom metadata when no assets or snapshots remain', async () => {
+  act(() =>
+    render(<SettingsView assets={[]} catalogs={{ exchangeRates: { EUR: '1.25' } }} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container)
+  );
+
+  const dataEntry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(-1)!;
+  await act(async () => dataEntry.click());
+
+  const remove = Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.removeAllAssets)!;
+  expect(remove.disabled).toBe(false);
+
+  await click(messages.en.removeAllAssets);
+  await click(messages.en.confirm);
+
+  expect(saveAssets).toHaveBeenCalledWith([], [], [], false, [], {});
   expect(container.querySelector('dialog')).toBeNull();
 });

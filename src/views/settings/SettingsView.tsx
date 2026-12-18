@@ -126,6 +126,9 @@ export function SettingsView({
       <DataMoreView
         assets={assets}
         snapshots={snapshots}
+        customAssetTypes={customAssetTypes}
+        customInstitutions={customInstitutions}
+        catalogs={catalogs}
         savingVault={savingVault}
         saveVaultError={saveVaultError}
         saveAssets={saveAssets}
