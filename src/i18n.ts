@@ -1,3 +1,5 @@
+import { onlineMetadataEnglish, onlineMetadataChinese } from './onlineMetadata/messages';
+
 const KEY_LANGUAGE_PREFERENCE = 'taproot.language';
 
 export type Language = 'en' | 'zh-CN';
@@ -41,6 +43,7 @@ export function resolveLanguage(preference: LanguagePreference): Language {
 }
 
 const en = {
+  ...onlineMetadataEnglish,
   overview: 'Overview',
   viewSnapshots: 'View snapshots',
   sixMonths: '6M',
@@ -267,6 +270,7 @@ const en = {
 type Messages = Record<keyof typeof en, string>;
 
 const zhCN: Messages = {
+  ...onlineMetadataChinese,
   overview: '概览',
   viewSnapshots: '查看快照',
   sixMonths: '6个月',

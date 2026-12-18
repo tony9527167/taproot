@@ -8,6 +8,7 @@ import type { AssetCurrency } from './assetCurrency';
 import type { CustomAssetType } from './customAssetType';
 import type { CustomUnitType } from './customUnitType';
 import type { Institution } from './institution';
+import { mergeInstitutions } from '../onlineMetadata/merge';
 import type { Language } from '../i18n';
 
 // Generated catalogs contain full built-in records; application lists combine
@@ -27,8 +28,8 @@ export function unitTypeMetadata(language: Language, customUnits: readonly Custo
   return [...customUnits.map(customUnitTypeMetadata), ...builtinAssetUnits.map((id) => builtinUnitTypeMetadata(id, language))];
 }
 
-export function institutions(customInstitutions: readonly Institution[] = []): Institution[] {
-  return [...customInstitutions, ...builtinInstitutions];
+export function institutions(customInstitutions: readonly Institution[] = [], onlineInstitutions: readonly Institution[] = []): Institution[] {
+  return mergeInstitutions(mergeInstitutions(customInstitutions, onlineInstitutions), builtinInstitutions);
 }
 
 export function cryptocurrencies(customCryptocurrencies: readonly CustomCryptocurrency[] = []): AssetCurrency[] {

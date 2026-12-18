@@ -1,3 +1,5 @@
+import { useOnlineMetadata } from '../onlineMetadata/context';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { currencies } from '../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -59,9 +61,10 @@ interface ExchangeRateSettingsProps {
 
 export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
   const { t, dateFormat, language = 'en' } = useLanguage();
+  const online = useOnlineMetadata();
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
-  const bundledRates = { ...exchangeRates, ...fallbackRates };
+  const bundledRates = { ...exchangeRates, ...online.rates, ...fallbackRates };
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const [modal, setModal] = useState<'editor' | 'delete' | 'readonly' | null>(null);
@@ -78,9 +81,18 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const displayName = (code: AssetCurrency) => cryptocurrencyName(code, language, cryptocurrencies) ?? (code.startsWith('_:') ? code.slice(2) : names.of(code));
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
+  const onlineCodes = filtered.filter(
+    (currency) => rates[currency] === undefined && online.rates[currency] !== undefined && fallbackRates[currency] === undefined
+  );
+  const onlineSet = new Set(onlineCodes);
+  const onlineKind = online.data.exchangeRates?.[code] !== undefined ? 'exchangeRates' : 'cryptocurrencies';
   // Overrides replace their built-in row; a currency appears in exactly one section.
-  const fiatCodes = filtered.filter((currency) => rates[currency] === undefined && builtinCurrencies.some((code) => code === currency));
-  const cryptoCodes = filtered.filter((currency) => rates[currency] === undefined && !builtinCurrencies.some((code) => code === currency));
+  const fiatCodes = filtered.filter(
+    (currency) => rates[currency] === undefined && !onlineSet.has(currency) && builtinCurrencies.some((code) => code === currency)
+  );
+  const cryptoCodes = filtered.filter(
+    (currency) => rates[currency] === undefined && !onlineSet.has(currency) && !builtinCurrencies.some((code) => code === currency)
+  );
   const currentRate = detail ? (rates[detail] ?? bundledRates[detail]!) : '';
 
   useEffect(() => {
@@ -290,6 +302,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             )}
           </label>
           {section(t.customRate, customCodes, 'custom-rates-title')}
+          {section(t.online, onlineCodes, 'online-rates-title')}
           <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', formatDate(exchangeRateDate, dateFormat))}</p>
           {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}
           {section(t.cryptocurrencies, cryptoCodes, 'crypto-rates-title')}
@@ -320,7 +333,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                 <X size={18} aria-hidden="true" />
               </button>
             </div>
-            {modal === 'readonly' ? (
+            {modal === 'readonly' && bundledRates[code] !== undefined ? (
               <>
                 <dl class="metadata-details">
                   <div>
@@ -352,13 +365,15 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                     </>
                   )}
                 </p>
-                <BuiltInMetadataReadOnlyHint />
+                {onlineSet.has(code) ? <OnlineMetadataDetails kind={onlineKind} /> : <BuiltInMetadataReadOnlyHint />}
                 <div class="modal-action">
                   <button autoFocus class="btn" type="button" onClick={closeModal}>
                     {t.cancel}
                   </button>
                 </div>
               </>
+            ) : modal === 'readonly' ? (
+              <p role="status">{t.noExchangeRatesFound}</p>
             ) : modal === 'delete' || confirmDelete ? (
               <>
                 <p>{t.deleteConfirmation.replace('{code}', (modal === 'editor' ? originalCode : detail) ?? '')}</p>

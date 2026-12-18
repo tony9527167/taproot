@@ -1,3 +1,4 @@
+import { retainReferencedCryptocurrencies } from './onlineMetadata/merge';
 import { validateCustomRates, type CustomExchangeRates } from './finance/customExchangeRates';
 import { cryptocurrencyRates, type CustomCryptocurrency } from './models/cryptocurrency';
 import type { CustomUnitType } from './models/customUnitType';
@@ -71,7 +72,7 @@ export async function loadInitialVaultState(): Promise<VaultState> {
   return { status: VaultStateReady, envelope, ...document };
 }
 
-export function useVault(schedule?: SnapshotSchedule) {
+export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: readonly CustomCryptocurrency[] = []) {
   const [autoSnapshotFailed, setAutoSnapshotFailed] = useState(false);
   const [state, setState] = useState<VaultState>({ status: VaultStateLoading });
 
@@ -133,7 +134,7 @@ export function useVault(schedule?: SnapshotSchedule) {
       if (!automatic && history === undefined && schedule && schedule.interval !== 'off' && assets !== current.assets) {
         const total = formatCurrencyTotal(
           assets,
-          { ...exchangeRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...schedule.customRates, ...current.catalogs.exchangeRates },
+          { ...exchangeRates, ...schedule.customRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...current.catalogs.exchangeRates },
           schedule.currency
         );
         if (total !== null) {
@@ -146,7 +147,14 @@ export function useVault(schedule?: SnapshotSchedule) {
             history = [...current.snapshots.filter((item) => item !== previous), { at, total, currency: schedule.currency, trigger: 'assetsChanged' }];
         }
       }
-      const candidate = savePlainVault(current.envelope, assets, customAssetTypes, history, customInstitutions, catalogs);
+      const candidate = savePlainVault(
+        current.envelope,
+        assets,
+        customAssetTypes,
+        history,
+        customInstitutions,
+        retainReferencedCryptocurrencies(assets, catalogs ?? current.catalogs, onlineCryptocurrencies)
+      );
 
       await saveVaultEnvelope(candidate, current.envelope.revision);
 
@@ -256,7 +264,7 @@ export function useVault(schedule?: SnapshotSchedule) {
     automaticSuppression.current = null;
     if (!schedule || current.status !== VaultStateReady || document.hidden || saveInProgress.current) return;
     const snapshot = dueSnapshot(
-      { ...schedule, customRates: { ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...schedule.customRates, ...current.catalogs.exchangeRates } },
+      { ...schedule, customRates: { ...schedule.customRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...current.catalogs.exchangeRates } },
       current.assets,
       current.snapshots,
       Date.now(),
@@ -288,7 +296,7 @@ export function useVault(schedule?: SnapshotSchedule) {
           interval,
           currency,
           cycleStartDay,
-          customRates: { ...cryptocurrencyRates(state.catalogs.cryptocurrencies), ...customRates, ...state.catalogs.exchangeRates },
+          customRates: { ...customRates, ...cryptocurrencyRates(state.catalogs.cryptocurrencies), ...state.catalogs.exchangeRates },
         },
         state.assets,
         state.snapshots,

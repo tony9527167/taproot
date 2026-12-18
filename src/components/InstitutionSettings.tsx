@@ -1,3 +1,6 @@
+import { useOnlineMetadata } from '../onlineMetadata/context';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
+import { MetadataSection } from './MetadataSection';
 import { createCustomIdentifier } from '../models/customType';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -20,15 +23,18 @@ interface Props {
 
 export function InstitutionSettings({ institutions, assets, saving, onSave, onBack }: Props) {
   const { t } = useLanguage();
+  const online = useOnlineMetadata();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<Institution | null>(null);
+  const [onlineDetail, setOnlineDetail] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const readOnly = draft !== null && !draft.id.startsWith('_:');
+  const isOnline = draft !== null && onlineDetail;
+  const readOnly = draft !== null && (!draft.id.startsWith('_:') || isOnline);
   const inUse = draft !== null && assets.some((asset) => asset.institution && institutionKey(asset.institution) === institutionKey(draft));
   const categoryNames = {
     bank: t.institutionBank,
@@ -98,9 +104,17 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
     }
   }
 
-  const rows = metadataInstitutions(institutions).filter((item) =>
+  const rows = metadataInstitutions(institutions, online.data.institutions).filter((item) =>
     `${item.id} ${item.regionCode} ${item.displayName} ${item.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
   );
+
+  const customKeys = new Set(institutions.map(institutionKey));
+  const onlineKeys = new Set((online.data.institutions ?? []).map(institutionKey));
+  const groups = [
+    { title: t.customRate, rows: rows.filter((item) => customKeys.has(institutionKey(item))) },
+    { title: t.online, rows: rows.filter((item) => !customKeys.has(institutionKey(item)) && onlineKeys.has(institutionKey(item))) },
+    { title: t.builtinTypes, rows: rows.filter((item) => !customKeys.has(institutionKey(item)) && !onlineKeys.has(institutionKey(item))) },
+  ];
 
   const row = (item: Institution) => {
     const category = categoryNames[item.category ?? 'other'];
@@ -112,6 +126,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
         title={title}
         description={item.description?.trim()}
         onClick={() => {
+          setOnlineDetail(!customKeys.has(institutionKey(item)) && onlineKeys.has(institutionKey(item)));
           setDraft({ ...item });
           setError('');
           setConfirmDelete(false);
@@ -136,6 +151,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           class="btn btn-primary"
           disabled={saving}
           onClick={() => {
+            setOnlineDetail(false);
             setDraft({ id: createCustomIdentifier(), displayName: '', regionCode: 'US', description: '', category: 'other' });
             setError('');
             setConfirmDelete(false);
@@ -158,7 +174,11 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           {notice}
         </p>
       )}
-      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">{rows.map((item) => row(item))}</ul>
+      {groups.map((group) => (
+        <MetadataSection key={group.title} title={group.title} count={group.rows.length}>
+          {group.rows.map(row)}
+        </MetadataSection>
+      ))}
       {!rows.length && <p role="status">{t.noInstitutionsFound}</p>}
       {draft && (
         <dialog
@@ -271,7 +291,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                     </fieldset>
                   </>
                 )}
-                {readOnly && <BuiltInMetadataReadOnlyHint />}
+                {readOnly && (isOnline ? <OnlineMetadataDetails kind="institutions" /> : <BuiltInMetadataReadOnlyHint />)}
                 {inUse && !readOnly && <p class="mt-3 text-sm">{t.metadataInUse}</p>}
                 {error && (
                   <p role="alert" class="mt-3">

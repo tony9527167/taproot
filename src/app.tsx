@@ -1,3 +1,5 @@
+import { useOnlineMetadata } from './onlineMetadata/context';
+import { mergeCryptocurrencies, mergeInstitutions } from './onlineMetadata/merge';
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
 import { appName } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
@@ -23,6 +25,7 @@ const ViewAssets = routes.assets;
 const ViewSettings = routes.settings;
 
 export function App() {
+  const online = useOnlineMetadata();
   const [primaryCurrency, setPrimaryCurrency] = useState(readPrimaryCurrency);
   const [homeRegion, setHomeRegion] = useState(readHomeRegion);
   const [route, setActiveView] = useAppRoute();
@@ -47,11 +50,15 @@ export function App() {
     captureDueSnapshot,
     clearSnapshotHistory,
     saveCustomExchangeRates,
-  } = useVault({ interval: snapshotInterval, cycleStartDay: snapshotCycleDay, currency: primaryCurrency, customRates: {} });
+  } = useVault(
+    { interval: snapshotInterval, cycleStartDay: snapshotCycleDay, currency: primaryCurrency, customRates: online.rates },
+    online.data.cryptocurrencies
+  );
 
   const customRates = vaultState.status === 'ready' ? (vaultState.catalogs?.exchangeRates ?? {}) : {};
   const effectiveRates = {
     ...exchangeRates,
+    ...online.rates,
     ...(vaultState.status === 'ready' ? cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies) : {}),
     ...customRates,
   };
@@ -153,9 +160,9 @@ export function App() {
                 primaryCurrency={primaryCurrency}
                 rates={effectiveRates}
                 customAssetTypes={vaultState.customAssetTypes}
-                customInstitutions={vaultState.customInstitutions}
+                customInstitutions={mergeInstitutions(vaultState.customInstitutions, online.data.institutions)}
                 customUnits={vaultState.catalogs?.unitTypes}
-                cryptocurrencies={vaultState.catalogs?.cryptocurrencies}
+                cryptocurrencies={mergeCryptocurrencies(vaultState.catalogs?.cryptocurrencies, online.data.cryptocurrencies)}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
                 assets={vaultState.assets}

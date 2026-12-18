@@ -8,6 +8,7 @@
 | `src/views/`                      | Pages and page-specific hooks                                  |
 | `src/components/`                 | Reusable interface components                                  |
 | `src/models/`                     | Domain contracts and metadata catalogs                         |
+| `src/onlineMetadata/`             | Online source contracts, client, cache, and shared provider    |
 | `src/finance/`                    | Financial calculations, rates, and validation                  |
 | `src/storage/`                    | Vault codecs, encryption, persistence, CSV transfers           |
 | `scripts/fixtures/`               | Legacy conversion test fixtures                                |

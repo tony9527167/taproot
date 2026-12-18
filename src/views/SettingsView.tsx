@@ -1,3 +1,6 @@
+import { OnlineMetadataToggle } from '../components/OnlineMetadataToggle';
+import { OnlineMetadataView } from './OnlineMetadataView';
+import { useOnlineMetadata } from '../onlineMetadata/context';
 import { useAppRoute, routes } from '../routing';
 import { AssetTypeSettings } from '../components/AssetTypeSettings';
 import { InstitutionSettings } from '../components/InstitutionSettings';
@@ -43,6 +46,9 @@ export function SettingsView({
 }: SettingsViewProps) {
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
   const [route, navigate] = useAppRoute();
+  const online = useOnlineMetadata();
+  const showOnline = route === routes.onlineMetadata;
+  const onlineButton = useRouteFocus(showOnline);
   const showSnapshots = route === routes.snapshots;
   const snapshotsButton = useRouteFocus(showSnapshots);
 
@@ -62,6 +68,10 @@ export function SettingsView({
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
   const { action, setAction, setPassword, busy, error, setError, restored, setRestored, fileInput, selectFile } = actions;
+
+  if (showOnline) {
+    return <OnlineMetadataView onBack={() => navigate(routes.settings)} />;
+  }
 
   if (showSnapshots && onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory) {
     return (
@@ -190,6 +200,7 @@ export function SettingsView({
             onChange={(event) => setShowFiatDecimals(event.currentTarget.checked)}
           />
         </label>
+        <OnlineMetadataToggle buttonRef={onlineButton} onOpen={() => navigate(routes.onlineMetadata)} />
       </div>
       {onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory && (
         <div class="mb-6 rounded-box border border-base-300 bg-base-200">
@@ -223,7 +234,7 @@ export function SettingsView({
               ref={institutionButton}
               disabled={busy || savingVault}
               onClick={() => navigate(routes.institutions)}
-              value={institutions(customInstitutions).length}
+              value={institutions(customInstitutions, online.data.institutions).length}
               icon={Landmark}
               label={t.institutions}
             />

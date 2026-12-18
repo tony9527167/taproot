@@ -1,3 +1,4 @@
+import { useOnlineMetadata } from '../onlineMetadata/context';
 import { groupAmountDigits } from '../fiatDecimals';
 import { useEffect, useRef } from 'preact/hooks';
 import { formatDate } from '../dateFormat';
@@ -43,6 +44,10 @@ export function OverviewView({
     previousCurrency.current = primaryCurrency;
   }, [primaryCurrency]);
   const { t, dateFormat, showFiatDecimals = true } = useLanguage();
+  const online = useOnlineMetadata();
+  const onlineRatesApplied = Object.keys(online.rates).some(
+    (code) => !customRateCodes.includes(code) && (code === primaryCurrency || assets.some((asset) => asset.currency === code))
+  );
   const total = formatCurrencyTotal(assets, rates, primaryCurrency);
   const displayTotal = formatCurrencyTotal(assets, rates, primaryCurrency, showFiatDecimals);
   const converted = assets.some((asset) => asset.currency !== primaryCurrency);
@@ -76,6 +81,7 @@ export function OverviewView({
           {converted && (
             <p class="text-sm text-base-content/65">
               {customRatesApplied && <span>{t.customRatesApplied} </span>}
+              {onlineRatesApplied && <span>{t.metadataOnlineRates} </span>}
               {t.exchangeRateSnapshot} <time dateTime={exchangeRateDate}>{formatDate(exchangeRateDate, dateFormat)}</time>
             </p>
           )}

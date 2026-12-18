@@ -6,7 +6,7 @@ A free browser app for tracking multi-currency assets and net worth, with locall
 - Track net worth and snapshots across currencies.
 - Import and export backups.
 
-Designed for offline use to protect data security and privacy. The web architecture allows future extensions such as real-time remote metadata, which is not currently supported.
+Works offline by default. Optional online metadata downloads exchange rates, financial institutions, and cryptocurrencies from URLs you configure; assets and balances stay on your device.
 
 Cloud sync, bank connections, and subscriptions are outside the current scope.
 
@@ -14,6 +14,7 @@ This web app is refactored from a previous closed-source iOS app that originally
 
 ## Documentation
 
+- [Online metadata](docs/online-metadata.md)
 - [Design](docs/design.md)
 - [Implementation](docs/implementation.md)
 - [Development](docs/development.md)

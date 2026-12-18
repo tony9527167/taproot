@@ -1,3 +1,5 @@
+import { useOnlineMetadata } from '../onlineMetadata/context';
+import { mergeCryptocurrencies } from '../onlineMetadata/merge';
 import { useAppRoute, routes } from '../routing';
 import { ArrowLeft, ArrowLeftRight, CircleDollarSign, Globe, Hash } from 'lucide-preact';
 import { useRouteFocus } from '../useRouteFocus';
@@ -29,6 +31,8 @@ export function MetadataMoreView({
   onBack,
 }: Props) {
   const { t } = useLanguage();
+  const online = useOnlineMetadata();
+  const effectiveCryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
   const [route, navigate] = useAppRoute();
   const showUnits = route === routes.units;
   const unitsButton = useRouteFocus(showUnits);
@@ -83,7 +87,7 @@ export function MetadataMoreView({
       <ExchangeRateSettings
         rates={customRates}
         fallbackRates={cryptocurrencyRates(catalogs?.cryptocurrencies)}
-        cryptocurrencies={catalogs?.cryptocurrencies}
+        cryptocurrencies={effectiveCryptocurrencies}
         onSave={onSaveRates}
         onBack={() => {
           navigate(routes.metadata);
@@ -128,7 +132,7 @@ export function MetadataMoreView({
             onClick={() => navigate(routes.cryptocurrencies)}
             icon={CircleDollarSign}
             label={t.cryptocurrencies}
-            value={cryptocurrencies(catalogs?.cryptocurrencies).length}
+            value={cryptocurrencies(effectiveCryptocurrencies).length}
           />
         )}
         {onSaveRates && (
@@ -136,7 +140,7 @@ export function MetadataMoreView({
             ref={ratesButton}
             disabled={savingVault}
             onClick={() => navigate(routes.exchangeRates)}
-            value={currencies(catalogs?.cryptocurrencies).length}
+            value={currencies(effectiveCryptocurrencies).length}
             icon={ArrowLeftRight}
             label={t.exchangeRates}
           />

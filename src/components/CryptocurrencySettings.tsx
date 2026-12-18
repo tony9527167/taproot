@@ -1,3 +1,6 @@
+import { useOnlineMetadata } from '../onlineMetadata/context';
+import { OnlineCryptocurrencyDetails } from './OnlineCryptocurrencyDetails';
+import { MetadataSection } from './MetadataSection';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { CryptoIcon } from './CryptoIcon';
@@ -18,8 +21,11 @@ interface Props {
 
 export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSave, onBack }: Props) {
   const { t, language = 'en' } = useLanguage();
+  const online = useOnlineMetadata();
+  const onlineCurrencies = (online.data.cryptocurrencies ?? []).filter((item) => !cryptocurrencies.some((custom) => custom.code === item.code));
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<CustomCryptocurrency | null>(null);
+  const [onlineDetail, setOnlineDetail] = useState(false);
   const [builtin, setBuiltin] = useState<BuiltinCryptocurrency | ''>('');
   const [originalCode, setOriginalCode] = useState('');
   const [deleting, setDeleting] = useState(false);
@@ -28,6 +34,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const isOnline = draft !== null && onlineDetail;
   const open = draft !== null || builtin !== '';
   const inUse = draft && assets.some((asset) => asset.currency === draft.code);
 
@@ -62,7 +69,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   }
 
   async function persist(remove = false) {
-    if (!draft || saving || working.current || (remove && inUse)) return;
+    if (!draft || isOnline || saving || working.current || (remove && inUse)) return;
     let next: CustomCryptocurrency[];
     try {
       next = cryptocurrencies.filter((item) => item.code !== originalCode);
@@ -92,9 +99,11 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   }
 
   const rows = [
-    ...cryptocurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code })),
+    ...cryptocurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code, source: t.customRate })),
+    ...onlineCurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code, source: t.online })),
     ...builtinCryptocurrencies.map((code) => ({
       id: code,
+      source: t.builtinTypes,
       name: cryptocurrencyName(code, language)!,
       description: `${cryptoCatalog[code].name} ${cryptoCatalog[code].chineseName}`,
     })),
@@ -118,6 +127,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           onClick={() => {
             setError('');
             setOriginalCode('');
+            setOnlineDetail(false);
             setDraft({ code: '_:' as const, name: '', minorUnit: 8 });
           }}
         >
@@ -134,23 +144,28 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       {notice && <p role="status">{notice}</p>}
-      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-        {rows.map((item) => (
-          <MetadataRow
-            key={item.id}
-            title={item.name}
-            leadingContent={<CryptoIcon code={item.id} class="h-full w-full" />}
-            onClick={() => {
-              setError('');
-              const custom = cryptocurrencies.find((currency) => currency.code === item.id);
-              if (custom) {
-                setOriginalCode(custom.code);
-                setDraft({ ...custom });
-              } else setBuiltin(item.id as BuiltinCryptocurrency);
-            }}
-          />
-        ))}
-      </ul>
+      {[t.customRate, t.online, t.builtinTypes].map((source) => (
+        <MetadataSection key={source} title={source} count={rows.filter((item) => item.source === source).length}>
+          {rows
+            .filter((item) => item.source === source)
+            .map((item) => (
+              <MetadataRow
+                key={item.id}
+                title={item.name}
+                leadingContent={<CryptoIcon code={item.id} class="h-full w-full" />}
+                onClick={() => {
+                  setError('');
+                  setOnlineDetail(item.source === t.online);
+                  const custom = [...cryptocurrencies, ...onlineCurrencies].find((currency) => currency.code === item.id);
+                  if (custom) {
+                    setOriginalCode(custom.code);
+                    setDraft({ ...custom });
+                  } else setBuiltin(item.id as BuiltinCryptocurrency);
+                }}
+              />
+            ))}
+        </MetadataSection>
+      ))}
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}
       {open && (
         <dialog
@@ -206,6 +221,8 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                   </button>
                 </div>
               </>
+            ) : isOnline && draft ? (
+              <OnlineCryptocurrencyDetails currency={draft} onClose={close} />
             ) : (
               draft &&
               (deleting ? (

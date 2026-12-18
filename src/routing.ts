@@ -9,6 +9,7 @@ export const routes = {
   assetTypes: '/settings/asset-types',
   institutions: '/settings/institutions',
   metadata: '/settings/metadata',
+  onlineMetadata: '/settings/online-metadata',
   units: '/settings/unit-types',
   fiat: '/settings/fiat-currencies',
   cryptocurrencies: '/settings/cryptocurrencies',
