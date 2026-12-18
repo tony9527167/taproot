@@ -1,5 +1,37 @@
 import type { ComponentChildren } from 'preact';
-import { useEffect, useId, useState } from 'preact/hooks';
+import { useEffect, useId, useRef, useState } from 'preact/hooks';
+
+// Approximates the dropdown's max height (max-h-48 = 12rem) for placement decisions.
+const dropdownMaxHeight = 192;
+
+// Gap between the menu and its anchor: Tailwind mt-1/mb-1 = 0.25rem at a 16px root.
+const dropdownGap = 4;
+
+// Pure placement decision, exported for testing. The anchor is the wrapper element,
+// because top-full/bottom-full position the menu relative to the positioned wrapper,
+// not the input. The gap is subtracted from both sides so it matches the rendered menu.
+export function shouldDropUp(anchorRect: DOMRect, bounds: { top: number; bottom: number }, gap = dropdownGap): boolean {
+  const spaceBelow = bounds.bottom - anchorRect.bottom - gap;
+  const spaceAbove = anchorRect.top - bounds.top - gap;
+  return spaceBelow < dropdownMaxHeight && spaceAbove > spaceBelow;
+}
+
+// Returns the visible vertical bounds of the nearest scrollable ancestor, or the viewport.
+function visibleBounds(element: HTMLElement): { top: number; bottom: number } {
+  let top = 0;
+  let bottom = window.innerHeight;
+  for (let node = element.parentElement; node; node = node.parentElement) {
+    const overflowY = window.getComputedStyle(node).overflowY;
+    if (overflowY === 'auto' || overflowY === 'scroll') {
+      const rect = node.getBoundingClientRect();
+      top = Math.max(top, rect.top);
+      bottom = Math.min(bottom, rect.bottom);
+      break;
+    }
+  }
+  return { top, bottom };
+}
+
 interface SelectOption<Value extends string> {
   value: Value;
   label: string;
@@ -29,6 +61,8 @@ export function SearchableSelect<Value extends string>({
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [active, setActive] = useState(0);
+  const [dropUp, setDropUp] = useState(false);
+  const wrapper = useRef<HTMLDivElement>(null);
   const options = allOptions.filter((option) =>
     `${option.value} ${option.label} ${option.description ?? ''} ${option.searchText ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
   );
@@ -43,8 +77,21 @@ export function SearchableSelect<Value extends string>({
     setQuery('');
   }
 
+  function updatePlacement() {
+    const anchor = wrapper.current;
+    if (!anchor) return;
+    setDropUp(shouldDropUp(anchor.getBoundingClientRect(), visibleBounds(anchor)));
+  }
+
+  function openDropdown() {
+    updatePlacement();
+    setQuery('');
+    setActive(0);
+    setOpen(true);
+  }
+
   return (
-    <div class="relative">
+    <div class="relative" ref={wrapper}>
       <label class="fieldset" for={id}>
         <span class="fieldset-label text-base-content">{label}</span>
         <input
@@ -58,22 +105,15 @@ export function SearchableSelect<Value extends string>({
           aria-activedescendant={open && options[active] ? `${id}-option-${active}` : undefined}
           value={open ? query : displayValue}
           placeholder={displayValue}
-          onFocus={() => {
-            setQuery('');
-            setActive(0);
-            setOpen(true);
-          }}
+          onFocus={openDropdown}
           onClick={() => {
-            if (!open) {
-              setQuery('');
-              setActive(0);
-              setOpen(true);
-            }
+            if (!open) openDropdown();
           }}
           onInput={(event) => {
             setQuery(event.currentTarget.value);
             setActive(0);
-            setOpen(true);
+            updatePlacement();
+            if (!open) setOpen(true);
           }}
           onBlur={() => {
             setOpen(false);
@@ -103,7 +143,7 @@ export function SearchableSelect<Value extends string>({
           id={`${id}-options`}
           role="listbox"
           aria-label={label}
-          class="absolute z-20 max-h-48 w-full overflow-y-auto rounded-box border border-base-300 bg-base-100 shadow-lg"
+          class={`absolute z-20 max-h-48 w-full overflow-y-auto rounded-box border border-base-300 bg-base-100 shadow-lg ${dropUp ? 'bottom-full mb-1' : 'top-full mt-1'}`}
         >
           {options.map((option, index) => (
             <li
