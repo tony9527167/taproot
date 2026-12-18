@@ -1190,5 +1190,77 @@
     "displayName": "Toronto-Dominion Bank",
     "description": "The Toronto-Dominion Bank",
     "category": "bank"
+  },
+  {
+    "id": "__COMMENT_CRYPTO_EXCHANGES"
+  },
+  {
+    "id": "_COINBAUSNY",
+    "regionCode": "US",
+    "displayName": "Coinbase Exchange",
+    "description": "Coinbase Global, Inc.",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_OKXSCVI",
+    "regionCode": "SC",
+    "displayName": "OKX",
+    "description": "Aux Cayes FinTech Co. Ltd.",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_KRAKENUSCY",
+    "regionCode": "US",
+    "displayName": "Kraken",
+    "description": "Payward, Inc.",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_BINANCAEAD",
+    "regionCode": "AE",
+    "displayName": "Binance",
+    "description": "Nest Exchange Limited",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_GATEMTTX",
+    "regionCode": "MT",
+    "displayName": "Gate",
+    "description": "Gate Technology Ltd",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_BITGETSCVI",
+    "regionCode": "SC",
+    "displayName": "Bitget",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_BYBITAEDU",
+    "regionCode": "AE",
+    "displayName": "Bybit",
+    "description": "Bybit Fintech FZE",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_BITSTALULU",
+    "regionCode": "LU",
+    "displayName": "Bitstamp by Robinhood",
+    "description": "Bitstamp Europe S.A.",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_BITVAVNLAM",
+    "regionCode": "NL",
+    "displayName": "Bitvavo",
+    "description": "Bitvavo B.V.",
+    "category": "cryptoExchange"
+  },
+  {
+    "id": "_CRYPTOKYGT",
+    "regionCode": "KY",
+    "displayName": "Crypto.com Exchange",
+    "description": "Foris DAX Limited",
+    "category": "cryptoExchange"
   }
 ]
