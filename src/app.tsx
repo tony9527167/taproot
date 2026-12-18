@@ -9,6 +9,7 @@ import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 import { useEffect, useState } from 'preact/hooks';
 import { useAppRoute, routes } from './routing';
 import { formatPageTitle, pageLabelForRoute } from './pageTitle';
+import { updateDocumentMetadata } from './documentMetadata';
 import { useRoutePresentation } from './useRoutePresentation';
 
 import { OverviewView } from './views/overview/OverviewView';
@@ -44,8 +45,8 @@ export function App() {
   const { languagePreference, setLanguagePreference, language, t } = useLanguage();
 
   useEffect(() => {
-    document.title = formatPageTitle(pageLabelForRoute(route, t));
-  }, [route, t]);
+    updateDocumentMetadata(formatPageTitle(pageLabelForRoute(route, t)), t.appDescription, language);
+  }, [route, language, t]);
 
   const ThemeIcon = themePreference === 'system' ? Monitor : themePreference === 'light' ? Sun : Moon;
   const shortThemeLabel = themePreference === 'system' ? t.auto : themePreference === 'light' ? t.light : t.dark;

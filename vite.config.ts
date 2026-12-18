@@ -10,7 +10,7 @@ export default defineConfig({
     {
       name: 'app-title',
       transformIndexHtml(html) {
-        return html.replace('%APP_NAME%', appName);
+        return html.replaceAll('%APP_NAME%', appName);
       },
     },
     preact(),

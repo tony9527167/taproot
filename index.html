@@ -8,11 +8,61 @@
     <!-- ref: https://developer.apple.com/library/archive/documentation/AppleApplications/Reference/SafariWebContent/ConfiguringWebApplications/ConfiguringWebApplications.html -->
     <link rel="apple-touch-icon" sizes="180x180" href="/favicon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>%APP_NAME%</title>
+    <title>%APP_NAME% - Private net worth and multi-currency asset tracker</title>
+    <meta
+      name="description"
+      content="%APP_NAME% is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted backups."
+    />
+    <meta name="application-name" content="%APP_NAME%" />
+    <meta name="robots" content="index, follow" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#111113" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="%APP_NAME%" />
+    <meta property="og:title" content="%APP_NAME% - Private net worth and multi-currency asset tracker" />
+    <meta
+      property="og:description"
+      content="%APP_NAME% is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted backups."
+    />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="zh_CN" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="%APP_NAME% - Private net worth and multi-currency asset tracker" />
+    <meta
+      name="twitter:description"
+      content="%APP_NAME% is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted backups."
+    />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "%APP_NAME%",
+        "applicationCategory": "FinanceApplication",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript",
+        "isAccessibleForFree": true,
+        "inLanguage": ["en", "zh-CN"],
+        "description": "%APP_NAME% is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted backups.",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
 
   <body>
     <div id="app"></div>
+    <noscript>
+      <main>
+        <h1>%APP_NAME%</h1>
+        <p>
+          %APP_NAME% is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted
+          backups.
+        </p>
+        <p>Enable JavaScript to use the app.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

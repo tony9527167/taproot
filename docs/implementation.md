@@ -16,6 +16,10 @@ Views use hash routes, so direct links and refreshes work on static hosting with
 
 Main routes are `/#/`, `/#/assets`, and `/#/settings`. Settings pages use `/settings/` followed by `snapshots`, `asset-types`, `institutions`, `metadata`, `unit-types`, `fiat-currencies`, `cryptocurrencies`, `exchange-rates`, `online-metadata`, or `data`. Unknown routes return to Overview. Browser Back/Forward follows navigation history; subpage Back buttons return to their parent view.
 
+## Metadata and search indexing
+
+`index.html` contains static title, description, Open Graph/Twitter, theme-color, and `WebApplication` JSON-LD metadata, plus a no-JavaScript summary, and `public/robots.txt` allows crawling. At runtime, `src/documentMetadata.ts` updates the title, description, social fields, and Open Graph locale from the active route and language; `<html lang>` follows the language provider. Hash routes remain client-side UI states, so the root document is the indexable page. Canonical links, social preview images, and a sitemap need the production origin and are added once that URL is configured.
+
 ## Assets
 
 Country flags in `public/flags/` come from [circle-flags](https://github.com/HatScripts/circle-flags) (MIT license). They are vendored locally so flag rendering stays consistent across platforms and works offline, instead of relying on operating-system emoji fonts.

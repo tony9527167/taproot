@@ -269,6 +269,8 @@ const en = {
   totalUnavailable: 'Total unavailable: an exchange rate is missing.',
   totalNetWorth: 'Total net worth',
   exchangeRateSnapshot: 'Bundled exchange rates dated',
+  appDescription:
+    'Taproot is a free browser app for privately tracking multi-currency assets and net worth. Your data stays on your device, with optional encrypted backups.',
   allRightsReserved: 'All rights reserved.',
   version: 'Version',
 };
@@ -501,6 +503,7 @@ const zhCN: Messages = {
   totalUnavailable: '暂时无法计算总额：缺少汇率。',
   totalNetWorth: '总净资产',
   exchangeRateSnapshot: '内置汇率日期',
+  appDescription: 'Taproot 是一款免费的多币种资产与净资产追踪浏览器应用，数据保存在本地，并可选择加密备份。',
   allRightsReserved: '保留所有权利。',
   version: '版本',
 };
