@@ -27,6 +27,7 @@ import type { AssetCurrency, BuiltinAssetCurrency } from '../../models/assetCurr
 import { defaultCurrencyScale, currencySearchNames } from '../../models/currency';
 import { AssetUnitTypeUnit } from '../../models/assetUnitType';
 import { defaultCurrency } from '../../configs';
+import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGuard';
 
 interface AssetsViewProps {
   primaryCurrency?: BuiltinAssetCurrency;
@@ -131,6 +132,7 @@ export function AssetsView({
   const [symbol, setSymbol] = useState('');
   const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
+  const [formDirty, setFormDirty] = useState(false);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
   const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('_:') ? [assetType] : [])])];
   const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unitType.startsWith('_:') ? [unitType] : [])])];
@@ -160,10 +162,21 @@ export function AssetsView({
     return () => window.clearTimeout(timer);
   }, [saved, deleted]);
 
+  useEffect(() => {
+    if (!formDirty || editingAsset === null) {
+      return;
+    }
+
+    setNavigationBlocker(() => formDirty, t.unsavedChanges);
+
+    return clearNavigationBlocker;
+  }, [formDirty, editingAsset, t.unsavedChanges]);
+
   function closeForm() {
     if (!savingVault && !submitting.current) {
       setEditingAsset(null);
       setDeletingAsset(null);
+      setFormDirty(false);
     }
   }
 
@@ -178,6 +191,11 @@ export function AssetsView({
     setInvalidAmount(false);
     setSaved(false);
     setDeleted(false);
+    setFormDirty(false);
+  }
+
+  function markFormDirty() {
+    setFormDirty(true);
   }
 
   function loadMetadata(asset?: Asset) {
@@ -277,6 +295,7 @@ export function AssetsView({
         setAmount('');
         setNote('');
         setEditingAsset(null);
+        setFormDirty(false);
         setSaved(true);
       }
     } finally {
@@ -324,6 +343,7 @@ export function AssetsView({
                     setAssetType(type);
                     if (!original) setUnitType(defaultAssetUnit(type, customAssetTypes));
                     setFieldError(null);
+                    markFormDirty();
                   }}
                 />
                 <CurrencyInput
@@ -335,6 +355,7 @@ export function AssetsView({
                       editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, cryptocurrencies)
                     );
                     setInvalidAmount(false);
+                    markFormDirty();
                   }}
                 />
                 <label class="fieldset">
@@ -352,6 +373,7 @@ export function AssetsView({
                     onInput={(event) => {
                       setAmount(event.currentTarget.value.replaceAll(',', ''));
                       setInvalidAmount(false);
+                      markFormDirty();
                     }}
                   />
                 </label>
@@ -372,11 +394,22 @@ export function AssetsView({
                     label: item.displayName,
                     description: item.description ?? '',
                   }))}
-                  onChange={(key) => setInstitution(institutions.find((item) => institutionKey(item) === key))}
+                  onChange={(key) => {
+                    setInstitution(institutions.find((item) => institutionKey(item) === key));
+                    markFormDirty();
+                  }}
                 />
                 <label class="fieldset">
                   <span class="fieldset-label text-base-content">{t.accountName}</span>
-                  <input class="input w-full" type="text" value={accountName} onInput={(event) => setAccountName(event.currentTarget.value)} />
+                  <input
+                    class="input w-full"
+                    type="text"
+                    value={accountName}
+                    onInput={(event) => {
+                      setAccountName(event.currentTarget.value);
+                      markFormDirty();
+                    }}
+                  />
                 </label>
                 {requiresValuation(assetType) && (
                   <>
@@ -393,6 +426,7 @@ export function AssetsView({
                         onInput={(event) => {
                           setValuation(event.currentTarget.value);
                           setFieldError(null);
+                          markFormDirty();
                         }}
                       />
                     </label>
@@ -408,7 +442,15 @@ export function AssetsView({
                   <div class="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-3">
                     <label class="fieldset">
                       <span class="fieldset-label text-base-content">{t.assetSymbol}</span>
-                      <input class="input w-full" type="text" value={symbol} onInput={(event) => setSymbol(event.currentTarget.value)} />
+                      <input
+                        class="input w-full"
+                        type="text"
+                        value={symbol}
+                        onInput={(event) => {
+                          setSymbol(event.currentTarget.value);
+                          markFormDirty();
+                        }}
+                      />
                     </label>
                     <label class="fieldset">
                       <span class="fieldset-label text-base-content">{t.quantity}</span>
@@ -422,6 +464,7 @@ export function AssetsView({
                         onInput={(event) => {
                           setQuantity(event.currentTarget.value);
                           setFieldError(null);
+                          markFormDirty();
                         }}
                       />
                     </label>
@@ -435,7 +478,10 @@ export function AssetsView({
                         label: assetUnitName(unit, language, customUnits),
                         searchText: `${unit} ${assetUnitName(unit, 'en', customUnits)} ${assetUnitName(unit, 'zh-CN', customUnits)}`,
                       }))}
-                      onChange={setUnitType}
+                      onChange={(nextUnitType) => {
+                        setUnitType(nextUnitType);
+                        markFormDirty();
+                      }}
                     />
                     <p id="asset-quantity-hint" class="text-sm text-base-content/65 sm:col-span-3">
                       {t.quantityValueHint}
@@ -456,7 +502,10 @@ export function AssetsView({
                     maxLength={assetNoteInputMaxCharacters}
                     aria-describedby="asset-note-length"
                     value={note}
-                    onInput={(event) => setNote(event.currentTarget.value)}
+                    onInput={(event) => {
+                      setNote(event.currentTarget.value);
+                      markFormDirty();
+                    }}
                   />
                   <span id="asset-note-length" class="text-sm text-base-content/65">
                     {note.length} / {assetNoteInputMaxCharacters}
@@ -493,6 +542,7 @@ export function AssetsView({
                         setNote(editingAsset.note);
                         loadMetadata(editingAsset);
                         setInvalidAmount(false);
+                        markFormDirty();
                       }}
                     >
                       <Copy size={16} aria-hidden="true" />

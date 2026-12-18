@@ -4,7 +4,10 @@ import { render } from 'preact';
 import './index.css';
 import { LanguageProvider } from './language';
 import { OnlineMetadataProvider } from './onlineMetadata/context';
+import { installNavigationGuard } from './navigationGuard';
 import { App } from './app.tsx';
+
+installNavigationGuard();
 
 render(
   <LanguageProvider>

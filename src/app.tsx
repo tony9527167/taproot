@@ -18,6 +18,7 @@ import { useLanguage } from './language';
 import { useThemePreference } from './useThemePreference';
 import { type ThemePreference } from './theme';
 import { useVault, VaultStateError, VaultStateLoading, VaultStateLocked, VaultStateReady } from './useVault';
+import { Globe, Monitor, Moon, Sun } from 'lucide-preact';
 
 import './app.css';
 
@@ -34,7 +35,10 @@ export function App() {
   const [addAssetRequested, setAddAssetRequested] = useState(false);
 
   const { themePreference, setThemePreference } = useThemePreference();
-  const { languagePreference, setLanguagePreference, t } = useLanguage();
+  const { languagePreference, setLanguagePreference, language, t } = useLanguage();
+  const ThemeIcon = themePreference === 'system' ? Monitor : themePreference === 'light' ? Sun : Moon;
+  const shortThemeLabel = themePreference === 'system' ? t.auto : themePreference === 'light' ? t.light : t.dark;
+  const shortLanguageLabel = language === 'zh-CN' ? '中' : 'EN';
 
   const [snapshotCycleDay, setSnapshotCycleDay] = useState(readSnapshotCycleDay);
   const [snapshotInterval, setSnapshotInterval] = useState(readSnapshotInterval);
@@ -74,18 +78,30 @@ export function App() {
         </h1>
 
         <div class="preference-switches">
-          <label class="theme-switch">
-            <span>{t.theme}</span>
-            <select class="select select-xs" value={themePreference} onChange={(e) => setThemePreference(e.currentTarget.value as ThemePreference)}>
+          <label class="theme-switch preference-control">
+            <ThemeIcon class="preference-icon" size={16} aria-hidden="true" />
+            <span class="preference-value">{shortThemeLabel}</span>
+            <select
+              class="select select-xs preference-select"
+              aria-label={t.theme}
+              value={themePreference}
+              onChange={(e) => setThemePreference(e.currentTarget.value as ThemePreference)}
+            >
               <option value="system">{t.auto}</option>
               <option value="light">{t.light}</option>
               <option value="dark">{t.dark}</option>
             </select>
           </label>
 
-          <label class="language-switch">
-            <span>{t.language}</span>
-            <select class="select select-xs" value={languagePreference} onChange={(e) => setLanguagePreference(e.currentTarget.value as LanguagePreference)}>
+          <label class="language-switch preference-control">
+            <Globe class="preference-icon" size={16} aria-hidden="true" />
+            <span class="preference-value">{shortLanguageLabel}</span>
+            <select
+              class="select select-xs preference-select"
+              aria-label={t.language}
+              value={languagePreference}
+              onChange={(e) => setLanguagePreference(e.currentTarget.value as LanguagePreference)}
+            >
               <option value="system">{t.system}</option>
               <option value="en">English</option>
               <option value="zh-CN">简体中文</option>
@@ -96,28 +112,27 @@ export function App() {
         <nav aria-label={t.mainNavigation}>
           <ul class="menu">
             <li>
-              <button type="button" aria-current={activeView == ViewOverview ? true : undefined} onClick={() => setActiveView(ViewOverview)}>
+              <a href={`#${ViewOverview}`} aria-current={activeView == ViewOverview ? 'page' : undefined}>
                 {t.overview}
-              </button>
+              </a>
             </li>
 
             <li>
-              <button
-                type="button"
-                aria-current={activeView == ViewAssets ? true : undefined}
+              <a
+                href={`#${ViewAssets}`}
+                aria-current={activeView == ViewAssets ? 'page' : undefined}
                 onClick={() => {
                   setAddAssetRequested(false);
-                  setActiveView(ViewAssets);
                 }}
               >
                 {t.assets}
-              </button>
+              </a>
             </li>
 
             <li>
-              <button type="button" aria-current={activeView == ViewSettings ? true : undefined} onClick={() => setActiveView(ViewSettings)}>
+              <a href={`#${ViewSettings}`} aria-current={activeView == ViewSettings ? 'page' : undefined}>
                 {t.settings}
-              </button>
+              </a>
             </li>
           </ul>
         </nav>
