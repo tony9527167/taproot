@@ -20,6 +20,7 @@ let heading: HTMLHeadingElement;
 let other: HTMLButtonElement;
 let current: Location = { route: routes.overview, view: routes.overview };
 let clampOnRoute: AppRoute | null = null;
+let notifyPageReady = () => {};
 
 /** Simulates the browser clamping scrollY after a shorter page has rendered. */
 function ClampAfterRender() {
@@ -34,7 +35,7 @@ function ClampAfterRender() {
 }
 
 function Probe() {
-  useRoutePresentation(current.route, current.view);
+  notifyPageReady = useRoutePresentation(current.route, current.view);
   return <ClampAfterRender />;
 }
 
@@ -89,6 +90,80 @@ it('does not move focus on the first render', () => {
 
   expect(window.scrollTo).toHaveBeenCalledWith(0, 0);
   expect(document.activeElement).not.toBe(heading);
+});
+
+it('focuses a page heading that lazy rendering adds after navigation', () => {
+  mount();
+  other.focus();
+  heading.remove();
+
+  changeLocation({ route: routes.assets, view: routes.assets });
+
+  expect(document.activeElement).toBe(other);
+
+  container.append(heading);
+  notifyPageReady();
+
+  expect(document.activeElement).toBe(heading);
+});
+
+it('does not focus a lazily added heading after the initial render', () => {
+  heading.remove();
+  mount();
+
+  container.append(heading);
+  notifyPageReady();
+
+  expect(document.activeElement).not.toBe(heading);
+});
+
+it('restores the saved scroll position after a lazy view becomes ready', () => {
+  rememberScroll(routes.settings, 260);
+  mount();
+  vi.mocked(navigationKind).mockReturnValue('pop');
+
+  const pendingView = document.createElement('p');
+  pendingView.dataset.asyncPending = 'true';
+  container.append(pendingView);
+  heading.remove();
+
+  changeLocation({ route: routes.settings, view: routes.settings });
+
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 260);
+  expect(window.scrollTo).toHaveBeenCalledTimes(2);
+
+  pendingView.remove();
+  container.append(heading);
+  notifyPageReady();
+
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 260);
+  expect(window.scrollTo).toHaveBeenCalledTimes(3);
+});
+
+it('keeps a pending restoration when the loading placeholder clamps and the user leaves', () => {
+  rememberScroll(routes.settings, 260);
+  mount();
+  vi.mocked(navigationKind).mockReturnValue('pop');
+
+  const pendingView = document.createElement('p');
+  pendingView.dataset.asyncPending = 'true';
+  container.append(pendingView);
+
+  changeLocation({ route: routes.settings, view: routes.settings });
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 260);
+
+  // The short loading placeholder clamps the page and fires a scroll event.
+  setScroll(0);
+  window.dispatchEvent(new Event('scroll'));
+  expect(scrollPositionFor(routes.settings)).toBe(260);
+
+  // Leaving before the lazy view is ready must not overwrite the saved position.
+  pendingView.remove();
+  changeLocation({ route: routes.overview, view: routes.overview });
+  expect(scrollPositionFor(routes.settings)).toBe(260);
+
+  changeLocation({ route: routes.settings, view: routes.settings });
+  expect(window.scrollTo).toHaveBeenLastCalledWith(0, 260);
 });
 
 it('restores the saved scroll position on history traversal without moving focus', () => {

@@ -14,7 +14,7 @@ import { useRoutePresentation } from './useRoutePresentation';
 import { OverviewView } from './views/overview/OverviewView';
 import { cryptocurrencyRates } from './models/cryptocurrency';
 import { AssetsView, type AssetGrouping } from './views/assets/AssetsView';
-import { SettingsView } from './views/settings/SettingsView';
+import { LazySettingsView } from './views/settings/LazySettingsView';
 import { type LanguagePreference } from './i18n';
 import { useLanguage } from './language';
 import { useThemePreference } from './useThemePreference';
@@ -38,7 +38,7 @@ export function App() {
   const [assetQuery, setAssetQuery] = useState('');
   const [assetGrouping, setAssetGrouping] = useState<AssetGrouping>('type');
 
-  useRoutePresentation(route, activeView);
+  const notifyPageReady = useRoutePresentation(route, activeView);
 
   const { themePreference, setThemePreference } = useThemePreference();
   const { languagePreference, setLanguagePreference, language, t } = useLanguage();
@@ -203,7 +203,8 @@ export function App() {
               />
             )}
             {activeView === ViewSettings && (
-              <SettingsView
+              <LazySettingsView
+                onReady={notifyPageReady}
                 snapshotCycleDay={snapshotCycleDay}
                 onSnapshotCycleDayChange={(day) => {
                   saveSnapshotCycleDay(day);

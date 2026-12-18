@@ -159,6 +159,8 @@ const en = {
   system: 'System',
   auto: 'Auto',
   loading: 'Loading …',
+  viewLoadFailed: 'Could not load this page. Check your connection and try again.',
+  retry: 'Retry',
   vaultLoadFailed: 'Failed to load vault',
   vaultLocked: 'This vault is encrypted. Password unlock is not available yet.',
 
@@ -389,6 +391,8 @@ const zhCN: Messages = {
   system: '跟随系统',
   auto: '自动',
   loading: '正在加载…',
+  viewLoadFailed: '无法加载此页面，请检查网络连接后重试。',
+  retry: '重试',
   vaultLoadFailed: '无法加载资产库',
   vaultLocked: '此资产库已加密，密码解锁功能尚未接入。',
 
