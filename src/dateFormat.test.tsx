@@ -4,7 +4,7 @@ import { act } from 'preact/test-utils';
 import { expect, it, vi, afterEach } from 'vitest';
 import { LanguageProvider } from './language';
 import { messages } from './i18n';
-import { SettingsView } from './views/SettingsView';
+import { SettingsView } from './views/settings/SettingsView';
 import { formatDate, readDateFormat, type DateFormat } from './dateFormat';
 import { valuationInput, parseValuationInput } from './finance/assetForm';
 

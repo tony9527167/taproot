@@ -8,10 +8,10 @@ import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 import { useState } from 'preact/hooks';
 import { useAppRoute, routes } from './routing';
 
-import { OverviewView } from './views/OverviewView';
+import { OverviewView } from './views/overview/OverviewView';
 import { cryptocurrencyRates } from './models/cryptocurrency';
-import { AssetsView } from './views/AssetsView';
-import { SettingsView } from './views/SettingsView';
+import { AssetsView } from './views/assets/AssetsView';
+import { SettingsView } from './views/settings/SettingsView';
 import { type LanguagePreference } from './i18n';
 import { useLanguage } from './language';
 import { useThemePreference } from './useThemePreference';

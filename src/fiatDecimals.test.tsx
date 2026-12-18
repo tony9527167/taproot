@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
 import { LanguageProvider } from './language';
-import { SettingsView } from './views/SettingsView';
+import { SettingsView } from './views/settings/SettingsView';
 import { readFiatDecimals } from './fiatDecimals';
 
 it('exposes an enabled, labeled toggle and saves changes across remounts', () => {

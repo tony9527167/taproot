@@ -6,7 +6,7 @@ import { Router } from 'wouter-preact';
 import { useHashLocation } from 'wouter-preact/use-hash-location';
 import { messages } from './i18n';
 import { resolveRoute, routes } from './routing';
-import { SettingsView } from './views/SettingsView';
+import { SettingsView } from './views/settings/SettingsView';
 
 vi.mock('./language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 
