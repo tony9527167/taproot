@@ -7,6 +7,8 @@ import { builtinInstitutions, defaultInstitution, assetTypes, assetUnits } from 
 import { displayFiatAmount, groupAmountDigits } from '../../fiatDecimals';
 import type { CustomAssetType } from '../../models/customAssetType';
 import { SearchableSelect } from '../../components/inputs/SearchableSelect';
+import { AssetTypeIcon } from '../../components/metadata/AssetTypeIcon';
+import { Flag } from '../../components/icons/Flag';
 import type { AssetType } from '../../models/assetType';
 import type { AssetUnitType } from '../../models/assetUnitType';
 import { assetTypeName, assetUnitName, requiresQuantity, requiresValuation, defaultAssetUnit } from '../../models/assetMetadata';
@@ -359,6 +361,7 @@ export function AssetsView({
                   options={types.map((type) => ({
                     value: type,
                     label: assetTypeName(type, language, customAssetTypes),
+                    leadingContent: <AssetTypeIcon type={type} />,
                     searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.displayDescription ?? ''}`,
                   }))}
                   onChange={(type) => {
@@ -414,6 +417,7 @@ export function AssetsView({
                   options={institutions.map((item) => ({
                     value: institutionKey(item),
                     label: item.displayName,
+                    leadingContent: <Flag code={item.regionCode} class="h-full w-full" />,
                     description: item.description ?? '',
                   }))}
                   onChange={(key) => {

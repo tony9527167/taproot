@@ -11,6 +11,7 @@ import { assetNoteInputMaxCharacters, valuationInput } from '../../finance/asset
 import { assetRowNoteMaxCharacters } from '../../finance/assetDisplay';
 import { decodeVaultPayload, encodeVaultPayload } from '../../storage/vaultCodec';
 import { AssetsView } from './AssetsView';
+import { flagSource } from '../../components/icons/Flag';
 import { messages } from '../../i18n';
 import { useVault } from '../../useVault';
 import { loadVaultEnvelope } from '../../storage/vaultRepository';
@@ -44,6 +45,33 @@ async function draw() {
 
   act(() => container.querySelector<HTMLButtonElement>('button')!.click());
 }
+
+it('displays asset type icons and institution region flags before option text', async () => {
+  await draw();
+
+  act(() => selectInput(messages.en.assetType).click());
+
+  const typeOptions = [...container.querySelectorAll('[role="option"]')];
+
+  expect(typeOptions.length).toBeGreaterThan(0);
+  for (const option of typeOptions) {
+    expect(option.firstElementChild?.querySelector('svg')).not.toBeNull();
+    expect(option.lastElementChild?.textContent?.trim()).not.toBe('');
+  }
+
+  act(() => {
+    selectInput(messages.en.assetType).dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    selectInput(messages.en.institution).click();
+  });
+
+  const institutionOptions = [...container.querySelectorAll('[role="option"]')];
+
+  expect(institutionOptions).toHaveLength(institutions().length);
+  for (const [index, option] of institutionOptions.entries()) {
+    expect(option.firstElementChild?.querySelector('img')?.getAttribute('src')).toBe(flagSource(institutions()[index].regionCode));
+    expect(option.lastElementChild?.textContent).toContain(institutions()[index].displayName);
+  }
+});
 
 function selectInput(label: string): HTMLInputElement {
   const element = Array.from(container.querySelectorAll('label')).find((element) => element.textContent?.trim() === label)!;
