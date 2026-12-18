@@ -1,6 +1,7 @@
 import { snapshotChange } from '../../finance/snapshotHistory';
 import { displayFiatAmount } from '../../fiatDecimals';
 import { localDateTime } from '../../dateFormat';
+import { SnapshotDialog } from './SnapshotDialog';
 import { Camera } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
@@ -107,6 +108,39 @@ function Chart({ items }: { items: Snapshot[] }) {
   );
 }
 
+function useSnapshotCapture(total: string | null, currency: Snapshot['currency'], saving: boolean, onCapture: (snapshot: Snapshot) => Promise<boolean>) {
+  const [result, setResult] = useState<boolean>();
+  const working = useRef(false);
+  const [editing, setEditing] = useState(false);
+  const [draftDate, setDraftDate] = useState<string>();
+
+  useEffect(() => {
+    if (result === undefined) return;
+    const timer = window.setTimeout(() => setResult(undefined), 5000);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+  async function capture(at: number) {
+    if (total === null || saving || working.current) {
+      return;
+    }
+    working.current = true;
+    setResult(undefined);
+    try {
+      const saved = await onCapture({ currency, total, at, trigger: 'manual' });
+      setResult(saved);
+      if (saved) {
+        setDraftDate(undefined);
+      }
+    } catch {
+      setResult(false);
+    } finally {
+      working.current = false;
+      setEditing(false);
+    }
+  }
+  return { result, editing, setEditing, draftDate, setDraftDate, capture };
+}
+
 export function HistoryCard({
   snapshots,
   currency,
@@ -122,28 +156,10 @@ export function HistoryCard({
 }) {
   const { t } = useLanguage();
   const [months, setMonths] = useState(6);
-  const [result, setResult] = useState<boolean>();
-  const working = useRef(false);
+  const { result, editing, setEditing, draftDate, setDraftDate, capture } = useSnapshotCapture(total, currency, saving, onCapture);
 
-  useEffect(() => {
-    if (result === undefined) return;
-    const timer = window.setTimeout(() => setResult(undefined), 5000);
-    return () => window.clearTimeout(timer);
-  }, [result]);
   const start = cutoff(months);
   const items = snapshots.filter((item) => item.currency === currency && item.at >= start).sort((a, b) => a.at - b.at);
-  async function capture() {
-    if (total === null || saving || working.current) return;
-    working.current = true;
-    setResult(undefined);
-    try {
-      setResult(await onCapture({ currency, total, at: Date.now(), trigger: 'manual' }));
-    } catch {
-      setResult(false);
-    } finally {
-      working.current = false;
-    }
-  }
   return (
     <section class="mt-6 card border border-base-300 bg-base-200" aria-labelledby="history-title">
       <div class="card-body">
@@ -165,13 +181,25 @@ export function HistoryCard({
         </div>
         {items.length ? <Chart items={items} /> : <p class="py-6 opacity-70">{t.emptyHistory}</p>}
         <div class="flex flex-wrap items-center gap-3">
-          <button type="button" disabled={saving || total === null} onClick={capture} class="btn btn-outline btn-primary">
+          <button type="button" disabled={saving || total === null} onClick={() => setEditing(true)} class="btn btn-outline btn-primary">
             <Camera size={18} />
             {t.capture}
           </button>
           <span role="status">{result === undefined ? '' : result ? t.captured : t.captureFailed}</span>
         </div>
       </div>
+      {editing && total !== null && (
+        <SnapshotDialog
+          initialDate={draftDate}
+          onDateChange={setDraftDate}
+          snapshots={snapshots}
+          currency={currency}
+          total={total}
+          saving={saving}
+          onSave={capture}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </section>
   );
 }

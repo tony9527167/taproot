@@ -10,3 +10,13 @@ export interface Snapshot {
   currency: BuiltinAssetCurrency;
   total: string;
 }
+
+export function snapshotDate(at: number): string {
+  const date = new Date(at);
+  return `${String(date.getFullYear()).padStart(4, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+}
+
+export function replaceSnapshotDate(history: readonly Snapshot[], snapshot: Snapshot): Snapshot[] {
+  const date = snapshotDate(snapshot.at);
+  return [...history.filter((item) => item.currency !== snapshot.currency || snapshotDate(item.at) !== date), snapshot];
+}

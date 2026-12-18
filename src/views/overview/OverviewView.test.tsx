@@ -158,7 +158,17 @@ it('filters history by date and currency and captures the displayed balance', as
   expect(history.textContent).toContain('3.00');
   expect(history.textContent).not.toContain('5.00');
 
-  await act(async () => button(messages.en.capture).click());
+  act(() => button(messages.en.capture).click());
+
+  expect(onCapture).not.toHaveBeenCalled();
+  const form = container.querySelector('dialog form')!;
+  await act(async () => {
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+  expect(container.textContent).toContain(messages.en.snapshotReplaceHint);
+  await act(async () => {
+    form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
 
   expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00', trigger: 'manual' });
   expect(history.textContent).toContain(messages.en.captured);

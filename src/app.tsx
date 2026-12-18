@@ -1,3 +1,4 @@
+import { replaceSnapshotDate } from './models/snapshot';
 import { useOnlineMetadata } from './onlineMetadata/context';
 import { mergeCryptocurrencies, mergeInstitutions } from './onlineMetadata/merge';
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
@@ -144,7 +145,7 @@ export function App() {
                 onVisit={(trigger) => {
                   void captureDueSnapshot(trigger);
                 }}
-                onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, [...vaultState.snapshots, snapshot])}
+                onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, replaceSnapshotDate(vaultState.snapshots, snapshot))}
                 rates={effectiveRates}
                 customRateCodes={Object.keys({ ...cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies), ...customRates })}
                 primaryCurrency={primaryCurrency}
