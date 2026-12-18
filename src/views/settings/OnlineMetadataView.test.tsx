@@ -87,6 +87,16 @@ async function submit() {
   });
 }
 
+it('links the metadata format description beneath the cache priority note', async () => {
+  await mount('/settings/online-metadata');
+
+  const link = container.querySelector<HTMLAnchorElement>('a[target="_blank"]');
+
+  expect(link?.textContent?.trim()).toBe(t.metadataFormatDescription);
+  expect(link?.getAttribute('href')).toBe('https://github.com/tony9527167/taproot/blob/master/docs/online-metadata.md');
+  expect(link?.parentElement?.previousElementSibling?.textContent).toBe(t.metadataPriority);
+});
+
 it('adds the online switch under fiat decimals and saves a source through a focused modal', async () => {
   await mount();
   const toggles = container.querySelectorAll<HTMLInputElement>('input[type="checkbox"]');

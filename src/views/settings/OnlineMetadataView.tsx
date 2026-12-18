@@ -80,6 +80,16 @@ export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
       )}
       <p class="mt-4 text-sm text-base-content/65">{t.metadataPrivacy}</p>
       <p class="mt-3 text-sm text-base-content/65">{t.metadataPriority}</p>
+      <p class="mt-3 text-sm">
+        <a
+          class="link link-primary"
+          href="https://github.com/tony9527167/taproot/blob/master/docs/online-metadata.md"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {t.metadataFormatDescription}
+        </a>
+      </p>
       {editing && <MetadataSourceDialog key={editing} kind={editing} onClose={() => setEditing(null)} />}
     </>
   );
