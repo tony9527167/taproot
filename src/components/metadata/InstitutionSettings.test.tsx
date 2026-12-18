@@ -154,3 +154,22 @@ it('requires confirmation for deletion and blocks deletion while referenced', as
 
   expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.delete)!.disabled).toBe(true);
 });
+
+it('selects an institution region by searching its code', async () => {
+  await open(`${messages.en.institutionBank} - ${institution.displayName}`);
+
+  const picker = container.querySelector<HTMLInputElement>('[role="combobox"]')!;
+  await act(async () => {
+    picker.focus();
+    picker.value = 'HK';
+    picker.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  const option = container.querySelector<HTMLElement>('[role="option"]')!;
+  expect(option.textContent?.trim()).toBe(new Intl.DisplayNames(['en'], { type: 'region' }).of('HK'));
+  expect(option.querySelector('img')?.getAttribute('src')).toBe('/flags/hk.svg');
+  await act(async () => option.click());
+  await submit();
+
+  expect(save).toHaveBeenLastCalledWith([{ ...institution, regionCode: 'HK' }]);
+});

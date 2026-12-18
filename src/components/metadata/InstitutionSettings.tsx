@@ -1,3 +1,4 @@
+import { regionCurrencies } from '../../homeRegion';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { MetadataSection } from './MetadataSection';
@@ -22,7 +23,15 @@ interface Props {
 }
 
 export function InstitutionSettings({ institutions, assets, saving, onSave, onBack }: Props) {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const regionNames = new Intl.DisplayNames([language ?? 'en'], { type: 'region' });
+  const regionAliases = ['en', 'zh-CN'].map((locale) => new Intl.DisplayNames([locale], { type: 'region' }));
+  const regionOptions = Object.keys(regionCurrencies).map((code) => ({
+    value: code,
+    label: regionNames.of(code) ?? code,
+    searchText: regionAliases.map((names) => names.of(code)).join(' '),
+    leadingContent: <Flag code={code} class="h-full w-full" />,
+  }));
   const online = useOnlineMetadata();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<Institution | null>(null);
@@ -268,17 +277,14 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                           onInput={(event) => setDraft({ ...draft, displayName: event.currentTarget.value })}
                         />
                       </label>
-                      <label class="fieldset">
-                        <span class="fieldset-label">{t.institutionRegion}</span>
-                        <input
-                          class="input w-full"
-                          required
-                          pattern="[A-Za-z]{2}"
-                          maxLength={2}
-                          value={draft.regionCode}
-                          onInput={(event) => setDraft({ ...draft, regionCode: event.currentTarget.value.toUpperCase() })}
-                        />
-                      </label>
+                      <SearchableSelect
+                        label={t.institutionRegion}
+                        value={draft.regionCode}
+                        displayValue={regionNames.of(draft.regionCode) ?? draft.regionCode}
+                        options={regionOptions}
+                        emptyMessage={t.noRegionsFound}
+                        onChange={(regionCode) => setDraft({ ...draft, regionCode })}
+                      />
                       <label class="fieldset">
                         <span class="fieldset-label">{t.metadataDescription}</span>
                         <textarea
