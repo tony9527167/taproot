@@ -353,26 +353,19 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
 
                   <div>
                     <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
-                    <dd class="text-xl font-semibold tabular-nums wrap-anywhere">
-                      {displayRate(
-                        builtinCurrencies.some((currency) => currency === code) ? bundledRates[code]! : cryptocurrencyUSDPrice(bundledRates[code]!),
-                        language,
-                        LIST_RATE_MAX_FRACTION_DIGITS
+                    <dd class="tabular-nums wrap-anywhere">
+                      {builtinCurrencies.some((currency) => currency === code) ? (
+                        <>
+                          USD 100 = {code} {displayRate(bundledRates[code]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
+                        </>
+                      ) : (
+                        <>
+                          {code} 100 = USD {displayRate(cryptocurrencyUSDPrice(bundledRates[code]!), language)}
+                        </>
                       )}
                     </dd>
                   </div>
                 </dl>
-                <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
-                  {builtinCurrencies.some((currency) => currency === code) ? (
-                    <>
-                      USD 100 = {code} {displayRate(bundledRates[code]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
-                    </>
-                  ) : (
-                    <>
-                      {code} 100 = USD {displayRate(cryptocurrencyUSDPrice(bundledRates[code]!), language)}
-                    </>
-                  )}
-                </p>
                 {onlineSet.has(code) ? <OnlineMetadataDetails kind={onlineKind} /> : <BuiltInMetadataReadOnlyHint />}
                 <div class="modal-action">
                   <button autoFocus class="btn" type="button" onClick={closeModal}>

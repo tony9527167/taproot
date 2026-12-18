@@ -320,10 +320,10 @@ it('quotes USD per 100 cryptocurrency units in the built-in Details popup', () =
 
   act(() => row.click());
 
-  const conversion = container.querySelector('dialog p.my-4')!.textContent!;
+  const conversion = container.querySelector('dialog dl div:last-child dd')!.textContent!;
 
   expect(conversion).toBe('DOGE 100 = USD 10.66');
-  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('10.66');
+  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('DOGE 100 = USD 10.66');
 });
 
 it('shows regional flags for fiat rates and token icons for crypto rates', () => {
@@ -350,8 +350,8 @@ it('limits the rate and conversion in the fiat Details popup', () => {
 
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
 
-  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('85.70');
-  expect(container.querySelector('dialog p.my-4')!.textContent).toBe('USD 100 = EUR 85.70');
+  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('USD 100 = EUR 85.70');
+  expect(container.querySelector('dialog dl div:last-child dd')!.textContent).toBe('USD 100 = EUR 85.70');
 });
 
 it('shows the catalog name when the browser only returns the currency code', () => {
