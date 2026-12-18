@@ -1,3 +1,4 @@
+import { accountKey, groupAssetsByAccount } from '../../finance/accountGroups';
 import { groupAssetsByInstitution } from '../../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../../models/cryptocurrency';
 import type { CustomUnitType } from '../../models/customUnitType';
@@ -29,7 +30,7 @@ import { AssetUnitTypeUnit } from '../../models/assetUnitType';
 import { defaultCurrency } from '../../configs';
 import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGuard';
 
-export type AssetGrouping = 'none' | 'currency' | 'type' | 'institution';
+export type AssetGrouping = 'none' | 'currency' | 'type' | 'institution' | 'account';
 
 interface AssetsViewProps {
   primaryCurrency?: BuiltinAssetCurrency;
@@ -72,7 +73,10 @@ export function AssetsView({
   const [localQuery, setLocalQuery] = useState('');
   const [localGrouping, setLocalGrouping] = useState<AssetGrouping>('type');
   const query = controlledQuery ?? localQuery;
-  const grouping = controlledGrouping ?? localGrouping;
+  const hasMultipleAccounts = new Set(assets.map(accountKey)).size > 1;
+  const selectedGrouping = controlledGrouping ?? localGrouping;
+  const grouping = selectedGrouping === 'account' && !hasMultipleAccounts ? 'type' : selectedGrouping;
+  const groupingModes: readonly AssetGrouping[] = ['type', 'currency', 'institution', ...(hasMultipleAccounts ? (['account'] as const) : []), 'none'];
   const setQuery = onQueryChange ?? setLocalQuery;
   const setGrouping = onGroupingChange ?? setLocalGrouping;
   const searchInput = useRef<HTMLInputElement>(null);
@@ -104,11 +108,13 @@ export function AssetsView({
           percent: row.percent,
           subtotal: row.amount === null ? t.totalUnavailable : groupAmountDigits(row.amount) + ' ' + primaryCurrency,
         }))
-      : grouping === 'institution'
-        ? groupAssetsByInstitution(orderedAssets, rates, primaryCurrency, language, showFiatDecimals).map((group) => ({
-            ...group,
-            subtotal: group.amount === null ? t.totalUnavailable : groupAmountDigits(group.amount) + ' ' + primaryCurrency,
-          }))
+      : grouping === 'institution' || grouping === 'account'
+        ? (grouping === 'account' ? groupAssetsByAccount : groupAssetsByInstitution)(orderedAssets, rates, primaryCurrency, language, showFiatDecimals).map(
+            (group) => ({
+              ...group,
+              subtotal: group.amount === null ? t.totalUnavailable : groupAmountDigits(group.amount) + ' ' + primaryCurrency,
+            })
+          )
         : grouping === 'currency'
           ? groupAssetsByCurrency(orderedAssets).map((group) => ({
               id: group.currency,
@@ -449,6 +455,30 @@ export function AssetsView({
                     <p class="text-sm text-base-content/65 sm:col-span-2">{t.marketValueHint}</p>
                   </>
                 )}
+                {fieldError && (
+                  <p id="asset-field-error" class="sm:col-span-2" role="alert">
+                    {fieldError.message}
+                  </p>
+                )}
+
+                <label class="fieldset sm:col-span-2">
+                  <span class="fieldset-label text-base-content">{t.assetNote}</span>
+                  <textarea
+                    class="textarea w-full"
+                    rows={3}
+                    maxLength={assetNoteInputMaxCharacters}
+                    aria-describedby="asset-note-length"
+                    value={note}
+                    onInput={(event) => {
+                      setNote(event.currentTarget.value);
+                      markFormDirty();
+                    }}
+                  />
+                  <span id="asset-note-length" class="text-sm text-base-content/65">
+                    {note.length} / {assetNoteInputMaxCharacters}
+                  </span>
+                </label>
+
                 <details
                   key={requiresQuantity(assetType) ? 'required' : 'optional'}
                   open={requiresQuantity(assetType) || assetType === 'other' || assetType.startsWith('_:')}
@@ -504,29 +534,6 @@ export function AssetsView({
                     </p>
                   </div>
                 </details>
-                {fieldError && (
-                  <p id="asset-field-error" class="sm:col-span-2" role="alert">
-                    {fieldError.message}
-                  </p>
-                )}
-
-                <label class="fieldset sm:col-span-2">
-                  <span class="fieldset-label text-base-content">{t.assetNote}</span>
-                  <textarea
-                    class="textarea w-full"
-                    rows={3}
-                    maxLength={assetNoteInputMaxCharacters}
-                    aria-describedby="asset-note-length"
-                    value={note}
-                    onInput={(event) => {
-                      setNote(event.currentTarget.value);
-                      markFormDirty();
-                    }}
-                  />
-                  <span id="asset-note-length" class="text-sm text-base-content/65">
-                    {note.length} / {assetNoteInputMaxCharacters}
-                  </span>
-                </label>
 
                 <div class="modal-action mt-1 items-center sm:col-span-2">
                   {!creatingAsset && editingAsset !== null && (
@@ -653,8 +660,12 @@ export function AssetsView({
               {t.noAssetsFound}
             </p>
           )}
-          <div role="group" aria-label={t.groupBy} class="mb-4 grid grid-cols-2 gap-1 sm:grid-cols-4 rounded-[10px] border border-base-300 bg-base-200 p-1">
-            {(['type', 'currency', 'institution', 'none'] as const).map((mode) => (
+          <div
+            role="group"
+            aria-label={t.groupBy}
+            class={`mb-4 grid grid-cols-2 gap-1 ${hasMultipleAccounts ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} rounded-[10px] border border-base-300 bg-base-200 p-1`}
+          >
+            {groupingModes.map((mode) => (
               <button
                 key={mode}
                 type="button"
@@ -662,7 +673,15 @@ export function AssetsView({
                 class={`min-w-0 flex-1 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${grouping === mode ? 'bg-primary/35 text-base-content' : 'text-base-content/65 hover:bg-base-300'}`}
                 onClick={() => setGrouping(mode)}
               >
-                {mode === 'currency' ? t.byCurrency : mode === 'type' ? t.byType : mode === 'institution' ? t.byInstitution : t.allAssets}
+                {mode === 'currency'
+                  ? t.byCurrency
+                  : mode === 'type'
+                    ? t.byType
+                    : mode === 'institution'
+                      ? t.byInstitution
+                      : mode === 'account'
+                        ? t.byAccount
+                        : t.allAssets}
               </button>
             ))}
           </div>

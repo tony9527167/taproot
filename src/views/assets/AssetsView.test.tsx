@@ -1023,3 +1023,66 @@ it('preserves decimal precision and groups pasted amounts', async () => {
   expect(saveAssets).not.toHaveBeenCalled();
   expect(container.querySelector('[role="alert"]')).not.toBeNull();
 });
+
+it('places additional details after the note input', async () => {
+  await draw();
+
+  const note = container.querySelector('textarea')!;
+  const details = container.querySelector('details')!;
+
+  expect(note.compareDocumentPosition(details) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+it('offers account grouping only for multiple accounts and keeps it available while searching', () => {
+  const asset: Asset = {
+    id: 'savings',
+    type: 'cash',
+    currency: 'USD',
+    currencyScale: 2,
+    value: 100n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'unit',
+    symbol: '',
+    note: 'Travel',
+    accountName: 'Savings',
+    institution: { id: 'bank', displayName: 'Community', regionCode: 'US' },
+  };
+  const drawAssets = (assets: readonly Asset[]) =>
+    act(() => render(<AssetsView assets={assets} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
+  const accountButton = () => [...container.querySelectorAll('button')].find((button) => button.textContent?.trim() === messages.en.byAccount);
+
+  drawAssets([asset, { ...asset, id: 'duplicate' }]);
+  expect(accountButton()).toBeUndefined();
+
+  drawAssets([asset, { ...asset, id: 'checking', accountName: 'Checking', value: 200n, note: 'Home' }]);
+  act(() => accountButton()!.click());
+
+  expect(accountButton()!.getAttribute('aria-pressed')).toBe('true');
+  expect([...container.querySelectorAll('[role="group"] button')].map((button) => button.textContent?.trim())).toEqual([
+    messages.en.byType,
+    messages.en.byCurrency,
+    messages.en.byInstitution,
+    messages.en.byAccount,
+    messages.en.allAssets,
+  ]);
+  expect([...container.querySelectorAll('h3')].map((heading) => heading.textContent)).toEqual([
+    expect.stringContaining('Checking · Community · US'),
+    expect.stringContaining('Savings · Community · US'),
+  ]);
+  expect(container.querySelector('h3')?.textContent).toContain('2.00 USD');
+
+  act(() => {
+    const search = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'Travel';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  expect(accountButton()).toBeDefined();
+  expect(container.querySelectorAll('h3')).toHaveLength(1);
+  expect(container.querySelector('h3')?.textContent).toContain('Savings');
+
+  drawAssets([asset]);
+  expect(accountButton()).toBeUndefined();
+  expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe(messages.en.byType);
+});
