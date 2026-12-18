@@ -15,7 +15,7 @@ import { validExchangeRate, type CustomExchangeRates } from '../../finance/custo
 import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { SearchableSelect } from '../inputs/SearchableSelect';
 
-/** Maximum decimal places shown for exchange rates in the list view. */
+/** Maximum decimal places shown for exchange rates in lists and read-only dialogs. */
 const LIST_RATE_MAX_FRACTION_DIGITS = 2;
 
 function cryptocurrencyUSDPrice(rate: string): string {
@@ -45,7 +45,7 @@ function displayRate(rate: string, language: string, maximumFractionDigits?: num
     const scale = 10n ** BigInt(maximumFractionDigits);
     const rounded = BigInt(whole) * scale + kept + (dropped * 2n >= discardedScale ? 1n : 0n);
     wholeValue = rounded / scale;
-    displayedFraction = maximumFractionDigits === 0 ? '' : (rounded % scale).toString().padStart(maximumFractionDigits, '0').replace(/0+$/, '');
+    displayedFraction = maximumFractionDigits === 0 ? '' : (rounded % scale).toString().padStart(maximumFractionDigits, '0');
   }
 
   return formatter.format(wholeValue) + (displayedFraction ? separator + displayedFraction : '');
@@ -349,7 +349,8 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                     <dd class="text-xl font-semibold tabular-nums wrap-anywhere">
                       {displayRate(
                         builtinCurrencies.some((currency) => currency === code) ? bundledRates[code]! : cryptocurrencyUSDPrice(bundledRates[code]!),
-                        language
+                        language,
+                        LIST_RATE_MAX_FRACTION_DIGITS
                       )}
                     </dd>
                   </div>
@@ -357,7 +358,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                 <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
                   {builtinCurrencies.some((currency) => currency === code) ? (
                     <>
-                      USD 100 = {code} {displayRate(bundledRates[code]!, language)}
+                      USD 100 = {code} {displayRate(bundledRates[code]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
                     </>
                   ) : (
                     <>

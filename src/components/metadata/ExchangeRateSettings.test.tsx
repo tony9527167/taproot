@@ -276,7 +276,7 @@ it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and 
   act(() => row.click());
 
   expect(container.querySelector('dialog form')).toBeNull();
-  expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = JPY 16,039.246301');
+  expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = JPY 16,039.25');
 
   act(() => {
     if (method === 'escape') container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
@@ -342,4 +342,13 @@ it('places flags in the shared icon slot separately from the currency label', ()
   expect(label.textContent).toContain('US Dollar');
   expect(row.classList.contains('gap-3')).toBe(true);
   expect(row.classList.contains('p-4')).toBe(true);
+});
+
+it('limits the rate and conversion in the fiat Details popup', () => {
+  act(() => render(<ExchangeRateSettings rates={{}} onSave={save} onBack={() => {}} />, container));
+
+  act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
+
+  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('85.70');
+  expect(container.querySelector('dialog p.my-4')!.textContent).toBe('USD 100 = EUR 85.70');
 });
