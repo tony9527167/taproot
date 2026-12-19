@@ -1,5 +1,5 @@
 // cspell:ignore squaremeter sqmeter sqfoot ownershippercent troyounce
-import { decodeVaultDocument, isLegacySchemaVersion, type VaultDocument } from '../src/storage/vaultCodec';
+import { decodeVaultDocument, isLegacyVersion, type VaultDocument } from '../src/storage/vaultCodec';
 import { createEncryptedVault, createPlainVault, decodeBase64, validateVaultEnvelope } from '../src/storage/vaultEnvelope';
 import { formatAmount } from '../src/finance/fixedPoint';
 import { importAssetCsv, parseCsv } from '../src/storage/assetCsv';
@@ -54,8 +54,8 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
 /** Convert a raw legacy (v0/v1) payload object into the current v2 document. */
 export function convertLegacyPayload(value: unknown): VaultDocument {
   const payload = asRecord(value, 'vault');
-  if (!isLegacySchemaVersion(payload.schemaVersion)) {
-    throw new Error('schemaVersion: expected a legacy vault payload.');
+  if (!isLegacyVersion(payload.version)) {
+    throw new Error('version: expected a legacy vault payload.');
   }
 
   const catalogs = payload.catalogs === undefined ? {} : asRecord(payload.catalogs, 'catalogs');
@@ -67,7 +67,7 @@ export function convertLegacyPayload(value: unknown): VaultDocument {
   return decodeVaultDocument(
     JSON.stringify(
       convertLegacyIdentifiers({
-        schemaVersion: 2,
+        version: 2,
         assets: payload.assets,
         snapshots: payload.snapshots === undefined ? [] : payload.snapshots,
         metadata: {
@@ -150,7 +150,7 @@ async function convertValue(value: unknown, password: string): Promise<string | 
     payload = value;
   }
 
-  if (!isRecord(payload) || !isLegacySchemaVersion(payload.schemaVersion)) {
+  if (!isRecord(payload) || !isLegacyVersion(payload.version)) {
     return null;
   }
 
@@ -162,7 +162,7 @@ export async function convertLegacyJson(value: unknown, password = ''): Promise<
   const source = asRecord(value, 'vault');
   const converted = await convertValue(source, password);
   if (converted === null) {
-    throw new Error('schemaVersion: expected a legacy vault payload.');
+    throw new Error('version: expected a legacy vault payload.');
   }
   return JSON.parse(converted);
 }
@@ -311,12 +311,12 @@ function decodeCoreVault(text: string): Document {
   if (vault.taprootWeb !== undefined) {
     metadata = record(vault.taprootWeb);
     // The lossless tokenizer quoted all numbers; restore schema metadata explicitly.
-    metadata = JSON.parse(JSON.stringify(metadata), (key, value) => (['schemaVersion', 'at', 'minorUnit'].includes(key) ? safeInteger(value) : value));
+    metadata = JSON.parse(JSON.stringify(metadata), (key, value) => (['version', 'at', 'minorUnit'].includes(key) ? safeInteger(value) : value));
   }
   return decodeVaultDocument(
     JSON.stringify(
       convertLegacyIdentifiers({
-        schemaVersion: 2,
+        version: 2,
         snapshots: metadata.snapshots ?? snapshots,
         assets,
         metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },

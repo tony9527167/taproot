@@ -71,7 +71,7 @@ it.each(
   expect(() =>
     decodeVaultDocument(
       JSON.stringify({
-        schemaVersion: 2,
+        version: 2,
         assets: [],
         metadata: { assetTypes: customAssetTypes, institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
       })

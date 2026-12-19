@@ -163,7 +163,7 @@ export function importAssetCsv(text: string) {
   if (!assets.length && !snapshots.length) throw new Error('CSV has no asset or snapshot rows.');
   return decodeVaultDocument(
     JSON.stringify({
-      schemaVersion: 2,
+      version: 2,
       assets,
       snapshots,
       metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },

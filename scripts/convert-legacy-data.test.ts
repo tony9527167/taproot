@@ -21,7 +21,7 @@ const asset = {
   note: 'Savings 💰',
 } as const;
 const previous = {
-  schemaVersion: 1,
+  version: 1,
   assets: [asset],
   snapshots: [{ at: 123, currency: 'USD' as const, total: '1234.56' }],
   customAssetTypes: [{ id: 'custom:rewards', displayName: 'Rewards', displayDescription: '', displayGroupRawValue: 'other' }],
@@ -29,8 +29,8 @@ const previous = {
   catalogs: { exchangeRates: { EUR: '85.12345678901234567890' } },
 };
 
-it.each([0, 1])('converts raw and plain v%s data without losing precision, history or metadata', async (schemaVersion) => {
-  const previousPayload = { ...previous, schemaVersion };
+it.each([0, 1])('converts raw and plain v%s data without losing precision, history or metadata', async (version) => {
+  const previousPayload = { ...previous, version };
   for (const input of [previousPayload, { envelopeVersion: 1, revision: 12, encryption: { name: 'none' }, payload: JSON.stringify(previousPayload) }]) {
     await expect(importBackupDocument(JSON.stringify(input))).rejects.toThrow();
     const output = await convertLegacyJson(input);
@@ -45,7 +45,7 @@ it.each([0, 1])('converts raw and plain v%s data without losing precision, histo
   }
 });
 
-it.each([0, 1])('authenticates encrypted v%s input and re-encrypts the converted document', async (schemaVersion) => {
+it.each([0, 1])('authenticates encrypted v%s input and re-encrypts the converted document', async (version) => {
   const password = 'conversion password';
   const { envelope, session } = await createEncryptedVault(password);
   session.lock();
@@ -53,7 +53,7 @@ it.each([0, 1])('authenticates encrypted v%s input and re-encrypts the converted
   const aad = new TextEncoder().encode(
     JSON.stringify(['taproot-vault', 1, 0, 'PBKDF2', 'SHA-256', envelope.kdf.iterations, envelope.kdf.salt, 'AES-GCM', 128])
   );
-  const encrypted = await encryptPayload(JSON.stringify({ ...previous, schemaVersion }), key, aad);
+  const encrypted = await encryptPayload(JSON.stringify({ ...previous, version }), key, aad);
   const input = {
     ...envelope,
     encryption: { name: 'AES-GCM', iv: encodeBase64(encrypted.iv) },
@@ -79,7 +79,7 @@ it('converts metadata-only backups and rejects invalid or already converted payl
   const output = await convertLegacyJson({ format: 'taproot-metadata', version: 1, envelope });
 
   expect((await importBackupDocument(JSON.stringify(output))).assets).toEqual([]);
-  await expect(convertLegacyJson({ ...previous, schemaVersion: 2 })).rejects.toThrow('schemaVersion');
+  await expect(convertLegacyJson({ ...previous, version: 2 })).rejects.toThrow('version');
   await expect(convertLegacyJson({ ...previous, assets: [{ ...asset, value: '-1' }] })).rejects.toThrow('value');
 });
 
@@ -117,11 +117,11 @@ it('converts CSV aliases, quoted text, zero quantities and history without round
 });
 
 it('routes v0/v1 JSON through the unified converter and rejects unsupported versions', async () => {
-  for (const schemaVersion of [0, 1]) {
-    const output = await convertLegacyData(encode(JSON.stringify({ ...previous, schemaVersion })));
+  for (const version of [0, 1]) {
+    const output = await convertLegacyData(encode(JSON.stringify({ ...previous, version })));
     expect((await importBackupDocument(JSON.stringify(output))).assets[0].value).toBe(9007199254740993n);
   }
-  await expect(convertLegacyData(encode(JSON.stringify({ ...previous, schemaVersion: 9 })))).rejects.toThrow();
+  await expect(convertLegacyData(encode(JSON.stringify({ ...previous, version: 9 })))).rejects.toThrow();
   await expect(convertLegacyData(encode('{"version":2,"accounts":[]}'))).rejects.toThrow();
 });
 

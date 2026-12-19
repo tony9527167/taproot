@@ -45,7 +45,7 @@ An unencrypted envelope contains these fields:
   "envelopeVersion": 1,
   "revision": 0,
   "encryption": { "name": "none" },
-  "payload": "{\"schemaVersion\":2,\"assets\":[],\"snapshots\":[],\"metadata\":{\"assetTypes\":[],\"institutions\":[],\"unitTypes\":[],\"cryptocurrencies\":[],\"exchangeRates\":{}}}"
+  "payload": "{\"version\":2,\"assets\":[],\"snapshots\":[],\"metadata\":{\"assetTypes\":[],\"institutions\":[],\"unitTypes\":[],\"cryptocurrencies\":[],\"exchangeRates\":{}}}"
 }
 ```
 
@@ -111,7 +111,7 @@ at most 33554432 UTF-8 bytes for the complete file.
 
 ```json
 {
-  "schemaVersion": 2,
+  "version": 2,
   "assets": [],
   "snapshots": [],
   "metadata": {

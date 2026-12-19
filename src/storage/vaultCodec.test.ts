@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Asset } from '../models/asset';
-import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacySchemaVersion } from './vaultCodec';
+import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacyVersion } from './vaultCodec';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -17,7 +17,7 @@ const asset: Asset = {
 
 function payload(overrides: Record<string, unknown> = {}): string {
   return JSON.stringify({
-    schemaVersion: 2,
+    version: 2,
     metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
     assets: [{ ...asset, value: asset.value.toString(), quantity: asset.quantity.toString(), ...overrides }],
   });
@@ -61,7 +61,7 @@ describe('vault codec', () => {
     }
   });
 
-  it.each(['{', 'null', '[]', '{}', '{"schemaVersion":2,"assets":[]}', '{"schemaVersion":1,"assets":{}}', '{"schemaVersion":1,"assets":[null]}'])(
+  it.each(['{', 'null', '[]', '{}', '{"version":2,"assets":[]}', '{"version":1,"assets":{}}', '{"version":1,"assets":[null]}'])(
     'rejects an invalid payload: %s',
     (json) => expect(() => decodeVaultPayload(json)).toThrow()
   );
@@ -145,12 +145,12 @@ it('stores all custom metadata in one required container', () => {
 
   const payload = JSON.parse(encodeVaultPayload([], [type], [], [institution], catalogs));
 
-  expect(payload).toEqual({ schemaVersion: 2, assets: [], snapshots: [], metadata: { assetTypes: [type], institutions: [institution], ...catalogs } });
+  expect(payload).toEqual({ version: 2, assets: [], snapshots: [], metadata: { assetTypes: [type], institutions: [institution], ...catalogs } });
 });
 
 it('preserves an optional snapshot capture rate', () => {
   const json = JSON.stringify({
-    schemaVersion: 2,
+    version: 2,
     assets: [],
     snapshots: [{ at: 1, currency: 'USD', total: '1.00', rate: '100', trigger: 'manual' }],
     metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
@@ -161,7 +161,7 @@ it('preserves an optional snapshot capture rate', () => {
 
 it('rejects an invalid snapshot capture rate', () => {
   const json = JSON.stringify({
-    schemaVersion: 2,
+    version: 2,
     assets: [],
     snapshots: [{ at: 1, currency: 'USD', total: '1.00', rate: '0' }],
     metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
@@ -178,18 +178,18 @@ it.each(['assetTypes', 'institutions', 'unitTypes', 'cryptocurrencies', 'exchang
 });
 
 it('rejects the previous web payload schema for in-place loading', () => {
-  const previous = { schemaVersion: 1, assets: [], customAssetTypes: [], customInstitutions: [], catalogs: {} };
+  const previous = { version: 1, assets: [], customAssetTypes: [], customInstitutions: [], catalogs: {} };
 
   expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow(LegacyVaultVersionError);
   expect(() => decodeVaultPayload(JSON.stringify(previous))).toThrow('unsupported vault payload version.');
 });
 
 it('treats only numeric v0 and v1 payloads as convertible legacy versions', () => {
-  expect(isLegacySchemaVersion(0)).toBe(true);
-  expect(isLegacySchemaVersion(1)).toBe(true);
-  expect(isLegacySchemaVersion(2)).toBe(false);
-  expect(isLegacySchemaVersion(3)).toBe(false);
-  expect(isLegacySchemaVersion('1')).toBe(false);
-  expect(isLegacySchemaVersion(1.5)).toBe(false);
-  expect(isLegacySchemaVersion(undefined)).toBe(false);
+  expect(isLegacyVersion(0)).toBe(true);
+  expect(isLegacyVersion(1)).toBe(true);
+  expect(isLegacyVersion(2)).toBe(false);
+  expect(isLegacyVersion(3)).toBe(false);
+  expect(isLegacyVersion('1')).toBe(false);
+  expect(isLegacyVersion(1.5)).toBe(false);
+  expect(isLegacyVersion(undefined)).toBe(false);
 });

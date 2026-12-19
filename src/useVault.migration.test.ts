@@ -6,7 +6,7 @@ import { createVaultEnvelope, loadVaultEnvelope } from './storage/vaultRepositor
 import { createPlainVault } from './storage/vaultEnvelope';
 
 const v1Payload = {
-  schemaVersion: 1,
+  version: 1,
   assets: [
     {
       id: '550e8400-e29b-41d4-a716-446655440000',
@@ -50,8 +50,8 @@ async function writeRaw(value: unknown): Promise<void> {
   });
 }
 
-it.each([0, 1])('rejects a stored v%s vault without modifying it', async (schemaVersion) => {
-  const stored = { envelopeVersion: 1, revision: 5, encryption: { name: 'none' }, payload: JSON.stringify({ ...v1Payload, schemaVersion }) };
+it.each([0, 1])('rejects a stored v%s vault without modifying it', async (version) => {
+  const stored = { envelopeVersion: 1, revision: 5, encryption: { name: 'none' }, payload: JSON.stringify({ ...v1Payload, version }) };
   await writeRaw(stored);
 
   await expect(loadInitialVaultState()).rejects.toThrow('unsupported vault payload version.');

@@ -56,7 +56,7 @@ describe('vault repository', () => {
   });
 
   it('rejects stored legacy data', async () => {
-    const legacy = { envelopeVersion: 1, revision: 2, encryption: { name: 'none' }, payload: '{"schemaVersion":1,"assets":[]}' };
+    const legacy = { envelopeVersion: 1, revision: 2, encryption: { name: 'none' }, payload: '{"version":1,"assets":[]}' };
     await writeRaw(legacy);
 
     await expect(loadVaultEnvelope()).rejects.toThrow('unsupported vault payload version.');

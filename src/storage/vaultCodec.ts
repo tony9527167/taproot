@@ -47,7 +47,7 @@ interface StoredAsset extends Omit<Asset, 'value' | 'quantity'> {
 }
 
 interface VaultPayload {
-  schemaVersion: 2;
+  version: 2;
   assets: StoredAsset[];
   snapshots: Snapshot[];
   metadata: VaultMetadata;
@@ -161,7 +161,7 @@ export interface VaultDocument {
 }
 
 /** True for vault payload versions that predate v2 and require conversion before import. */
-export function isLegacySchemaVersion(value: unknown): value is number {
+export function isLegacyVersion(value: unknown): value is number {
   return typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 2;
 }
 
@@ -180,10 +180,10 @@ export function decodeVaultDocument(json: string): VaultDocument {
   const parsed: unknown = JSON.parse(json);
   const payload = record(parsed, 'vault');
 
-  if (isLegacySchemaVersion(payload.schemaVersion)) {
-    throw new LegacyVaultVersionError(payload.schemaVersion);
+  if (isLegacyVersion(payload.version)) {
+    throw new LegacyVaultVersionError(payload.version);
   }
-  if (payload.schemaVersion !== 2) {
+  if (payload.version !== 2) {
     throw new Error('unsupported vault payload version.');
   }
 
@@ -231,7 +231,7 @@ export function encodeVaultPayload(
   const validated = decodeAssets(stored);
 
   const payload: VaultPayload = {
-    schemaVersion: 2,
+    version: 2,
     metadata: decodeMetadata({
       unitTypes: [],
       cryptocurrencies: [],
