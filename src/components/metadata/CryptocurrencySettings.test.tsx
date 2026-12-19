@@ -59,3 +59,19 @@ it('shows the bundled token icon on each row and in built-in details', () => {
 
   expect(container.querySelector('dialog img')!.getAttribute('src')).toBe('/crypto-icons/btc.svg');
 });
+
+it('limits the built-in rate to the displayed decimal places', () => {
+  document.body.append(container);
+  act(() => render(<CryptocurrencySettings cryptocurrencies={[]} assets={[]} saving={false} onSave={save} onBack={() => {}} />, container));
+
+  const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes('Bitcoin'))!;
+
+  act(() => row.click());
+
+  const details = container.querySelector('dialog dl')!;
+  const precision = details.querySelectorAll('div')[3].querySelector('dd')!.textContent;
+  const conversion = details.querySelectorAll('div')[4].querySelector('dd')!.textContent;
+
+  expect(precision).toBe('8');
+  expect(conversion).toBe('BTC 0.00131783 = USD 100');
+});
