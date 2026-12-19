@@ -1,5 +1,5 @@
 import { indexCatalogEntries } from '../../models/catalogEntries';
-import assetTypesEntries from '../../../scripts/data/asset-types.json';
+import assetTypesEntries from '../../../metadata/asset-types.json';
 import { Banknote, Bitcoin, Car, ChartNoAxesCombined, Gem, House, Landmark, Laptop, Package, Shapes } from 'lucide-preact';
 import type { AssetType, BuiltinAssetType } from '../../models/assetType';
 

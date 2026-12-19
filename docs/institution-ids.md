@@ -55,7 +55,7 @@ Normalize verified 8-character codes by appending `XXX`. A valid format alone do
 
 ## Catalog maintenance
 
-Edit [scripts/data/institutions.json](../scripts/data/institutions.json) directly.
+Edit [metadata/institutions.json](../metadata/institutions.json) directly.
 The app reads and validates this local catalog; no synchronization or generation
 step is required. Each list entry contains `id`, `regionCode`, `displayName`, and `category`;
 add a legal entity description when helpful. Check regional identity uniqueness before saving.

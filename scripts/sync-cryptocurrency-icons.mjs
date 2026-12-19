@@ -1,10 +1,10 @@
 // cspell:ignore Cryptofonts
-// Usage: node scripts/sync-crypto-icons.mjs
+// Usage: node scripts/sync-cryptocurrency-icons.mjs
 // Refresh the icons in public/crypto-icons/ from Cryptofonts/cryptoicons.
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const sourceUrl = 'https://raw.githubusercontent.com/Cryptofonts/cryptoicons/master/assets';
-const catalog = JSON.parse(await readFile(new URL('./data/cryptocurrencies.json', import.meta.url), 'utf8'));
+const catalog = JSON.parse(await readFile(new URL('../metadata/cryptocurrencies.json', import.meta.url), 'utf8'));
 if (!Array.isArray(catalog)) {
   throw new Error('Expected cryptocurrency catalog list.');
 }

@@ -2,7 +2,7 @@
 // cspell:ignore Huatai CICC CSCLCNBJXXX HUSECNBNXXX CICPCNBBXXX FUTUHKH SSPISGSGXXX
 // cspell:ignore ALIPAYCNHZ TENPAYCNSZ
 import { expect, it } from 'vitest';
-import records from '../../scripts/data/institutions.json';
+import records from '../../metadata/institutions.json';
 import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 import { institutionKey } from './institution';
 

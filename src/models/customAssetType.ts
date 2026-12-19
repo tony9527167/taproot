@@ -1,4 +1,4 @@
-import groups from '../../scripts/data/asset-groups.json';
+import groups from '../../metadata/asset-groups.json';
 import { isCustomIdentifier } from './customType';
 import { builtinAssetUnits } from './assetMetadata';
 import type { AssetUnitType } from './assetUnitType';

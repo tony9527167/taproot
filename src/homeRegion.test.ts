@@ -2,7 +2,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { currencyFlagCode, currencyForRegion, currencyRegionCodes, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
 import { builtinCurrencies } from './models/currency';
-import regions from '../scripts/data/regions.json';
+import regions from '../metadata/regions.json';
 import { resolveRegionCurrency } from './homeRegion';
 
 afterEach(() => {

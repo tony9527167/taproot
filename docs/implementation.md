@@ -26,7 +26,7 @@ Country flags in `public/flags/` come from [circle-flags](https://github.com/Hat
 
 <!-- cspell:ignore cryptofonts cryptoicons -->
 
-Cryptocurrency icons in `public/crypto-icons/` come from [cryptoicons](https://github.com/Cryptofonts/cryptoicons) (GNU license). They are vendored locally for the same reasons. Run `node scripts/sync-crypto-icons.mjs` from the repository root to refresh the icons for all built-in cryptocurrencies.
+Cryptocurrency icons in `public/crypto-icons/` come from [cryptoicons](https://github.com/Cryptofonts/cryptoicons) (GNU license). They are vendored locally for the same reasons. Run `node scripts/sync-cryptocurrency-icons.mjs` from the repository root to refresh the icons for all built-in cryptocurrencies.
 
 ## Metadata
 

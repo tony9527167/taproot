@@ -25,9 +25,9 @@
 
 Tests live beside the modules they cover as `*.test.ts` or `*.test.tsx`.
 
-Institution, fiat currency, and cryptocurrency metadata are maintained in `scripts/data/`.
+Institution, fiat currency, and cryptocurrency metadata are maintained in `metadata/`.
 The catalog modules in `src/models/` import and validate these JSON files directly.
 
-Built-in metadata uses separate JSON lists in `scripts/data/`: `asset-types.json`, `asset-groups.json`, `unit-types.json`, `regions.json`, `currencies.json`, `cryptocurrencies.json`, and `institutions.json`. Each entry contains an explicit `id` or `code`; institutions contain both `id` and `regionCode`. Regions always define `defaultCurrency`; an optional `currencies` list declares multiple supported currencies and must include the default. Asset types reference group and default unit identifiers and store localized names and icon identifiers.
+Built-in metadata uses separate JSON lists in `metadata/`: `asset-types.json`, `asset-groups.json`, `unit-types.json`, `regions.json`, `currencies.json`, `cryptocurrencies.json`, and `institutions.json`. Each entry contains an explicit `id` or `code`; institutions contain both `id` and `regionCode`. Regions always define `defaultCurrency`; an optional `currencies` list declares multiple supported currencies and must include the default. Asset types reference group and default unit identifiers and store localized names and icon identifiers.
 
 Built-in names use `displayName: { "en": "…", "zh-CN": "…", "zh-TW": "…", "_": "…" }`. The optional `_` key retains the native name and is omitted when unavailable. Unavailable translations are empty strings; display falls back to English. Search includes every translation, the native name, and retained `aliases`. Currency and region translations are checked-in snapshots from Node.js `Intl.DisplayNames`; existing catalog names and aliases are preserved. Custom and online metadata retain their existing serialized formats.

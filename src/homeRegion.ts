@@ -1,5 +1,5 @@
 import { metadataDisplayName } from './models/metadataDisplayName';
-import regions from '../scripts/data/regions.json';
+import regions from '../metadata/regions.json';
 import type { BuiltinAssetCurrency } from './models/assetCurrency';
 import { defaultCurrency } from './configs';
 import { indexCatalogEntries } from './models/catalogEntries';

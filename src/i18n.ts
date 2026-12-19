@@ -1,7 +1,7 @@
 import { indexCatalogEntries } from './models/catalogEntries';
-import assetTypesEntries from '../scripts/data/asset-types.json';
-import unitTypesEntries from '../scripts/data/unit-types.json';
-import groupsEntries from '../scripts/data/asset-groups.json';
+import assetTypesEntries from '../metadata/asset-types.json';
+import unitTypesEntries from '../metadata/unit-types.json';
+import groupsEntries from '../metadata/asset-groups.json';
 import { onlineMetadataEnglish, onlineMetadataChinese } from './onlineMetadata/messages';
 
 const assetTypes = indexCatalogEntries(assetTypesEntries, 'id');

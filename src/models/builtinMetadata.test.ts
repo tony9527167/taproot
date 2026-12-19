@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
-import assetTypes from '../../scripts/data/asset-types.json';
-import groups from '../../scripts/data/asset-groups.json';
-import units from '../../scripts/data/unit-types.json';
-import regions from '../../scripts/data/regions.json';
+import assetTypes from '../../metadata/asset-types.json';
+import groups from '../../metadata/asset-groups.json';
+import units from '../../metadata/unit-types.json';
+import regions from '../../metadata/regions.json';
 import { currencyCatalog } from './currencyCatalog';
 import { assetTypeName, assetUnitName, builtinAssetTypes, defaultAssetUnit } from './assetMetadata';
 import { messages } from '../i18n';

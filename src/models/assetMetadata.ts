@@ -1,9 +1,9 @@
 import { metadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
-import groupsEntries from '../../scripts/data/asset-groups.json';
+import groupsEntries from '../../metadata/asset-groups.json';
 
-import assetTypesEntries from '../../scripts/data/asset-types.json';
-import unitTypesEntries from '../../scripts/data/unit-types.json';
+import assetTypesEntries from '../../metadata/asset-types.json';
+import unitTypesEntries from '../../metadata/unit-types.json';
 import type { CustomUnitType } from './customUnitType';
 import type { CustomAssetType, AssetTypeGroup } from './customAssetType';
 import type { AssetType, BuiltinAssetType } from './assetType';

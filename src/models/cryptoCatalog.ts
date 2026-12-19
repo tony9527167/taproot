@@ -1,6 +1,6 @@
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
-import records from '../../scripts/data/cryptocurrencies.json';
+import records from '../../metadata/cryptocurrencies.json';
 
 const MAX_MINOR_UNIT = 18;
 

@@ -1,5 +1,5 @@
 import { metadataDisplayName, validateMetadataDisplayName } from './metadataDisplayName';
-import records from '../../scripts/data/institutions.json';
+import records from '../../metadata/institutions.json';
 import { decodeInstitution, type Institution } from './institution';
 
 export const institutionCatalog: readonly Institution[] = records.map((record) => {
