@@ -72,7 +72,7 @@ export function OverviewView({
       <section class="card bg-base-200 border border-base-300">
         <div class="card-body">
           <h3 class="text-lg font-semibold">{t.totalNetWorth}</h3>
-          <p class="net-worth-value font-bold">
+          <p class="net-worth-value font-bold text-center">
             {displayTotal === null ? t.totalUnavailable : groupAmountDigits(displayTotal)}{' '}
             {onPrimaryCurrencyChange ? (
               <button
