@@ -1,6 +1,7 @@
 import { createCustomIdentifier } from '../../models/customType';
 import { unitTypeMetadata } from '../../models/metadata';
 import { MetadataRow } from './MetadataRow';
+import { MetadataSection } from './MetadataSection';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -112,6 +113,12 @@ type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'units'
 
 function UnitTypeSettingsContent(props: ContentProps) {
   const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, units, setBuiltin, onBack } = props;
+  const customIds = new Set<UnitTypeMetadata['id']>(units.map((unit) => unit.id));
+  const sections = [
+    { title: t.customRate, rows: rows.filter((item) => customIds.has(item.id)) },
+    { title: t.builtinTypes, rows: rows.filter((item) => !customIds.has(item.id)) },
+  ];
+
   return (
     <>
       <header class="page-header">
@@ -145,24 +152,26 @@ function UnitTypeSettingsContent(props: ContentProps) {
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       {notice && <p role="status">{notice}</p>}
-      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-        {rows.map((item) => (
-          <MetadataRow
-            key={item.id}
-            title={item.name}
-            onClick={() => {
-              setError('');
+      {sections.map((section) => (
+        <MetadataSection key={section.title} title={section.title} count={section.rows.length}>
+          {section.rows.map((item) => (
+            <MetadataRow
+              key={item.id}
+              title={item.name}
+              onClick={() => {
+                setError('');
 
-              const custom = units.find((unit) => unit.id === item.id);
-              if (custom) {
-                setDraft({ ...custom });
-              } else {
-                setBuiltin(item);
-              }
-            }}
-          />
-        ))}
-      </ul>
+                const custom = units.find((unit) => unit.id === item.id);
+                if (custom) {
+                  setDraft({ ...custom });
+                } else {
+                  setBuiltin(item);
+                }
+              }}
+            />
+          ))}
+        </MetadataSection>
+      ))}
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}
       <UnitTypeDialog {...props} />
     </>

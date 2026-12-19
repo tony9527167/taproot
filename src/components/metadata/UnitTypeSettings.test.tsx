@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { UnitTypeSettings } from './UnitTypeSettings';
 import { messages } from '../../i18n';
 import type { Asset } from '../../models/asset';
+import type { CustomUnitType } from '../../models/customUnitType';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
@@ -12,8 +13,8 @@ const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescriptio
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
-function draw(assets: Asset[] = []) {
-  act(() => render(<UnitTypeSettings units={[unit]} assets={assets} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />, container));
+function draw(assets: Asset[] = [], units: readonly CustomUnitType[] = [unit]) {
+  act(() => render(<UnitTypeSettings units={units} assets={assets} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />, container));
 }
 
 beforeEach(() => {
@@ -114,4 +115,40 @@ it('requires confirmation for deletion and blocks deletion while referenced', as
   await open(unit.displayName);
 
   expect(Array.from(container.querySelectorAll('button')).find((button) => button.textContent === messages.en.delete)!.disabled).toBe(true);
+});
+
+it('groups custom units before built-in units', () => {
+  const sections = Array.from(container.querySelectorAll('section'));
+
+  expect(sections.map((section) => section.querySelector('h3')?.textContent)).toEqual([messages.en.customRate, messages.en.builtinTypes]);
+  expect(sections[0].querySelectorAll('li')).toHaveLength(1);
+  expect(sections[0].textContent).toContain(unit.displayName);
+  expect(sections[1].textContent).toContain('Unit');
+  expect(sections[1].textContent).not.toContain(unit.displayName);
+});
+
+it('hides the custom group when no custom units exist', () => {
+  draw([], []);
+
+  expect(Array.from(container.querySelectorAll('section h3')).map((heading) => heading.textContent)).toEqual([messages.en.builtinTypes]);
+});
+
+it('filters groups and shows the empty search result', () => {
+  function search(query: string) {
+    act(() => {
+      const input = container.querySelector<HTMLInputElement>('input[type="search"]')!;
+      input.value = query;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  }
+
+  search('Barrel');
+
+  expect(Array.from(container.querySelectorAll('section h3')).map((heading) => heading.textContent)).toEqual([messages.en.customRate]);
+  expect(container.querySelectorAll('li')).toHaveLength(1);
+
+  search('no matching unit');
+
+  expect(container.querySelector('section')).toBeNull();
+  expect(container.querySelector('[role="status"]')?.textContent).toBe(messages.en.noUnitsFound);
 });
