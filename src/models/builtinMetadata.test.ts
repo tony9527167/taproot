@@ -16,7 +16,7 @@ it('resolves every asset type to an existing group, unit and localized name', ()
     expect(metadata.icon).toMatch(/^[a-z]+(?:-[a-z]+)*$/);
     expect(defaultAssetUnit(id)).toBe(metadata.unit);
 
-    for (const language of ['en', 'zh-CN'] as const) {
+    for (const language of ['en', 'zh-CN', 'zh-TW'] as const) {
       expect(assetTypeName(id, language)).toBe(metadata.displayName[language]);
       expect(messages[language][id]).toBe(metadata.displayName[language]);
       expect(assetUnitName(defaultAssetUnit(id), language)).not.toBe('');

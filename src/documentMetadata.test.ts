@@ -18,3 +18,14 @@ it('updates search and social metadata for the active page and language', () => 
   expect(document.head.querySelector('meta[name="twitter:description"]')?.getAttribute('content')).toBe('Track assets privately.');
   expect(document.head.querySelectorAll('meta[name="description"]')).toHaveLength(1);
 });
+
+it('updates the social locale when switching to Traditional Chinese', () => {
+  updateDocumentMetadata('Assets - Taproot', 'Track assets privately.', 'zh-CN');
+
+  updateDocumentMetadata('資產 - Taproot', '追蹤資產。', 'zh-TW');
+
+  expect(document.title).toBe('資產 - Taproot');
+  expect(document.head.querySelector('meta[property="og:locale"]')?.getAttribute('content')).toBe('zh_TW');
+  expect(document.head.querySelector('meta[name="description"]')?.getAttribute('content')).toBe('追蹤資產。');
+  expect(document.head.querySelectorAll('meta[property="og:locale"]')).toHaveLength(1);
+});

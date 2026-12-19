@@ -9,7 +9,7 @@ it('maps every route to a translated label', () => {
   for (const route of Object.values(routes)) {
     expect(typeof titleKeyForRoute(route)).toBe('string');
 
-    for (const language of ['en', 'zh-CN'] as const) {
+    for (const language of ['en', 'zh-CN', 'zh-TW'] as const) {
       expect(pageLabelForRoute(route as AppRoute, messages[language]).length).toBeGreaterThan(0);
     }
   }

@@ -3,11 +3,13 @@ import type { Language } from './i18n';
 const openGraphLocales: Record<Language, string> = {
   en: 'en_US',
   'zh-CN': 'zh_CN',
+  'zh-TW': 'zh_TW',
 };
 
 const alternateOpenGraphLocales: Record<Language, string> = {
   en: 'zh_CN',
   'zh-CN': 'en_US',
+  'zh-TW': 'en_US',
 };
 
 function setMetaContent(attribute: 'name' | 'property', key: string, content: string): void {

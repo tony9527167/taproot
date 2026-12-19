@@ -50,7 +50,7 @@ export function App() {
 
   const ThemeIcon = themePreference === 'system' ? Monitor : themePreference === 'light' ? Sun : Moon;
   const shortThemeLabel = themePreference === 'system' ? t.auto : themePreference === 'light' ? t.light : t.dark;
-  const shortLanguageLabel = language === 'zh-CN' ? '中' : 'EN';
+  const shortLanguageLabel = language === 'en' ? 'EN' : language === 'zh-TW' ? '繁' : '简';
 
   const [snapshotCycleDay, setSnapshotCycleDay] = useState(readSnapshotCycleDay);
   const [snapshotInterval, setSnapshotInterval] = useState(readSnapshotInterval);
@@ -117,6 +117,7 @@ export function App() {
               <option value="system">{t.system}</option>
               <option value="en">English</option>
               <option value="zh-CN">简体中文</option>
+              <option value="zh-TW">繁體中文</option>
             </select>
           </label>
         </div>

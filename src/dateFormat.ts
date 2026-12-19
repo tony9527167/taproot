@@ -1,11 +1,11 @@
 export const dateFormats = [
-  { pattern: 'YYYY-MM-DD', en: 'Default · ISO 8601', zh: '默认 · ISO 8601' },
-  { pattern: 'DD/MM/YYYY', en: 'Europe · Singapore · Hong Kong', zh: '欧洲 · 新加坡 · 香港' },
-  { pattern: 'DD.MM.YYYY', en: 'Europe · Germany, Switzerland', zh: '欧洲 · 德国、瑞士' },
-  { pattern: 'DD-MM-YYYY', en: 'Europe · Netherlands', zh: '欧洲 · 荷兰' },
-  { pattern: 'MM/DD/YYYY', en: 'United States', zh: '美国' },
-  { pattern: 'YYYY年MM月DD日', en: 'Mainland China · Hong Kong · Taiwan', zh: '中国大陆 · 香港 · 台湾' },
-  { pattern: 'YYYY/MM/DD', en: 'Taiwan · Mainland China', zh: '台湾 · 中国大陆' },
+  { pattern: 'YYYY-MM-DD', en: 'Default · ISO 8601', zh: '默认 · ISO 8601', zhTW: '預設 · ISO 8601' },
+  { pattern: 'DD/MM/YYYY', en: 'Europe · Singapore · Hong Kong', zh: '欧洲 · 新加坡 · 香港', zhTW: '歐洲 · 新加坡 · 香港' },
+  { pattern: 'DD.MM.YYYY', en: 'Europe · Germany, Switzerland', zh: '欧洲 · 德国、瑞士', zhTW: '歐洲 · 德國、瑞士' },
+  { pattern: 'DD-MM-YYYY', en: 'Europe · Netherlands', zh: '欧洲 · 荷兰', zhTW: '歐洲 · 荷蘭' },
+  { pattern: 'MM/DD/YYYY', en: 'United States', zh: '美国', zhTW: '美國' },
+  { pattern: 'YYYY年MM月DD日', en: 'Mainland China · Hong Kong · Taiwan', zh: '中国大陆 · 香港 · 台湾', zhTW: '中國大陸 · 香港 · 臺灣' },
+  { pattern: 'YYYY/MM/DD', en: 'Taiwan · Mainland China', zh: '台湾 · 中国大陆', zhTW: '臺灣 · 中國大陸' },
 ] as const;
 export type DateFormat = (typeof dateFormats)[number]['pattern'];
 export const defaultDateFormat = dateFormats[0].pattern;

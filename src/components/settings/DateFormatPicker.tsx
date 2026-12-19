@@ -10,7 +10,7 @@ export function DateFormatPicker({ onChange }: { onChange: (format: DateFormat) 
   const search = query.trim().toLowerCase();
   const options = dateFormats
     .map((item) => ({ ...item, preview: localDateTime(now, item.pattern).split(' ')[0] }))
-    .filter(({ pattern, en, zh, preview }) => [pattern, en, zh, preview].join(' ').toLowerCase().includes(search));
+    .filter(({ pattern, en, zh, zhTW, preview }) => [pattern, en, zh, zhTW, preview].join(' ').toLowerCase().includes(search));
   return (
     <>
       <label class="input mb-4 flex w-full items-center gap-2">
@@ -26,7 +26,7 @@ export function DateFormatPicker({ onChange }: { onChange: (format: DateFormat) 
         />
       </label>
       <ul class="max-h-[50dvh] divide-y divide-base-300 overflow-y-auto rounded-box border border-base-300" aria-label={t.dateFormat}>
-        {options.map(({ pattern, en, zh, preview }) => (
+        {options.map(({ pattern, en, zh, zhTW, preview }) => (
           <li key={pattern}>
             <button
               class="flex w-full items-center gap-3 p-3 text-left hover:bg-base-300 focus-visible:bg-base-300"
@@ -36,7 +36,7 @@ export function DateFormatPicker({ onChange }: { onChange: (format: DateFormat) 
             >
               <span class="flex-1">
                 {pattern}
-                <span class="block text-xs text-base-content/65">{language === 'zh-CN' ? zh : en}</span>
+                <span class="block text-xs text-base-content/65">{language === 'en' ? en : language === 'zh-TW' ? zhTW : zh}</span>
               </span>
               <span class="text-sm tabular-nums">{preview}</span>
               <span class="w-4">{pattern === dateFormat && <Check size={16} aria-hidden="true" />}</span>
