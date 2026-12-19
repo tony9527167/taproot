@@ -42,7 +42,7 @@
     "code": "CNY",
     "scale": 2,
     "displayName": {
-      "en": "Renminbi",
+      "en": "Chinese Yuan",
       "zh-CN": "人民币",
       "zh-TW": "人民幣",
       "_": "人民币"
@@ -292,7 +292,9 @@
       "zh-TW": "澳門元",
       "_": "澳門元"
     },
-    "aliases": ["澳门元"]
+    "aliases": [
+      "澳门元"
+    ]
   },
   {
     "code": "TWD",
@@ -313,6 +315,8 @@
       "zh-TW": "人民幣（離岸）",
       "_": "離岸人民幣"
     },
-    "aliases": ["离岸人民币"]
+    "aliases": [
+      "离岸人民币"
+    ]
   }
 ]
