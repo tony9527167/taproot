@@ -204,7 +204,7 @@ function UnitTypeDialog({
         >
           <div class="modal-box bg-base-200">
             <h3 id="units-title" class="mb-4 text-lg font-semibold">
-              {deleting ? t.delete : t.unitTypes}
+              {deleting ? t.delete : t.unitType}
             </h3>
             {builtin ? (
               <>

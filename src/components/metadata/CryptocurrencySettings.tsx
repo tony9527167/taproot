@@ -180,7 +180,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
         >
           <div class="modal-box bg-base-200">
             <h3 id="cryptocurrencies-title" class="mb-4 text-lg font-semibold">
-              {deleting ? t.delete : t.cryptocurrencies}
+              {deleting ? t.delete : t.cryptocurrency}
             </h3>
             {builtin ? (
               <>

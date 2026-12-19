@@ -210,7 +210,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
         >
           <div class="modal-box bg-base-200">
             <h3 id="institution-title" class="mb-4 text-lg font-semibold">
-              {confirmDelete ? t.delete : t.institutions}
+              {confirmDelete ? t.delete : t.financialInstitution}
             </h3>
             {confirmDelete ? (
               <>

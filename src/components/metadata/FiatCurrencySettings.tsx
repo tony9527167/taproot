@@ -82,7 +82,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         >
           <div class="modal-box bg-base-200">
             <h3 id="fiat-detail-title" class="mb-4 text-lg font-semibold">
-              {t.fiatCurrencies}
+              {t.fiatCurrency}
             </h3>
             <dl class="metadata-details">
               <div>

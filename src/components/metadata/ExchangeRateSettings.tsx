@@ -334,7 +334,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           <div class="modal-box w-full max-w-md bg-base-200">
             <div class="mb-4 flex items-center justify-between gap-3">
               <h3 id="rate-dialog-title" class="text-lg font-semibold">
-                {modal === 'readonly' ? t.details : modal === 'delete' || confirmDelete ? t.delete : originalCode ? t.edit : t.add}
+                {modal === 'readonly' ? t.exchangeRate : modal === 'delete' || confirmDelete ? t.delete : originalCode ? t.edit : t.add}
               </h3>
               <button class="btn btn-ghost btn-sm btn-square shrink-0" type="button" aria-label={t.close} onClick={closeModal}>
                 <X size={18} aria-hidden="true" />

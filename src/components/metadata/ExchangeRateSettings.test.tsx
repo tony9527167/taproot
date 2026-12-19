@@ -368,3 +368,9 @@ it('shows the catalog name when the browser only returns the currency code', () 
     vi.restoreAllMocks();
   }
 });
+
+it('labels the rate detail dialog with a singular title', () => {
+  act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
+
+  expect(container.querySelector('#rate-dialog-title')?.textContent?.trim()).toBe('Exchange rate');
+});
