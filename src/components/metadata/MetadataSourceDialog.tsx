@@ -44,7 +44,7 @@ export function MetadataSourceDialog({ kind, onClose }: { kind: MetadataKind | '
     <dialog
       ref={dialog}
       class="modal modal-middle"
-      aria-labelledby="source-title"
+      aria-labelledby="source-dialog-title"
       onCancel={(event) => {
         event.preventDefault();
         onClose();
@@ -57,7 +57,7 @@ export function MetadataSourceDialog({ kind, onClose }: { kind: MetadataKind | '
           save();
         }}
       >
-        <h3 id="source-title" class="mb-4 text-lg font-semibold">
+        <h3 id="source-dialog-title" class="mb-4 text-lg font-semibold">
           {label}
         </h3>
         {kind !== 'all' && (

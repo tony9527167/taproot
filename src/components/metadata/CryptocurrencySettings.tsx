@@ -171,7 +171,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
         <dialog
           ref={dialog}
           class="modal modal-middle"
-          aria-labelledby="cryptocurrencies-title"
+          aria-labelledby="cryptocurrencies-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
             if (deleting) setDeleting(false);
@@ -179,7 +179,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           }}
         >
           <div class="modal-box bg-base-200">
-            <h3 id="cryptocurrencies-title" class="mb-4 text-lg font-semibold">
+            <h3 id="cryptocurrencies-dialog-title" class="mb-4 text-lg font-semibold">
               {deleting ? t.delete : t.cryptocurrency}
             </h3>
             {builtin ? (

@@ -186,19 +186,19 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
               <>
                 <dl class="metadata-details">
                   <div>
-                    <dt class="text-sm text-base-content/65">ID</dt>
+                    <dt>ID</dt>
                     <dd>{editing}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm text-base-content/65">{t.metadataName}</dt>
+                    <dt>{t.metadataName}</dt>
                     <dd>{name}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm text-base-content/65">{t.assetTypeGroup}</dt>
+                    <dt>{t.assetTypeGroup}</dt>
                     <dd>{groupNames[group]}</dd>
                   </div>
                   <div>
-                    <dt class="text-sm text-base-content/65">{t.defaultQuantityUnit}</dt>
+                    <dt>{t.defaultQuantityUnit}</dt>
                     <dd>{assetUnitName(unit, language, customUnits)}</dd>
                   </div>
                 </dl>

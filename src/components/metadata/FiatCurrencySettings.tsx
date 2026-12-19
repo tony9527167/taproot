@@ -74,36 +74,36 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         <dialog
           ref={dialog}
           class="modal modal-middle"
-          aria-labelledby="fiat-detail-title"
+          aria-labelledby="fiat-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
             setDetail(null);
           }}
         >
           <div class="modal-box bg-base-200">
-            <h3 id="fiat-detail-title" class="mb-4 text-lg font-semibold">
+            <h3 id="fiat-dialog-title" class="mb-4 text-lg font-semibold">
               {t.fiatCurrency}
             </h3>
             <dl class="metadata-details">
               <div>
-                <dt class="text-sm text-base-content/65">{t.currencyCode}</dt>
+                <dt>{t.currencyCode}</dt>
                 <dd>{detail}</dd>
               </div>
 
               <div>
-                <dt class="text-sm text-base-content/65">{t.metadataName}</dt>
+                <dt>{t.metadataName}</dt>
                 <dd>{displayName(detail)}</dd>
               </div>
 
               <div>
-                <dt class="text-sm text-base-content/65">{t.regionFlags}</dt>
+                <dt>{t.regionFlags}</dt>
                 <dd>
                   <Flag code={currencyFlagCode(detail)} class="ml-1 inline-block h-7 w-7 align-middle" />
                 </dd>
               </div>
 
               <div>
-                <dt class="text-sm text-base-content/65">{t.fiatDecimalPlaces}</dt>
+                <dt>{t.fiatDecimalPlaces}</dt>
                 <dd>{currencyCatalog[detail].scale}</dd>
               </div>
             </dl>

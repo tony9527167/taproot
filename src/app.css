@@ -197,6 +197,12 @@
   padding-block: 0.5rem;
 }
 
+.metadata-details dt {
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
 .metadata-details dt,
 .metadata-details dd {
   min-width: 0;

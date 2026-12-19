@@ -201,7 +201,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
         <dialog
           ref={dialog}
           class="modal modal-middle"
-          aria-labelledby="institution-title"
+          aria-labelledby="institution-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
             if (confirmDelete) setConfirmDelete(false);
@@ -209,7 +209,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           }}
         >
           <div class="modal-box bg-base-200">
-            <h3 id="institution-title" class="mb-4 text-lg font-semibold">
+            <h3 id="institution-dialog-title" class="mb-4 text-lg font-semibold">
               {confirmDelete ? t.delete : t.financialInstitution}
             </h3>
             {confirmDelete ? (

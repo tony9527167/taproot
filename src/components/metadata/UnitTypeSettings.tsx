@@ -195,7 +195,7 @@ function UnitTypeDialog({
         <dialog
           ref={dialog}
           class="modal modal-middle"
-          aria-labelledby="units-title"
+          aria-labelledby="units-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
             if (deleting) setDeleting(false);
@@ -203,7 +203,7 @@ function UnitTypeDialog({
           }}
         >
           <div class="modal-box bg-base-200">
-            <h3 id="units-title" class="mb-4 text-lg font-semibold">
+            <h3 id="units-dialog-title" class="mb-4 text-lg font-semibold">
               {deleting ? t.delete : t.unitType}
             </h3>
             {builtin ? (

@@ -154,7 +154,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
   expect(container.querySelector('dialog dl dd')!.textContent).toBe(new Intl.DisplayNames('en', { type: 'currency' }).of('USD'));
   expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = USD 100');
-  expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.details);
+  expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.exchangeRate);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
   expect(container.querySelector('dialog')!.textContent).toContain(messages.en.builtInMetadataReadOnly);
   expect(container.querySelector('form')).toBeNull();
@@ -315,7 +315,8 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
   expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
 });
-it('quotes USD per 100 cryptocurrency units in the built-in Details popup', () => {
+
+it('quotes USD per 100 cryptocurrency units in the built-in rate dialog', () => {
   const row = container.querySelector<HTMLButtonElement>('[data-rate-code="DOGE"]')!;
 
   act(() => row.click());
@@ -323,7 +324,7 @@ it('quotes USD per 100 cryptocurrency units in the built-in Details popup', () =
   const conversion = container.querySelector('dialog dl div:last-child dd')!.textContent!;
 
   expect(conversion).toBe('DOGE 100 = USD 10.66');
-  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('DOGE 100 = USD 10.66');
+  expect(container.querySelector('dialog dl div:last-child dt')!.textContent).toBe(messages.en.exchangeRateValue);
 });
 
 it('shows regional flags for fiat rates and token icons for crypto rates', () => {
@@ -345,13 +346,13 @@ it('places flags in the shared icon slot separately from the currency label', ()
   expect(row.classList.contains('p-4')).toBe(true);
 });
 
-it('limits the rate and conversion in the fiat Details popup', () => {
+it('limits the fiat conversion to two decimal places in the built-in rate dialog', () => {
   act(() => render(<ExchangeRateSettings rates={{}} onSave={save} onBack={() => {}} />, container));
 
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
 
-  expect(container.querySelector('dialog dd.text-xl')!.textContent).toBe('USD 100 = EUR 85.70');
   expect(container.querySelector('dialog dl div:last-child dd')!.textContent).toBe('USD 100 = EUR 85.70');
+  expect(container.querySelector('dialog dl div:last-child dt')!.textContent).toBe(messages.en.exchangeRateValue);
 });
 
 it('shows the catalog name when the browser only returns the currency code', () => {
@@ -370,7 +371,12 @@ it('shows the catalog name when the browser only returns the currency code', () 
 });
 
 it('labels the rate detail dialog with a singular title', () => {
-  act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
+  act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.click());
 
-  expect(container.querySelector('#rate-dialog-title')?.textContent?.trim()).toBe('Exchange rate');
+  const dialog = container.querySelector('dialog')!;
+  const title = dialog.querySelector('h3')!;
+
+  expect(dialog.getAttribute('aria-labelledby')).toBe(title.id);
+  expect(title.id).toBe('rate-dialog-title');
+  expect(title.textContent?.trim()).toBe(messages.en.exchangeRate);
 });

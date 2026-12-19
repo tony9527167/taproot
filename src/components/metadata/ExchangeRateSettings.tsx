@@ -344,7 +344,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
               <>
                 <dl class="metadata-details">
                   <div>
-                    <dt class="text-sm text-base-content/65">{t.currency}</dt>
+                    <dt>{t.currency}</dt>
                     <dd>
                       <CurrencyIcon code={code} class="mr-1 inline-block h-5 w-5 align-middle" />
                       {displayName(code)}
@@ -352,7 +352,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                   </div>
 
                   <div>
-                    <dt class="text-sm text-base-content/65">{t.exchangeRateValue}</dt>
+                    <dt>{t.exchangeRateValue}</dt>
                     <dd class="tabular-nums wrap-anywhere">
                       {builtinCurrencies.some((currency) => currency === code) ? (
                         <>
