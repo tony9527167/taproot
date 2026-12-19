@@ -81,6 +81,9 @@ export function dueSnapshot(
   if (interval === 'off' || !assets.length) return null;
   const start = snapshotPeriodStart(interval, at, cycleStartDay);
   if (history.some((item) => item.trigger !== 'assetsChanged' && item.currency === currency && item.at >= start && item.at <= at)) return null;
-  const total = formatCurrencyTotal(assets, { ...exchangeRates, ...customRates }, currency);
-  return total === null ? null : { at, total, currency, ...(trigger ? { trigger } : {}) };
+  const rates = { ...exchangeRates, ...customRates };
+  const total = formatCurrencyTotal(assets, rates, currency);
+  const rate = rates[currency];
+  if (total === null || rate === undefined) return null;
+  return { at, total, currency, rate, ...(trigger ? { trigger } : {}) };
 }

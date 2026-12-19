@@ -305,7 +305,7 @@ describe('automatic snapshots', () => {
     const settings = { ...monthly, interval };
 
     expect(dueSnapshot(settings, [asset], history, start - 1)).toBeNull();
-    expect(dueSnapshot(settings, [asset], history, start)).toEqual({ at: start, total: '90071992547409.93', currency: 'USD' });
+    expect(dueSnapshot(settings, [asset], history, start)).toEqual({ at: start, total: '90071992547409.93', currency: 'USD', rate: '100' });
   });
 
   it('uses custom rates and counts manual captures only in the selected currency', () => {
@@ -314,7 +314,7 @@ describe('automatic snapshots', () => {
     const settings = { ...monthly, currency: 'EUR' as const, customRates: { EUR: '200' } };
 
     expect(dueSnapshot(monthly, [asset], history, at)).toBeNull();
-    expect(dueSnapshot(settings, [asset], history, at)?.total).toBe('180143985094819.86');
+    expect(dueSnapshot(settings, [asset], history, at)).toMatchObject({ total: '180143985094819.86', rate: '200' });
     expect(dueSnapshot(settings, [], history, at)).toBeNull();
     expect(dueSnapshot({ ...settings, interval: 'off' }, [asset], history, at)).toBeNull();
     expect(dueSnapshot({ ...settings, customRates: { EUR: '0' } }, [asset], history, at)).toBeNull();

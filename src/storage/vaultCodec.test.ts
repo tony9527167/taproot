@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Asset } from '../models/asset';
-import { decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacySchemaVersion } from './vaultCodec';
+import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacySchemaVersion } from './vaultCodec';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
@@ -146,6 +146,28 @@ it('stores all custom metadata in one required container', () => {
   const payload = JSON.parse(encodeVaultPayload([], [type], [], [institution], catalogs));
 
   expect(payload).toEqual({ schemaVersion: 2, assets: [], snapshots: [], metadata: { assetTypes: [type], institutions: [institution], ...catalogs } });
+});
+
+it('preserves an optional snapshot capture rate', () => {
+  const json = JSON.stringify({
+    schemaVersion: 2,
+    assets: [],
+    snapshots: [{ at: 1, currency: 'USD', total: '1.00', rate: '100', trigger: 'manual' }],
+    metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+  });
+
+  expect(decodeVaultDocument(json).snapshots).toEqual([{ at: 1, currency: 'USD', total: '1.00', rate: '100', trigger: 'manual' }]);
+});
+
+it('rejects an invalid snapshot capture rate', () => {
+  const json = JSON.stringify({
+    schemaVersion: 2,
+    assets: [],
+    snapshots: [{ at: 1, currency: 'USD', total: '1.00', rate: '0' }],
+    metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+  });
+
+  expect(() => decodeVaultDocument(json)).toThrow('Invalid snapshot rate.');
 });
 
 it.each(['assetTypes', 'institutions', 'unitTypes', 'cryptocurrencies', 'exchangeRates'])('rejects missing metadata collection %s', (field) => {

@@ -138,6 +138,102 @@ it('applies custom rates and restores the bundled total when overrides are remov
   expect(container.textContent).not.toContain(messages.en.customRatesApplied);
 });
 
+it('opens the primary currency picker from the total and applies the selection', async () => {
+  const onPrimaryCurrencyChange = vi.fn();
+
+  await act(async () => {
+    render(<OverviewView assets={[]} primaryCurrency="USD" onPrimaryCurrencyChange={onPrimaryCurrencyChange} onAddAsset={() => {}} />, container);
+  });
+
+  const trigger = container.querySelector<HTMLButtonElement>('.net-worth-value button')!;
+  expect(trigger.textContent).toBe('USD');
+  expect(trigger.getAttribute('aria-haspopup')).toBe('dialog');
+
+  act(() => {
+    trigger.focus();
+    trigger.click();
+  });
+
+  expect(container.querySelector('dialog')!.open).toBe(true);
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.primaryCurrencyHint);
+
+  const searchInput = container.querySelector<HTMLInputElement>('dialog input[type="search"]')!;
+  act(() => {
+    searchInput.value = 'JPY';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  const option = container.querySelector<HTMLButtonElement>('dialog button[aria-pressed="false"]')!;
+  expect(option.querySelector('img')?.getAttribute('src')).toBe('/flags/jp.svg');
+  expect(onPrimaryCurrencyChange).not.toHaveBeenCalled();
+
+  act(() => option.click());
+
+  expect(onPrimaryCurrencyChange).toHaveBeenCalledWith('JPY');
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(document.activeElement).toBe(trigger);
+});
+
+it('allows changing the primary currency when a missing rate makes the total unavailable', async () => {
+  const assets: Asset[] = [
+    { id: 'cash', type: 'cash', value: 12345n, currency: 'USD', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'unit', symbol: '', note: '' },
+  ];
+  const onPrimaryCurrencyChange = vi.fn();
+
+  await act(async () => {
+    render(
+      <OverviewView assets={assets} rates={{}} primaryCurrency="EUR" onPrimaryCurrencyChange={onPrimaryCurrencyChange} onAddAsset={() => {}} />,
+      container
+    );
+  });
+
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain(messages.en.totalUnavailable);
+
+  const trigger = container.querySelector<HTMLButtonElement>('.net-worth-value button')!;
+  expect(trigger.textContent).toBe('EUR');
+
+  act(() => trigger.click());
+
+  const searchInput = container.querySelector<HTMLInputElement>('dialog input[type="search"]')!;
+  act(() => {
+    searchInput.value = 'USD';
+    searchInput.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+
+  act(() => container.querySelector<HTMLButtonElement>('dialog button[aria-pressed="false"]')!.click());
+
+  expect(onPrimaryCurrencyChange).toHaveBeenCalledExactlyOnceWith('USD');
+  expect(container.querySelector('dialog')).toBeNull();
+
+  act(() => {
+    render(
+      <OverviewView assets={assets} rates={{}} primaryCurrency="USD" onPrimaryCurrencyChange={onPrimaryCurrencyChange} onAddAsset={() => {}} />,
+      container
+    );
+  });
+
+  expect(container.querySelector('.net-worth-value')!.textContent).toBe('123.45 USD');
+});
+
+it('closes the primary currency picker without changing the currency', async () => {
+  const onPrimaryCurrencyChange = vi.fn();
+
+  await act(async () => {
+    render(<OverviewView assets={[]} primaryCurrency="USD" onPrimaryCurrencyChange={onPrimaryCurrencyChange} onAddAsset={() => {}} />, container);
+  });
+
+  const trigger = container.querySelector<HTMLButtonElement>('.net-worth-value button')!;
+  act(() => trigger.click());
+  expect(container.querySelector('dialog')!.open).toBe(true);
+
+  act(() => {
+    container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+  });
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(onPrimaryCurrencyChange).not.toHaveBeenCalled();
+});
+
 it('filters history by date and currency and captures the displayed balance', async () => {
   const onCapture = vi.fn().mockResolvedValue(true);
   const now = Date.now();
@@ -170,6 +266,27 @@ it('filters history by date and currency and captures the displayed balance', as
     form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 
-  expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00', trigger: 'manual' });
+  expect(onCapture).toHaveBeenCalledWith({ at: expect.any(Number), currency: 'USD', total: '0.00', rate: '100', trigger: 'manual' });
   expect(history.textContent).toContain(messages.en.captured);
+  expect(history.textContent).toContain(messages.en.snapshotConvertedHint);
+});
+
+it('converts mixed-currency history to the primary currency with a caveat', () => {
+  const now = Date.now();
+  const snapshots = [
+    { at: now - 1000, currency: 'TWD' as const, total: '3200.00' },
+    { at: now, currency: 'USD' as const, total: '10.00' },
+  ];
+
+  act(() =>
+    render(
+      <OverviewView assets={[]} onAddAsset={() => {}} snapshots={snapshots} rates={{ TWD: '320', USD: '100' }} primaryCurrency="USD" onCapture={vi.fn()} />,
+      container
+    )
+  );
+
+  const history = container.querySelector('[aria-labelledby="history-title"]')!;
+  expect(history.textContent).toContain('1,000 USD');
+  expect(history.textContent).toContain('10.00 USD');
+  expect(history.textContent).toContain(messages.en.snapshotConvertedHint);
 });

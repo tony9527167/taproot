@@ -16,6 +16,7 @@ export const zhTW: Messages = {
   snapshotReplaceHint: '此日期和幣別已有快照，是否取代？',
   allHistory: '全部',
   emptyHistory: '此期間暫無快照。',
+  snapshotConvertedHint: '按目前應用程式內匯率換算，有誤差。',
   captureFailed: '快照儲存失敗，請重試。',
   captured: '快照已儲存。',
   assets: '資產',

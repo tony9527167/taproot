@@ -56,7 +56,13 @@ it('defaults to today, rejects future dates, and saves past dates in local time'
   changeDate('2020-11-30');
   await submit();
 
-  expect(onCapture).toHaveBeenCalledExactlyOnceWith({ at: new Date(2020, 10, 30).getTime(), currency: 'USD', total: '123.45', trigger: 'manual' });
+  expect(onCapture).toHaveBeenCalledExactlyOnceWith({
+    at: new Date(2020, 10, 30).getTime(),
+    currency: 'USD',
+    total: '123.45',
+    rate: '100',
+    trigger: 'manual',
+  });
   expect(container.querySelector('dialog')).toBeNull();
   expect(document.activeElement).toBe(button);
 });

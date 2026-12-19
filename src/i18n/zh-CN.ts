@@ -16,6 +16,7 @@ export const zhCN: Messages = {
   snapshotReplaceHint: '该日期和币种已有快照，是否替换？',
   allHistory: '全部',
   emptyHistory: '此时间段暂无快照。',
+  snapshotConvertedHint: '按当前应用内汇率换算，有误差。',
   captureFailed: '快照保存失败，请重试。',
   captured: '快照已保存。',
   assets: '资产',

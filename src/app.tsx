@@ -6,6 +6,7 @@ import { appName, sourceCodeUrl } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
+import type { BuiltinAssetCurrency } from './models/assetCurrency';
 import { useEffect, useState } from 'preact/hooks';
 import { useAppRoute, routes } from './routing';
 import { formatPageTitle, pageLabelForRoute } from './pageTitle';
@@ -80,6 +81,10 @@ export function App() {
     ...customRates,
   };
   const thisYear = new Date().getFullYear();
+  const changePrimaryCurrency = (currency: BuiltinAssetCurrency) => {
+    setPrimaryCurrency(currency);
+    savePrimaryCurrency(currency);
+  };
 
   return (
     <div class="app-shell">
@@ -177,6 +182,7 @@ export function App() {
                 rates={effectiveRates}
                 customRateCodes={Object.keys({ ...cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies), ...customRates })}
                 primaryCurrency={primaryCurrency}
+                onPrimaryCurrencyChange={changePrimaryCurrency}
                 assets={vaultState.assets}
                 onAddAsset={() => {
                   setAddAssetRequested(true);
@@ -229,10 +235,7 @@ export function App() {
                 customRates={customRates}
                 onSaveRates={saveCustomExchangeRates}
                 primaryCurrency={primaryCurrency}
-                onPrimaryCurrencyChange={(currency) => {
-                  setPrimaryCurrency(currency);
-                  savePrimaryCurrency(currency);
-                }}
+                onPrimaryCurrencyChange={changePrimaryCurrency}
                 homeRegion={homeRegion}
                 onHomeRegionChange={(region) => {
                   setHomeRegion(region);

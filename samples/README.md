@@ -14,7 +14,7 @@ All people, holdings, income descriptions and valuations are fictional. The
 Taiwan region profile is a test scenario, not a claim about any real individual,
 organization or public office. Amounts and exchange rates are fixed test values,
 not current market quotes. Market valuations are dated December 17, 2026 UTC.
-Rates use currency units per 100 USD, including TWD, JPY, CNY, HKD, BTC and ETH.
+Rates use currency units per 100 USD. Each backup includes all 33 overridable fiat currencies with the bundled 2026-04-30 quotes (USD is the fixed base), plus fixed test rates for BTC and ETH.
 Crypto quantities exercise eight decimal places. Property values are gross
 assets: these samples do not model mortgages or debts.
 

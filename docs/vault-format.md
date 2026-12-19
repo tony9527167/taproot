@@ -171,6 +171,10 @@ This freezes the historical total; do not recalculate it using current rates.
 Optional `trigger` is one of `appLaunch`, `appForeground`, `assetsChanged`,
 `netWorthViewAppeared`, `primaryCurrencyChanged`, or `manual`.
 
+Optional `rate` records the currency units per 100 USD for `currency` at capture
+time, using the same decimal-string format as `exchangeRates`. It documents the
+rate in effect when the frozen total was saved.
+
 ### Metadata
 
 | Collection         | Entry fields                                                                          |

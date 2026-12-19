@@ -10,6 +10,7 @@ import * as assetTypes from '../models/assetType';
 import * as units from '../models/assetUnitType';
 import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
 import { validateAsset } from '../finance/validateAsset';
+import { validExchangeRate } from '../finance/customExchangeRates';
 
 import { isPrimaryCurrency } from '../primaryCurrency';
 
@@ -17,7 +18,7 @@ function decodeSnapshots(value: unknown): Snapshot[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error('Expected snapshots array.');
   return value.map((item) => {
-    const { at, currency, total, trigger } = record(item, 'snapshot');
+    const { at, currency, total, trigger, rate } = record(item, 'snapshot');
     if (
       typeof at !== 'number' ||
       !Number.isSafeInteger(at) ||
@@ -29,7 +30,14 @@ function decodeSnapshots(value: unknown): Snapshot[] {
     )
       throw new Error('Invalid snapshot.');
     if (trigger !== undefined && !snapshotTriggers.includes(trigger as Snapshot['trigger'] & string)) throw new Error('Invalid snapshot trigger.');
-    return { at, currency, total, ...(trigger === undefined ? {} : { trigger: trigger as Snapshot['trigger'] }) };
+    if (rate !== undefined && (typeof rate !== 'string' || !validExchangeRate(rate))) throw new Error('Invalid snapshot rate.');
+    return {
+      at,
+      currency,
+      total,
+      ...(trigger === undefined ? {} : { trigger: trigger as Snapshot['trigger'] }),
+      ...(rate === undefined ? {} : { rate }),
+    };
   });
 }
 

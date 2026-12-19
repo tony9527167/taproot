@@ -1,4 +1,5 @@
-import { snapshotChange } from '../../finance/snapshotHistory';
+import { convertSnapshotTotal, snapshotChange } from '../../finance/snapshotHistory';
+import { exchangeRates } from '../../finance/exchange-rates';
 import { displayFiatAmount } from '../../fiatDecimals';
 import { localDateTime } from '../../dateFormat';
 import { SnapshotDialog } from './SnapshotDialog';
@@ -90,7 +91,7 @@ function Chart({ items }: { items: Snapshot[] }) {
                 .map((item, reverseIndex) => {
                   const index = items.length - 1 - reverseIndex;
                   return (
-                    <tr key={`${item.currency}:${item.at}:${item.trigger ?? ''}`}>
+                    <tr key={`${item.at}:${reverseIndex}`}>
                       <td class="whitespace-nowrap">{localDateTime(item.at, dateFormat)}</td>
                       <td class="tabular-nums whitespace-nowrap">
                         {displayFiatAmount(item.total, item.currency, showFiatDecimals)} {item.currency}
@@ -108,7 +109,13 @@ function Chart({ items }: { items: Snapshot[] }) {
   );
 }
 
-function useSnapshotCapture(total: string | null, currency: Snapshot['currency'], saving: boolean, onCapture: (snapshot: Snapshot) => Promise<boolean>) {
+function useSnapshotCapture(
+  total: string | null,
+  currency: Snapshot['currency'],
+  rates: Readonly<Record<string, string>>,
+  saving: boolean,
+  onCapture: (snapshot: Snapshot) => Promise<boolean>
+) {
   const [result, setResult] = useState<boolean>();
   const working = useRef(false);
   const [editing, setEditing] = useState(false);
@@ -126,7 +133,8 @@ function useSnapshotCapture(total: string | null, currency: Snapshot['currency']
     working.current = true;
     setResult(undefined);
     try {
-      const saved = await onCapture({ currency, total, at, trigger: 'manual' });
+      const rate = rates[currency];
+      const saved = await onCapture({ currency, total, at, trigger: 'manual', ...(rate === undefined ? {} : { rate }) });
       setResult(saved);
       if (saved) {
         setDraftDate(undefined);
@@ -145,21 +153,30 @@ export function HistoryCard({
   snapshots,
   currency,
   total,
+  rates = exchangeRates,
   saving,
   onCapture,
 }: {
   snapshots: readonly Snapshot[];
   currency: Snapshot['currency'];
   total: string | null;
+  rates?: Readonly<Record<string, string>>;
   saving: boolean;
   onCapture: (snapshot: Snapshot) => Promise<boolean>;
 }) {
   const { t } = useLanguage();
   const [months, setMonths] = useState(6);
-  const { result, editing, setEditing, draftDate, setDraftDate, capture } = useSnapshotCapture(total, currency, saving, onCapture);
+  const { result, editing, setEditing, draftDate, setDraftDate, capture } = useSnapshotCapture(total, currency, rates, saving, onCapture);
 
   const start = cutoff(months);
-  const items = snapshots.filter((item) => item.currency === currency && item.at >= start).sort((a, b) => a.at - b.at);
+  const periodSnapshots = snapshots.filter((item) => item.at >= start).sort((a, b) => a.at - b.at);
+  const converted = periodSnapshots.some((item) => item.currency !== currency);
+  const items: Snapshot[] = converted
+    ? periodSnapshots.flatMap((item) => {
+        const total = convertSnapshotTotal(item.total, item.currency, currency, rates);
+        return total === null ? [] : [{ ...item, currency, total }];
+      })
+    : periodSnapshots;
   return (
     <section class="mt-6 card border border-base-300 bg-base-200" aria-labelledby="history-title">
       <div class="card-body">
@@ -180,6 +197,7 @@ export function HistoryCard({
           ))}
         </div>
         {items.length ? <Chart items={items} /> : <p class="py-6 opacity-70">{t.emptyHistory}</p>}
+        {converted && items.length > 0 && <p class="mt-2 text-xs text-base-content/65">{t.snapshotConvertedHint}</p>}
         <div class="flex flex-wrap items-center gap-3">
           <button type="button" disabled={saving || total === null} onClick={() => setEditing(true)} class="btn btn-outline btn-primary">
             <Camera size={18} />

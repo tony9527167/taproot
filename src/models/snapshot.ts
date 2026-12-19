@@ -9,6 +9,8 @@ export interface Snapshot {
   trigger?: SnapshotTrigger;
   currency: BuiltinAssetCurrency;
   total: string;
+  /** Currency units per 100 USD for `currency` at capture time. */
+  rate?: string;
 }
 
 export function snapshotDate(at: number): string {

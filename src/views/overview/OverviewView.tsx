@@ -1,8 +1,9 @@
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { groupAmountDigits } from '../../fiatDecimals';
-import { useEffect, useRef } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import type { Snapshot, SnapshotTrigger } from '../../models/snapshot';
 import { HistoryCard } from '../../components/overview/HistoryCard';
+import { PrimaryCurrencyDialog } from '../../components/overview/PrimaryCurrencyDialog';
 import type { Asset } from '../../models/asset';
 import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
 import { formatCurrencyTotal } from '../../finance/currencyTotal';
@@ -21,6 +22,7 @@ export function OverviewView({
   rates,
   customRateCodes = [],
   primaryCurrency = defaultCurrency,
+  onPrimaryCurrencyChange,
   customAssetTypes = [],
 }: {
   assets: readonly Asset[];
@@ -33,9 +35,11 @@ export function OverviewView({
   rates?: Readonly<Record<string, string>>;
   customRateCodes?: readonly string[];
   primaryCurrency?: BuiltinAssetCurrency;
+  onPrimaryCurrencyChange?: (currency: BuiltinAssetCurrency) => void;
 }) {
   const visit = useRef(onVisit);
   visit.current = onVisit;
+  const [editingCurrency, setEditingCurrency] = useState(false);
   const previousCurrency = useRef<string | undefined>(undefined);
   useEffect(() => {
     visit.current?.(previousCurrency.current && previousCurrency.current !== primaryCurrency ? 'primaryCurrencyChanged' : 'netWorthViewAppeared');
@@ -69,13 +73,20 @@ export function OverviewView({
         <div class="card-body">
           <h3 class="text-lg font-semibold">{t.totalNetWorth}</h3>
           <p class="net-worth-value font-bold">
-            {total === null ? (
-              t.totalUnavailable
+            {displayTotal === null ? t.totalUnavailable : groupAmountDigits(displayTotal)}{' '}
+            {onPrimaryCurrencyChange ? (
+              <button
+                type="button"
+                class="currency-picker-trigger text-xl text-base-content/65"
+                aria-haspopup="dialog"
+                aria-label={`${t.primaryCurrency}: ${primaryCurrency}`}
+                title={t.primaryCurrencyHint}
+                onClick={() => setEditingCurrency(true)}
+              >
+                {primaryCurrency}
+              </button>
             ) : (
-              <>
-                {displayTotal === null ? t.totalUnavailable : groupAmountDigits(displayTotal)}{' '}
-                <span class="text-xl text-base-content/65">{primaryCurrency}</span>
-              </>
+              <span class="text-xl text-base-content/65">{primaryCurrency}</span>
             )}
           </p>
           {converted && (
@@ -89,7 +100,11 @@ export function OverviewView({
 
       <AssetSummaryCard assets={assets} rates={rates} currency={primaryCurrency} customAssetTypes={customAssetTypes} />
 
-      {onCapture && <HistoryCard snapshots={snapshots} currency={primaryCurrency} total={total} saving={saving} onCapture={onCapture} />}
+      {onCapture && <HistoryCard snapshots={snapshots} currency={primaryCurrency} total={total} rates={rates} saving={saving} onCapture={onCapture} />}
+
+      {editingCurrency && onPrimaryCurrencyChange && (
+        <PrimaryCurrencyDialog value={primaryCurrency} onChange={onPrimaryCurrencyChange} onClose={() => setEditingCurrency(false)} />
+      )}
     </>
   );
 }

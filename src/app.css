@@ -169,6 +169,22 @@
   overflow-wrap: anywhere;
 }
 
+.currency-picker-trigger {
+  border-radius: 0.25rem;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+}
+
+.currency-picker-trigger:hover {
+  color: var(--color-base-content);
+}
+
+.currency-picker-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 .page-footer {
   grid-area: footer;
   display: flex;

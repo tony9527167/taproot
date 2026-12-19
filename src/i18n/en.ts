@@ -15,6 +15,7 @@ export const en = {
   snapshotReplaceHint: 'Snapshots already exist for this date and currency. Replace them?',
   allHistory: 'All',
   emptyHistory: 'No snapshots in this period.',
+  snapshotConvertedHint: 'Converted using current app exchange rates; results may differ from the original values.',
   captureFailed: 'Could not save snapshot. Try again.',
   captured: 'Snapshot saved.',
   assets: 'Assets',
