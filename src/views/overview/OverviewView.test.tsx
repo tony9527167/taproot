@@ -290,3 +290,19 @@ it('converts mixed-currency history to the primary currency with a caveat', () =
   expect(history.textContent).toContain('10.00 USD');
   expect(history.textContent).toContain(messages.en.snapshotConvertedHint);
 });
+
+it('limits amounts in the view-snapshots table to LIST_RATE_MAX_FRACTION_DIGITS', () => {
+  const now = Date.now();
+  const snapshots = [
+    { at: now - 1000, currency: 'USD' as const, total: '1394153.438538708' },
+    { at: now, currency: 'USD' as const, total: '1405360.894703141' },
+  ];
+
+  act(() => render(<OverviewView assets={[]} onAddAsset={() => {}} snapshots={snapshots} onCapture={vi.fn()} />, container));
+
+  const latestRow = container.querySelector('[aria-labelledby="history-title"] tbody tr')!;
+  expect(latestRow.textContent).toContain('1,405,360.89 USD');
+  expect(latestRow.textContent).not.toContain('1,405,360.894703141');
+  expect(latestRow.textContent).toContain('+11,207.46 USD (+0.80%)');
+  expect(latestRow.textContent).not.toContain('+11,207.456164433');
+});

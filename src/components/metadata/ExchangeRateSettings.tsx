@@ -14,9 +14,7 @@ import { exchangeRateDate, exchangeRates } from '../../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../../finance/customExchangeRates';
 import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { SearchableSelect } from '../inputs/SearchableSelect';
-
-/** Maximum decimal places shown for exchange rates in lists and read-only dialogs. */
-const LIST_RATE_MAX_FRACTION_DIGITS = 2;
+import { LIST_RATE_MAX_FRACTION_DIGITS } from '../../fiatDecimals';
 
 function cryptocurrencyUSDPrice(rate: string): string {
   const [whole, fraction = ''] = rate.split('.');

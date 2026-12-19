@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { displayFiatAmount, groupAmountDigits, readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
+import { displayFiatAmount, groupAmountDigits, LIST_RATE_MAX_FRACTION_DIGITS, readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
 
 afterEach(() => {
   localStorage.clear();
@@ -31,4 +31,12 @@ it('groups exact amounts while preserving signs and decimal precision', () => {
   expect(groupAmountDigits('123')).toBe('123');
   expect(displayFiatAmount('12345.67890123', 'BTC', false)).toBe('12,345.67890123');
   expect(displayFiatAmount('999.50', 'USD', false)).toBe('1,000');
+});
+
+it('caps displayed decimals with integer rounding without losing large integer precision', () => {
+  expect(displayFiatAmount('1405360.894703141', 'USD', true, LIST_RATE_MAX_FRACTION_DIGITS)).toBe('1,405,360.89');
+  expect(displayFiatAmount('11207.456164433', 'USD', true, LIST_RATE_MAX_FRACTION_DIGITS)).toBe('11,207.46');
+  expect(displayFiatAmount('4.00', 'USD', true, LIST_RATE_MAX_FRACTION_DIGITS)).toBe('4.00');
+  expect(displayFiatAmount('999.999', 'USD', true, LIST_RATE_MAX_FRACTION_DIGITS)).toBe('1,000.00');
+  expect(displayFiatAmount('9007199254740993.999', 'USD', true, LIST_RATE_MAX_FRACTION_DIGITS)).toBe('9,007,199,254,740,994.00');
 });

@@ -2,6 +2,9 @@ import { currencyCatalog } from './models/currencyCatalog';
 
 const key = 'taproot.showFiatMinorUnitEverywhere';
 
+/** Maximum decimal places shown for rates and amounts in compact lists. */
+export const LIST_RATE_MAX_FRACTION_DIGITS = 2;
+
 export function readFiatDecimals(): boolean {
   try {
     return localStorage.getItem(key) !== 'false';
@@ -23,12 +26,27 @@ export function hidesFiatDecimals(currency: string, show = true): boolean {
 }
 
 /** Round half up only for display; never feed this text back into stored amounts. */
-export function displayFiatAmount(amount: string, currency: string, show = true): string {
-  if (!hidesFiatDecimals(currency, show)) {
-    return groupAmountDigits(amount);
-  }
+export function displayFiatAmount(amount: string, currency: string, show = true, maximumFractionDigits?: number): string {
   const [whole, fraction = ''] = amount.split('.');
-  return groupAmountDigits((BigInt(whole) + (fraction[0] >= '5' ? 1n : 0n)).toString());
+
+  if (hidesFiatDecimals(currency, show)) {
+    return groupAmountDigits((BigInt(whole) + (fraction[0] >= '5' ? 1n : 0n)).toString());
+  }
+
+  if (maximumFractionDigits !== undefined && fraction.length > maximumFractionDigits) {
+    // Round with integers so long stored amounts never pass through Number.
+    const scale = 10n ** BigInt(maximumFractionDigits);
+    const kept = BigInt(fraction.slice(0, maximumFractionDigits) || '0');
+    const dropped = BigInt(fraction.slice(maximumFractionDigits));
+    const discardedScale = 10n ** BigInt(fraction.length - maximumFractionDigits);
+    const rounded = BigInt(whole) * scale + kept + (dropped * 2n >= discardedScale ? 1n : 0n);
+    const integer = (rounded / scale).toString();
+    const decimals = maximumFractionDigits === 0 ? '' : (rounded % scale).toString().padStart(maximumFractionDigits, '0');
+
+    return groupAmountDigits(integer) + (decimals ? '.' + decimals : '');
+  }
+
+  return groupAmountDigits(amount);
 }
 
 /** Group the integer digits without converting exact amounts to floating point. */

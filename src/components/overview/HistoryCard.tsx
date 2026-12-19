@@ -1,6 +1,6 @@
 import { convertSnapshotTotal, snapshotChange } from '../../finance/snapshotHistory';
 import { exchangeRates } from '../../finance/exchange-rates';
-import { displayFiatAmount } from '../../fiatDecimals';
+import { displayFiatAmount, LIST_RATE_MAX_FRACTION_DIGITS } from '../../fiatDecimals';
 import { localDateTime } from '../../dateFormat';
 import { SnapshotDialog } from './SnapshotDialog';
 import { Camera } from 'lucide-preact';
@@ -22,9 +22,9 @@ function Chart({ items }: { items: Snapshot[] }) {
   const first = items[0];
   const last = items[items.length - 1];
   const { dateFormat, t, showFiatDecimals = true } = useLanguage();
-  const changeText = (previous: Snapshot, current: Snapshot) => {
+  const changeText = (previous: Snapshot, current: Snapshot, maximumFractionDigits?: number) => {
     const change = snapshotChange(previous, current);
-    const amount = displayFiatAmount(change.amount, current.currency, showFiatDecimals);
+    const amount = displayFiatAmount(change.amount, current.currency, showFiatDecimals, maximumFractionDigits);
     return `${change.negative ? '-' : '+'}${amount} ${current.currency}${change.percent === null ? '' : ` (${change.percent})`}`;
   };
   const reason = (item: Snapshot) =>
@@ -94,9 +94,9 @@ function Chart({ items }: { items: Snapshot[] }) {
                     <tr key={`${item.at}:${reverseIndex}`}>
                       <td class="whitespace-nowrap">{localDateTime(item.at, dateFormat)}</td>
                       <td class="tabular-nums whitespace-nowrap">
-                        {displayFiatAmount(item.total, item.currency, showFiatDecimals)} {item.currency}
+                        {displayFiatAmount(item.total, item.currency, showFiatDecimals, LIST_RATE_MAX_FRACTION_DIGITS)} {item.currency}
                       </td>
-                      <td class="tabular-nums whitespace-nowrap">{index ? changeText(items[index - 1], item) : '—'}</td>
+                      <td class="tabular-nums whitespace-nowrap">{index ? changeText(items[index - 1], item, LIST_RATE_MAX_FRACTION_DIGITS) : '—'}</td>
                       <td>{item.trigger ? reason(item) : t.snapshotUnknown}</td>
                     </tr>
                   );
@@ -198,7 +198,7 @@ export function HistoryCard({
         </div>
         {items.length ? <Chart items={items} /> : <p class="py-6 opacity-70">{t.emptyHistory}</p>}
         {converted && items.length > 0 && <p class="mt-2 text-xs text-base-content/65">{t.snapshotConvertedHint}</p>}
-        <div class="flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center justify-center gap-3">
           <button type="button" disabled={saving || total === null} onClick={() => setEditing(true)} class="btn btn-outline btn-primary">
             <Camera size={18} />
             {t.capture}
