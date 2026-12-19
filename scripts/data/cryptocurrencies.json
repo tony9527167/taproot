@@ -1,0 +1,132 @@
+[
+  {
+    "code": "BTC",
+    "minorUnit": 8,
+    "rate": "0.0013178351",
+    "displayName": {
+      "en": "Bitcoin",
+      "zh-CN": "比特币",
+      "zh-TW": "比特幣"
+    }
+  },
+  {
+    "code": "USDT",
+    "minorUnit": 6,
+    "rate": "100.046466",
+    "displayName": {
+      "en": "Tether USD",
+      "zh-CN": "泰达币",
+      "zh-TW": "泰達幣"
+    }
+  },
+  {
+    "code": "USDC",
+    "minorUnit": 6,
+    "rate": "100.020064",
+    "displayName": {
+      "en": "USD Coin",
+      "zh-CN": "",
+      "zh-TW": ""
+    }
+  },
+  {
+    "code": "ETH",
+    "minorUnit": 18,
+    "rate": "0.044398286",
+    "displayName": {
+      "en": "Ethereum",
+      "zh-CN": "以太坊",
+      "zh-TW": "以太坊"
+    }
+  },
+  {
+    "code": "XRP",
+    "minorUnit": 6,
+    "rate": "72.822893",
+    "displayName": {
+      "en": "XRP",
+      "zh-CN": "瑞波币",
+      "zh-TW": "瑞波幣"
+    }
+  },
+  {
+    "code": "BNB",
+    "minorUnit": 18,
+    "rate": "0.16190757",
+    "displayName": {
+      "en": "BNB",
+      "zh-CN": "币安币",
+      "zh-TW": "幣安幣"
+    }
+  },
+  {
+    "code": "SOL",
+    "minorUnit": 9,
+    "rate": "1.2040021",
+    "displayName": {
+      "en": "Solana",
+      "zh-CN": "索拉纳",
+      "zh-TW": "索拉納"
+    }
+  },
+  {
+    "code": "DOGE",
+    "minorUnit": 8,
+    "rate": "938.079748",
+    "displayName": {
+      "en": "Dogecoin",
+      "zh-CN": "狗狗币",
+      "zh-TW": "狗狗幣"
+    }
+  },
+  {
+    "code": "ADA",
+    "minorUnit": 6,
+    "rate": "405.085711",
+    "displayName": {
+      "en": "Cardano",
+      "zh-CN": "艾达币",
+      "zh-TW": "艾達幣"
+    }
+  },
+  {
+    "code": "TRX",
+    "minorUnit": 6,
+    "rate": "308.766665",
+    "displayName": {
+      "en": "TRON",
+      "zh-CN": "波场",
+      "zh-TW": "波場"
+    }
+  },
+  {
+    "code": "XMR",
+    "minorUnit": 12,
+    "rate": "0.26491675",
+    "displayName": {
+      "en": "Monero",
+      "zh-CN": "门罗币",
+      "zh-TW": "門羅幣"
+    }
+  },
+  {
+    "code": "ETC",
+    "minorUnit": 18,
+    "rate": "11.987141",
+    "displayName": {
+      "en": "Ethereum Classic",
+      "zh-CN": "以太经典",
+      "zh-TW": "以太經典"
+    }
+  },
+  {
+    "code": "RVN",
+    "minorUnit": 8,
+    "rate": "17144.394629",
+    "displayName": {
+      "en": "Ravencoin",
+      "zh-CN": "渡鸦币",
+      "zh-TW": "渡鴉幣"
+    }
+  }
+]

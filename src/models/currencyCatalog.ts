@@ -1,4 +1,6 @@
-import records from '../../scripts/data/currency-catalog.json';
+import { validateMetadataDisplayName } from './metadataDisplayName';
+import { indexCatalogEntries } from './catalogEntries';
+import records from '../../scripts/data/currencies.json';
 import * as currencies from './assetCurrency';
 import type { BuiltinAssetCurrency } from './assetCurrency';
 
@@ -25,17 +27,19 @@ export function validateCurrencyCatalog(value: unknown): void {
       throw new Error('Invalid currency precision.');
     }
 
-    if (
-      !('names' in item) ||
-      !Array.isArray(item.names) ||
-      !item.names.length ||
-      item.names.some((name: unknown) => typeof name !== 'string' || !name.trim())
-    ) {
+    if (!('displayName' in item)) {
       throw new Error('Invalid currency names.');
+    }
+
+    validateMetadataDisplayName(item.displayName);
+
+    if ('aliases' in item && (!Array.isArray(item.aliases) || item.aliases.some((alias: unknown) => typeof alias !== 'string' || !alias.trim()))) {
+      throw new Error('Invalid currency aliases.');
     }
   }
 }
 
-validateCurrencyCatalog(records);
+const indexedRecords = indexCatalogEntries(records, 'code');
+validateCurrencyCatalog(indexedRecords);
 
-export const currencyCatalog = records satisfies Record<BuiltinAssetCurrency, { scale: number; names: readonly string[] }>;
+export const currencyCatalog = indexedRecords as Record<BuiltinAssetCurrency, (typeof records)[number]>;

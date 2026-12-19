@@ -1,17 +1,15 @@
 import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
-import { regionCurrencies, type HomeRegion } from '../../homeRegion';
+import { regionCurrencies, regionDisplayName, regionSearchNames, type HomeRegion } from '../../homeRegion';
 import { Flag } from '../icons/Flag';
 import { SettingsRow } from './SettingsRow';
 
 export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange: (region: HomeRegion) => void }) {
   const { t, language } = useLanguage();
   const [query, setQuery] = useState('');
-  const names = new Intl.DisplayNames([language ?? 'en'], { type: 'region' });
-  const aliases = ['en', 'zh-CN'].map((locale) => new Intl.DisplayNames([locale], { type: 'region' }));
   const regions = (Object.keys(regionCurrencies) as HomeRegion[]).filter((code) =>
-    [code, regionCurrencies[code], names.of(code), ...aliases.map((alias) => alias.of(code))].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+    [code, regionCurrencies[code], ...regionSearchNames(code)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -32,7 +30,7 @@ export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange:
         {regions.map((code) => (
           <li key={code}>
             <SettingsRow
-              label={names.of(code)}
+              label={regionDisplayName(code, language ?? 'en')}
               leadingContent={<Flag code={code} class="h-full w-full" />}
               selected={code === value}
               onClick={() => onChange(code)}

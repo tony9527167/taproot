@@ -105,7 +105,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
       id: code,
       source: t.builtinTypes,
       name: cryptocurrencyName(code, language)!,
-      description: `${cryptoCatalog[code].name} ${cryptoCatalog[code].chineseName}`,
+      description: Object.values(cryptoCatalog[code].displayName).join(' '),
     })),
   ].filter((item) => `${item.id} ${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
 

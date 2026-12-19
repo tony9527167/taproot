@@ -4,12 +4,12 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 
 const sourceUrl = 'https://raw.githubusercontent.com/Cryptofonts/cryptoicons/master/assets';
-const catalog = JSON.parse(await readFile(new URL('./data/crypto-catalog.json', import.meta.url), 'utf8'));
-if (!catalog || typeof catalog !== 'object' || Array.isArray(catalog)) {
-  throw new Error('Expected cryptocurrency catalog object.');
+const catalog = JSON.parse(await readFile(new URL('./data/cryptocurrencies.json', import.meta.url), 'utf8'));
+if (!Array.isArray(catalog)) {
+  throw new Error('Expected cryptocurrency catalog list.');
 }
-const codes = Object.keys(catalog);
-if (codes.length === 0 || codes.some((code) => !/^[A-Z0-9]{1,10}$/.test(code))) {
+const codes = catalog.map((entry) => entry?.code);
+if (codes.length === 0 || codes.some((code) => typeof code !== 'string' || !/^[A-Z0-9]{1,10}$/.test(code))) {
   throw new Error('Invalid or empty cryptocurrency catalog.');
 }
 

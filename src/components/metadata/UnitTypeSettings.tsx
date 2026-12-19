@@ -10,7 +10,7 @@ import type { Asset } from '../../models/asset';
 import type { CustomAssetType } from '../../models/customAssetType';
 import { UnitTypeEditor } from './UnitTypeEditor';
 import type { CustomUnitType } from '../../models/customUnitType';
-import { assetUnitName, builtinAssetUnits, type UnitTypeMetadata } from '../../models/assetMetadata';
+import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '../../models/assetMetadata';
 
 interface Props {
   units: readonly CustomUnitType[];
@@ -74,7 +74,7 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
   }
 
   const rows = unitTypeMetadata(language, units).filter((item) => {
-    const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => `${assetUnitName(id, 'en')} ${assetUnitName(id, 'zh-CN')}`);
+    const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => assetUnitSearchNames(id).join(' '));
     return `${item.id} ${item.name} ${item.description ?? ''} ${item.group} ${groups[item.group]} ${aliases.join(' ')}`
       .toLowerCase()
       .includes(query.trim().toLowerCase());

@@ -2,7 +2,8 @@
 // cspell:ignore Huatai CICC CSCLCNBJXXX HUSECNBNXXX CICPCNBBXXX FUTUHKH SSPISGSGXXX
 // cspell:ignore ALIPAYCNHZ TENPAYCNSZ
 import { expect, it } from 'vitest';
-import { institutionCatalog } from './institutionCatalog';
+import records from '../../scripts/data/institutions.json';
+import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 import { institutionKey } from './institution';
 
 // Catalog selection: https://www.coingecko.com/en/exchanges
@@ -48,27 +49,40 @@ it('keeps regional catalog identities unique', () => {
   expect(new Set(identities).size).toBe(identities.length);
 });
 
-it('uses traditional Chinese for Hong Kong institution descriptions', () => {
-  const institutions = institutionCatalog.filter((institution) => institution.regionCode === 'HK');
+it('omits native names that duplicate English names', () => {
+  for (const record of records) {
+    if ('_' in record.displayName) {
+      expect(record.displayName._, record.id).not.toBe(record.displayName.en);
+    }
+  }
+});
+
+it('uses traditional Chinese for Hong Kong native institution names', () => {
+  const institutions = localizedInstitutionCatalog('_').filter((institution) => institution.regionCode === 'HK');
 
   for (const institution of institutions) {
-    expect(institution.description, institution.displayName).toMatch(/\p{Script=Han}/u);
-    expect(institution.description, institution.displayName).not.toMatch(/[汇丰银东亚际证长桥吴虚拟蚂蚁业国务]/u);
+    expect(institution.displayName).toMatch(/\p{Script=Han}/u);
+    expect(institution.displayName).not.toMatch(/[汇丰银东亚际证长桥吴虚拟蚂蚁业国务]/u);
   }
 });
 
 it.each([
-  ['HK', 'HSBC', 'Hongkong and Shanghai Banking Corporation 滙豐銀行'],
-  ['HK', 'uSMART', '盈立證券'],
-  ['HK', 'Webull Securities', '微牛證券'],
-  ['CN', 'BOC', 'Bank of China 中国银行'],
-  ['SG', 'UOB', 'United Overseas Bank 大华银行'],
-  ['US', 'Citibank', 'Citibank, N.A.'],
-  ['GB', 'Wise', 'Wise Payments Limited'],
-])('keeps the regional description for %s %s', (regionCode, displayName, description) => {
+  ['HK', 'HSBC', '滙豐銀行', 'Hongkong and Shanghai Banking Corporation'],
+  ['HK', 'uSMART', '盈立證券', undefined],
+  ['HK', 'Webull Securities', '微牛證券', undefined],
+  ['HK', 'Mox Bank', 'Mox 虛擬銀行', undefined],
+  ['CN', 'BOC', '中国银行', 'Bank of China'],
+  ['CN', 'WeChat Pay', '微信支付', '财付通支付科技有限公司'],
+  ['SG', 'UOB', '大华银行', 'United Overseas Bank'],
+  ['US', 'Citibank', 'Citibank', 'Citibank, N.A.'],
+  ['GB', 'Wise', 'Wise', 'Wise Payments Limited'],
+])('separates the native name from the description for %s %s', (regionCode, displayName, nativeName, description) => {
   const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
+  const localized = localizedInstitutionCatalog('_').find((item) => item.regionCode === regionCode && item.id === institution?.id);
 
+  expect(institution).toBeDefined();
   expect(institution?.description).toBe(description);
+  expect(localized?.displayName).toBe(nativeName);
 });
 
 it('loads complete local institution records without comment rows', () => {

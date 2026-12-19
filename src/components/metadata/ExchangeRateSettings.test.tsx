@@ -152,7 +152,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.click());
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
-  expect(container.querySelector('dialog dl dd')!.textContent).toBe(new Intl.DisplayNames('en', { type: 'currency' }).of('USD'));
+  expect(container.querySelector('dialog dl dd')!.textContent).toBe(currencyCatalog.USD.displayName.en);
   expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = USD 100');
   expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.exchangeRate);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
@@ -341,7 +341,7 @@ it('places flags in the shared icon slot separately from the currency label', ()
   expect(icon.classList.contains('w-5')).toBe(true);
   expect(icon.querySelector('img')).not.toBeNull();
   expect(label.querySelector('img')).toBeNull();
-  expect(label.textContent).toContain('US Dollar');
+  expect(label.textContent).toContain(currencyCatalog.USD.displayName.en);
   expect(row.classList.contains('gap-3')).toBe(true);
   expect(row.classList.contains('p-4')).toBe(true);
 });
@@ -364,7 +364,7 @@ it('shows the catalog name when the browser only returns the currency code', () 
   try {
     act(() => render(<ExchangeRateSettings rates={{}} onSave={save} onBack={() => {}} />, container));
 
-    expect(container.querySelector('[data-rate-code="CNH"]')!.textContent).toContain(currencyCatalog.CNH.names[0]);
+    expect(container.querySelector('[data-rate-code="CNH"]')!.textContent).toContain(currencyCatalog.CNH.displayName.en);
   } finally {
     vi.restoreAllMocks();
   }

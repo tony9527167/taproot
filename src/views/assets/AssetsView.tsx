@@ -1,9 +1,10 @@
+import { institutionSearchNames } from '../../models/institutionCatalog';
 import { accountKey, groupAssetsByAccount } from '../../finance/accountGroups';
 import { groupAssetsByInstitution } from '../../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../../models/cryptocurrency';
 import type { CustomUnitType } from '../../models/customUnitType';
 import { institutionKey, type Institution } from '../../models/institution';
-import { builtinInstitutions, defaultInstitution, assetTypes, assetUnits } from '../../models/metadata';
+import { institutions as metadataInstitutions, defaultInstitution, assetTypes, assetUnits } from '../../models/metadata';
 import { displayFiatAmount, groupAmountDigits } from '../../fiatDecimals';
 import type { CustomAssetType } from '../../models/customAssetType';
 import { SearchableSelect } from '../../components/inputs/SearchableSelect';
@@ -11,7 +12,7 @@ import { AssetTypeIcon } from '../../components/metadata/AssetTypeIcon';
 import { Flag } from '../../components/icons/Flag';
 import type { AssetType } from '../../models/assetType';
 import type { AssetUnitType } from '../../models/assetUnitType';
-import { assetTypeName, assetUnitName, requiresQuantity, requiresValuation, defaultAssetUnit } from '../../models/assetMetadata';
+import { assetTypeName, assetUnitName, assetTypeSearchNames, requiresQuantity, requiresValuation, defaultAssetUnit } from '../../models/assetMetadata';
 import { assetNoteInputMaxCharacters, parseAssetQuantity, valuationInput, parseValuationInput } from '../../finance/assetForm';
 import { assetRowNote } from '../../finance/assetDisplay';
 import { validateAsset } from '../../finance/validateAsset';
@@ -88,6 +89,7 @@ export function AssetsView({
       asset.type,
       assetTypeName(asset.type, 'en', customAssetTypes),
       assetTypeName(asset.type, 'zh-CN', customAssetTypes),
+      ...assetTypeSearchNames(asset.type),
       asset.currency,
       ...currencySearchNames(asset.currency),
       cryptocurrencies.find((item) => item.code === asset.currency)?.name,
@@ -95,6 +97,7 @@ export function AssetsView({
       asset.institution?.regionCode,
       asset.institution?.displayName,
       asset.institution?.description,
+      ...(asset.institution ? institutionSearchNames(asset.institution) : []),
       asset.accountName,
       asset.symbol,
       asset.note,
@@ -141,10 +144,9 @@ export function AssetsView({
   const [accountName, setAccountName] = useState('');
   const institutions = [
     ...new Map(
-      [...builtinInstitutions, ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map((item) => [
-        institutionKey(item),
-        item,
-      ])
+      [...metadataInstitutions([], [], language), ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map(
+        (item) => [institutionKey(item), item]
+      )
     ).values(),
   ];
   const [note, setNote] = useState('');
@@ -422,6 +424,7 @@ export function AssetsView({
                     options={institutions.map((item) => ({
                       value: institutionKey(item),
                       label: item.displayName,
+                      searchText: institutionSearchNames(item).join(' '),
                       leadingContent: <Flag code={item.regionCode} class="h-full w-full" />,
                       description: item.description ?? '',
                     }))}

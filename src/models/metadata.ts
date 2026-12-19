@@ -1,7 +1,7 @@
 import { builtinAssetTypes, builtinAssetUnits, builtinUnitTypeMetadata, customUnitTypeMetadata, type UnitTypeMetadata } from './assetMetadata';
 import { builtinCurrencies } from './currency';
 import { builtinCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
-import { institutionCatalog } from './institutionCatalog';
+import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 import type { AssetType } from './assetType';
 import type { AssetUnitType } from './assetUnitType';
 import type { AssetCurrency } from './assetCurrency';
@@ -28,8 +28,12 @@ export function unitTypeMetadata(language: Language, customUnits: readonly Custo
   return [...customUnits.map(customUnitTypeMetadata), ...builtinAssetUnits.map((id) => builtinUnitTypeMetadata(id, language))];
 }
 
-export function institutions(customInstitutions: readonly Institution[] = [], onlineInstitutions: readonly Institution[] = []): Institution[] {
-  return mergeInstitutions(mergeInstitutions(customInstitutions, onlineInstitutions), builtinInstitutions);
+export function institutions(
+  customInstitutions: readonly Institution[] = [],
+  onlineInstitutions: readonly Institution[] = [],
+  language: string = 'en'
+): Institution[] {
+  return mergeInstitutions(mergeInstitutions(customInstitutions, onlineInstitutions), [...localizedInstitutionCatalog(language), defaultInstitution]);
 }
 
 export function cryptocurrencies(customCryptocurrencies: readonly CustomCryptocurrency[] = []): AssetCurrency[] {

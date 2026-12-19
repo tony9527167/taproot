@@ -1,0 +1,318 @@
+[
+  {
+    "code": "USD",
+    "scale": 2,
+    "displayName": {
+      "en": "United States dollar",
+      "zh-CN": "美元",
+      "zh-TW": "美元",
+      "_": "United States dollar"
+    }
+  },
+  {
+    "code": "EUR",
+    "scale": 2,
+    "displayName": {
+      "en": "Euro",
+      "zh-CN": "欧元",
+      "zh-TW": "歐元",
+      "_": "Euro"
+    }
+  },
+  {
+    "code": "JPY",
+    "scale": 0,
+    "displayName": {
+      "en": "Japanese yen",
+      "zh-CN": "日元",
+      "zh-TW": "日圓"
+    }
+  },
+  {
+    "code": "GBP",
+    "scale": 2,
+    "displayName": {
+      "en": "Pound sterling",
+      "zh-CN": "英镑",
+      "zh-TW": "英鎊",
+      "_": "Pound sterling"
+    }
+  },
+  {
+    "code": "CNY",
+    "scale": 2,
+    "displayName": {
+      "en": "Renminbi",
+      "zh-CN": "人民币",
+      "zh-TW": "人民幣",
+      "_": "人民币"
+    }
+  },
+  {
+    "code": "HKD",
+    "scale": 2,
+    "displayName": {
+      "en": "Hong Kong dollar",
+      "zh-CN": "港元",
+      "zh-TW": "港幣",
+      "_": "港幣"
+    }
+  },
+  {
+    "code": "AUD",
+    "scale": 2,
+    "displayName": {
+      "en": "Australian dollar",
+      "zh-CN": "澳大利亚元",
+      "zh-TW": "澳幣"
+    }
+  },
+  {
+    "code": "CAD",
+    "scale": 2,
+    "displayName": {
+      "en": "Canadian dollar",
+      "zh-CN": "加拿大元",
+      "zh-TW": "加幣"
+    }
+  },
+  {
+    "code": "CHF",
+    "scale": 2,
+    "displayName": {
+      "en": "Swiss franc",
+      "zh-CN": "瑞士法郎",
+      "zh-TW": "瑞士法郎"
+    }
+  },
+  {
+    "code": "SGD",
+    "scale": 2,
+    "displayName": {
+      "en": "Singapore dollar",
+      "zh-CN": "新加坡元",
+      "zh-TW": "新加坡幣"
+    }
+  },
+  {
+    "code": "NZD",
+    "scale": 2,
+    "displayName": {
+      "en": "New Zealand dollar",
+      "zh-CN": "新西兰元",
+      "zh-TW": "紐西蘭幣"
+    }
+  },
+  {
+    "code": "KRW",
+    "scale": 0,
+    "displayName": {
+      "en": "South Korean won",
+      "zh-CN": "韩元",
+      "zh-TW": "韓元"
+    }
+  },
+  {
+    "code": "THB",
+    "scale": 2,
+    "displayName": {
+      "en": "Thai baht",
+      "zh-CN": "泰铢",
+      "zh-TW": "泰銖"
+    }
+  },
+  {
+    "code": "PHP",
+    "scale": 2,
+    "displayName": {
+      "en": "Philippine peso",
+      "zh-CN": "菲律宾比索",
+      "zh-TW": "菲律賓披索"
+    }
+  },
+  {
+    "code": "INR",
+    "scale": 2,
+    "displayName": {
+      "en": "Indian rupee",
+      "zh-CN": "印度卢比",
+      "zh-TW": "印度盧比"
+    }
+  },
+  {
+    "code": "IDR",
+    "scale": 2,
+    "displayName": {
+      "en": "Indonesian rupiah",
+      "zh-CN": "印度尼西亚卢比",
+      "zh-TW": "印尼盾"
+    }
+  },
+  {
+    "code": "SAR",
+    "scale": 2,
+    "displayName": {
+      "en": "Saudi riyal",
+      "zh-CN": "沙特里亚尔",
+      "zh-TW": "沙烏地里亞爾"
+    }
+  },
+  {
+    "code": "AED",
+    "scale": 2,
+    "displayName": {
+      "en": "United Arab Emirates dirham",
+      "zh-CN": "阿联酋迪拉姆",
+      "zh-TW": "阿拉伯聯合大公國迪爾汗"
+    }
+  },
+  {
+    "code": "KWD",
+    "scale": 3,
+    "displayName": {
+      "en": "Kuwaiti dinar",
+      "zh-CN": "科威特第纳尔",
+      "zh-TW": "科威特第納爾"
+    }
+  },
+  {
+    "code": "SEK",
+    "scale": 2,
+    "displayName": {
+      "en": "Swedish krona",
+      "zh-CN": "瑞典克朗",
+      "zh-TW": "瑞典克朗"
+    }
+  },
+  {
+    "code": "NOK",
+    "scale": 2,
+    "displayName": {
+      "en": "Norwegian krone",
+      "zh-CN": "挪威克朗",
+      "zh-TW": "挪威克朗"
+    }
+  },
+  {
+    "code": "DKK",
+    "scale": 2,
+    "displayName": {
+      "en": "Danish krone",
+      "zh-CN": "丹麦克朗",
+      "zh-TW": "丹麥克朗"
+    }
+  },
+  {
+    "code": "PLN",
+    "scale": 2,
+    "displayName": {
+      "en": "Polish złoty",
+      "zh-CN": "波兰兹罗提",
+      "zh-TW": "波蘭茲羅提"
+    }
+  },
+  {
+    "code": "HUF",
+    "scale": 2,
+    "displayName": {
+      "en": "Hungarian forint",
+      "zh-CN": "匈牙利福林",
+      "zh-TW": "匈牙利福林"
+    }
+  },
+  {
+    "code": "CZK",
+    "scale": 2,
+    "displayName": {
+      "en": "Czech koruna",
+      "zh-CN": "捷克克朗",
+      "zh-TW": "捷克克朗"
+    }
+  },
+  {
+    "code": "ILS",
+    "scale": 2,
+    "displayName": {
+      "en": "Israeli new shekel",
+      "zh-CN": "以色列新谢克尔",
+      "zh-TW": "以色列新謝克爾"
+    }
+  },
+  {
+    "code": "TRY",
+    "scale": 2,
+    "displayName": {
+      "en": "Turkish lira",
+      "zh-CN": "土耳其里拉",
+      "zh-TW": "土耳其里拉"
+    }
+  },
+  {
+    "code": "ZAR",
+    "scale": 2,
+    "displayName": {
+      "en": "South African rand",
+      "zh-CN": "南非兰特",
+      "zh-TW": "南非蘭特"
+    }
+  },
+  {
+    "code": "BRL",
+    "scale": 2,
+    "displayName": {
+      "en": "Brazilian real",
+      "zh-CN": "巴西雷亚尔",
+      "zh-TW": "巴西雷亞爾"
+    }
+  },
+  {
+    "code": "MXN",
+    "scale": 2,
+    "displayName": {
+      "en": "Mexican peso",
+      "zh-CN": "墨西哥比索",
+      "zh-TW": "墨西哥披索"
+    }
+  },
+  {
+    "code": "RUB",
+    "scale": 2,
+    "displayName": {
+      "en": "Russian ruble",
+      "zh-CN": "俄罗斯卢布",
+      "zh-TW": "俄羅斯盧布"
+    }
+  },
+  {
+    "code": "MOP",
+    "scale": 2,
+    "displayName": {
+      "en": "Macanese pataca",
+      "zh-CN": "澳门币",
+      "zh-TW": "澳門元",
+      "_": "澳門元"
+    },
+    "aliases": ["澳门元"]
+  },
+  {
+    "code": "TWD",
+    "scale": 2,
+    "displayName": {
+      "en": "New Taiwan dollar",
+      "zh-CN": "新台币",
+      "zh-TW": "新台幣",
+      "_": "新臺幣"
+    }
+  },
+  {
+    "code": "CNH",
+    "scale": 2,
+    "displayName": {
+      "en": "Renminbi (offshore)",
+      "zh-CN": "人民币（离岸）",
+      "zh-TW": "人民幣（離岸）",
+      "_": "離岸人民幣"
+    },
+    "aliases": ["离岸人民币"]
+  }
+]

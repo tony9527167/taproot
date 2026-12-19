@@ -1,51 +1,32 @@
+import { metadataDisplayName } from './models/metadataDisplayName';
+import regions from '../scripts/data/regions.json';
 import type { BuiltinAssetCurrency } from './models/assetCurrency';
 import { defaultCurrency } from './configs';
+import { indexCatalogEntries } from './models/catalogEntries';
+import { currencyCatalog } from './models/currencyCatalog';
 
-// Residential regions corresponding to the supported fiat currencies.
-// CNH shares the HK region with HKD and is not a residential default.
-export const regionCurrencies = {
-  US: 'USD',
-  EU: 'EUR',
-  JP: 'JPY',
-  GB: 'GBP',
-  CN: 'CNY',
-  //
-  HK: 'HKD',
-  AU: 'AUD',
-  CA: 'CAD',
-  CH: 'CHF',
-  SG: 'SGD',
-  //
-  NZ: 'NZD',
-  KR: 'KRW',
-  TH: 'THB',
-  PH: 'PHP',
-  IN: 'INR',
-  //
-  ID: 'IDR',
-  SA: 'SAR',
-  AE: 'AED',
-  KW: 'KWD',
-  SE: 'SEK',
-  //
-  NO: 'NOK',
-  DK: 'DKK',
-  PL: 'PLN',
-  HU: 'HUF',
-  CZ: 'CZK',
-  //
-  IL: 'ILS',
-  TR: 'TRY',
-  ZA: 'ZAR',
-  BR: 'BRL',
-  MX: 'MXN',
-  //
-  RU: 'RUB',
-  MO: 'MOP',
-  TW: 'TWD',
-} as const satisfies Record<string, BuiltinAssetCurrency>;
+const regionCatalog = indexCatalogEntries(regions, 'code');
 
-export type HomeRegion = keyof typeof regionCurrencies;
+export function resolveRegionCurrency(region: { code: string; defaultCurrency: string; currencies?: readonly string[] }): BuiltinAssetCurrency {
+  const currency = region.defaultCurrency;
+  const currencies = region.currencies ?? [currency];
+
+  if (
+    !/^[A-Z]{2}$/.test(region.code) ||
+    !currency ||
+    !currencies.includes(currency) ||
+    new Set(currencies).size !== currencies.length ||
+    currencies.some((code) => !Object.hasOwn(currencyCatalog, code))
+  ) {
+    throw new Error(`Invalid region currencies: ${region.code}`);
+  }
+
+  return currency as BuiltinAssetCurrency;
+}
+
+// Regions always define a default; additional supported currencies are optional.
+export const regionCurrencies = Object.fromEntries(Object.values(regionCatalog).map((region) => [region.code, resolveRegionCurrency(region)]));
+export type HomeRegion = string;
 const KEY_HOME_REGION = 'taproot.homeRegion';
 
 export function readHomeRegion(): HomeRegion {
@@ -70,10 +51,9 @@ export function currencyForRegion(region: HomeRegion): BuiltinAssetCurrency {
   return regionCurrencies[region] ?? defaultCurrency;
 }
 
-export const currencyRegionCodes = {
-  ...Object.fromEntries(Object.entries(regionCurrencies).map(([region, currency]) => [currency, region])),
-  CNH: 'HK',
-} as Record<BuiltinAssetCurrency, HomeRegion>;
+export const currencyRegionCodes = Object.fromEntries(
+  regions.flatMap((region) => (region.currencies ?? [region.defaultCurrency]).map((currency) => [currency, region.code]))
+) as Record<BuiltinAssetCurrency, HomeRegion>;
 
 export function regionForCurrency(currency: BuiltinAssetCurrency): HomeRegion {
   return currencyRegionCodes[currency];
@@ -81,4 +61,14 @@ export function regionForCurrency(currency: BuiltinAssetCurrency): HomeRegion {
 
 export function currencyFlagCode(currency: BuiltinAssetCurrency): string {
   return currencyRegionCodes[currency] ?? '🏳️';
+}
+
+export function regionDisplayName(code: string, language: string): string {
+  const region = regionCatalog[code];
+  return region ? metadataDisplayName(region.displayName, language) : code;
+}
+
+export function regionSearchNames(code: string): readonly string[] {
+  const region = regionCatalog[code];
+  return region ? Object.values(region.displayName) : [];
 }

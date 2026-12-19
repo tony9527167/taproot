@@ -2,10 +2,21 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { currencyFlagCode, currencyForRegion, currencyRegionCodes, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
 import { builtinCurrencies } from './models/currency';
+import regions from '../scripts/data/regions.json';
+import { resolveRegionCurrency } from './homeRegion';
 
 afterEach(() => {
   vi.restoreAllMocks();
   localStorage.clear();
+});
+
+it('supports multiple currencies in Hong Kong while retaining its default', () => {
+  const hongKong = regions.find((region) => region.code === 'HK');
+
+  expect(hongKong?.currencies).toEqual(['HKD', 'CNH']);
+  expect(currencyForRegion('HK')).toBe('HKD');
+  expect(currencyFlagCode('HKD')).toBe('HK');
+  expect(currencyFlagCode('CNH')).toBe('HK');
 });
 
 it('defaults to US and persists residential region independently of app language', () => {
@@ -38,4 +49,18 @@ it('handles invalid preferences and unavailable storage', () => {
   });
   expect(readHomeRegion()).toBe('US');
   expect(() => saveHomeRegion('JP')).not.toThrow();
+});
+
+it('uses the default alone or validates it against an explicit currency list', () => {
+  expect(resolveRegionCurrency({ code: 'US', defaultCurrency: 'USD' })).toBe('USD');
+  expect(resolveRegionCurrency({ code: 'HK', currencies: ['HKD', 'CNH'], defaultCurrency: 'HKD' })).toBe('HKD');
+
+  for (const region of [
+    { code: 'HK', defaultCurrency: '', currencies: ['HKD', 'CNH'] },
+    { code: 'HK', currencies: ['HKD', 'CNH'], defaultCurrency: 'USD' },
+    { code: 'US', defaultCurrency: 'USD', currencies: [] },
+    { code: 'US', currencies: ['USD'], defaultCurrency: 'EUR' },
+  ]) {
+    expect(() => resolveRegionCurrency(region)).toThrow('Invalid region currencies');
+  }
 });

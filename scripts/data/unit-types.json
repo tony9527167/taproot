@@ -1,0 +1,92 @@
+[
+  {
+    "id": "unit",
+    "group": "liquid",
+    "displayName": {
+      "en": "Unit",
+      "zh-CN": "单位",
+      "zh-TW": "單位"
+    }
+  },
+  {
+    "id": "share",
+    "group": "market",
+    "displayName": {
+      "en": "Share",
+      "zh-CN": "股",
+      "zh-TW": "股"
+    }
+  },
+  {
+    "id": "gram",
+    "group": "tangible",
+    "displayName": {
+      "en": "Gram",
+      "zh-CN": "克",
+      "zh-TW": "克"
+    }
+  },
+  {
+    "id": "ping",
+    "group": "tangible",
+    "displayName": {
+      "en": "Ping",
+      "zh-CN": "坪",
+      "zh-TW": "坪"
+    }
+  },
+  {
+    "id": "sqFoot",
+    "group": "tangible",
+    "displayName": {
+      "en": "Square foot",
+      "zh-CN": "平方英尺",
+      "zh-TW": "平方英尺"
+    }
+  },
+  {
+    "id": "sqMeter",
+    "group": "tangible",
+    "displayName": {
+      "en": "Square meter",
+      "zh-CN": "平方米",
+      "zh-TW": "平方米"
+    }
+  },
+  {
+    "id": "acre",
+    "group": "tangible",
+    "displayName": {
+      "en": "Acre",
+      "zh-CN": "英亩",
+      "zh-TW": "英畝"
+    }
+  },
+  {
+    "id": "hectare",
+    "group": "tangible",
+    "displayName": {
+      "en": "Hectare",
+      "zh-CN": "公顷",
+      "zh-TW": "公頃"
+    }
+  },
+  {
+    "id": "percent",
+    "group": "market",
+    "displayName": {
+      "en": "Percent",
+      "zh-CN": "百分比",
+      "zh-TW": "百分比"
+    }
+  },
+  {
+    "id": "other",
+    "group": "other",
+    "displayName": {
+      "en": "Other",
+      "zh-CN": "其他",
+      "zh-TW": "其他"
+    }
+  }
+]

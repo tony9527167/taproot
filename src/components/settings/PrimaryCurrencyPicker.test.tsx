@@ -31,7 +31,7 @@ it('shows the catalog name and selects CNH when the browser only returns its cod
 
     const buttons = container.querySelectorAll('button');
     expect(buttons).toHaveLength(1);
-    expect(buttons[0].textContent).toBe(currencyCatalog.CNH.names[0]);
+    expect(buttons[0].textContent).toBe(currencyCatalog.CNH.displayName.en);
 
     act(() => buttons[0].click());
 

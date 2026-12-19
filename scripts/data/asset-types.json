@@ -1,0 +1,112 @@
+[
+  {
+    "id": "cash",
+    "icon": "banknote",
+    "group": "liquid",
+    "unit": "unit",
+    "displayName": {
+      "en": "Cash",
+      "zh-CN": "现金",
+      "zh-TW": "現金"
+    }
+  },
+  {
+    "id": "bankAccount",
+    "icon": "landmark",
+    "group": "liquid",
+    "unit": "unit",
+    "displayName": {
+      "en": "Bank account",
+      "zh-CN": "银行账户",
+      "zh-TW": "銀行帳戶"
+    }
+  },
+  {
+    "id": "securities",
+    "icon": "chart-no-axes-combined",
+    "group": "market",
+    "unit": "share",
+    "displayName": {
+      "en": "Securities",
+      "zh-CN": "证券",
+      "zh-TW": "證券"
+    }
+  },
+  {
+    "id": "crypto",
+    "icon": "bitcoin",
+    "group": "market",
+    "unit": "unit",
+    "displayName": {
+      "en": "Cryptocurrency",
+      "zh-CN": "加密货币",
+      "zh-TW": "加密貨幣"
+    }
+  },
+  {
+    "id": "realEstate",
+    "icon": "house",
+    "group": "tangible",
+    "unit": "unit",
+    "displayName": {
+      "en": "Real estate",
+      "zh-CN": "房产",
+      "zh-TW": "房產"
+    }
+  },
+  {
+    "id": "vehicles",
+    "icon": "car",
+    "group": "tangible",
+    "unit": "unit",
+    "displayName": {
+      "en": "Vehicles",
+      "zh-CN": "车辆",
+      "zh-TW": "車輛"
+    }
+  },
+  {
+    "id": "preciousMetalsAndJewelry",
+    "icon": "gem",
+    "group": "tangible",
+    "unit": "gram",
+    "displayName": {
+      "en": "Precious metals & jewelry",
+      "zh-CN": "贵金属与珠宝",
+      "zh-TW": "貴金屬與珠寶"
+    }
+  },
+  {
+    "id": "electronics",
+    "icon": "laptop",
+    "group": "tangible",
+    "unit": "unit",
+    "displayName": {
+      "en": "Electronics",
+      "zh-CN": "电子产品",
+      "zh-TW": "電子產品"
+    }
+  },
+  {
+    "id": "collectibles",
+    "icon": "package",
+    "group": "tangible",
+    "unit": "unit",
+    "displayName": {
+      "en": "Collectibles",
+      "zh-CN": "收藏品",
+      "zh-TW": "收藏品"
+    }
+  },
+  {
+    "id": "other",
+    "icon": "shapes",
+    "group": "other",
+    "unit": "unit",
+    "displayName": {
+      "en": "Other",
+      "zh-CN": "其他",
+      "zh-TW": "其他"
+    }
+  }
+]

@@ -1,3 +1,4 @@
+import { currencyCatalog } from '../../models/currencyCatalog';
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -704,7 +705,7 @@ it('browses fiat aliases and precision without changing the selected currency', 
   const row = container.querySelector<HTMLButtonElement>('li button')!;
 
   expect(container.querySelectorAll('li')).toHaveLength(1);
-  expect(row.textContent).toContain(new Intl.DisplayNames(['en'], { type: 'currency' }).of('HKD'));
+  expect(row.textContent).toContain(currencyCatalog.HKD.displayName.en);
 
   row.focus();
   await act(async () => row.click());

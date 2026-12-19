@@ -10,7 +10,15 @@ import { useLanguage } from '../../language';
 import type { Asset } from '../../models/asset';
 import type { AssetType, BuiltinAssetType } from '../../models/assetType';
 import { assetTypeGroups, type CustomAssetType, type AssetTypeGroup } from '../../models/customAssetType';
-import { builtinAssetTypes, builtinAssetTypeGroups, assetTypeName, assetUnitName, defaultAssetUnit } from '../../models/assetMetadata';
+import {
+  builtinAssetTypes,
+  builtinAssetTypeGroups,
+  assetTypeName,
+  assetTypeSearchNames,
+  assetUnitName,
+  assetUnitSearchNames,
+  defaultAssetUnit,
+} from '../../models/assetMetadata';
 import type { AssetUnitType } from '../../models/assetUnitType';
 import { SearchableSelect } from '../inputs/SearchableSelect';
 
@@ -111,7 +119,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   }
 
   const matches = (code: AssetType, text: string) =>
-    `${code} ${text} ${assetTypeName(code, 'en')} ${assetTypeName(code, 'zh-CN')}`.toLowerCase().includes(query.trim().toLowerCase());
+    `${code} ${text} ${assetTypeSearchNames(code).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
   const customRows = types.filter((type) => matches(type.id, `${type.displayName} ${type.displayDescription} ${groupNames[type.displayGroupRawValue]}`));
   const builtinRows = builtinAssetTypes.filter((type) => matches(type, assetTypeName(type, language)));
 
@@ -264,7 +272,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
                     options={units.map((value) => ({
                       value,
                       label: assetUnitName(value, language, customUnits),
-                      searchText: `${value} ${assetUnitName(value, 'en', customUnits)} ${assetUnitName(value, 'zh-CN', customUnits)}`,
+                      searchText: `${value} ${assetUnitSearchNames(value).join(' ')} ${assetUnitName(value, language, customUnits)}`,
                     }))}
                   />
                   <label class="fieldset sm:col-span-2">

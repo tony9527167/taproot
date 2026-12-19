@@ -15,8 +15,12 @@ it('validates built-in cryptocurrency metadata, precision and positive decimal r
     expect(() => validateCryptoCatalog(catalog)).toThrow();
   }
 
-  for (const metadata of [{ name: ' ' }, { chineseName: null }, { nativeName: '' }]) {
-    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, ...metadata } })).toThrow('metadata');
+  for (const metadata of [
+    { displayName: 'Bitcoin' },
+    { displayName: { ...cryptoCatalog.BTC.displayName, en: ' ' } },
+    { displayName: { ...cryptoCatalog.BTC.displayName, _: null } },
+  ]) {
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, ...metadata } })).toThrow();
   }
 
   for (const minorUnit of [-1, 19, 1.5, '8']) {
@@ -30,8 +34,12 @@ it('validates built-in cryptocurrency metadata, precision and positive decimal r
 
 it('resolves crypto aliases and bounded value precision without hiding crypto decimals', () => {
   expect(matchesCurrencySearch('BTC', '比特币')).toBe(true);
+  expect(matchesCurrencySearch('BTC', '比特幣')).toBe(true);
+  expect(matchesCurrencySearch('USDT', 'Tether')).toBe(true);
   expect(matchesCurrencySearch('ETH', 'ethereum')).toBe(true);
   expect(cryptocurrencyName('BTC', 'zh-CN')).toBe('比特币');
+  expect(cryptocurrencyName('BTC', 'zh-TW')).toBe('比特幣');
+  expect(cryptocurrencyName('USDC', 'zh-TW')).toBe('USD Coin');
   expect(defaultCurrencyScale('BTC')).toBe(8);
   expect(defaultCurrencyScale('ETH')).toBe(9);
   expect(defaultCurrencyScale('USDT')).toBe(6);

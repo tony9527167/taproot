@@ -57,6 +57,5 @@ Normalize verified 8-character codes by appending `XXX`. A valid format alone do
 
 Edit [scripts/data/institutions.json](../scripts/data/institutions.json) directly.
 The app reads and validates this local catalog; no synchronization or generation
-step is required. Supply `id`, `regionCode`, `displayName`, and `category`; add a
-legal entity description when helpful. Check regional identity uniqueness before
-saving.
+step is required. Each list entry contains `id`, `regionCode`, `displayName`, and `category`;
+add a legal entity description when helpful. Check regional identity uniqueness before saving.

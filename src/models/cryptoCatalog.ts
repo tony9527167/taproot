@@ -1,4 +1,6 @@
-import records from '../../scripts/data/crypto-catalog.json';
+import { validateMetadataDisplayName } from './metadataDisplayName';
+import { indexCatalogEntries } from './catalogEntries';
+import records from '../../scripts/data/cryptocurrencies.json';
 
 const MAX_MINOR_UNIT = 18;
 
@@ -14,18 +16,11 @@ export function validateCryptoCatalog(value: unknown): void {
       throw new Error('Invalid cryptocurrency entry.');
     }
 
-    if (
-      !('name' in item) ||
-      typeof item.name !== 'string' ||
-      !item.name.trim() ||
-      !('chineseName' in item) ||
-      typeof item.chineseName !== 'string' ||
-      !('nativeName' in item) ||
-      typeof item.nativeName !== 'string' ||
-      !item.nativeName.trim()
-    ) {
+    if (!('displayName' in item)) {
       throw new Error('Invalid cryptocurrency metadata.');
     }
+
+    validateMetadataDisplayName(item.displayName);
 
     if (
       !('minorUnit' in item) ||
@@ -43,7 +38,8 @@ export function validateCryptoCatalog(value: unknown): void {
   }
 }
 
-validateCryptoCatalog(records);
+const indexedRecords = indexCatalogEntries(records, 'code');
+validateCryptoCatalog(indexedRecords);
 
-export const cryptoCatalog = records;
+export const cryptoCatalog = indexedRecords;
 export type BuiltinCryptocurrency = keyof typeof cryptoCatalog;

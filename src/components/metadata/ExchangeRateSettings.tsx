@@ -83,7 +83,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
 
     return (
       cryptocurrencyName(code, language, cryptocurrencies) ??
-      (fiatCurrency ? currencyDisplayName(fiatCurrency, names) : code.startsWith('_:') ? code.slice(2) : names.of(code))
+      (fiatCurrency ? currencyDisplayName(fiatCurrency, language ?? 'en') : code.startsWith('_:') ? code.slice(2) : names.of(code))
     );
   };
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));

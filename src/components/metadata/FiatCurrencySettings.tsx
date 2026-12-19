@@ -17,8 +17,7 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
   const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const names = new Intl.DisplayNames([language], { type: 'currency' });
-  const displayName = (code: BuiltinAssetCurrency) => currencyDisplayName(code, names);
+  const displayName = (code: BuiltinAssetCurrency) => currencyDisplayName(code, language ?? 'en');
   const rows = builtinCurrencies.filter((code) => matchesCurrencySearch(code, query, displayName(code)));
 
   useEffect(() => {

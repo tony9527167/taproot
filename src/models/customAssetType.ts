@@ -1,10 +1,11 @@
+import groups from '../../scripts/data/asset-groups.json';
 import { isCustomIdentifier } from './customType';
 import { builtinAssetUnits } from './assetMetadata';
 import type { AssetUnitType } from './assetUnitType';
 import type { Asset } from './asset';
 
-export const assetTypeGroups = ['liquid', 'market', 'tangible', 'other'] as const;
-export type AssetTypeGroup = (typeof assetTypeGroups)[number];
+export const assetTypeGroups = groups.map((group) => group.id) as AssetTypeGroup[];
+export type AssetTypeGroup = 'liquid' | 'market' | 'tangible' | 'other';
 
 // Custom asset types include a default unit for newly created assets.
 export interface CustomAssetType {

@@ -1,3 +1,4 @@
+import { metadataDisplayName } from './metadataDisplayName';
 import { isCustomIdentifier } from './customType';
 import { currencyCatalog } from './currencyCatalog';
 import { cryptoCatalog } from './cryptoCatalog';
@@ -37,7 +38,7 @@ export function cryptocurrencyRates(custom: readonly CustomCryptocurrency[] = []
 export function cryptocurrencyName(code: AssetCurrency, language: string, custom: readonly CustomCryptocurrency[] = []): string | undefined {
   if (Object.hasOwn(cryptoCatalog, code)) {
     const item = cryptoCatalog[code as keyof typeof cryptoCatalog];
-    return language === 'zh-CN' && item.chineseName ? item.chineseName : item.name;
+    return metadataDisplayName(item.displayName, language);
   }
   return custom.find((item) => item.code === code)?.name;
 }

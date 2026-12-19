@@ -11,10 +11,8 @@ import { SettingsRow } from './SettingsRow';
 export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAssetCurrency; onChange: (currency: BuiltinAssetCurrency) => void }) {
   const { t, language } = useLanguage();
   const [query, setQuery] = useState('');
-  const names = new Intl.DisplayNames([language ?? 'en'], { type: 'currency' });
-  const aliases = ['en', 'zh-CN'].map((locale) => new Intl.DisplayNames([locale], { type: 'currency' }));
   const currencies = primaryCurrencyCodes.filter((code) =>
-    [code, names.of(code), ...aliases.map((alias) => alias.of(code)), ...currencySearchNames(code)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+    [code, currencyDisplayName(code, language ?? 'en'), ...currencySearchNames(code)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -35,7 +33,7 @@ export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAsset
         {currencies.map((code) => (
           <li key={code}>
             <SettingsRow
-              label={currencyDisplayName(code, names)}
+              label={currencyDisplayName(code, language ?? 'en')}
               leadingContent={<Flag code={currencyFlagCode(code)} class="h-full w-full" />}
               selected={code === value}
               onClick={() => onChange(code)}

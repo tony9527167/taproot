@@ -1,5 +1,6 @@
+import { institutionSearchNames } from '../../models/institutionCatalog';
 import { InstitutionCategoryIcon } from './InstitutionCategoryIcon';
-import { regionCurrencies } from '../../homeRegion';
+import { regionCurrencies, regionDisplayName, regionSearchNames } from '../../homeRegion';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { MetadataSection } from './MetadataSection';
@@ -25,12 +26,10 @@ interface Props {
 
 export function InstitutionSettings({ institutions, assets, saving, onSave, onBack }: Props) {
   const { t, language } = useLanguage();
-  const regionNames = new Intl.DisplayNames([language ?? 'en'], { type: 'region' });
-  const regionAliases = ['en', 'zh-CN'].map((locale) => new Intl.DisplayNames([locale], { type: 'region' }));
   const regionOptions = Object.keys(regionCurrencies).map((code) => ({
     value: code,
-    label: regionNames.of(code) ?? code,
-    searchText: regionAliases.map((names) => names.of(code)).join(' '),
+    label: regionDisplayName(code, language ?? 'en'),
+    searchText: regionSearchNames(code).join(' '),
     leadingContent: <Flag code={code} class="h-full w-full" />,
   }));
   const online = useOnlineMetadata();
@@ -114,8 +113,10 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
     }
   }
 
-  const rows = metadataInstitutions(institutions, online.data.institutions).filter((item) =>
-    `${item.id} ${item.regionCode} ${item.displayName} ${item.description ?? ''}`.toLowerCase().includes(query.trim().toLowerCase())
+  const rows = metadataInstitutions(institutions, online.data.institutions, language ?? 'en').filter((item) =>
+    `${item.id} ${item.regionCode} ${item.displayName} ${institutionSearchNames(item).join(' ')} ${item.description ?? ''}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase())
   );
 
   const customKeys = new Set(institutions.map(institutionKey));
@@ -281,7 +282,7 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
                       <SearchableSelect
                         label={t.institutionRegion}
                         value={draft.regionCode}
-                        displayValue={regionNames.of(draft.regionCode) ?? draft.regionCode}
+                        displayValue={regionDisplayName(draft.regionCode, language ?? 'en')}
                         options={regionOptions}
                         emptyMessage={t.noRegionsFound}
                         onChange={(regionCode) => setDraft({ ...draft, regionCode })}
