@@ -13,13 +13,11 @@ describe('currency catalog', () => {
     expect(defaultCurrencyScale('CNH')).toBe(2);
   });
 
-  it('searches English, Chinese and native aliases regardless of the display language', () => {
+  it('searches currency codes and display names across supported languages', () => {
     expect(matchesCurrencySearch('JPY', 'japanese', '日元')).toBe(true);
     expect(matchesCurrencySearch('JPY', '日元', 'Japanese Yen')).toBe(true);
     expect(matchesCurrencySearch('HKD', '港幣', 'Hong Kong Dollar')).toBe(true);
     expect(matchesCurrencySearch('JPY', '日圓', 'Japanese yen')).toBe(true);
-    // cspell:ignore renminbi
-    expect(matchesCurrencySearch('CNY', 'renminbi', '人民币')).toBe(true);
     expect(matchesCurrencySearch('EUR', ' eUr ')).toBe(true);
     expect(matchesCurrencySearch('USD', 'japanese')).toBe(false);
     expect(matchesCurrencySearch('_:EXAMPLE', 'example')).toBe(true);

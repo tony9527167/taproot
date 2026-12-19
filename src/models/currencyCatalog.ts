@@ -32,10 +32,6 @@ export function validateCurrencyCatalog(value: unknown): void {
     }
 
     validateMetadataDisplayName(item.displayName);
-
-    if ('aliases' in item && (!Array.isArray(item.aliases) || item.aliases.some((alias: unknown) => typeof alias !== 'string' || !alias.trim()))) {
-      throw new Error('Invalid currency aliases.');
-    }
   }
 }
 

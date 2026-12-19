@@ -913,7 +913,7 @@ it('selects an institution by native alias and saves its identity with the accou
   });
 });
 
-it('searches native aliases and account metadata without modifying saved assets', async () => {
+it('searches display names and account metadata without modifying saved assets', async () => {
   const asset: Asset = {
     id: '11111111-1111-4111-8111-111111111111',
     type: 'cash',

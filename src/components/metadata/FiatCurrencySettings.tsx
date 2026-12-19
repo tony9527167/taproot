@@ -10,7 +10,7 @@ import { currencyCatalog } from '../../models/currencyCatalog';
 import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
 
 // Read-only catalog; viewing a currency never changes the primary currency.
-// Search supports currency codes and catalog aliases; details remain read-only.
+// Search supports currency codes and catalog display names; details remain read-only.
 export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');

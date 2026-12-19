@@ -17,10 +17,8 @@ export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly C
   return custom.find((item) => item.code === currency)?.minorUnit ?? 9;
 }
 
-// Search all supported languages and native names regardless of display language.
-const searchNames = new Map(
-  builtinCurrencies.map((code) => [code, [...Object.values(currencyCatalog[code].displayName), ...(currencyCatalog[code].aliases ?? [])]])
-);
+// Search uses only the catalog code and displayName values in every supported language.
+const searchNames = new Map(builtinCurrencies.map((code) => [code, Object.values(currencyCatalog[code].displayName)]));
 
 export function currencySearchNames(currency: AssetCurrency): readonly string[] {
   if (Object.hasOwn(cryptoCatalog, currency)) {
@@ -31,7 +29,7 @@ export function currencySearchNames(currency: AssetCurrency): readonly string[] 
 }
 
 export function matchesCurrencySearch(currency: AssetCurrency, query: string, localizedName = ''): boolean {
-  const aliases = currencySearchNames(currency);
+  const names = currencySearchNames(currency);
   const normalized = query.trim().toLowerCase();
-  return [currency, localizedName, ...aliases].some((name) => name.toLowerCase().includes(normalized));
+  return [currency, localizedName, ...names].some((name) => name.toLowerCase().includes(normalized));
 }
