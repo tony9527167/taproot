@@ -47,3 +47,12 @@ body {
   background: var(--color-base-100);
   color: var(--color-base-content);
 }
+
+/* Hide scrollbars in every view and modal dialog without disabling scrolling. */
+* {
+  scrollbar-width: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
