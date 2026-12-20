@@ -25,14 +25,20 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
   "assetTypes": [
     {
       "id": "_:LOAN",
-      "displayName": "Private loan",
-      "displayDescription": "Loan to friends",
-      "displayGroupRawValue": "other",
-      "defaultUnitType": "percent"
+      "group": "other",
+      "displayName": { "en": "Private loan", "zh-CN": "私人贷款", "zh-TW": "私人貸款" }
     }
   ],
-  "unitTypes": [{ "id": "_:BARREL", "displayName": "Barrel", "displayDescription": "Oil barrel", "displayGroupRawValue": "tangible" }],
-  "institutions": [{ "id": "example-bank", "regionCode": "US", "displayName": "Example Bank", "category": "bank", "description": "Example institution" }]
+  "unitTypes": [{ "id": "_:BARREL", "group": "tangible", "displayName": { "en": "Barrel", "zh-CN": "桶", "zh-TW": "桶" } }],
+  "institutions": [
+    {
+      "id": "example-bank",
+      "regionCode": "US",
+      "displayName": { "en": "Example Bank", "zh-CN": "示例银行", "zh-TW": "示例銀行" },
+      "category": "bank",
+      "description": "Example institution"
+    }
+  ]
 }
 ```
 
@@ -53,20 +59,20 @@ A category URL accepts either the same object containing its category field, or 
 | `cryptocurrencies[].decimals`       | Optional integer decimal precision, 0–9; defaults to `8`. Keep the code and precision stable.                                                                                                                   |
 | `cryptocurrencies[].displayName.en` | Required nonempty English display name.                                                                                                                                                                         |
 | `cryptocurrencies[].displayName.*`  | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
-| `assetTypes[].id`                   | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in asset type.                                                                                   |
-| `assetTypes[].displayName`          | Nonempty display name.                                                                                                                                                                                          |
-| `assetTypes[].displayDescription`   | Description string; may be empty.                                                                                                                                                                               |
-| `assetTypes[].displayGroupRawValue` | One of `liquid`, `market`, `tangible`, or `other`.                                                                                                                                                              |
-| `assetTypes[].defaultUnitType`      | Built-in unit code or custom `_:CODE` unit identifier.                                                                                                                                                          |
-| `unitTypes[].id`                    | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in unit type.                                                                                    |
-| `unitTypes[].displayName`           | Nonempty display name.                                                                                                                                                                                          |
-| `unitTypes[].displayDescription`    | Description string; may be empty.                                                                                                                                                                               |
-| `unitTypes[].displayGroupRawValue`  | One of `liquid`, `market`, `tangible`, or `other`.                                                                                                                                                              |
-| `institutions[].id`                 | Stable institution ID; unique together with `regionCode`, ignoring case. IDs containing `:` must follow the custom `_:CODE` format.                                                                             |
-| `institutions[].regionCode`         | Two ASCII letters, normalized to uppercase.                                                                                                                                                                     |
-| `institutions[].displayName`        | Nonempty display name.                                                                                                                                                                                          |
+| `assetTypes[].id`                   | Required. Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in asset type.                                                                         |
+| `assetTypes[].group`                | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
+| `assetTypes[].displayName.en`       | Required nonempty English display name.                                                                                                                                                                         |
+| `assetTypes[].displayName.*`        | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
+| `unitTypes[].id`                    | Required. Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in unit type.                                                                          |
+| `unitTypes[].group`                 | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
+| `unitTypes[].displayName.en`        | Required nonempty English display name.                                                                                                                                                                         |
+| `unitTypes[].displayName.*`         | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
+| `institutions[].id`                 | Required. Stable institution ID; unique together with `regionCode`, ignoring case. IDs containing `:` must follow the custom `_:CODE` format.                                                                   |
+| `institutions[].regionCode`         | Required. Two ASCII letters, normalized to uppercase.                                                                                                                                                           |
+| `institutions[].displayName.en`     | Required nonempty English display name.                                                                                                                                                                         |
+| `institutions[].displayName.*`      | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
 | `institutions[].description`        | Optional description string.                                                                                                                                                                                    |
-| `institutions[].category`           | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`.                                                                                                                        |
+| `institutions[].category`           | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`; defaults to `other`.                                                                                                   |
 
 Empty arrays clear that category's online records. Each successful update replaces its category atomically; malformed categories keep their previous cache while valid categories can update. Records are merged by currency code, asset type or unit type ID, or institution `(regionCode, id)`, with priority **manual custom → online → built-in**. A manual quote overrides an online quote. Metadata lists show online records as read-only, with source, download time, and `updatedAtUtc` when present.
 

@@ -22,8 +22,8 @@ it('fetches a shared URL once and validates each category independently', async 
       fiatCurrenciesRates: [{ code: 'EUR', rate: '85.12345678901234567890' }],
       cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
       fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
-      assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'percent' }],
-      unitTypes: [{ id: '_:BARREL', displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' }],
+      assetTypes: [{ id: '_:LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
+      unitTypes: [{ id: '_:BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
       institutions: [],
       cryptocurrencies: [{ code: 'BAD' }],
     })
@@ -47,7 +47,7 @@ it('fetches a shared URL once and validates each category independently', async 
     fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   });
   expect(result.cache.assetTypes?.data).toEqual({
-    assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'percent' }],
+    assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'unit' }],
   });
   expect(result.cache.unitTypes?.data).toEqual({
     unitTypes: [{ id: '_:BARREL', displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' }],

@@ -18,10 +18,10 @@ const data = {
   fiatCurrenciesRates: [{ code: 'EUR', rate: '91' }],
   cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
   fiatCurrencies: [{ code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
-  institutions: [{ id: '_:REMOTE', displayName: 'Remote Bank', regionCode: 'US' }],
+  institutions: [{ id: '_:REMOTE', displayName: { en: 'Remote Bank', 'zh-CN': '远程银行' }, regionCode: 'US' }],
   cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
-  assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: 'Loan to friends', displayGroupRawValue: 'other', defaultUnitType: 'percent' }],
-  unitTypes: [{ id: '_:BARREL', displayName: 'Barrel', displayDescription: 'Oil barrel', displayGroupRawValue: 'tangible' }],
+  assetTypes: [{ id: '_:LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
+  unitTypes: [{ id: '_:BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
 };
 let container: HTMLDivElement;
 let location = memoryLocation({ path: '/settings', record: true });

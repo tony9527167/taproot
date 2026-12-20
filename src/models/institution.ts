@@ -1,4 +1,5 @@
 import { isCustomIdentifier } from './customType';
+import { validateMetadataDisplayName } from './metadataDisplayName';
 export type InstitutionCategory = 'bank' | 'brokerage' | 'cryptoExchange' | 'paymentProvider' | 'wallet' | 'other';
 
 export interface Institution {
@@ -45,6 +46,21 @@ export function decodeInstitution(value: unknown): Institution {
     ...(source.description === undefined ? {} : { description: source.description as string }),
     ...(source.category === undefined ? {} : { category: source.category as InstitutionCategory }),
   };
+}
+
+export function decodeOnlineInstitution(value: unknown): Institution {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid institution.');
+  }
+
+  const source = value as Record<string, unknown>;
+  validateMetadataDisplayName(source.displayName);
+
+  return decodeInstitution({
+    ...source,
+    displayName: source.displayName.en,
+    category: source.category === undefined ? 'other' : source.category,
+  });
 }
 
 export function decodeInstitutions(value: unknown): Institution[] {

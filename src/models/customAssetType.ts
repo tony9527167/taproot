@@ -1,6 +1,7 @@
 import groups from '../../metadata/asset-groups.json';
 import { isCustomIdentifier } from './customType';
 import { builtinAssetUnits } from './assetMetadata';
+import { validateMetadataDisplayName } from './metadataDisplayName';
 import type { AssetUnitType } from './assetUnitType';
 import type { Asset } from './asset';
 
@@ -60,6 +61,43 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
       displayName,
       displayDescription,
       defaultUnitType: unit ?? (defaultUnitType as `_:${string}`),
+    };
+  });
+}
+
+export function decodeOnlineAssetTypes(value: unknown): CustomAssetType[] {
+  if (!Array.isArray(value)) {
+    throw new Error('Expected custom asset types array.');
+  }
+
+  const ids = new Set<string>();
+
+  return value.map((item): CustomAssetType => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error('Invalid custom asset type.');
+    }
+
+    const source = item as Record<string, unknown>;
+    const { id, displayName } = source;
+    const group = assetTypeGroups.find((group) => group === (source.group ?? 'other'));
+
+    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+      throw new Error('Invalid or duplicate custom asset type ID.');
+    }
+
+    if (!group) {
+      throw new Error('Invalid custom asset type metadata.');
+    }
+
+    validateMetadataDisplayName(displayName);
+    ids.add(id.toLowerCase());
+
+    return {
+      id,
+      displayGroupRawValue: group,
+      displayName: displayName.en,
+      displayDescription: '',
+      defaultUnitType: 'unit',
     };
   });
 }

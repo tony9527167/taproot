@@ -1,13 +1,13 @@
 import { globalOptions } from '../configs';
 import { decodeExchangeRateEntries, type ExchangeRateEntry } from '../finance/customExchangeRates';
 import { validateUpdatedAtUtc } from '../finance/updatedAtUtc';
-import { decodeAssetTypes, type CustomAssetType } from '../models/customAssetType';
+import { decodeOnlineAssetTypes, type CustomAssetType } from '../models/customAssetType';
 import { builtinCryptocurrencies, decodeCryptocurrencies, type CustomCryptocurrency } from '../models/cryptocurrency';
 import { isCustomIdentifier } from '../models/customType';
 import { builtinCurrencies } from '../models/currency';
 import { decodeFiatCurrencies, type CustomFiatCurrency } from '../models/fiatCurrency';
-import { decodeUnitTypes, type CustomUnitType } from '../models/customUnitType';
-import { decodeInstitution, institutionKey, type Institution } from '../models/institution';
+import { decodeOnlineUnitTypes, type CustomUnitType } from '../models/customUnitType';
+import { decodeOnlineInstitution, institutionKey, type Institution } from '../models/institution';
 
 export const metadataKinds = [
   'fiatCurrenciesRates',
@@ -126,15 +126,15 @@ export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<On
     return { cryptocurrencies: decodeCryptocurrencies(value) };
   }
   if (kind === 'assetTypes') {
-    return { assetTypes: decodeAssetTypes(value) };
+    return { assetTypes: decodeOnlineAssetTypes(value) };
   }
   if (kind === 'unitTypes') {
-    return { unitTypes: decodeUnitTypes(value) };
+    return { unitTypes: decodeOnlineUnitTypes(value) };
   }
   if (!Array.isArray(value)) {
     throw new Error('Expected institutions array.');
   }
-  const institutions = value.map(decodeInstitution);
+  const institutions = value.map(decodeOnlineInstitution);
   const keys = institutions.map(institutionKey);
   if (new Set(keys).size !== keys.length) {
     throw new Error('Duplicate institution.');
