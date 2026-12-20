@@ -1,6 +1,6 @@
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
-import records from '../../metadata/currencies.json';
+import records from '../../metadata/fiat-currencies.json';
 import * as currencies from './assetCurrency';
 import type { BuiltinAssetCurrency } from './assetCurrency';
 

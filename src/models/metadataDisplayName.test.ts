@@ -3,7 +3,7 @@ import { metadataDisplayName, validateMetadataDisplayName } from './metadataDisp
 import assetTypes from '../../metadata/asset-types.json';
 import groups from '../../metadata/asset-groups.json';
 import units from '../../metadata/unit-types.json';
-import currencies from '../../metadata/currencies.json';
+import currencies from '../../metadata/fiat-currencies.json';
 import cryptocurrencies from '../../metadata/cryptocurrencies.json';
 import institutions from '../../metadata/institutions.json';
 import regions from '../../metadata/regions.json';
