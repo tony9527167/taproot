@@ -1,5 +1,5 @@
 import type { Asset } from '../models/asset';
-import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../models/assetCurrency';
 import { institutionKey } from '../models/institution';
 import { institutionDisplayName } from '../models/institutionCatalog';
 import { messages, type Language } from '../i18n';
@@ -14,7 +14,7 @@ export function accountKey(asset: Asset): string {
 export function groupAssetsByAccount(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> | undefined,
-  currency: BuiltinAssetCurrency,
+  currency: BuiltinFiatCurrency,
   language: Language,
   showFiatDecimals = true
 ) {

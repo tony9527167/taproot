@@ -3,12 +3,12 @@ import { useState } from 'preact/hooks';
 import { primaryCurrencyCodes } from '../../primaryCurrency';
 import { useLanguage } from '../../language';
 import { currencyDisplayName, currencySearchNames } from '../../models/currency';
-import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
 import { currencyFlagCode } from '../../homeRegion';
 import { Flag } from '../icons/Flag';
 import { SettingsRow } from './SettingsRow';
 
-export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinAssetCurrency; onChange: (currency: BuiltinAssetCurrency) => void }) {
+export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinFiatCurrency; onChange: (currency: BuiltinFiatCurrency) => void }) {
   const { t, language } = useLanguage();
   const [query, setQuery] = useState('');
   const currencies = primaryCurrencyCodes.filter((code) =>

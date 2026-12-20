@@ -27,7 +27,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import type { Asset } from '../../models/asset';
 import { formatAmount, parseAmount, formatQuantity } from '../../finance/fixedPoint';
-import type { AssetCurrency, BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { AssetCurrency, BuiltinFiatCurrency } from '../../models/assetCurrency';
 import { defaultCurrencyScale, currencySearchNames } from '../../models/currency';
 import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { defaultCurrency } from '../../configs';
@@ -36,7 +36,7 @@ import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGu
 export type AssetGrouping = 'none' | 'currency' | 'type' | 'institution' | 'account';
 
 interface AssetsViewProps {
-  primaryCurrency?: BuiltinAssetCurrency;
+  primaryCurrency?: BuiltinFiatCurrency;
   rates?: Readonly<Record<string, string>>;
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
@@ -45,7 +45,7 @@ interface AssetsViewProps {
   fiatCurrencies?: readonly CustomFiatCurrency[];
   cryptocurrencies?: readonly CustomCryptocurrency[];
   initiallyEditing?: boolean;
-  newAssetCurrency?: BuiltinAssetCurrency;
+  newAssetCurrency?: BuiltinFiatCurrency;
   query?: string;
   onQueryChange?: (query: string) => void;
   grouping?: AssetGrouping;

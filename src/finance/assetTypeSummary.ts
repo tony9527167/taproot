@@ -1,7 +1,7 @@
 import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from '../models/asset';
 import type { AssetType } from '../models/assetType';
-import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../models/assetCurrency';
 import type { CustomAssetType } from '../models/customAssetType';
 import { assetTypeName } from '../models/assetMetadata';
 import type { Language } from '../i18n';
@@ -50,7 +50,7 @@ function compareAmounts(left: ExactCurrencyAmount, right: ExactCurrencyAmount): 
 export function summarizeAssetsByType(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> = exchangeRates,
-  currency: BuiltinAssetCurrency = 'USD',
+  currency: BuiltinFiatCurrency = 'USD',
   language: Language = 'en',
   customTypes: readonly CustomAssetType[] = [],
   showFiatDecimals = true

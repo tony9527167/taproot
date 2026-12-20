@@ -8,8 +8,8 @@ const outputPath = new URL('src/models/catalogTypes.generated.ts', root);
 const catalogs = [
   ['BuiltinAssetType', 'asset-types.json'],
   ['BuiltinAssetUnitType', 'unit-types.json'],
-  ['BuiltinAssetTypeGroup', 'asset-groups.json'],
-  ['BuiltinAssetCurrency', 'fiat-currencies.json', 'code'],
+  ['BuiltinAssetGroup', 'asset-groups.json'],
+  ['BuiltinFiatCurrency', 'fiat-currencies.json', 'code'],
   ['BuiltinCryptocurrency', 'cryptocurrencies.json', 'code'],
 ];
 

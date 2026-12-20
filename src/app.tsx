@@ -6,7 +6,7 @@ import { appName, sourceCodeUrl } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
 import { readHomeRegion, saveHomeRegion, currencyForRegion } from './homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
-import type { BuiltinAssetCurrency } from './models/assetCurrency';
+import type { BuiltinFiatCurrency } from './models/assetCurrency';
 import { useEffect, useState } from 'preact/hooks';
 import { useAppRoute, routes } from './routing';
 import { formatPageTitle, pageLabelForRoute } from './pageTitle';
@@ -81,7 +81,7 @@ export function App() {
     ...customRates,
   };
   const thisYear = new Date().getFullYear();
-  const changePrimaryCurrency = (currency: BuiltinAssetCurrency) => {
+  const changePrimaryCurrency = (currency: BuiltinFiatCurrency) => {
     setPrimaryCurrency(currency);
     savePrimaryCurrency(currency);
   };

@@ -1,13 +1,13 @@
 import { metadataDisplayName } from './models/metadataDisplayName';
 import regions from '../metadata/regions.json';
-import type { BuiltinAssetCurrency } from './models/assetCurrency';
+import type { BuiltinFiatCurrency } from './models/assetCurrency';
 import { defaultCurrency } from './configs';
 import { indexCatalogEntries } from './models/catalogEntries';
 import { fiatCurrencyCatalog } from './models/fiatCurrencyCatalog';
 
 const regionCatalog = indexCatalogEntries(regions, 'code');
 
-export function resolveRegionCurrency(region: { code: string; defaultCurrency: string; currencies?: readonly string[] }): BuiltinAssetCurrency {
+export function resolveRegionCurrency(region: { code: string; defaultCurrency: string; currencies?: readonly string[] }): BuiltinFiatCurrency {
   const currency = region.defaultCurrency;
   const currencies = region.currencies ?? [currency];
 
@@ -21,7 +21,7 @@ export function resolveRegionCurrency(region: { code: string; defaultCurrency: s
     throw new Error(`Invalid region currencies: ${region.code}`);
   }
 
-  return currency as BuiltinAssetCurrency;
+  return currency as BuiltinFiatCurrency;
 }
 
 // Regions always define a default; additional supported currencies are optional.
@@ -49,19 +49,19 @@ export function saveHomeRegion(region: HomeRegion): void {
   }
 }
 
-export function currencyForRegion(region: HomeRegion): BuiltinAssetCurrency {
+export function currencyForRegion(region: HomeRegion): BuiltinFiatCurrency {
   return regionCurrencies[region] ?? defaultCurrency;
 }
 
 export const currencyRegionCodes = Object.fromEntries(
   regions.flatMap((region) => (region.currencies ?? [region.defaultCurrency]).map((currency) => [currency, region.code]))
-) as Record<BuiltinAssetCurrency, HomeRegion>;
+) as Record<BuiltinFiatCurrency, HomeRegion>;
 
-export function regionForCurrency(currency: BuiltinAssetCurrency): HomeRegion {
+export function regionForCurrency(currency: BuiltinFiatCurrency): HomeRegion {
   return currencyRegionCodes[currency];
 }
 
-export function currencyFlagCode(currency: BuiltinAssetCurrency): string {
+export function currencyFlagCode(currency: BuiltinFiatCurrency): string {
   return currencyRegionCodes[currency] ?? '🏳️';
 }
 

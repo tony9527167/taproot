@@ -5,9 +5,9 @@ export type BuiltinAssetType =
 
 export type BuiltinAssetUnitType = 'unit' | 'share' | 'gram' | 'ping' | 'sqFoot' | 'sqMeter' | 'acre' | 'hectare' | 'percent' | 'other';
 
-export type BuiltinAssetTypeGroup = 'liquid' | 'market' | 'tangible' | 'other';
+export type BuiltinAssetGroup = 'liquid' | 'market' | 'tangible' | 'other';
 
-export type BuiltinAssetCurrency =
+export type BuiltinFiatCurrency =
   | 'USD'
   | 'EUR'
   | 'JPY'

@@ -1,11 +1,11 @@
 import { useEffect, useRef } from 'preact/hooks';
 import { useLanguage } from '../../language';
-import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
 import { PrimaryCurrencyPicker } from '../settings/PrimaryCurrencyPicker';
 
 interface PrimaryCurrencyDialogProps {
-  value: BuiltinAssetCurrency;
-  onChange: (currency: BuiltinAssetCurrency) => void;
+  value: BuiltinFiatCurrency;
+  onChange: (currency: BuiltinFiatCurrency) => void;
   onClose: () => void;
 }
 

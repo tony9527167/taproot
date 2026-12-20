@@ -10,7 +10,7 @@ import { metadataDisplayName, metadataDisplayNameValues } from '../../models/met
 import { Flag } from '../icons/Flag';
 import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
-import type { BuiltinAssetCurrency, AssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinFiatCurrency, AssetCurrency } from '../../models/assetCurrency';
 import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 import { MetadataSection } from './MetadataSection';
 
@@ -29,7 +29,7 @@ export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { on
   const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const builtinDetail = detail && Object.hasOwn(fiatCurrencyCatalog, detail) ? (detail as BuiltinAssetCurrency) : undefined;
+  const builtinDetail = detail && Object.hasOwn(fiatCurrencyCatalog, detail) ? (detail as BuiltinFiatCurrency) : undefined;
   const customDetail = detail ? onlineFiatCurrencies.find((item) => item.code === detail) : undefined;
 
   const rows: IRow[] = [

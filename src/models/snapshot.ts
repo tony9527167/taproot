@@ -1,4 +1,4 @@
-import type { BuiltinAssetCurrency } from './assetCurrency';
+import type { BuiltinFiatCurrency } from './assetCurrency';
 
 export const snapshotTriggers = ['appLaunch', 'appForeground', 'assetsChanged', 'netWorthViewAppeared', 'primaryCurrencyChanged', 'manual'] as const;
 export type SnapshotTrigger = (typeof snapshotTriggers)[number];
@@ -7,7 +7,7 @@ export type SnapshotTrigger = (typeof snapshotTriggers)[number];
 export interface Snapshot {
   at: number;
   trigger?: SnapshotTrigger;
-  currency: BuiltinAssetCurrency;
+  currency: BuiltinFiatCurrency;
   total: string;
   /** Currency units per 100 USD for `currency` at capture time. */
   rate?: string;

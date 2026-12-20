@@ -1,6 +1,6 @@
 import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from '../models/asset';
-import type { BuiltinAssetCurrency } from '../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../models/assetCurrency';
 import { defaultCurrencyScale } from '../models/currency';
 import { exchangeRateBaseUSD, exchangeRates } from './exchange-rates';
 
@@ -37,7 +37,7 @@ function rateFor(code: string, rates: Readonly<Record<string, string>>): Rate | 
 export function currencyAmount(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> = exchangeRates,
-  currency: BuiltinAssetCurrency = 'USD'
+  currency: BuiltinFiatCurrency = 'USD'
 ): ExactCurrencyAmount | null {
   let targetRate: Rate | null = null;
 
@@ -82,7 +82,7 @@ export function formatCurrencyAmount(amount: ExactCurrencyAmount): string {
 export function formatCurrencyTotal(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> = exchangeRates,
-  currency: BuiltinAssetCurrency = 'USD',
+  currency: BuiltinFiatCurrency = 'USD',
   showFiatDecimals = true
 ): string | null {
   const amount = currencyAmount(assets, rates, currency);

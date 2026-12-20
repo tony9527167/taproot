@@ -5,7 +5,7 @@ import type { Snapshot, SnapshotTrigger } from '../../models/snapshot';
 import { HistoryCard } from '../../components/overview/HistoryCard';
 import { PrimaryCurrencyDialog } from '../../components/overview/PrimaryCurrencyDialog';
 import type { Asset } from '../../models/asset';
-import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
 import { formatCurrencyTotal } from '../../finance/currencyTotal';
 import { useLanguage } from '../../language';
 import { defaultCurrency } from '../../configs';
@@ -34,8 +34,8 @@ export function OverviewView({
   onVisit?: (trigger: SnapshotTrigger) => void;
   rates?: Readonly<Record<string, string>>;
   customRateCodes?: readonly string[];
-  primaryCurrency?: BuiltinAssetCurrency;
-  onPrimaryCurrencyChange?: (currency: BuiltinAssetCurrency) => void;
+  primaryCurrency?: BuiltinFiatCurrency;
+  onPrimaryCurrencyChange?: (currency: BuiltinFiatCurrency) => void;
 }) {
   const visit = useRef(onVisit);
   visit.current = onVisit;

@@ -6,7 +6,7 @@ import type { SnapshotInterval, SnapshotCycleDay } from '../../automaticSnapshot
 import type { Snapshot } from '../../models/snapshot';
 import type { CustomAssetType } from '../../models/customAssetType';
 import type { CustomExchangeRates } from '../../finance/customExchangeRates';
-import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
 import type { HomeRegion } from '../../homeRegion';
 import type { Asset } from '../../models/asset';
 
@@ -26,8 +26,8 @@ export interface SettingsViewProps {
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
   onSaveRates?: (rates: CustomExchangeRates) => void | Promise<boolean>;
-  primaryCurrency?: BuiltinAssetCurrency;
-  onPrimaryCurrencyChange?: (currency: BuiltinAssetCurrency) => void;
+  primaryCurrency?: BuiltinFiatCurrency;
+  onPrimaryCurrencyChange?: (currency: BuiltinFiatCurrency) => void;
   homeRegion?: HomeRegion;
   onHomeRegionChange?: (region: HomeRegion) => void;
   assets: readonly Asset[];

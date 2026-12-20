@@ -1,7 +1,7 @@
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/fiat-currencies.json';
-import type { BuiltinAssetCurrency } from './catalogTypes.generated';
+import type { BuiltinFiatCurrency } from './catalogTypes.generated';
 
 const MAX_MINOR_UNIT = 9;
 
@@ -33,7 +33,7 @@ export function validateCurrencyCatalog(value: unknown): void {
   }
 }
 
-export const fiatCurrencyCatalog: Record<BuiltinAssetCurrency, (typeof records)[number]> = indexCatalogEntries(records, 'code');
+export const fiatCurrencyCatalog: Record<BuiltinFiatCurrency, (typeof records)[number]> = indexCatalogEntries(records, 'code');
 validateCurrencyCatalog(fiatCurrencyCatalog);
 
-export type { BuiltinAssetCurrency } from './catalogTypes.generated';
+export type { BuiltinFiatCurrency } from './catalogTypes.generated';
