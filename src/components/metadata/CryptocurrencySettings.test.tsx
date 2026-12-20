@@ -60,7 +60,7 @@ it('shows the bundled token icon on each row and in built-in details', () => {
   expect(container.querySelector('dialog img')!.getAttribute('src')).toBe('/crypto-icons/btc.svg');
 });
 
-it('limits the built-in rate to the displayed decimal places', () => {
+it('shows built-in details without a rate row', () => {
   document.body.append(container);
   act(() => render(<CryptocurrencySettings cryptocurrencies={[]} assets={[]} saving={false} onSave={save} onBack={() => {}} />, container));
 
@@ -69,9 +69,8 @@ it('limits the built-in rate to the displayed decimal places', () => {
   act(() => row.click());
 
   const details = container.querySelector('dialog dl')!;
-  const precision = details.querySelectorAll('div')[3].querySelector('dd')!.textContent;
-  const conversion = details.querySelectorAll('div')[4].querySelector('dd')!.textContent;
+  const labels = Array.from(details.querySelectorAll('dt')).map((term) => term.textContent);
 
-  expect(precision).toBe('8');
-  expect(conversion).toBe('BTC 0.00131783 = USD 100');
+  expect(labels).toEqual([messages.en.currencyCode, messages.en.metadataName, messages.en.cryptoIcons, messages.en.currencyPrecision]);
+  expect(labels).not.toContain(messages.en.exchangeRateValue);
 });

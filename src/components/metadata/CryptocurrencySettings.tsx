@@ -1,5 +1,3 @@
-import { formatBuiltinRate } from '../../finance/cryptocurrencyDisplay';
-import { exchangeRates } from '../../finance/exchange-rates';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { OnlineCryptocurrencyDetails } from './OnlineCryptocurrencyDetails';
 import { MetadataSection } from './MetadataSection';
@@ -225,13 +223,6 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                   <div>
                     <dt>{t.currencyPrecision}</dt>
                     <dd>{Math.min(9, cryptoCatalog[builtin].minorUnit)}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t.exchangeRateValue}</dt>
-                    <dd>
-                      {builtin} {formatBuiltinRate(exchangeRates[builtin], Math.min(9, cryptoCatalog[builtin].minorUnit))} = USD 100
-                    </dd>
                   </div>
                 </dl>
                 <BuiltInMetadataReadOnlyHint />

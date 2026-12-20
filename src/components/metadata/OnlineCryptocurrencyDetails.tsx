@@ -20,14 +20,6 @@ export function OnlineCryptocurrencyDetails({ currency, onClose }: { currency: C
           <dt>{t.currencyPrecision}</dt>
           <dd>{currency.minorUnit}</dd>
         </div>
-        {currency.rate && (
-          <div>
-            <dt>{t.exchangeRateValue}</dt>
-            <dd>
-              USD 100 = {currency.code} {currency.rate}
-            </dd>
-          </div>
-        )}
       </dl>
       <OnlineMetadataDetails kind="cryptocurrencies" />
       <div class="modal-action">
