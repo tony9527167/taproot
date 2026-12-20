@@ -1,6 +1,7 @@
-import { ArrowLeft, Trash2 } from 'lucide-preact';
+import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
+import { consumeSettingsResetNotice, markSettingsReset, resetAllSettings } from '../../resetSettings';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Props = Pick<
@@ -26,13 +27,16 @@ export function DataMoreView({
     (catalogs.unitTypes?.length ?? 0) > 0 ||
     (catalogs.cryptocurrencies?.length ?? 0) > 0 ||
     Object.keys(catalogs.exchangeRates ?? {}).length > 0;
-  const [stage, setStage] = useState<'confirm' | null>(null);
+  const [stage, setStage] = useState<'remove' | 'reset' | null>(null);
   const [removedCount, setRemovedCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<'success' | 'failure' | null>(null);
+  const [resetNotice, setResetNotice] = useState(consumeSettingsResetNotice);
+  const [resetError, setResetError] = useState('');
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
+  const resetButton = useRef<HTMLButtonElement>(null);
   const cancelButton = useRef<HTMLButtonElement>(null);
   const backButton = useRef<HTMLButtonElement>(null);
 
@@ -43,7 +47,8 @@ export function DataMoreView({
     cancelButton.current?.focus();
     return () => {
       modal?.close();
-      (removeButton.current?.disabled ? backButton : removeButton).current?.focus();
+      const focusTarget = stage === 'remove' ? (removeButton.current?.disabled ? backButton : removeButton) : resetButton;
+      focusTarget.current?.focus();
     };
   }, [stage]);
 
@@ -52,6 +57,18 @@ export function DataMoreView({
     const timer = window.setTimeout(() => setResult(null), 5000);
     return () => window.clearTimeout(timer);
   }, [result]);
+
+  useEffect(() => {
+    if (!resetNotice) return;
+    const timer = window.setTimeout(() => setResetNotice(false), 5000);
+    return () => window.clearTimeout(timer);
+  }, [resetNotice]);
+
+  useEffect(() => {
+    if (!resetError) return;
+    const timer = window.setTimeout(() => setResetError(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [resetError]);
 
   function close() {
     if (!working.current && !savingVault) setStage(null);
@@ -80,6 +97,24 @@ export function DataMoreView({
     }
   }
 
+  function resetSettings() {
+    if (working.current || savingVault) return;
+    working.current = true;
+    setBusy(true);
+    setResult(null);
+    setResetError('');
+    try {
+      resetAllSettings();
+      markSettingsReset();
+      window.location.reload();
+    } catch (failure) {
+      setResetError(failure instanceof Error ? failure.message : String(failure));
+      working.current = false;
+      setBusy(false);
+      setStage(null);
+    }
+  }
+
   return (
     <>
       <header class="page-header">
@@ -90,7 +125,7 @@ export function DataMoreView({
           <h2>{t.more}</h2>
         </div>
       </header>
-      <div class="overflow-hidden rounded-box border border-base-300 bg-base-200">
+      <div class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
         <button
           ref={removeButton}
           type="button"
@@ -98,11 +133,24 @@ export function DataMoreView({
           disabled={(!assets.length && !snapshots.length && !hasCustomMetadata) || busy || savingVault}
           onClick={() => {
             setResult(null);
-            setStage('confirm');
+            setStage('remove');
           }}
         >
           <Trash2 size={20} aria-hidden="true" />
           <span>{t.removeAllAssets}</span>
+        </button>
+        <button
+          ref={resetButton}
+          type="button"
+          class="flex w-full items-center gap-3 p-4 text-left hover:bg-base-300 disabled:opacity-50"
+          disabled={busy || savingVault}
+          onClick={() => {
+            setResult(null);
+            setStage('reset');
+          }}
+        >
+          <RotateCcw size={20} aria-hidden="true" />
+          <span>{t.resetAllSettings}</span>
         </button>
       </div>
       {result !== null && (
@@ -112,27 +160,42 @@ export function DataMoreView({
             : `${t.assetSaveFailed}${saveVaultError ? `: ${saveVaultError}` : ''}`}
         </p>
       )}
+      {resetNotice && (
+        <p role="status" class="mt-4">
+          {t.metadataSaved}
+        </p>
+      )}
+      {resetError && (
+        <p role="alert" class="mt-4">
+          {resetError}
+        </p>
+      )}
       {stage !== null && (
         <dialog
           ref={dialog}
           class="modal modal-middle"
-          aria-labelledby="remove-assets-title"
-          aria-describedby="remove-assets-message"
+          aria-labelledby="more-action-title"
+          aria-describedby="more-action-message"
           onCancel={(event) => {
             event.preventDefault();
             close();
           }}
         >
           <div class="modal-box bg-base-200">
-            <h3 id="remove-assets-title" class="mb-4 text-lg font-semibold">
-              {t.removeAllAssets}
+            <h3 id="more-action-title" class="mb-4 text-lg font-semibold">
+              {stage === 'remove' ? t.removeAllAssets : t.resetAllSettings}
             </h3>
-            <p id="remove-assets-message">{t.cannotUndo}</p>
+            <p id="more-action-message">{t.cannotUndo}</p>
             <div class="modal-action">
               <button ref={cancelButton} type="button" class="btn" disabled={busy || savingVault} onClick={close}>
                 {t.cancel}
               </button>
-              <button type="button" class="btn btn-error" disabled={busy || savingVault} onClick={removeAll}>
+              <button
+                type="button"
+                class={`btn ${stage === 'remove' ? 'btn-error' : 'btn-primary'}`}
+                disabled={busy || savingVault}
+                onClick={stage === 'remove' ? removeAll : resetSettings}
+              >
                 {t.confirm}
               </button>
             </div>

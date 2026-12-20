@@ -94,6 +94,7 @@ export const zhCN: Messages = {
   removeAllAssets: '清空资产、快照和自定义元数据',
   cannotUndo: '此操作无法撤销。',
   assetsRemoved: '已清空 {count} 项资产、快照和自定义元数据。',
+  resetAllSettings: '重置所有设置',
   importMode: '导入方式',
   merge: '合并',
   mergeHint: '更新相同 ID 的资产，保留其他资产。待导入资产：',

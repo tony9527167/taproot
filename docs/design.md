@@ -6,7 +6,7 @@ Taproot keeps asset tracking in the browser without requiring an account or back
 
 Data stays in local IndexedDB. Local storage is unencrypted by default; backup encryption is optional. Exchange rates are bundled with the app and can be supplemented online or overridden manually.
 
-First-launch defaults for user preferences are controlled by `globalOptions` in `src/configs.ts`. Preferences saved by the user always override these defaults.
+First-launch defaults for user preferences are controlled by `globalOptions` in `src/configs.ts`. Preferences saved by the user always override these defaults. **Settings → Data → More → Reset all settings** clears everything in local storage and reloads with first-launch defaults; assets, snapshots, and custom metadata kept in IndexedDB are unaffected.
 
 The interface adapts to desktop and mobile. Settings group related actions and open editors or searchable pickers when needed. Imports show a preview before replacement or merging; failed operations preserve existing data.
 

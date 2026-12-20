@@ -9,7 +9,12 @@ import { Router } from 'wouter-preact';
 import { memoryLocation } from 'wouter-preact/memory-location';
 import { messages } from '../../i18n';
 import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '../../storage/vaultBackup';
+import { resetAllSettings } from '../../resetSettings';
 
+vi.mock('../../resetSettings', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../resetSettings')>();
+  return { ...actual, resetAllSettings: vi.fn(actual.resetAllSettings) };
+});
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 vi.mock('../../storage/vaultBackup', () => ({
   exportBackup: vi.fn(),
@@ -34,6 +39,8 @@ function SettingsView(props: SettingsViewProps) {
 beforeEach(() => {
   location = memoryLocation({ path: '/settings' });
   vi.resetAllMocks();
+  localStorage.clear();
+  sessionStorage.clear();
   vi.mocked(isMetadataBackup).mockReturnValue(false);
   vi.mocked(parseBackup).mockReturnValue({ envelopeVersion: 1, revision: 0, encryption: { name: 'none' }, payload: '{}' });
   saveAssets.mockResolvedValue(true);
@@ -468,6 +475,7 @@ it('keeps the metadata and data More lists distinct', async () => {
   expect(has(messages.en.regionFlags)).toBe(false);
   expect(has(messages.en.cryptoIcons)).toBe(false);
   expect(has(messages.en.removeAllAssets)).toBe(false);
+  expect(has(messages.en.resetAllSettings)).toBe(false);
   expect(has(messages.en.assetTypes)).toBe(false);
   expect(has(messages.en.institutions)).toBe(false);
 
@@ -478,7 +486,7 @@ it('keeps the metadata and data More lists distinct', async () => {
     .map((button) => button.textContent ?? '')
     .filter((text) => text.length > 0);
 
-  expect(dataItems).toEqual([messages.en.removeAllAssets]);
+  expect(dataItems).toEqual([messages.en.removeAllAssets, messages.en.resetAllSettings]);
 });
 
 it('confirms removal and shows automatically hidden results without acknowledgment', async () => {
@@ -536,6 +544,77 @@ it('confirms removal and shows automatically hidden results without acknowledgme
   expect(container.querySelector('[role="status"]')).toBeNull();
 
   expect(container.querySelector('dialog')).toBeNull();
+});
+
+it('resets all settings after confirmation and reloads to apply defaults', async () => {
+  localStorage.setItem('taproot.primaryCurrency', 'EUR');
+  localStorage.setItem('taproot.theme', 'dark');
+  localStorage.setItem('unrelated.key', 'keep');
+  const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
+
+  const dataEntry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(-1)!;
+  await act(async () => dataEntry.click());
+
+  await click(messages.en.resetAllSettings);
+
+  expect(container.querySelector('dialog')!.textContent).toContain(messages.en.cannotUndo);
+  expect(document.activeElement?.textContent).toBe(messages.en.cancel);
+
+  await click(messages.en.cancel);
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(document.activeElement?.textContent).toBe(messages.en.resetAllSettings);
+  expect(reload).not.toHaveBeenCalled();
+
+  await click(messages.en.resetAllSettings);
+  await click(messages.en.confirm);
+
+  expect(localStorage.getItem('taproot.primaryCurrency')).toBeNull();
+  expect(localStorage.getItem('taproot.theme')).toBeNull();
+  expect(localStorage.length).toBe(0);
+  expect(sessionStorage.getItem('taproot.settingsResetNotice')).toBe('1');
+  expect(reload).toHaveBeenCalledOnce();
+});
+
+it('shows a one-shot confirmation after settings were reset', async () => {
+  vi.useFakeTimers();
+  sessionStorage.setItem('taproot.settingsResetNotice', '1');
+
+  const dataEntry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(-1)!;
+  await act(async () => dataEntry.click());
+
+  expect(container.querySelector('[role="status"]')!.textContent).toContain(messages.en.metadataSaved);
+  expect(sessionStorage.getItem('taproot.settingsResetNotice')).toBeNull();
+
+  act(() => {
+    vi.advanceTimersByTime(5000);
+  });
+  vi.useRealTimers();
+
+  expect(container.querySelector('[role="status"]')).toBeNull();
+});
+
+it('shows the specific reason when resetting settings fails', async () => {
+  vi.mocked(resetAllSettings).mockImplementationOnce(() => {
+    throw new Error('Storage blocked');
+  });
+  const reload = vi.spyOn(window.location, 'reload').mockImplementation(() => {});
+
+  const dataEntry = Array.from(container.querySelectorAll('button'))
+    .filter((button) => button.textContent === messages.en.more)
+    .at(-1)!;
+  await act(async () => dataEntry.click());
+
+  await click(messages.en.resetAllSettings);
+  await click(messages.en.confirm);
+
+  expect(container.querySelector('dialog')).toBeNull();
+  expect(container.querySelector('[role="alert"]')!.textContent).toContain('Storage blocked');
+  expect(reload).not.toHaveBeenCalled();
 });
 
 it('previews a CSV import without asking for a password and saves only after confirmation', async () => {

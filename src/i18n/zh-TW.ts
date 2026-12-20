@@ -94,6 +94,7 @@ export const zhTW: Messages = {
   removeAllAssets: '清空資產、快照和自訂中繼資料',
   cannotUndo: '此操作無法復原。',
   assetsRemoved: '已清空 {count} 項資產、快照和自訂中繼資料。',
+  resetAllSettings: '重置所有設定',
   importMode: '匯入方式',
   merge: '合併',
   mergeHint: '更新相同 ID 的資產，保留其他資產。待匯入資產：',

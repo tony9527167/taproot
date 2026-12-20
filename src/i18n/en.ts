@@ -94,6 +94,7 @@ export const en = {
   removeAllAssets: 'Clear assets, snapshots and custom metadata',
   cannotUndo: 'This action cannot be undone.',
   assetsRemoved: 'Cleared {count} asset(s), snapshots and custom metadata.',
+  resetAllSettings: 'Reset all settings',
   importMode: 'Import mode',
   merge: 'Merge',
   mergeHint: 'Matching asset IDs will be updated; other assets will be kept. Incoming assets:',
