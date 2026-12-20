@@ -1,4 +1,4 @@
-import { institutionSearchNames } from '../../models/institutionCatalog';
+import { institutionDisplayName, institutionSearchNames } from '../../models/institutionCatalog';
 import { accountKey, groupAssetsByAccount } from '../../finance/accountGroups';
 import { groupAssetsByInstitution } from '../../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../../models/cryptocurrency';
@@ -144,8 +144,8 @@ export function AssetsView({
   const [accountName, setAccountName] = useState('');
   const institutions = [
     ...new Map(
-      [...metadataInstitutions([], [], language), ...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...customInstitutions].map(
-        (item) => [institutionKey(item), item]
+      [...assets.flatMap((asset) => (asset.institution ? [asset.institution] : [])), ...metadataInstitutions([], [], language), ...customInstitutions].map(
+        (item) => [institutionKey(item), { ...item, displayName: institutionDisplayName(item, language) }]
       )
     ).values(),
   ];
@@ -419,7 +419,7 @@ export function AssetsView({
                   <SearchableSelect
                     label={t.institution}
                     value={institution ? institutionKey(institution) : ''}
-                    displayValue={institution?.displayName ?? t.none}
+                    displayValue={institution ? institutionDisplayName(institution, language) : t.none}
                     emptyMessage={t.noInstitutionsFound}
                     options={institutions.map((item) => ({
                       value: institutionKey(item),
@@ -723,7 +723,7 @@ export function AssetsView({
                         <p class="font-medium">{assetTypeName(asset.type, language, customAssetTypes)}</p>
                         {asset.institution && (
                           <p class="text-sm text-base-content/65">
-                            {asset.institution.displayName} · {asset.institution.regionCode}
+                            {institutionDisplayName(asset.institution, language)} · {asset.institution.regionCode}
                           </p>
                         )}
                         {asset.accountName && <p class="text-sm text-base-content/65">{asset.accountName}</p>}

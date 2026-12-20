@@ -18,7 +18,7 @@ it('validates built-in cryptocurrency metadata, precision and positive decimal r
   for (const metadata of [
     { displayName: 'Bitcoin' },
     { displayName: { ...cryptoCatalog.BTC.displayName, en: ' ' } },
-    { displayName: { ...cryptoCatalog.BTC.displayName, _: null } },
+    { displayName: { en: 'Bitcoin', 'zh-CN': '比特币' } },
   ]) {
     expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, ...metadata } })).toThrow();
   }

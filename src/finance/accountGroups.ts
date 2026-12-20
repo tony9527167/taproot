@@ -1,6 +1,7 @@
 import type { Asset } from '../models/asset';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 import { institutionKey } from '../models/institution';
+import { institutionDisplayName } from '../models/institutionCatalog';
 import { messages, type Language } from '../i18n';
 import { hidesFiatDecimals } from '../fiatDecimals';
 import { currencyAmount, formatCurrencyAmount } from './currencyTotal';
@@ -35,7 +36,10 @@ export function groupAssetsByAccount(
       return {
         id,
         assets: group,
-        label: [group[0].accountName || messages[language].none, institution ? `${institution.displayName} · ${institution.regionCode}` : '']
+        label: [
+          group[0].accountName || messages[language].none,
+          institution ? `${institutionDisplayName(institution, language)} · ${institution.regionCode}` : '',
+        ]
           .filter(Boolean)
           .join(' · '),
         amount: exact ? formatCurrencyAmount(hidesFiatDecimals(currency, showFiatDecimals) ? { ...exact, scale: 0 } : exact) : null,

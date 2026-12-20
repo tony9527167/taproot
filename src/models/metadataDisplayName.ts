@@ -2,7 +2,6 @@ export interface MetadataDisplayName {
   en: string;
   'zh-CN': string;
   'zh-TW': string;
-  _?: string;
 }
 
 export function validateMetadataDisplayName(value: unknown): asserts value is MetadataDisplayName {
@@ -18,19 +17,14 @@ export function validateMetadataDisplayName(value: unknown): asserts value is Me
     }
   }
 
-  if ('_' in fields && (typeof fields._ !== 'string' || !fields._.trim())) {
-    throw new Error('Invalid native metadata display name.');
-  }
-
   if (!('en' in value) || typeof value.en !== 'string' || !value.en.trim()) {
     throw new Error('Metadata display name requires English text.');
   }
 }
 
 export function metadataDisplayName(name: MetadataDisplayName, language: string): string {
-  if (language === 'zh-CN' || language === 'zh-TW' || language === '_') {
-    return name[language]?.trim() || name.en;
-  }
+  const localized = Object.hasOwn(name, language) ? name[language as keyof MetadataDisplayName] : undefined;
+  const text = typeof localized === 'string' ? localized.trim() : '';
 
-  return name.en;
+  return text || name.en;
 }

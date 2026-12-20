@@ -10,7 +10,8 @@ import { SnapshotSettings } from '../../components/settings/SnapshotSettings';
 import { defaultCurrency } from '../../configs';
 import { defaultDateFormat } from '../../dateFormat';
 import { Flag } from '../../components/icons/Flag';
-import { currencyFlagCode } from '../../homeRegion';
+import { currencyFlagCode, regionDisplayName } from '../../homeRegion';
+import { currencyDisplayName } from '../../models/currency';
 import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
 import { useLanguage } from '../../language';
@@ -45,7 +46,7 @@ export function SettingsView({
   onSaveCryptocurrencies,
   onSaveAssetTypes,
 }: SettingsViewProps) {
-  const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat } = useLanguage();
+  const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat, language = 'en' } = useLanguage();
   const [route, navigate] = useAppRoute();
   const online = useOnlineMetadata();
   const showOnline = route === routes.onlineMetadata;
@@ -171,7 +172,8 @@ export function SettingsView({
               }}
               value={
                 <>
-                  <Flag code={currencyFlagCode(primaryCurrency)} class="mr-1 inline-block h-5 w-5 align-middle" /> {primaryCurrency}
+                  <Flag code={currencyFlagCode(primaryCurrency)} class="mr-1 inline-block h-5 w-5 align-middle" />{' '}
+                  {currencyDisplayName(primaryCurrency, language)} ({primaryCurrency})
                 </>
               }
               icon={CircleDollarSign}
@@ -188,7 +190,7 @@ export function SettingsView({
                 }}
                 value={
                   <>
-                    <Flag code={homeRegion} class="mr-1 inline-block h-5 w-5 align-middle" /> {homeRegion}
+                    <Flag code={homeRegion} class="mr-1 inline-block h-5 w-5 align-middle" /> {regionDisplayName(homeRegion, language)} ({homeRegion})
                   </>
                 }
                 icon={Globe}

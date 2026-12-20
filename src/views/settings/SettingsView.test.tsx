@@ -204,6 +204,7 @@ it('exposes the residential region setting and sends changes to the app', async 
 
   expect(row.querySelector('svg')).not.toBeNull();
   expect(row.textContent).toContain('HK');
+  expect(row.textContent).toContain('Hong Kong');
   expect(container.querySelector('input[type="search"]')).toBeNull();
 
   act(() => {
@@ -358,6 +359,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.primaryCurrency))!;
 
   expect(row.textContent).toContain('USD');
+  expect(row.textContent).toContain(currencyCatalog.USD.displayName.en);
   expect(row.querySelector('img')?.getAttribute('src')).toBe('/flags/us.svg');
   expect(container.querySelector('input[type="search"]')).toBeNull();
 

@@ -1,6 +1,7 @@
 import type { Asset } from '../models/asset';
 import type { BuiltinAssetCurrency } from '../models/assetCurrency';
 import { institutionKey } from '../models/institution';
+import { institutionDisplayName } from '../models/institutionCatalog';
 import { messages, type Language } from '../i18n';
 import { hidesFiatDecimals } from '../fiatDecimals';
 import { currencyAmount, formatCurrencyAmount } from './currencyTotal';
@@ -28,7 +29,7 @@ export function groupAssetsByInstitution(
       return {
         id,
         assets: group,
-        label: institution ? `${institution.displayName} · ${institution.regionCode}` : messages[language].none,
+        label: institution ? `${institutionDisplayName(institution, language)} · ${institution.regionCode}` : messages[language].none,
         amount: exact ? formatCurrencyAmount(hidesFiatDecimals(currency, showFiatDecimals) ? { ...exact, scale: 0 } : exact) : null,
         percent: exact && total ? formatSharePercent(exact, total, language) : '',
       };

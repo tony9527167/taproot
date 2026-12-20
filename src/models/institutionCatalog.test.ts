@@ -1,9 +1,8 @@
 // cspell:ignore uSMART Futu Webull moomoo Saxo Robinhood USMARTHKHK WEBULLHKHK IFASTSGSG JPMORGUSNY
 // cspell:ignore Huatai CICC CSCLCNBJXXX HUSECNBNXXX CICPCNBBXXX FUTUHKH SSPISGSGXXX
-// cspell:ignore ALIPAYCNHZ TENPAYCNSZ
+// cspell:ignore ALIPAYCNHZ TENPAYCNSZ ICBKCNBJXXX ICBC
 import { expect, it } from 'vitest';
-import records from '../../metadata/institutions.json';
-import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
+import { institutionCatalog, institutionDisplayName, localizedInstitutionCatalog } from './institutionCatalog';
 import { institutionKey } from './institution';
 
 // Catalog selection: https://www.coingecko.com/en/exchanges
@@ -49,16 +48,8 @@ it('keeps regional catalog identities unique', () => {
   expect(new Set(identities).size).toBe(identities.length);
 });
 
-it('omits native names that duplicate English names', () => {
-  for (const record of records) {
-    if ('_' in record.displayName) {
-      expect(record.displayName._, record.id).not.toBe(record.displayName.en);
-    }
-  }
-});
-
-it('uses traditional Chinese for Hong Kong native institution names', () => {
-  const institutions = localizedInstitutionCatalog('_').filter((institution) => institution.regionCode === 'HK');
+it('uses traditional Chinese for Hong Kong institution names', () => {
+  const institutions = localizedInstitutionCatalog('zh-TW').filter((institution) => institution.regionCode === 'HK');
 
   for (const institution of institutions) {
     expect(institution.displayName).toMatch(/\p{Script=Han}/u);
@@ -67,18 +58,18 @@ it('uses traditional Chinese for Hong Kong native institution names', () => {
 });
 
 it.each([
-  ['HK', 'HSBC', '滙豐銀行', 'Hongkong and Shanghai Banking Corporation'],
-  ['HK', 'uSMART', '盈立證券', undefined],
-  ['HK', 'Webull Securities', '微牛證券', undefined],
-  ['HK', 'Mox Bank', 'Mox 虛擬銀行', undefined],
-  ['CN', 'BOC', '中国银行', 'Bank of China'],
-  ['CN', 'WeChat Pay', '微信支付', '财付通支付科技有限公司'],
-  ['SG', 'UOB', '大华银行', 'United Overseas Bank'],
-  ['US', 'Citibank', 'Citibank', 'Citibank, N.A.'],
-  ['GB', 'Wise', 'Wise', 'Wise Payments Limited'],
-])('separates the native name from the description for %s %s', (regionCode, displayName, nativeName, description) => {
+  ['HK', 'HSBC', '滙豐銀行', 'zh-TW', 'Hongkong and Shanghai Banking Corporation'],
+  ['HK', 'uSMART', '盈立證券', 'zh-TW', undefined],
+  ['HK', 'Webull Securities', '微牛證券', 'zh-TW', undefined],
+  ['HK', 'Mox Bank', 'Mox 虛擬銀行', 'zh-TW', undefined],
+  ['CN', 'BOC', '中国银行', 'zh-CN', 'Bank of China'],
+  ['CN', 'WeChat Pay', '微信支付', 'zh-CN', '财付通支付科技有限公司'],
+  ['SG', 'UOB', '大华银行', 'zh-CN', 'United Overseas Bank'],
+  ['US', 'Citibank', '花旗银行', 'zh-CN', 'Citibank, N.A.'],
+  ['GB', 'Wise', 'Wise', 'zh-CN', 'Wise Payments Limited'],
+])('separates the native name from the description for %s %s', (regionCode, displayName, nativeName, language, description) => {
   const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
-  const localized = localizedInstitutionCatalog('_').find((item) => item.regionCode === regionCode && item.id === institution?.id);
+  const localized = localizedInstitutionCatalog(language).find((item) => item.regionCode === regionCode && item.id === institution?.id);
 
   expect(institution).toBeDefined();
   expect(institution?.description).toBe(description);
@@ -270,3 +261,13 @@ it.each([
   }
 });
 // cspell:enable
+
+it('resolves built-in institution display names by language with English fallback', () => {
+  const institution = institutionCatalog.find((item) => item.id === 'ICBKCNBJXXX')!;
+
+  expect(institutionDisplayName(institution, 'en')).toBe('ICBC');
+  expect(institutionDisplayName(institution, 'zh-CN')).toBe('中国工商银行');
+  expect(institutionDisplayName(institution, 'zh-TW')).toBe('中國工商銀行');
+  expect(institutionDisplayName(institution, 'fr')).toBe('ICBC');
+  expect(institutionDisplayName({ id: '_:LOCAL', regionCode: 'US', displayName: 'Local bank' }, 'zh-CN')).toBe('Local bank');
+});

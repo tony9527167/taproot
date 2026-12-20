@@ -5,8 +5,7 @@
     "displayName": {
       "en": "United States dollar",
       "zh-CN": "美元",
-      "zh-TW": "美元",
-      "_": "United States dollar"
+      "zh-TW": "美元"
     }
   },
   {
@@ -15,8 +14,7 @@
     "displayName": {
       "en": "Euro",
       "zh-CN": "欧元",
-      "zh-TW": "歐元",
-      "_": "Euro"
+      "zh-TW": "歐元"
     }
   },
   {
@@ -34,8 +32,7 @@
     "displayName": {
       "en": "Pound sterling",
       "zh-CN": "英镑",
-      "zh-TW": "英鎊",
-      "_": "Pound sterling"
+      "zh-TW": "英鎊"
     }
   },
   {
@@ -44,8 +41,7 @@
     "displayName": {
       "en": "Chinese Yuan",
       "zh-CN": "人民币",
-      "zh-TW": "人民幣",
-      "_": "人民币"
+      "zh-TW": "人民幣"
     }
   },
   {
@@ -54,8 +50,7 @@
     "displayName": {
       "en": "Hong Kong dollar",
       "zh-CN": "港元",
-      "zh-TW": "港幣",
-      "_": "港幣"
+      "zh-TW": "港幣"
     }
   },
   {
@@ -289,8 +284,7 @@
     "displayName": {
       "en": "Macanese pataca",
       "zh-CN": "澳门币",
-      "zh-TW": "澳門元",
-      "_": "澳門元"
+      "zh-TW": "澳門元"
     }
   },
   {
@@ -299,8 +293,7 @@
     "displayName": {
       "en": "New Taiwan dollar",
       "zh-CN": "新台币",
-      "zh-TW": "新台幣",
-      "_": "新臺幣"
+      "zh-TW": "新台幣"
     }
   },
   {
@@ -309,8 +302,7 @@
     "displayName": {
       "en": "Chinese Yuan (offshore)",
       "zh-CN": "人民币（离岸）",
-      "zh-TW": "人民幣（離岸）",
-      "_": "離岸人民幣"
+      "zh-TW": "人民幣（離岸）"
     }
   }
 ]
