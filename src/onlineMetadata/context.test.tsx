@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { OnlineMetadataProvider, useOnlineMetadata } from './context';
-import { defaultOnlineConfig } from './model';
+import { defaultOnlineConfig, metadataKinds } from './model';
 import { readOnlineMetadata, saveOnlineMetadata } from './storage';
 import { metadataRequestTimeoutMs } from './client';
 
@@ -11,7 +11,14 @@ let container: HTMLDivElement;
 let current: ReturnType<typeof useOnlineMetadata>;
 const url = 'https://example.com/all.json';
 const config = { ...defaultOnlineConfig(), enabled: true, url };
-const data = { exchangeRates: { EUR: '90' }, institutions: [], cryptocurrencies: [] };
+const data = {
+  updatedAtUtc: '2026-12-20 05:36:26',
+  fiatCurrenciesRates: [{ code: 'EUR', rate: '90' }],
+  cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
+  fiatCurrencies: [],
+  cryptocurrencies: [],
+  institutions: [],
+};
 
 function Probe() {
   current = useOnlineMetadata();
@@ -64,20 +71,24 @@ it('stays offline by default and caches successful updates across mounts', async
 
   await settle();
 
-  expect(current.rates.EUR).toBe('90');
-  expect(readOnlineMetadata().cache.exchangeRates?.data).toEqual({ exchangeRates: { EUR: '90' } });
+  expect(current.rates).toEqual({ EUR: '90', BTC: '0.0013' });
+  expect(readOnlineMetadata().cache.fiatCurrenciesRates?.data).toEqual({ fiatCurrenciesRates: [{ code: 'EUR', rate: '90' }] });
+  expect(readOnlineMetadata().cache.fiatCurrenciesRates?.updatedAtUtc).toBe(data.updatedAtUtc);
 
   act(() => render(null, container));
   fetchMock.mockRejectedValue(new TypeError('Offline'));
   await mount();
   await settle();
 
-  expect(current.rates.EUR).toBe('90');
-  expect(current.failed).toEqual(['exchangeRates', 'institutions', 'cryptocurrencies']);
+  expect(current.rates).toEqual({ EUR: '90', BTC: '0.0013' });
+  expect(current.failed).toEqual([...metadataKinds]);
 });
 
 it('keeps failed caches and other categories when refreshing one category', async () => {
-  saveOnlineMetadata({ config, cache: { exchangeRates: { url, fetchedAt: 1, data: { exchangeRates: { EUR: '80' } } } } });
+  saveOnlineMetadata({
+    config,
+    cache: { fiatCurrenciesRates: { url, fetchedAt: 1, data: { fiatCurrenciesRates: [{ code: 'EUR', rate: '80' }] } } },
+  });
   const fetchMock = vi.fn().mockImplementation(async () => new Response(JSON.stringify(data)));
   vi.stubGlobal('fetch', fetchMock);
   await mount();
@@ -85,15 +96,15 @@ it('keeps failed caches and other categories when refreshing one category', asyn
   const institutions = current.cache.institutions;
   fetchMock.mockRejectedValue(new TypeError('Offline'));
 
-  await act(async () => current.refresh('exchangeRates'));
+  await act(async () => current.refresh('fiatCurrenciesRates'));
 
-  expect(current.rates.EUR).toBe('90');
+  expect(current.rates).toEqual({ EUR: '90', BTC: '0.0013' });
   expect(current.cache.institutions).toBe(institutions);
-  expect(current.failed).toEqual(['exchangeRates']);
+  expect(current.failed).toEqual(['fiatCurrenciesRates']);
   expect(current.notice).toBe('failure');
 
-  fetchMock.mockResolvedValue(new Response(JSON.stringify({ exchangeRates: { EUR: '95' } })));
-  await act(async () => current.refresh('exchangeRates'));
+  fetchMock.mockResolvedValue(new Response(JSON.stringify({ fiatCurrenciesRates: [{ code: 'EUR', rate: '95' }] })));
+  await act(async () => current.refresh('fiatCurrenciesRates'));
 
   expect(current.rates.EUR).toBe('95');
   expect(current.cache.institutions).toBe(institutions);
@@ -142,7 +153,7 @@ it('does not accept updates or settings when storage fails', async () => {
       throw new Error('Quota');
     },
   });
-  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...data, exchangeRates: { EUR: '99' } }))));
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(JSON.stringify({ ...data, fiatCurrenciesRates: [{ code: 'EUR', rate: '99' }] }))));
 
   await act(async () => current.refresh());
 
@@ -181,7 +192,7 @@ it('times out requests and clears transient feedback', async () => {
   });
 
   expect(current.busy).toBe(false);
-  expect(current.failed).toHaveLength(3);
+  expect(current.failed).toHaveLength(metadataKinds.length);
   expect(current.notice).toBe('failure');
 
   await act(async () => {
@@ -195,7 +206,7 @@ it('drops a corrupted cache category without discarding settings or other catego
   saveOnlineMetadata({
     config,
     cache: {
-      exchangeRates: { url, fetchedAt: 1, data: { exchangeRates: { EUR: 'invalid' } } },
+      fiatCurrenciesRates: { url, fetchedAt: 1, data: { fiatCurrenciesRates: [{ code: 'EUR', rate: 'invalid' }] } },
       institutions: { url, fetchedAt: 1, data: { institutions: [] } },
     },
   });
@@ -203,6 +214,6 @@ it('drops a corrupted cache category without discarding settings or other catego
   const saved = readOnlineMetadata();
 
   expect(saved.config).toEqual(config);
-  expect(saved.cache.exchangeRates).toBeUndefined();
+  expect(saved.cache.fiatCurrenciesRates).toBeUndefined();
   expect(saved.cache.institutions?.data).toEqual({ institutions: [] });
 });

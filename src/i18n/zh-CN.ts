@@ -134,6 +134,8 @@ export const zhCN: Messages = {
   assetTypes: '资产类型',
   metadataNameRequired: '请输入名称。',
   cryptocurrencies: '加密货币',
+  fiatCurrenciesRates: '法币汇率',
+  cryptocurrenciesRates: '加密货币汇率',
   fiatCurrencies: '法定货币',
   financialInstitution: '金融机构',
   fiatCurrency: '法定货币',

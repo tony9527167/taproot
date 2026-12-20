@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { OverviewView } from './OverviewView';
 import { messages } from '../../i18n';
 import type { Asset } from '../../models/asset';
+import { fiatRates } from '../../finance/exchange-rates';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 
@@ -134,7 +135,7 @@ it('applies custom rates and restores the bundled total when overrides are remov
 
   act(() => render(<OverviewView assets={assets} onAddAsset={() => {}} />, container));
 
-  expect(container.querySelector('.net-worth-value')!.textContent).toContain('93.35');
+  expect(container.querySelector('.net-worth-value')!.textContent).toContain((8000 / Number(fiatRates.EUR)).toFixed(2));
   expect(container.textContent).not.toContain(messages.en.customRatesApplied);
 });
 

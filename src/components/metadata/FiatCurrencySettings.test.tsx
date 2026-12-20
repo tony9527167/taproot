@@ -31,3 +31,23 @@ it('labels the currency dialog with its visible heading and closes it', () => {
 
   expect(container.querySelector('dialog')).toBeNull();
 });
+
+it('lists custom online fiat currencies with read-only details', () => {
+  document.body.append(container);
+  act(() =>
+    render(<FiatCurrencySettings onBack={() => {}} fiatCurrencies={[{ code: '_:FIAT', name: 'Example Fiat', minorUnit: 2, rate: '250' }]} />, container)
+  );
+
+  const row = Array.from(container.querySelectorAll<HTMLButtonElement>('li button')).find((button) => button.textContent?.includes('Example Fiat'));
+
+  expect(row).toBeDefined();
+
+  act(() => row!.click());
+
+  const dialog = container.querySelector('dialog')!;
+
+  expect(dialog.textContent).toContain('_:FIAT');
+  expect(dialog.textContent).toContain('250');
+  expect(dialog.textContent).toContain(messages.en.metadataReadOnly);
+  expect(dialog.querySelector('input')).toBeNull();
+});

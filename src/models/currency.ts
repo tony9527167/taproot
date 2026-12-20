@@ -1,6 +1,6 @@
 import { metadataDisplayName } from './metadataDisplayName';
 import { cryptoCatalog, type BuiltinCryptocurrency } from './cryptoCatalog';
-import type { CustomCryptocurrency } from './cryptocurrency';
+import type { CustomFiatCurrency } from './fiatCurrency';
 import type { AssetCurrency, BuiltinAssetCurrency } from './assetCurrency';
 import { currencyCatalog } from './currencyCatalog';
 
@@ -10,7 +10,7 @@ export function currencyDisplayName(currency: BuiltinAssetCurrency, language: st
   return metadataDisplayName(currencyCatalog[currency].displayName, language);
 }
 
-export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly CustomCryptocurrency[] = []): number {
+export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly { code: string; minorUnit: number }[] = []): number {
   if (Object.hasOwn(currencyCatalog, currency)) {
     return currencyCatalog[currency as BuiltinAssetCurrency].scale;
   }
@@ -19,6 +19,13 @@ export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly C
     return Math.min(9, cryptoCatalog[currency as BuiltinCryptocurrency].minorUnit);
   }
   return custom.find((item) => item.code === currency)?.minorUnit ?? 9;
+}
+
+export function fiatCurrencyName(code: AssetCurrency, language: string, custom: readonly CustomFiatCurrency[] = []): string | undefined {
+  if (Object.hasOwn(currencyCatalog, code)) {
+    return currencyDisplayName(code as BuiltinAssetCurrency, language);
+  }
+  return custom.find((item) => item.code === code)?.name;
 }
 
 // Search uses only the catalog code and displayName values in every supported language.

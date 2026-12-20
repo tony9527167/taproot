@@ -5,7 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ExchangeRateSettings } from './ExchangeRateSettings';
 import { messages } from '../../i18n';
 import { currencyCatalog } from '../../models/currencyCatalog';
-import { exchangeRateUpdatedAtUtc } from '../../finance/exchange-rates';
+import { cryptoRates, exchangeRateUpdatedAtUtc, fiatRates } from '../../finance/exchange-rates';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
@@ -282,7 +282,9 @@ it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and 
   act(() => row.click());
 
   expect(container.querySelector('dialog form')).toBeNull();
-  expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = JPY 16,039.25');
+  expect(container.querySelector('dialog')!.textContent).toContain(
+    `USD 100 = JPY ${new Intl.NumberFormat('en', { maximumFractionDigits: 2 }).format(Number(fiatRates.JPY))}`
+  );
 
   act(() => {
     if (method === 'escape') {
@@ -331,7 +333,7 @@ it('quotes USD per 100 cryptocurrency units in the built-in rate dialog', () => 
 
   const conversion = container.querySelector('dialog dl div:last-child dd')!.textContent!;
 
-  expect(conversion).toBe('DOGE 100 = USD 10.66');
+  expect(conversion).toBe(`DOGE 100 = USD ${(10000 / Number(cryptoRates.DOGE)).toFixed(2)}`);
   expect(container.querySelector('dialog dl div:last-child dt')!.textContent).toBe(messages.en.exchangeRateValue);
 });
 
@@ -359,7 +361,7 @@ it('limits the fiat conversion to two decimal places in the built-in rate dialog
 
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="EUR"]')!.click());
 
-  expect(container.querySelector('dialog dl div:last-child dd')!.textContent).toBe('USD 100 = EUR 85.70');
+  expect(container.querySelector('dialog dl div:last-child dd')!.textContent).toBe(`USD 100 = EUR ${Number(fiatRates.EUR).toFixed(2)}`);
   expect(container.querySelector('dialog dl div:last-child dt')!.textContent).toBe(messages.en.exchangeRateValue);
 });
 
@@ -387,4 +389,27 @@ it('labels the rate detail dialog with a singular title', () => {
   expect(dialog.getAttribute('aria-labelledby')).toBe(title.id);
   expect(title.id).toBe('rate-dialog-title');
   expect(title.textContent?.trim()).toBe(messages.en.exchangeRate);
+});
+
+it('shows custom fiat definitions in the fiat section with searchable names', () => {
+  act(() =>
+    render(
+      <ExchangeRateSettings
+        rates={{}}
+        fallbackRates={{ '_:FIAT': '250' }}
+        fiatCurrencies={[{ code: '_:FIAT', name: 'Example Fiat', minorUnit: 2, rate: '250' }]}
+        onSave={save}
+        onBack={() => {}}
+      />,
+      container
+    )
+  );
+
+  expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="_:FIAT"]')?.textContent).toContain('250');
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="_:FIAT"]')).toBeNull();
+
+  input('input[type="search"]', 'Example Fiat');
+
+  expect(container.querySelector('[data-rate-code="_:FIAT"]')).not.toBeNull();
+  expect(container.querySelector('[data-rate-code="EUR"]')).toBeNull();
 });

@@ -1,6 +1,7 @@
 import { builtinAssetTypes, builtinAssetUnits, builtinUnitTypeMetadata, customUnitTypeMetadata, type UnitTypeMetadata } from './assetMetadata';
 import { builtinCurrencies } from './currency';
 import { builtinCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
+import type { CustomFiatCurrency } from './fiatCurrency';
 import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 import type { AssetType } from './assetType';
 import type { AssetUnitType } from './assetUnitType';
@@ -40,6 +41,13 @@ export function cryptocurrencies(customCryptocurrencies: readonly CustomCryptocu
   return [...builtinCryptocurrencies, ...customCryptocurrencies.map((item) => item.code)];
 }
 
-export function currencies(customCryptocurrencies: readonly CustomCryptocurrency[] = []): AssetCurrency[] {
-  return [...builtinCurrencies, ...cryptocurrencies(customCryptocurrencies)];
+export function fiatCurrencies(customFiatCurrencies: readonly CustomFiatCurrency[] = []): AssetCurrency[] {
+  return [...builtinCurrencies, ...customFiatCurrencies.map((item) => item.code)];
+}
+
+export function currencies(
+  customFiatCurrencies: readonly CustomFiatCurrency[] = [],
+  customCryptocurrencies: readonly CustomCryptocurrency[] = []
+): AssetCurrency[] {
+  return [...fiatCurrencies(customFiatCurrencies), ...cryptocurrencies(customCryptocurrencies)];
 }

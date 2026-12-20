@@ -1,40 +1,16 @@
 import { metadataDisplayName } from './metadataDisplayName';
-import { isCustomIdentifier } from './customType';
+import { decodeCustomCurrencies, type CustomCurrencyDefinition } from './customCurrency';
 import { currencyCatalog } from './currencyCatalog';
 import { cryptoCatalog } from './cryptoCatalog';
 import type { AssetCurrency } from './assetCurrency';
 
-export interface CustomCryptocurrency {
-  code: `_:${string}`;
-  name: string;
-  minorUnit: number;
-  // Currency units per 100 USD; omitted rates leave converted totals unavailable.
-  rate?: string;
-}
+export type CustomCryptocurrency = CustomCurrencyDefinition;
 
 export const builtinCryptocurrencies = Object.keys(cryptoCatalog) as (keyof typeof cryptoCatalog)[];
 
 export function decodeCryptocurrencies(value: unknown): CustomCryptocurrency[] {
-  if (!Array.isArray(value)) {
-    throw new Error('Expected cryptocurrencies array.');
-  }
-  const seen = new Set<string>();
-  return value.map((item): CustomCryptocurrency => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      throw new Error('Invalid cryptocurrency.');
-    }
-    const { code, name, minorUnit, rate } = item;
-    if (!isCustomIdentifier(code) || seen.has(code) || Object.hasOwn(cryptoCatalog, code.slice(2)) || Object.hasOwn(currencyCatalog, code.slice(2))) {
-      throw new Error('Invalid or duplicate cryptocurrency code.');
-    }
-    if (typeof name !== 'string' || !name.trim() || !Number.isInteger(minorUnit) || minorUnit < 0 || minorUnit > 9) {
-      throw new Error('Invalid cryptocurrency metadata.');
-    }
-    if (rate !== undefined && (typeof rate !== 'string' || rate.length > 100 || !/^\d+(?:\.\d+)?$/.test(rate) || !/[1-9]/.test(rate))) {
-      throw new Error('Invalid cryptocurrency rate.');
-    }
-    seen.add(code);
-    return { code: code as CustomCryptocurrency['code'], name, minorUnit, ...(rate === undefined ? {} : { rate }) };
+  return decodeCustomCurrencies(value, { singular: 'cryptocurrency', plural: 'cryptocurrencies' }, (symbol) => {
+    return Object.hasOwn(cryptoCatalog, symbol) || Object.hasOwn(currencyCatalog, symbol);
   });
 }
 

@@ -9,9 +9,9 @@ import { FiatCurrencySettings } from '../../components/metadata/FiatCurrencySett
 import { SettingsRow } from '../../components/settings/SettingsRow';
 import { UnitTypeSettings } from '../../components/metadata/UnitTypeSettings';
 import { useLanguage } from '../../language';
-import { builtinCurrencies } from '../../models/currency';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 import { cryptocurrencyRates } from '../../models/cryptocurrency';
-import { assetUnits, cryptocurrencies, currencies } from '../../models/metadata';
+import { assetUnits, cryptocurrencies, currencies, fiatCurrencies } from '../../models/metadata';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Props = Pick<
@@ -33,6 +33,7 @@ export function MetadataMoreView({
   const { t } = useLanguage();
   const online = useOnlineMetadata();
   const effectiveCryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
+  const effectiveFiatCurrencies: readonly CustomFiatCurrency[] = online.data.fiatCurrencies ?? [];
   const [route, navigate] = useAppRoute();
   const showUnits = route === routes.units;
   const unitsButton = useRouteFocus(showUnits);
@@ -61,6 +62,7 @@ export function MetadataMoreView({
   if (showFiat) {
     return (
       <FiatCurrencySettings
+        fiatCurrencies={effectiveFiatCurrencies}
         onBack={() => {
           navigate(routes.metadata);
         }}
@@ -87,6 +89,7 @@ export function MetadataMoreView({
       <ExchangeRateSettings
         rates={customRates}
         fallbackRates={cryptocurrencyRates(catalogs?.cryptocurrencies)}
+        fiatCurrencies={effectiveFiatCurrencies}
         cryptocurrencies={effectiveCryptocurrencies}
         onSave={onSaveRates}
         onBack={() => {
@@ -123,7 +126,7 @@ export function MetadataMoreView({
           onClick={() => navigate(routes.fiat)}
           icon={Globe}
           label={t.fiatCurrencies}
-          value={builtinCurrencies.length}
+          value={fiatCurrencies(effectiveFiatCurrencies).length}
         />
         {onSaveCryptocurrencies && (
           <SettingsRow
@@ -140,7 +143,7 @@ export function MetadataMoreView({
             ref={ratesButton}
             disabled={savingVault}
             onClick={() => navigate(routes.exchangeRates)}
-            value={currencies(effectiveCryptocurrencies).length}
+            value={currencies(effectiveFiatCurrencies, effectiveCryptocurrencies).length}
             icon={ArrowLeftRight}
             label={t.exchangeRates}
           />

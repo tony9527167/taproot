@@ -1,24 +1,31 @@
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import { currencyFlagCode } from '../../homeRegion';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '../../models/currency';
 import { Flag } from '../icons/Flag';
+import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { currencyCatalog } from '../../models/currencyCatalog';
-import type { BuiltinAssetCurrency } from '../../models/assetCurrency';
+import type { BuiltinAssetCurrency, AssetCurrency } from '../../models/assetCurrency';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 
 // Read-only catalog; viewing a currency never changes the primary currency.
-// Search supports currency codes and catalog display names; details remain read-only.
-export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
+// Search supports currency codes, catalog display names and online custom fiat names.
+export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: () => void; fiatCurrencies?: readonly CustomFiatCurrency[] }) {
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
-  const [detail, setDetail] = useState<BuiltinAssetCurrency | null>(null);
+  const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const displayName = (code: BuiltinAssetCurrency) => currencyDisplayName(code, language ?? 'en');
-  const rows = builtinCurrencies.filter((code) => matchesCurrencySearch(code, query, displayName(code)));
+  const builtinDetail = detail && Object.hasOwn(currencyCatalog, detail) ? (detail as BuiltinAssetCurrency) : undefined;
+  const customDetail = detail ? fiatCurrencies.find((item) => item.code === detail) : undefined;
+  const rows = [
+    ...fiatCurrencies.map((item) => ({ code: item.code as AssetCurrency, name: item.name })),
+    ...builtinCurrencies.map((code) => ({ code: code as AssetCurrency, name: currencyDisplayName(code, language) })),
+  ].filter((row) => matchesCurrencySearch(row.code, query, row.name));
 
   useEffect(() => {
     heading.current?.focus();
@@ -61,13 +68,13 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
       <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-        {rows.map((code) => {
+        {rows.map((row) => {
           return (
             <MetadataRow
-              key={code}
-              title={displayName(code)}
-              leadingContent={<Flag code={currencyFlagCode(code)} class="h-full w-full" />}
-              onClick={() => setDetail(code)}
+              key={row.code}
+              title={row.name}
+              leadingContent={<CurrencyIcon code={row.code} class="h-full w-full" />}
+              onClick={() => setDetail(row.code)}
             />
           );
         })}
@@ -87,30 +94,63 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
             <h3 id="fiat-dialog-title" class="mb-4 text-lg font-semibold">
               {t.fiatCurrency}
             </h3>
-            <dl class="metadata-details">
-              <div>
-                <dt>{t.currencyCode}</dt>
-                <dd>{detail}</dd>
-              </div>
+            {builtinDetail ? (
+              <>
+                <dl class="metadata-details">
+                  <div>
+                    <dt>{t.currencyCode}</dt>
+                    <dd>{builtinDetail}</dd>
+                  </div>
 
-              <div>
-                <dt>{t.metadataName}</dt>
-                <dd>{displayName(detail)}</dd>
-              </div>
+                  <div>
+                    <dt>{t.metadataName}</dt>
+                    <dd>{currencyDisplayName(builtinDetail, language)}</dd>
+                  </div>
 
-              <div>
-                <dt>{t.regionFlags}</dt>
-                <dd>
-                  <Flag code={currencyFlagCode(detail)} class="ml-1 inline-block h-7 w-7 align-middle" />
-                </dd>
-              </div>
+                  <div>
+                    <dt>{t.regionFlags}</dt>
+                    <dd>
+                      <Flag code={currencyFlagCode(builtinDetail)} class="ml-1 inline-block h-7 w-7 align-middle" />
+                    </dd>
+                  </div>
 
-              <div>
-                <dt>{t.fiatDecimalPlaces}</dt>
-                <dd>{currencyCatalog[detail].scale}</dd>
-              </div>
-            </dl>
-            <BuiltInMetadataReadOnlyHint />
+                  <div>
+                    <dt>{t.fiatDecimalPlaces}</dt>
+                    <dd>{currencyCatalog[builtinDetail].scale}</dd>
+                  </div>
+                </dl>
+                <BuiltInMetadataReadOnlyHint />
+              </>
+            ) : (
+              customDetail && (
+                <>
+                  <dl class="metadata-details">
+                    <div>
+                      <dt>{t.currencyCode}</dt>
+                      <dd>{customDetail.code}</dd>
+                    </div>
+
+                    <div>
+                      <dt>{t.metadataName}</dt>
+                      <dd>{customDetail.name}</dd>
+                    </div>
+
+                    <div>
+                      <dt>{t.currencyPrecision}</dt>
+                      <dd>{customDetail.minorUnit}</dd>
+                    </div>
+
+                    {customDetail.rate && (
+                      <div>
+                        <dt>{t.exchangeRateValue}</dt>
+                        <dd class="tabular-nums wrap-anywhere">{customDetail.rate}</dd>
+                      </div>
+                    )}
+                  </dl>
+                  <OnlineMetadataDetails kind="fiatCurrencies" />
+                </>
+              )
+            )}
             <div class="modal-action">
               <button type="button" class="btn" onClick={() => setDetail(null)}>
                 {t.close}

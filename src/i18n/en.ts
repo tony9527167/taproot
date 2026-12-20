@@ -134,6 +134,8 @@ export const en = {
   assetTypes: 'Asset types',
   metadataNameRequired: 'Enter a name.',
   cryptocurrencies: 'Cryptocurrencies',
+  fiatCurrenciesRates: 'Fiat exchange rates',
+  cryptocurrenciesRates: 'Cryptocurrency exchange rates',
   fiatCurrencies: 'Fiat currencies',
   financialInstitution: 'Financial institution',
   fiatCurrency: 'Fiat currency',

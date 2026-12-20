@@ -1,12 +1,21 @@
 import { globalOptions } from '../configs';
-import { validateCustomRates } from '../finance/customExchangeRates';
-import { decodeCryptocurrencies } from '../models/cryptocurrency';
-import { decodeInstitution, institutionKey } from '../models/institution';
-import type { VaultMetadata } from '../models/vaultCatalogs';
+import { decodeExchangeRateEntries, type ExchangeRateEntry } from '../finance/customExchangeRates';
+import { validateUpdatedAtUtc } from '../finance/updatedAtUtc';
+import { builtinCryptocurrencies, decodeCryptocurrencies, type CustomCryptocurrency } from '../models/cryptocurrency';
+import { isCustomIdentifier } from '../models/customType';
+import { builtinCurrencies } from '../models/currency';
+import { decodeFiatCurrencies, type CustomFiatCurrency } from '../models/fiatCurrency';
+import { decodeInstitution, institutionKey, type Institution } from '../models/institution';
 
-export const metadataKinds = ['exchangeRates', 'institutions', 'cryptocurrencies'] as const;
+export const metadataKinds = ['fiatCurrenciesRates', 'cryptocurrenciesRates', 'fiatCurrencies', 'cryptocurrencies', 'institutions'] as const;
 export type MetadataKind = (typeof metadataKinds)[number];
-export type OnlineMetadata = Pick<VaultMetadata, MetadataKind>;
+export interface OnlineMetadata {
+  fiatCurrenciesRates: ExchangeRateEntry[];
+  cryptocurrenciesRates: ExchangeRateEntry[];
+  fiatCurrencies: CustomFiatCurrency[];
+  cryptocurrencies: CustomCryptocurrency[];
+  institutions: Institution[];
+}
 export interface MetadataSource {
   url: string;
   enabled: boolean;
@@ -19,7 +28,7 @@ export interface OnlineMetadataConfig {
 export interface MetadataCacheEntry {
   url: string;
   fetchedAt: number;
-  rateDate?: string;
+  updatedAtUtc?: string;
   data: Partial<OnlineMetadata>;
 }
 export type MetadataCache = Partial<Record<MetadataKind, MetadataCacheEntry>>;
@@ -33,9 +42,11 @@ export function defaultOnlineConfig(): OnlineMetadataConfig {
     enabled: globalOptions.useOnlineMetadata,
     url: '',
     sources: {
-      exchangeRates: { url: '', enabled: true },
-      institutions: { url: '', enabled: true },
+      fiatCurrenciesRates: { url: '', enabled: true },
+      cryptocurrenciesRates: { url: '', enabled: true },
+      fiatCurrencies: { url: '', enabled: true },
       cryptocurrencies: { url: '', enabled: true },
+      institutions: { url: '', enabled: true },
     },
   };
 }
@@ -81,9 +92,21 @@ function record(value: unknown): Record<string, unknown> {
   return value as Record<string, unknown>;
 }
 
+function isOnlineRateCode(code: string, allowedCodes: readonly string[]): boolean {
+  return allowedCodes.includes(code) || isCustomIdentifier(code);
+}
+
+const fiatRateCodes = builtinCurrencies.filter((code) => code !== 'USD');
+
 export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<OnlineMetadata> {
-  if (kind === 'exchangeRates') {
-    return { exchangeRates: validateCustomRates(value) };
+  if (kind === 'fiatCurrenciesRates') {
+    return { fiatCurrenciesRates: decodeExchangeRateEntries(value, 'fiat currency', (code) => isOnlineRateCode(code, fiatRateCodes)) };
+  }
+  if (kind === 'cryptocurrenciesRates') {
+    return { cryptocurrenciesRates: decodeExchangeRateEntries(value, 'cryptocurrency', (code) => isOnlineRateCode(code, builtinCryptocurrencies)) };
+  }
+  if (kind === 'fiatCurrencies') {
+    return { fiatCurrencies: decodeFiatCurrencies(value) };
   }
   if (kind === 'cryptocurrencies') {
     return { cryptocurrencies: decodeCryptocurrencies(value) };
@@ -99,20 +122,18 @@ export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<On
   return { institutions };
 }
 
-export function decodeMetadataResponse(kind: MetadataKind, value: unknown, bundled: boolean): Pick<MetadataCacheEntry, 'data' | 'rateDate'> {
+export function decodeMetadataResponse(kind: MetadataKind, value: unknown, bundled: boolean): Pick<MetadataCacheEntry, 'data' | 'updatedAtUtc'> {
   const envelope = value !== null && typeof value === 'object' && !Array.isArray(value) ? record(value) : null;
   const wrapped = envelope !== null && Object.hasOwn(envelope, kind);
   if (bundled && !wrapped) {
     throw new Error(`Missing metadata: ${kind}.`);
   }
-  const rateDate = wrapped ? envelope.rateDate : undefined;
-  if (
-    rateDate !== undefined &&
-    (typeof rateDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(rateDate) || new Date(rateDate).toISOString().slice(0, 10) !== rateDate)
-  ) {
-    throw new Error('Invalid rate date.');
+
+  const updatedAtUtc = wrapped ? envelope.updatedAtUtc : undefined;
+  if (updatedAtUtc !== undefined) {
+    validateUpdatedAtUtc(updatedAtUtc);
   }
-  return { data: decodeOnlineData(kind, wrapped ? envelope[kind] : value), ...(typeof rateDate === 'string' ? { rateDate } : {}) };
+  return { data: decodeOnlineData(kind, wrapped ? envelope[kind] : value), ...(typeof updatedAtUtc === 'string' ? { updatedAtUtc } : {}) };
 }
 
 export function sourceUrl(config: OnlineMetadataConfig, kind: MetadataKind): string {

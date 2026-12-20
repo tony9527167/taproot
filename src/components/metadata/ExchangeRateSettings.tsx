@@ -4,10 +4,12 @@ import { currencies } from '../../models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { cryptocurrencyName, type CustomCryptocurrency } from '../../models/cryptocurrency';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
+import type { MetadataKind } from '../../onlineMetadata/model';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
-import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch, currencySearchNames } from '../../models/currency';
+import { builtinCurrencies, currencyDisplayName, fiatCurrencyName, matchesCurrencySearch, currencySearchNames } from '../../models/currency';
 import type { AssetCurrency } from '../../models/assetCurrency';
 import { exchangeRateUpdatedAtUtc, exchangeRates } from '../../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../../finance/customExchangeRates';
@@ -51,12 +53,13 @@ function displayRate(rate: string, language: string, maximumFractionDigits?: num
 interface ExchangeRateSettingsProps {
   rates: CustomExchangeRates;
   fallbackRates?: CustomExchangeRates;
+  fiatCurrencies?: readonly CustomFiatCurrency[];
   cryptocurrencies?: readonly CustomCryptocurrency[];
   onSave: (rates: CustomExchangeRates) => void | Promise<boolean>;
   onBack: () => void;
 }
 
-export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
+export function ExchangeRateSettings({ rates, fallbackRates = {}, fiatCurrencies = [], cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
   const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
   const working = useRef(false);
@@ -74,14 +77,26 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const heading = useRef<HTMLHeadingElement>(null);
   const returnCode = useRef<AssetCurrency | null>(null);
   const names = new Intl.DisplayNames([language], { type: 'currency' });
-  const currencyCodes = currencies(cryptocurrencies);
+  const currencyCodes = currencies(fiatCurrencies, cryptocurrencies);
+  const isFiat = (currency: AssetCurrency) => builtinCurrencies.some((code) => code === currency) || fiatCurrencies.some((item) => item.code === currency);
   const displayName = (code: AssetCurrency) => {
     const fiatCurrency = builtinCurrencies.find((currency) => currency === code);
 
     return (
+      (fiatCurrency ? currencyDisplayName(fiatCurrency, language) : undefined) ??
+      fiatCurrencyName(code, language, fiatCurrencies) ??
       cryptocurrencyName(code, language, cryptocurrencies) ??
-      (fiatCurrency ? currencyDisplayName(fiatCurrency, language ?? 'en') : code.startsWith('_:') ? code.slice(2) : names.of(code))
+      (code.startsWith('_:') ? code.slice(2) : names.of(code))
     );
+  };
+  const onlineRateKind = (currency: AssetCurrency): MetadataKind => {
+    if (online.data.fiatCurrenciesRates?.some((entry) => entry.code === currency)) {
+      return 'fiatCurrenciesRates';
+    }
+    if (online.data.cryptocurrenciesRates?.some((entry) => entry.code === currency)) {
+      return 'cryptocurrenciesRates';
+    }
+    return isFiat(currency) ? 'fiatCurrencies' : 'cryptocurrencies';
   };
   const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
@@ -89,14 +104,10 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
     (currency) => rates[currency] === undefined && online.rates[currency] !== undefined && fallbackRates[currency] === undefined
   );
   const onlineSet = new Set(onlineCodes);
-  const onlineKind = online.data.exchangeRates?.[code] !== undefined ? 'exchangeRates' : 'cryptocurrencies';
+  const onlineKind = onlineRateKind(code);
   // Overrides replace their built-in row; a currency appears in exactly one section.
-  const fiatCodes = filtered.filter(
-    (currency) => rates[currency] === undefined && !onlineSet.has(currency) && builtinCurrencies.some((code) => code === currency)
-  );
-  const cryptoCodes = filtered.filter(
-    (currency) => rates[currency] === undefined && !onlineSet.has(currency) && !builtinCurrencies.some((code) => code === currency)
-  );
+  const fiatCodes = filtered.filter((currency) => rates[currency] === undefined && !onlineSet.has(currency) && isFiat(currency));
+  const cryptoCodes = filtered.filter((currency) => rates[currency] === undefined && !onlineSet.has(currency) && !isFiat(currency));
   const currentRate = detail ? (rates[detail] ?? bundledRates[detail]!) : '';
 
   useEffect(() => {
@@ -209,11 +220,11 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
         <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
           {codes.map((currency) => {
             const rate = rates[currency] ?? bundledRates[currency];
-            const isFiat = builtinCurrencies.some((code) => code === currency);
+            const fiat = isFiat(currency);
             const value =
               rate === undefined
                 ? '—'
-                : isFiat
+                : fiat
                   ? displayRate(rate, language, LIST_RATE_MAX_FRACTION_DIGITS)
                   : displayRate(cryptocurrencyUSDPrice(rate), language);
 
@@ -276,13 +287,13 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
             <div class="flex items-start justify-between gap-4 p-4">
               <dt>{t.exchangeRateValue}</dt>
               <dd class="min-w-0 text-right text-xl font-semibold tabular-nums wrap-anywhere">
-                {displayRate(builtinCurrencies.some((currency) => currency === detail) ? currentRate : cryptocurrencyUSDPrice(currentRate), language)}
+                {displayRate(isFiat(detail) ? currentRate : cryptocurrencyUSDPrice(currentRate), language)}
               </dd>
             </div>
           </dl>
 
           <p class="my-4 text-center font-medium tabular-nums wrap-anywhere">
-            {builtinCurrencies.some((currency) => currency === detail) ? (
+            {isFiat(detail) ? (
               <>
                 USD 100 = {detail} {displayRate(currentRate, language)}
               </>
@@ -374,7 +385,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
                   <div>
                     <dt>{t.exchangeRateValue}</dt>
                     <dd class="tabular-nums wrap-anywhere">
-                      {builtinCurrencies.some((currency) => currency === code) ? (
+                      {isFiat(code) ? (
                         <>
                           USD 100 = {code} {displayRate(bundledRates[code]!, language, LIST_RATE_MAX_FRACTION_DIGITS)}
                         </>

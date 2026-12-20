@@ -49,9 +49,9 @@ export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
                   <p>
                     {t.metadataLastUpdated}: {updated}
                   </p>
-                  {kind === 'exchangeRates' && entry?.rateDate && (
+                  {entry?.updatedAtUtc && (
                     <p>
-                      {t.metadataRateDate}: {entry.rateDate}
+                      {t.metadataUpdatedAtUtc}: {entry.updatedAtUtc}
                     </p>
                   )}
                   {failed.includes(kind) && <p role="alert">{t.metadataUpdateFailed}</p>}

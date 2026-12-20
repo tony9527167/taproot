@@ -20,10 +20,10 @@ export function OnlineMetadataDetails({ kind }: { kind: MetadataKind }) {
             <dt>{t.metadataLastUpdated}</dt>
             <dd>{new Date(entry.fetchedAt).toLocaleString(language)}</dd>
           </div>
-          {kind === 'exchangeRates' && entry.rateDate && (
+          {entry.updatedAtUtc && (
             <div>
-              <dt>{t.metadataRateDate}</dt>
-              <dd>{entry.rateDate}</dd>
+              <dt>{t.metadataUpdatedAtUtc}</dt>
+              <dd>{entry.updatedAtUtc}</dd>
             </div>
           )}
         </dl>

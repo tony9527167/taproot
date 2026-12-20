@@ -21,7 +21,7 @@ function decodeCacheEntry(kind: MetadataKind, value: unknown): MetadataCacheEntr
   if (!value.data || typeof value.data !== 'object' || Array.isArray(value.data)) {
     return undefined;
   }
-  const envelope = { ...value.data, ...('rateDate' in value ? { rateDate: value.rateDate } : {}) };
+  const envelope = { ...value.data, ...('updatedAtUtc' in value ? { updatedAtUtc: value.updatedAtUtc } : {}) };
   return { url: metadataUrl(value.url), fetchedAt: value.fetchedAt, ...decodeMetadataResponse(kind, envelope, true) };
 }
 

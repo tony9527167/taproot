@@ -1,6 +1,6 @@
 {
   "updatedAtUtc": "2026-12-20 05:36:26",
-  "rates": [
+  "cryptocurrenciesRates": [
     {
       "code": "BTC",
       "rate": "0.0021560139"

@@ -197,6 +197,7 @@ export function App() {
                 customAssetTypes={vaultState.customAssetTypes}
                 customInstitutions={mergeInstitutions(vaultState.customInstitutions, online.data.institutions)}
                 customUnits={vaultState.catalogs?.unitTypes}
+                fiatCurrencies={online.data.fiatCurrencies ?? []}
                 cryptocurrencies={mergeCryptocurrencies(vaultState.catalogs?.cryptocurrencies, online.data.cryptocurrencies)}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}

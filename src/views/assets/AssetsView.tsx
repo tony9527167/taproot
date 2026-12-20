@@ -2,6 +2,7 @@ import { institutionDisplayName, institutionSearchNames } from '../../models/ins
 import { accountKey, groupAssetsByAccount } from '../../finance/accountGroups';
 import { groupAssetsByInstitution } from '../../finance/institutionGroups';
 import type { CustomCryptocurrency } from '../../models/cryptocurrency';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 import type { CustomUnitType } from '../../models/customUnitType';
 import { institutionKey, type Institution } from '../../models/institution';
 import { institutions as metadataInstitutions, defaultInstitution, assetTypes, assetUnits } from '../../models/metadata';
@@ -42,6 +43,7 @@ interface AssetsViewProps {
   customAssetTypes?: readonly CustomAssetType[];
   customInstitutions?: readonly Institution[];
   customUnits?: readonly CustomUnitType[];
+  fiatCurrencies?: readonly CustomFiatCurrency[];
   cryptocurrencies?: readonly CustomCryptocurrency[];
   initiallyEditing?: boolean;
   newAssetCurrency?: BuiltinAssetCurrency;
@@ -59,6 +61,7 @@ export function AssetsView({
   customAssetTypes = [],
   customInstitutions = [],
   customUnits = [],
+  fiatCurrencies = [],
   cryptocurrencies = [],
   savingVault,
   saveVaultError,
@@ -93,6 +96,7 @@ export function AssetsView({
       asset.currency,
       ...currencySearchNames(asset.currency),
       cryptocurrencies.find((item) => item.code === asset.currency)?.name,
+      fiatCurrencies.find((item) => item.code === asset.currency)?.name,
       asset.institution?.id,
       asset.institution?.regionCode,
       asset.institution?.displayName,
@@ -138,7 +142,8 @@ export function AssetsView({
   const [deletingAsset, setDeletingAsset] = useState<Asset | null>(null);
   const [deleted, setDeleted] = useState(false);
   const [currency, setCurrency] = useState<AssetCurrency>(newAssetCurrency);
-  const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency));
+  const customCurrencies = [...fiatCurrencies, ...cryptocurrencies];
+  const [currencyScale, setCurrencyScale] = useState(defaultCurrencyScale(newAssetCurrency, customCurrencies));
   const [amount, setAmount] = useState('');
   const [institution, setInstitution] = useState<Institution | undefined>(defaultInstitution);
   const [accountName, setAccountName] = useState('');
@@ -213,7 +218,7 @@ export function AssetsView({
   function openForm(asset: Asset | 'new') {
     setDuplicateSource(null);
     setCurrency(asset === 'new' ? newAssetCurrency : asset.currency);
-    setCurrencyScale(asset === 'new' ? defaultCurrencyScale(newAssetCurrency) : asset.currencyScale);
+    setCurrencyScale(asset === 'new' ? defaultCurrencyScale(newAssetCurrency, customCurrencies) : asset.currencyScale);
     setEditingAsset(asset);
     setAmount(asset === 'new' ? '' : formatAmount(asset.value, asset.currencyScale));
     setNote(asset === 'new' ? '' : asset.note);
@@ -416,11 +421,12 @@ export function AssetsView({
                   </label>
                   <CurrencyInput
                     value={currency}
+                    fiatCurrencies={fiatCurrencies}
                     cryptocurrencies={cryptocurrencies}
                     onChange={(next) => {
                       setCurrency(next);
                       setCurrencyScale(
-                        editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, cryptocurrencies)
+                        editingAsset !== 'new' && next === editingAsset.currency ? editingAsset.currencyScale : defaultCurrencyScale(next, customCurrencies)
                       );
                       setInvalidAmount(false);
                       markFormDirty();
