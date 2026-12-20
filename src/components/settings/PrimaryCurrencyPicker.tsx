@@ -4,7 +4,7 @@ import { primaryCurrencyCodes } from '../../primaryCurrency';
 import { useLanguage } from '../../language';
 import { currencyDisplayName, currencySearchNames } from '../../models/currency';
 import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
-import { currencyFlagCode } from '../../homeRegion';
+import { fiatCurrencyCodeToRegionCode } from '../../homeRegion';
 import { Flag } from '../icons/Flag';
 import { SettingsRow } from './SettingsRow';
 
@@ -34,7 +34,7 @@ export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinFiatC
           <li key={code}>
             <SettingsRow
               label={currencyDisplayName(code, language ?? 'en')}
-              leadingContent={<Flag code={currencyFlagCode(code)} class="h-full w-full" />}
+              leadingContent={<Flag code={fiatCurrencyCodeToRegionCode(code) ?? '🏳️'} class="h-full w-full" />}
               selected={code === value}
               onClick={() => onChange(code)}
             />

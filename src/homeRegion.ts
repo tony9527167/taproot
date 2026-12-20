@@ -1,5 +1,6 @@
 import { metadataDisplayName } from './models/metadataDisplayName';
 import regions from '../metadata/regions.json';
+import fiatRegionCodes from '../metadata/fiat-region-codes.json';
 import type { BuiltinFiatCurrency } from './models/assetCurrency';
 import { defaultCurrency } from './configs';
 import { indexCatalogEntries } from './models/catalogEntries';
@@ -29,6 +30,8 @@ export const regionCurrencies = Object.fromEntries(Object.values(regionCatalog).
 export type HomeRegion = string;
 const KEY_HOME_REGION = 'taproot.homeRegion';
 
+const fiatCurrencyCodeToRegionCodeMap = fiatRegionCodes as Record<string, string>;
+
 export function readHomeRegion(): HomeRegion {
   try {
     const saved = localStorage.getItem(KEY_HOME_REGION);
@@ -57,14 +60,6 @@ export const currencyRegionCodes = Object.fromEntries(
   regions.flatMap((region) => (region.currencies ?? [region.defaultCurrency]).map((currency) => [currency, region.code]))
 ) as Record<BuiltinFiatCurrency, HomeRegion>;
 
-export function regionForCurrency(currency: BuiltinFiatCurrency): HomeRegion {
-  return currencyRegionCodes[currency];
-}
-
-export function currencyFlagCode(currency: BuiltinFiatCurrency): string {
-  return currencyRegionCodes[currency] ?? '🏳️';
-}
-
 export function regionDisplayName(code: string, language: string): string {
   const region = regionCatalog[code];
   return region ? metadataDisplayName(region.displayName, language) : code;
@@ -73,4 +68,10 @@ export function regionDisplayName(code: string, language: string): string {
 export function regionSearchNames(code: string): readonly string[] {
   const region = regionCatalog[code];
   return region ? Object.values(region.displayName) : [];
+}
+
+/** Region code for a fiat currency (custom `_:` codes included), or undefined when unrecognized. */
+export function fiatCurrencyCodeToRegionCode(code: string): string | undefined {
+  const ticker = code.startsWith('_:') ? code.slice(2) : code;
+  return fiatCurrencyCodeToRegionCodeMap[ticker];
 }

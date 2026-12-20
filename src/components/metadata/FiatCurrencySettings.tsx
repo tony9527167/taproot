@@ -4,7 +4,7 @@ import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { ArrowLeft } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
-import { currencyFlagCode } from '../../homeRegion';
+import { fiatCurrencyCodeToRegionCode } from '../../homeRegion';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '../../models/currency';
 import { metadataDisplayName, metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { Flag } from '../icons/Flag';
@@ -143,7 +143,7 @@ export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { on
                   <div>
                     <dt>{t.regionFlags}</dt>
                     <dd>
-                      <Flag code={currencyFlagCode(builtinDetail)} class="ml-1 inline-block h-7 w-7 align-middle" />
+                      <Flag code={fiatCurrencyCodeToRegionCode(builtinDetail) ?? '🏳️'} class="ml-1 inline-block h-7 w-7 align-middle" />
                     </dd>
                   </div>
 
@@ -166,6 +166,13 @@ export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { on
                     <div>
                       <dt>{t.metadataName}</dt>
                       <dd>{metadataDisplayName(customDetail.displayName, language)}</dd>
+                    </div>
+
+                    <div>
+                      <dt>{t.regionFlags}</dt>
+                      <dd>
+                        <Flag code={fiatCurrencyCodeToRegionCode(customDetail.code) ?? '🏳️'} class="ml-1 inline-block h-7 w-7 align-middle" />
+                      </dd>
                     </div>
 
                     <div>

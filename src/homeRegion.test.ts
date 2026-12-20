@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { currencyFlagCode, currencyForRegion, currencyRegionCodes, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
+import { currencyForRegion, currencyRegionCodes, fiatCurrencyCodeToRegionCode, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
 import { builtinCurrencies } from './models/currency';
 import regions from '../metadata/regions.json';
 import { resolveRegionCurrency } from './homeRegion';
@@ -15,8 +15,8 @@ it('supports multiple currencies in Hong Kong while retaining its default', () =
 
   expect(hongKong?.currencies).toEqual(['HKD', 'CNH']);
   expect(currencyForRegion('HK')).toBe('HKD');
-  expect(currencyFlagCode('HKD')).toBe('HK');
-  expect(currencyFlagCode('CNH')).toBe('HK');
+  expect(fiatCurrencyCodeToRegionCode('HKD')).toBe('HK');
+  expect(fiatCurrencyCodeToRegionCode('CNH')).toBe('HK');
 });
 
 it('defaults to US and persists residential region independently of app language', () => {
@@ -33,9 +33,26 @@ it('defaults to US and persists residential region independently of app language
 
 it('maps every built-in currency to a regional flag code', () => {
   expect(builtinCurrencies.every((code) => currencyRegionCodes[code])).toBe(true);
-  expect(currencyFlagCode('USD')).toBe('US');
-  expect(currencyFlagCode('EUR')).toBe('EU');
-  expect(currencyFlagCode('CNH')).toBe('HK');
+  expect(fiatCurrencyCodeToRegionCode('USD')).toBe('US');
+  expect(fiatCurrencyCodeToRegionCode('EUR')).toBe('EU');
+  expect(fiatCurrencyCodeToRegionCode('CNH')).toBe('HK');
+});
+
+it('maps fiat region codes for built-in, plain ISO and custom-prefixed codes', () => {
+  expect(fiatCurrencyCodeToRegionCode('USD')).toBe('US');
+  expect(fiatCurrencyCodeToRegionCode('MYR')).toBe('MY');
+  expect(fiatCurrencyCodeToRegionCode('_:MYR')).toBe('MY');
+  expect(fiatCurrencyCodeToRegionCode('_:CNH')).toBe('HK');
+});
+
+it('returns undefined for unrecognized or non-fiat codes', () => {
+  expect(fiatCurrencyCodeToRegionCode('BTC')).toBeUndefined();
+  expect(fiatCurrencyCodeToRegionCode('_:XYZ')).toBeUndefined();
+  expect(fiatCurrencyCodeToRegionCode('')).toBeUndefined();
+});
+
+it('maps every built-in currency to a fiat region code', () => {
+  expect(builtinCurrencies.every((code) => fiatCurrencyCodeToRegionCode(code) !== undefined)).toBe(true);
 });
 
 it('handles invalid preferences and unavailable storage', () => {

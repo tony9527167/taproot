@@ -10,7 +10,7 @@ import { SnapshotSettings } from '../../components/settings/SnapshotSettings';
 import { defaultCurrency } from '../../configs';
 import { defaultDateFormat } from '../../dateFormat';
 import { Flag } from '../../components/icons/Flag';
-import { currencyFlagCode, regionDisplayName } from '../../homeRegion';
+import { fiatCurrencyCodeToRegionCode, regionDisplayName } from '../../homeRegion';
 import { currencyDisplayName } from '../../models/currency';
 import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
@@ -174,7 +174,7 @@ export function SettingsView({
               }}
               value={
                 <>
-                  <Flag code={currencyFlagCode(primaryCurrency)} class="mr-1 inline-block h-5 w-5 align-middle" />{' '}
+                  <Flag code={fiatCurrencyCodeToRegionCode(primaryCurrency) ?? '🏳️'} class="mr-1 inline-block h-5 w-5 align-middle" />{' '}
                   {currencyDisplayName(primaryCurrency, language)} ({primaryCurrency})
                 </>
               }

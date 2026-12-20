@@ -57,3 +57,43 @@ it('lists custom online fiat currencies with read-only details', () => {
   expect(dialog.textContent).toContain(messages.en.metadataReadOnly);
   expect(dialog.querySelector('input')).toBeNull();
 });
+
+it('shows the region flag for an online fiat currency with a known code', () => {
+  document.body.append(container);
+  act(() =>
+    render(
+      <FiatCurrencySettings
+        onBack={() => {}}
+        onlineFiatCurrencies={[{ code: '_:MYR', displayName: { en: 'Malaysian Ringgit', 'zh-CN': '马来西亚林吉特' }, minorUnit: 2 }]}
+      />,
+      container
+    )
+  );
+
+  const row = Array.from(container.querySelectorAll<HTMLButtonElement>('li button')).find((button) => button.textContent?.includes('Malaysian Ringgit'));
+
+  act(() => row!.click());
+
+  const dialog = container.querySelector('dialog')!;
+
+  expect(dialog.textContent).toContain(messages.en.regionFlags);
+  expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/flags/my.svg');
+});
+
+it('falls back to the globe flag for an online fiat currency with an unknown code', () => {
+  document.body.append(container);
+  act(() =>
+    render(
+      <FiatCurrencySettings onBack={() => {}} onlineFiatCurrencies={[{ code: '_:XYZ', displayName: { en: 'Example', 'zh-CN': '示例' }, minorUnit: 2 }]} />,
+      container
+    )
+  );
+
+  const row = Array.from(container.querySelectorAll<HTMLButtonElement>('li button')).find((button) => button.textContent?.includes('Example'));
+
+  act(() => row!.click());
+
+  const dialog = container.querySelector('dialog')!;
+
+  expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/flags/globe.svg');
+});
