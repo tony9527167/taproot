@@ -146,7 +146,7 @@ it.each(['', 'backup password'])('preserves custom units and defaults through ba
 });
 
 it.each(['', 'backup password'])('preserves custom cryptocurrency precision and rates %j', async (password) => {
-  const currency = { code: '_:TEST' as const, name: 'Test currency', minorUnit: 8, rate: '0.001234567890123456789' };
+  const currency = { code: '_:TEST' as const, displayName: { en: 'Test currency' }, decimals: 8, rate: '0.001234567890123456789' };
   const catalogs = { cryptocurrencies: [currency] };
   const linked = { ...asset, currency: currency.code, currencyScale: 8 };
 

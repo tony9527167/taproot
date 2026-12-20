@@ -182,7 +182,7 @@ rate in effect when the frozen total was saved.
 | `assetTypes`       | `id`, `displayName`, `displayDescription`, `displayGroupRawValue`, `defaultUnitType`. |
 | `unitTypes`        | `id`, `displayName`, `displayDescription`, `displayGroupRawValue`.                    |
 | `institutions`     | `id`, `regionCode`, `displayName`; optional `description` and `category`.             |
-| `cryptocurrencies` | `code`, `name`, `minorUnit`; optional `rate`.                                         |
+| `cryptocurrencies` | `code`, `displayName`, `decimals`; optional `rate`.                                   |
 | `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.                       |
 
 Asset type and unit IDs use `_:`; names must not be blank, descriptions are
@@ -197,9 +197,12 @@ Optional `category` is `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`,
 `wallet`, or `other`; optional `description` is a string.
 
 Custom cryptocurrency codes match `_:[A-Z0-9]{1,14}` and are unique; their
-suffix must not collide with a built-in currency or cryptocurrency code. `name`
-must not be blank; `minorUnit` is an integer from 0 through 9 specifying display
-precision. It does not replace an asset's stored `currencyScale`.
+suffix must not collide with a built-in currency or cryptocurrency code.
+`displayName` is an object with a nonempty required `en` string; `zh-CN` and
+`zh-TW` are optional strings, with omitted or blank locales falling back to
+English. `decimals` is an optional integer from 0 through 9 (default `8`)
+specifying display precision. It does not replace an asset's stored
+`currencyScale`.
 
 Rates express **currency units per 100 USD**: `CNY: "720"` means 100 USD = 720 CNY.
 To convert amount `A` from currency X to Y, use `A × rate(Y) / rate(X)`; USD's

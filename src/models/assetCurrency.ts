@@ -1,4 +1,4 @@
-import type { BuiltinCryptocurrency } from './cryptoCatalog';
+import type { BuiltinCryptocurrency } from './cryptocurrencyCatalog';
 import type { customIdentifierPrefix } from './customType';
 
 // Based on 2026 economic forecasts and global trade data,

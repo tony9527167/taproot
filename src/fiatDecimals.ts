@@ -1,5 +1,5 @@
 import { globalOptions } from './configs';
-import { currencyCatalog } from './models/currencyCatalog';
+import { fiatCurrencyCatalog } from './models/fiatCurrencyCatalog';
 
 const key = 'taproot.showFiatMinorUnitEverywhere';
 
@@ -24,7 +24,7 @@ export function saveFiatDecimals(show: boolean) {
 }
 
 export function hidesFiatDecimals(currency: string, show = true): boolean {
-  return !show && Object.hasOwn(currencyCatalog, currency);
+  return !show && Object.hasOwn(fiatCurrencyCatalog, currency);
 }
 
 /** Round half up only for display; never feed this text back into stored amounts. */

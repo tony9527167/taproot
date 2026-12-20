@@ -2,7 +2,7 @@ import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/cryptocurrencies.json';
 
-const MAX_MINOR_UNIT = 18;
+const MAX_DECIMALS = 18;
 
 export function validateCryptoCatalog(value: unknown): void {
   if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length === 0) {
@@ -22,13 +22,7 @@ export function validateCryptoCatalog(value: unknown): void {
 
     validateMetadataDisplayName(item.displayName);
 
-    if (
-      !('minorUnit' in item) ||
-      typeof item.minorUnit !== 'number' ||
-      !Number.isInteger(item.minorUnit) ||
-      item.minorUnit < 0 ||
-      item.minorUnit > MAX_MINOR_UNIT
-    ) {
+    if (!('decimals' in item) || typeof item.decimals !== 'number' || !Number.isInteger(item.decimals) || item.decimals < 0 || item.decimals > MAX_DECIMALS) {
       throw new Error('Invalid cryptocurrency precision.');
     }
   }
@@ -37,5 +31,5 @@ export function validateCryptoCatalog(value: unknown): void {
 const indexedRecords = indexCatalogEntries(records, 'code');
 validateCryptoCatalog(indexedRecords);
 
-export const cryptoCatalog = indexedRecords;
-export type BuiltinCryptocurrency = keyof typeof cryptoCatalog;
+export const cryptocurrencyCatalog = indexedRecords;
+export type BuiltinCryptocurrency = keyof typeof cryptocurrencyCatalog;

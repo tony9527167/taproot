@@ -1,7 +1,7 @@
 [
   {
     "code": "BTC",
-    "minorUnit": 8,
+    "decimals": 8,
     "displayName": {
       "en": "Bitcoin",
       "zh-CN": "比特币",
@@ -10,7 +10,7 @@
   },
   {
     "code": "USDT",
-    "minorUnit": 6,
+    "decimals": 6,
     "displayName": {
       "en": "Tether USD",
       "zh-CN": "泰达币",
@@ -19,7 +19,7 @@
   },
   {
     "code": "USDC",
-    "minorUnit": 6,
+    "decimals": 6,
     "displayName": {
       "en": "USD Coin",
       "zh-CN": "",
@@ -28,7 +28,7 @@
   },
   {
     "code": "ETH",
-    "minorUnit": 18,
+    "decimals": 18,
     "displayName": {
       "en": "Ethereum",
       "zh-CN": "以太坊",
@@ -37,7 +37,7 @@
   },
   {
     "code": "XRP",
-    "minorUnit": 6,
+    "decimals": 6,
     "displayName": {
       "en": "XRP",
       "zh-CN": "瑞波币",
@@ -46,7 +46,7 @@
   },
   {
     "code": "BNB",
-    "minorUnit": 18,
+    "decimals": 18,
     "displayName": {
       "en": "BNB",
       "zh-CN": "币安币",
@@ -55,7 +55,7 @@
   },
   {
     "code": "SOL",
-    "minorUnit": 9,
+    "decimals": 9,
     "displayName": {
       "en": "Solana",
       "zh-CN": "索拉纳",
@@ -64,7 +64,7 @@
   },
   {
     "code": "DOGE",
-    "minorUnit": 8,
+    "decimals": 8,
     "displayName": {
       "en": "Dogecoin",
       "zh-CN": "狗狗币",
@@ -73,7 +73,7 @@
   },
   {
     "code": "ADA",
-    "minorUnit": 6,
+    "decimals": 6,
     "displayName": {
       "en": "Cardano",
       "zh-CN": "艾达币",
@@ -82,7 +82,7 @@
   },
   {
     "code": "TRX",
-    "minorUnit": 6,
+    "decimals": 6,
     "displayName": {
       "en": "TRON",
       "zh-CN": "波场",
@@ -91,7 +91,7 @@
   },
   {
     "code": "XMR",
-    "minorUnit": 12,
+    "decimals": 12,
     "displayName": {
       "en": "Monero",
       "zh-CN": "门罗币",
@@ -100,7 +100,7 @@
   },
   {
     "code": "ETC",
-    "minorUnit": 18,
+    "decimals": 18,
     "displayName": {
       "en": "Ethereum Classic",
       "zh-CN": "以太经典",
@@ -109,7 +109,7 @@
   },
   {
     "code": "RVN",
-    "minorUnit": 8,
+    "decimals": 8,
     "displayName": {
       "en": "Ravencoin",
       "zh-CN": "渡鸦币",

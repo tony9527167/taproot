@@ -32,6 +32,6 @@ export function retainReferencedCryptocurrencies(
 ): VaultCatalogs {
   const referenced = new Set(assets.map((asset) => asset.currency));
   // Pin definitions used by assets, but leave live quotes in the online cache.
-  const definitions = online.filter((item) => referenced.has(item.code)).map(({ code, name, minorUnit }) => ({ code, name, minorUnit }));
+  const definitions = online.filter((item) => referenced.has(item.code)).map(({ code, displayName, decimals }) => ({ code, displayName, decimals }));
   return { ...catalogs, cryptocurrencies: mergeCryptocurrencies(catalogs.cryptocurrencies, definitions) };
 }

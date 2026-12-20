@@ -139,7 +139,7 @@ it('stores all custom metadata in one required container', () => {
   const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
     unitTypes: [unit],
-    cryptocurrencies: [{ code: '_:TEST' as const, name: 'Test', minorUnit: 8 }],
+    cryptocurrencies: [{ code: '_:TEST' as const, displayName: { en: 'Test' }, decimals: 8 }],
     exchangeRates: { EUR: '85.12345678901234567890' },
   };
 

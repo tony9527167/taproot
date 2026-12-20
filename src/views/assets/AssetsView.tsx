@@ -30,6 +30,7 @@ import { formatAmount, parseAmount, formatQuantity } from '../../finance/fixedPo
 import { AssetTypeCash } from '../../models/assetType';
 import type { AssetCurrency, BuiltinAssetCurrency } from '../../models/assetCurrency';
 import { defaultCurrencyScale, currencySearchNames } from '../../models/currency';
+import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { AssetUnitTypeUnit } from '../../models/assetUnitType';
 import { defaultCurrency } from '../../configs';
 import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGuard';
@@ -95,8 +96,8 @@ export function AssetsView({
       ...assetTypeSearchNames(asset.type),
       asset.currency,
       ...currencySearchNames(asset.currency),
-      cryptocurrencies.find((item) => item.code === asset.currency)?.name,
-      fiatCurrencies.find((item) => item.code === asset.currency)?.name,
+      ...cryptocurrencies.filter((item) => item.code === asset.currency).flatMap((item) => metadataDisplayNameValues(item.displayName)),
+      ...fiatCurrencies.filter((item) => item.code === asset.currency).flatMap((item) => metadataDisplayNameValues(item.displayName)),
       asset.institution?.id,
       asset.institution?.regionCode,
       asset.institution?.displayName,

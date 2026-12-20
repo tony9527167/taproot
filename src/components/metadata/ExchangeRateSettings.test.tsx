@@ -4,7 +4,7 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ExchangeRateSettings } from './ExchangeRateSettings';
 import { messages } from '../../i18n';
-import { currencyCatalog } from '../../models/currencyCatalog';
+import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
 import { cryptoRates, exchangeRateUpdatedAtUtc, fiatRates } from '../../finance/exchange-rates';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
@@ -157,7 +157,7 @@ it('groups custom rates separately and opens built-in rates in a read-only modal
   act(() => container.querySelector<HTMLButtonElement>('[data-rate-code="USD"]')!.click());
 
   expect(container.querySelector<HTMLDialogElement>('dialog')!.open).toBe(true);
-  expect(container.querySelector('dialog dl dd')!.textContent).toBe(currencyCatalog.USD.displayName.en);
+  expect(container.querySelector('dialog dl dd')!.textContent).toBe(fiatCurrencyCatalog.USD.displayName.en);
   expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = USD 100');
   expect(container.querySelector('dialog h3')!.textContent).toBe(messages.en.exchangeRate);
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.exchangeRates);
@@ -309,7 +309,7 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
     render(
       <ExchangeRateSettings
         rates={{ BTC: '0.001' }}
-        cryptocurrencies={[{ code: '_:TEST', name: 'Demo coin', minorUnit: 8, rate: '50' }]}
+        cryptocurrencies={[{ code: '_:TEST', displayName: { en: 'Demo coin' }, decimals: 8, rate: '50' }]}
         fallbackRates={{ '_:TEST': '50' }}
         onSave={save}
         onBack={() => {}}
@@ -351,7 +351,7 @@ it('places flags in the shared icon slot separately from the currency label', ()
   expect(icon.classList.contains('w-5')).toBe(true);
   expect(icon.querySelector('img')).not.toBeNull();
   expect(label.querySelector('img')).toBeNull();
-  expect(label.textContent).toContain(currencyCatalog.USD.displayName.en);
+  expect(label.textContent).toContain(fiatCurrencyCatalog.USD.displayName.en);
   expect(row.classList.contains('gap-3')).toBe(true);
   expect(row.classList.contains('p-4')).toBe(true);
 });
@@ -374,7 +374,7 @@ it('shows the catalog name when the browser only returns the currency code', () 
   try {
     act(() => render(<ExchangeRateSettings rates={{}} onSave={save} onBack={() => {}} />, container));
 
-    expect(container.querySelector('[data-rate-code="CNH"]')!.textContent).toContain(currencyCatalog.CNH.displayName.en);
+    expect(container.querySelector('[data-rate-code="CNH"]')!.textContent).toContain(fiatCurrencyCatalog.CNH.displayName.en);
   } finally {
     vi.restoreAllMocks();
   }
@@ -397,7 +397,7 @@ it('shows custom fiat definitions in the fiat section with searchable names', ()
       <ExchangeRateSettings
         rates={{}}
         fallbackRates={{ '_:FIAT': '250' }}
-        fiatCurrencies={[{ code: '_:FIAT', name: 'Example Fiat', minorUnit: 2, rate: '250' }]}
+        fiatCurrencies={[{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
         onSave={save}
         onBack={() => {}}
       />,

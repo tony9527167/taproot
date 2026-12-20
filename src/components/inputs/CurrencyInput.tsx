@@ -5,6 +5,7 @@ import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 import { useLanguage } from '../../language';
 import type { AssetCurrency } from '../../models/assetCurrency';
 import { currencySearchNames, currencyDisplayName, fiatCurrencyName } from '../../models/currency';
+import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { SearchableSelect } from './SearchableSelect';
 
@@ -31,12 +32,16 @@ export function CurrencyInput({
         const fiatCurrency = builtinCurrencies.find((currency) => currency === code);
         const fiatName = fiatCurrencyName(code, language ?? 'en', fiatCurrencies);
         const cryptoName = cryptocurrencyName(code, language ?? 'en', cryptocurrencies);
+        const customNames = [
+          ...fiatCurrencies.filter((item) => item.code === code).flatMap((item) => metadataDisplayNameValues(item.displayName)),
+          ...cryptocurrencies.filter((item) => item.code === code).flatMap((item) => metadataDisplayNameValues(item.displayName)),
+        ];
 
         return {
           value: code,
           label: code,
           description: cryptoName ?? fiatName ?? (fiatCurrency ? currencyDisplayName(fiatCurrency, language ?? 'en') : ''),
-          searchText: [...currencySearchNames(code), cryptoName, fiatName].filter(Boolean).join(' '),
+          searchText: [...currencySearchNames(code), cryptoName, fiatName, ...customNames].filter(Boolean).join(' '),
           leadingContent: <CurrencyIcon code={code} class="h-full w-full" />,
         };
       })}

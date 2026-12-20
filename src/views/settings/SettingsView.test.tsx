@@ -1,4 +1,4 @@
-import { currencyCatalog } from '../../models/currencyCatalog';
+import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -359,7 +359,7 @@ it('exposes the primary currency setting and sends changes to the app', async ()
   const row = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.primaryCurrency))!;
 
   expect(row.textContent).toContain('USD');
-  expect(row.textContent).toContain(currencyCatalog.USD.displayName.en);
+  expect(row.textContent).toContain(fiatCurrencyCatalog.USD.displayName.en);
   expect(row.querySelector('img')?.getAttribute('src')).toBe('/flags/us.svg');
   expect(container.querySelector('input[type="search"]')).toBeNull();
 
@@ -786,7 +786,7 @@ it('browses fiat aliases and precision without changing the selected currency', 
   const row = container.querySelector<HTMLButtonElement>('li button')!;
 
   expect(container.querySelectorAll('li')).toHaveLength(1);
-  expect(row.textContent).toContain(currencyCatalog.HKD.displayName.en);
+  expect(row.textContent).toContain(fiatCurrencyCatalog.HKD.displayName.en);
 
   row.focus();
   await act(async () => row.click());

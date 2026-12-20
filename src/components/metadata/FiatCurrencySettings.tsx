@@ -6,9 +6,10 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import { currencyFlagCode } from '../../homeRegion';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '../../models/currency';
+import { metadataDisplayName, metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { Flag } from '../icons/Flag';
 import { CurrencyIcon } from '../icons/CurrencyIcon';
-import { currencyCatalog } from '../../models/currencyCatalog';
+import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
 import type { BuiltinAssetCurrency, AssetCurrency } from '../../models/assetCurrency';
 import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 
@@ -20,12 +21,16 @@ export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: 
   const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
-  const builtinDetail = detail && Object.hasOwn(currencyCatalog, detail) ? (detail as BuiltinAssetCurrency) : undefined;
+  const builtinDetail = detail && Object.hasOwn(fiatCurrencyCatalog, detail) ? (detail as BuiltinAssetCurrency) : undefined;
   const customDetail = detail ? fiatCurrencies.find((item) => item.code === detail) : undefined;
   const rows = [
-    ...fiatCurrencies.map((item) => ({ code: item.code as AssetCurrency, name: item.name })),
-    ...builtinCurrencies.map((code) => ({ code: code as AssetCurrency, name: currencyDisplayName(code, language) })),
-  ].filter((row) => matchesCurrencySearch(row.code, query, row.name));
+    ...fiatCurrencies.map((item) => ({
+      code: item.code as AssetCurrency,
+      name: metadataDisplayName(item.displayName, language),
+      searchNames: metadataDisplayNameValues(item.displayName).join(' '),
+    })),
+    ...builtinCurrencies.map((code) => ({ code: code as AssetCurrency, name: currencyDisplayName(code, language), searchNames: '' })),
+  ].filter((row) => matchesCurrencySearch(row.code, query, row.searchNames || row.name));
 
   useEffect(() => {
     heading.current?.focus();
@@ -116,7 +121,7 @@ export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: 
 
                   <div>
                     <dt>{t.fiatDecimalPlaces}</dt>
-                    <dd>{currencyCatalog[builtinDetail].scale}</dd>
+                    <dd>{fiatCurrencyCatalog[builtinDetail].minorUnit}</dd>
                   </div>
                 </dl>
                 <BuiltInMetadataReadOnlyHint />
@@ -132,7 +137,7 @@ export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: 
 
                     <div>
                       <dt>{t.metadataName}</dt>
-                      <dd>{customDetail.name}</dd>
+                      <dd>{metadataDisplayName(customDetail.displayName, language)}</dd>
                     </div>
 
                     <div>

@@ -28,11 +28,16 @@ it('resolves translations with English fallback', () => {
   expect(metadataDisplayName(name, 'zh-TW')).toBe('比特幣');
   expect(metadataDisplayName({ ...name, 'zh-TW': '' }, 'zh-TW')).toBe('Bitcoin');
   expect(metadataDisplayName({ ...name, 'zh-CN': '  ' }, 'zh-CN')).toBe('Bitcoin');
+  expect(metadataDisplayName({ en: 'Bitcoin' }, 'zh-CN')).toBe('Bitcoin');
   expect(metadataDisplayName(name, 'fr')).toBe('Bitcoin');
 });
 
-it('rejects old strings, missing fields and invalid translations', () => {
-  for (const name of ['Bitcoin', null, [], { en: 'Bitcoin' }, { en: 'Bitcoin', 'zh-CN': '', 'zh-TW': 1 }, { en: ' ', 'zh-CN': '', 'zh-TW': '' }]) {
+it('requires English and accepts optional translations', () => {
+  expect(() => validateMetadataDisplayName({ en: 'Bitcoin' })).not.toThrow();
+  expect(() => validateMetadataDisplayName({ en: 'Bitcoin', 'zh-CN': '比特币' })).not.toThrow();
+  expect(() => validateMetadataDisplayName({ en: 'Bitcoin', 'zh-CN': '' })).not.toThrow();
+
+  for (const name of ['Bitcoin', null, [], { en: 'Bitcoin', 'zh-CN': null }, { en: 'Bitcoin', 'zh-TW': 1 }, { en: ' ', 'zh-CN': '', 'zh-TW': '' }]) {
     expect(() => validateMetadataDisplayName(name)).toThrow();
   }
 });

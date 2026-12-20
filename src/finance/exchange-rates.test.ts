@@ -1,13 +1,13 @@
 import { expect, it } from 'vitest';
 import fiatRateRecords from '../../metadata/rates-fiat-currencies.json';
 import cryptoRateRecords from '../../metadata/rates-cryptocurrencies.json';
-import { cryptoCatalog } from '../models/cryptoCatalog';
-import { currencyCatalog } from '../models/currencyCatalog';
+import { cryptocurrencyCatalog } from '../models/cryptocurrencyCatalog';
+import { fiatCurrencyCatalog } from '../models/fiatCurrencyCatalog';
 import { cryptoRates, exchangeRateBaseUSD, exchangeRateDate, exchangeRateUpdatedAtUtc, exchangeRates, fiatRates } from './exchange-rates';
 
 it('loads bundled rates for every built-in fiat and cryptocurrency', () => {
-  expect(Object.keys(fiatRates).sort()).toEqual(Object.keys(currencyCatalog).sort());
-  expect(Object.keys(cryptoRates).sort()).toEqual(Object.keys(cryptoCatalog).sort());
+  expect(Object.keys(fiatRates).sort()).toEqual(Object.keys(fiatCurrencyCatalog).sort());
+  expect(Object.keys(cryptoRates).sort()).toEqual(Object.keys(cryptocurrencyCatalog).sort());
   expect(Object.keys(exchangeRates)).toHaveLength(Object.keys(fiatRates).length + Object.keys(cryptoRates).length);
 });
 

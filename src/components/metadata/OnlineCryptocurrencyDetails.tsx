@@ -1,9 +1,10 @@
 import type { CustomCryptocurrency } from '../../models/cryptocurrency';
+import { metadataDisplayName } from '../../models/metadataDisplayName';
 import { useLanguage } from '../../language';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 export function OnlineCryptocurrencyDetails({ currency, onClose }: { currency: CustomCryptocurrency; onClose: () => void }) {
-  const { t } = useLanguage();
+  const { t, language = 'en' } = useLanguage();
 
   return (
     <>
@@ -14,11 +15,11 @@ export function OnlineCryptocurrencyDetails({ currency, onClose }: { currency: C
         </div>
         <div>
           <dt>{t.metadataName}</dt>
-          <dd>{currency.name}</dd>
+          <dd>{metadataDisplayName(currency.displayName, language)}</dd>
         </div>
         <div>
           <dt>{t.currencyPrecision}</dt>
-          <dd>{currency.minorUnit}</dd>
+          <dd>{currency.decimals}</dd>
         </div>
       </dl>
       <OnlineMetadataDetails kind="cryptocurrencies" />

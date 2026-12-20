@@ -3,7 +3,7 @@ import assetTypes from '../../metadata/asset-types.json';
 import groups from '../../metadata/asset-groups.json';
 import units from '../../metadata/unit-types.json';
 import regions from '../../metadata/regions.json';
-import { currencyCatalog } from './currencyCatalog';
+import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
 import { assetTypeName, assetUnitName, builtinAssetTypes, defaultAssetUnit } from './assetMetadata';
 import { messages } from '../i18n';
 
@@ -36,7 +36,7 @@ it('uses valid unit groups and regional currencies', () => {
     expect(new Set(currencies).size).toBe(currencies.length);
 
     for (const currency of currencies) {
-      expect(Object.hasOwn(currencyCatalog, currency)).toBe(true);
+      expect(Object.hasOwn(fiatCurrencyCatalog, currency)).toBe(true);
     }
   }
 });

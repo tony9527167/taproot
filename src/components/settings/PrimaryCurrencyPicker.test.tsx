@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { messages } from '../../i18n';
-import { currencyCatalog } from '../../models/currencyCatalog';
+import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
 import { PrimaryCurrencyPicker } from './PrimaryCurrencyPicker';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
@@ -31,7 +31,7 @@ it('shows the catalog name and selects CNH when the browser only returns its cod
 
     const buttons = container.querySelectorAll('button');
     expect(buttons).toHaveLength(1);
-    expect(buttons[0].textContent).toBe(currencyCatalog.CNH.displayName.en);
+    expect(buttons[0].textContent).toBe(fiatCurrencyCatalog.CNH.displayName.en);
 
     act(() => buttons[0].click());
 

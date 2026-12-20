@@ -8,8 +8,9 @@ import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import type { Asset } from '../../models/asset';
-import { cryptoCatalog, type BuiltinCryptocurrency } from '../../models/cryptoCatalog';
+import { cryptocurrencyCatalog, type BuiltinCryptocurrency } from '../../models/cryptocurrencyCatalog';
 import { builtinCryptocurrencies, cryptocurrencyName, decodeCryptocurrencies, type CustomCryptocurrency } from '../../models/cryptocurrency';
+import { metadataDisplayName, metadataDisplayNameValues } from '../../models/metadataDisplayName';
 
 interface Props {
   cryptocurrencies: readonly CustomCryptocurrency[];
@@ -85,7 +86,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
     try {
       next = cryptocurrencies.filter((item) => item.code !== originalCode);
       if (!remove) {
-        next.push({ ...draft, name: draft.name.trim() });
+        next.push({ ...draft, displayName: { ...draft.displayName, en: draft.displayName.en.trim() } });
       }
       next = decodeCryptocurrencies(next);
     } catch {
@@ -112,15 +113,28 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   }
 
   const rows = [
-    ...cryptocurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code, source: t.customRate })),
-    ...onlineCurrencies.map((currency) => ({ id: currency.code, name: currency.name, description: currency.code, source: t.online })),
+    ...cryptocurrencies.map((currency) => ({
+      id: currency.code,
+      name: metadataDisplayName(currency.displayName, language),
+      searchNames: metadataDisplayNameValues(currency.displayName).join(' '),
+      description: currency.code,
+      source: t.customRate,
+    })),
+    ...onlineCurrencies.map((currency) => ({
+      id: currency.code,
+      name: metadataDisplayName(currency.displayName, language),
+      searchNames: metadataDisplayNameValues(currency.displayName).join(' '),
+      description: currency.code,
+      source: t.online,
+    })),
     ...builtinCryptocurrencies.map((code) => ({
       id: code,
       source: t.builtinTypes,
       name: cryptocurrencyName(code, language)!,
-      description: Object.values(cryptoCatalog[code].displayName).join(' '),
+      searchNames: metadataDisplayNameValues(cryptocurrencyCatalog[code].displayName).join(' '),
+      description: Object.values(cryptocurrencyCatalog[code].displayName).join(' '),
     })),
-  ].filter((item) => `${item.id} ${item.name} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase()));
+  ].filter((item) => `${item.id} ${item.name} ${item.description} ${item.searchNames}`.toLowerCase().includes(query.trim().toLowerCase()));
 
   return (
     <>
@@ -141,7 +155,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
             setError('');
             setOriginalCode('');
             setOnlineDetail(false);
-            setDraft({ code: '_:' as const, name: '', minorUnit: 8 });
+            setDraft({ code: '_:' as const, displayName: { en: '' }, decimals: 8 });
           }}
         >
           <Plus size={18} />
@@ -222,7 +236,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
 
                   <div>
                     <dt>{t.currencyPrecision}</dt>
-                    <dd>{Math.min(9, cryptoCatalog[builtin].minorUnit)}</dd>
+                    <dd>{Math.min(9, cryptocurrencyCatalog[builtin].decimals)}</dd>
                   </div>
                 </dl>
                 <BuiltInMetadataReadOnlyHint />
@@ -238,7 +252,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
               draft &&
               (deleting ? (
                 <>
-                  <p>{t.metadataDeleteConfirm.replace('{name}', draft.name)}</p>
+                  <p>{t.metadataDeleteConfirm.replace('{name}', metadataDisplayName(draft.displayName, language))}</p>
                   <div class="modal-action">
                     <button type="button" class="btn" disabled={saving} onClick={() => setDeleting(false)}>
                       {t.cancel}
@@ -270,7 +284,12 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                     </label>
                     <label class="fieldset">
                       <span class="fieldset-label">{t.metadataName}</span>
-                      <input required class="input w-full" value={draft.name} onInput={(event) => setDraft({ ...draft, name: event.currentTarget.value })} />
+                      <input
+                        required
+                        class="input w-full"
+                        value={draft.displayName.en}
+                        onInput={(event) => setDraft({ ...draft, displayName: { ...draft.displayName, en: event.currentTarget.value } })}
+                      />
                     </label>
                     <label class="fieldset">
                       <span class="fieldset-label">{t.currencyPrecision}</span>
@@ -281,8 +300,8 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                         max={9}
                         step={1}
                         required
-                        value={draft.minorUnit}
-                        onInput={(event) => setDraft({ ...draft, minorUnit: Number(event.currentTarget.value) })}
+                        value={draft.decimals}
+                        onInput={(event) => setDraft({ ...draft, decimals: Number(event.currentTarget.value) })}
                       />
                     </label>
                     <label class="fieldset">

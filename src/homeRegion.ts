@@ -3,7 +3,7 @@ import regions from '../metadata/regions.json';
 import type { BuiltinAssetCurrency } from './models/assetCurrency';
 import { defaultCurrency } from './configs';
 import { indexCatalogEntries } from './models/catalogEntries';
-import { currencyCatalog } from './models/currencyCatalog';
+import { fiatCurrencyCatalog } from './models/fiatCurrencyCatalog';
 
 const regionCatalog = indexCatalogEntries(regions, 'code');
 
@@ -16,7 +16,7 @@ export function resolveRegionCurrency(region: { code: string; defaultCurrency: s
     !currency ||
     !currencies.includes(currency) ||
     new Set(currencies).size !== currencies.length ||
-    currencies.some((code) => !Object.hasOwn(currencyCatalog, code))
+    currencies.some((code) => !Object.hasOwn(fiatCurrencyCatalog, code))
   ) {
     throw new Error(`Invalid region currencies: ${region.code}`);
   }

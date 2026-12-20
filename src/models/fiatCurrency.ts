@@ -1,13 +1,18 @@
-import { decodeCustomCurrencies, type CustomCurrencyDefinition } from './customCurrency';
-import { currencyCatalog } from './currencyCatalog';
-import { cryptoCatalog } from './cryptoCatalog';
+import { decodeCustomCurrencies, type CustomFiatCurrencyDefinition } from './customCurrency';
+import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
+import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
 
-export type CustomFiatCurrency = CustomCurrencyDefinition;
+export type CustomFiatCurrency = CustomFiatCurrencyDefinition;
 
 export function decodeFiatCurrencies(value: unknown): CustomFiatCurrency[] {
-  return decodeCustomCurrencies(value, { singular: 'fiat currency', plural: 'fiat currencies' }, (symbol) => {
-    return Object.hasOwn(currencyCatalog, symbol) || Object.hasOwn(cryptoCatalog, symbol);
-  });
+  return decodeCustomCurrencies(
+    value,
+    { singular: 'fiat currency', plural: 'fiat currencies' },
+    (symbol) => {
+      return Object.hasOwn(fiatCurrencyCatalog, symbol) || Object.hasOwn(cryptocurrencyCatalog, symbol);
+    },
+    'minorUnit'
+  );
 }
 
 export function fiatCurrencyRates(custom: readonly CustomFiatCurrency[] = []): Record<string, string> {

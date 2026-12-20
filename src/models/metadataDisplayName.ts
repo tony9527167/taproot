@@ -1,7 +1,7 @@
 export interface MetadataDisplayName {
   en: string;
-  'zh-CN': string;
-  'zh-TW': string;
+  'zh-CN'?: string;
+  'zh-TW'?: string;
 }
 
 export function validateMetadataDisplayName(value: unknown): asserts value is MetadataDisplayName {
@@ -11,15 +11,19 @@ export function validateMetadataDisplayName(value: unknown): asserts value is Me
 
   const fields: Record<string, unknown> = Object.fromEntries(Object.entries(value));
 
-  for (const key of ['en', 'zh-CN', 'zh-TW'] as const) {
-    if (typeof fields[key] !== 'string') {
+  if (typeof fields.en !== 'string' || !fields.en.trim()) {
+    throw new Error('Metadata display name requires English text.');
+  }
+
+  for (const key of ['zh-CN', 'zh-TW'] as const) {
+    if (key in value && typeof fields[key] !== 'string') {
       throw new Error('Invalid metadata display name.');
     }
   }
+}
 
-  if (!('en' in value) || typeof value.en !== 'string' || !value.en.trim()) {
-    throw new Error('Metadata display name requires English text.');
-  }
+export function metadataDisplayNameValues(displayName: MetadataDisplayName): string[] {
+  return Object.values(displayName).filter((value): value is string => typeof value === 'string');
 }
 
 export function metadataDisplayName(name: MetadataDisplayName, language: string): string {

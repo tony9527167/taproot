@@ -163,6 +163,8 @@ it('converts metadata, asset references, and rate keys together without rewritin
   expect(document.catalogs.unitTypes?.[0].id).toBe('_:LOT');
   expect(document.assets[0].currency).toBe('_:POINTS');
   expect(document.catalogs.cryptocurrencies?.[0].code).toBe('_:POINTS');
+  expect(document.catalogs.cryptocurrencies?.[0].displayName).toEqual({ en: 'Points' });
+  expect(document.catalogs.cryptocurrencies?.[0].decimals).toBe(2);
   expect(document.catalogs.exchangeRates).toEqual({ '_:POINTS': '100' });
   expect(document.assets[0].institution?.id).toBe(document.customInstitutions[0].id);
   expect(document.assets[0].note).toBe(typeId);

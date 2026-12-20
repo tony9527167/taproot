@@ -4,7 +4,7 @@ import records from '../../metadata/fiat-currencies.json';
 import * as currencies from './assetCurrency';
 import type { BuiltinAssetCurrency } from './assetCurrency';
 
-const MAX_CURRENCY_SCALE = 9;
+const MAX_MINOR_UNIT = 9;
 
 export function validateCurrencyCatalog(value: unknown): void {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -23,7 +23,13 @@ export function validateCurrencyCatalog(value: unknown): void {
       throw new Error('Invalid currency metadata.');
     }
 
-    if (!('scale' in item) || typeof item.scale !== 'number' || !Number.isInteger(item.scale) || item.scale < 0 || item.scale > MAX_CURRENCY_SCALE) {
+    if (
+      !('minorUnit' in item) ||
+      typeof item.minorUnit !== 'number' ||
+      !Number.isInteger(item.minorUnit) ||
+      item.minorUnit < 0 ||
+      item.minorUnit > MAX_MINOR_UNIT
+    ) {
       throw new Error('Invalid currency precision.');
     }
 
@@ -38,4 +44,4 @@ export function validateCurrencyCatalog(value: unknown): void {
 const indexedRecords = indexCatalogEntries(records, 'code');
 validateCurrencyCatalog(indexedRecords);
 
-export const currencyCatalog = indexedRecords as Record<BuiltinAssetCurrency, (typeof records)[number]>;
+export const fiatCurrencyCatalog = indexedRecords as Record<BuiltinAssetCurrency, (typeof records)[number]>;

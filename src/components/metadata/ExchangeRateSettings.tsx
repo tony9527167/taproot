@@ -6,6 +6,7 @@ import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { cryptocurrencyName, type CustomCryptocurrency } from '../../models/cryptocurrency';
 import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 import type { MetadataKind } from '../../onlineMetadata/model';
+import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
@@ -98,7 +99,14 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, fiatCurrencies
     }
     return isFiat(currency) ? 'fiatCurrencies' : 'cryptocurrencies';
   };
-  const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, displayName(currency)));
+  const searchNames = (currency: AssetCurrency) => {
+    const customNames = [
+      ...fiatCurrencies.filter((item) => item.code === currency).flatMap((item) => metadataDisplayNameValues(item.displayName)),
+      ...cryptocurrencies.filter((item) => item.code === currency).flatMap((item) => metadataDisplayNameValues(item.displayName)),
+    ];
+    return [displayName(currency), ...customNames].join(' ');
+  };
+  const filtered = currencyCodes.filter((currency) => matchesCurrencySearch(currency, query, searchNames(currency)));
   const customCodes = filtered.filter((currency) => rates[currency] !== undefined);
   const onlineCodes = filtered.filter(
     (currency) => rates[currency] === undefined && online.rates[currency] !== undefined && fallbackRates[currency] === undefined

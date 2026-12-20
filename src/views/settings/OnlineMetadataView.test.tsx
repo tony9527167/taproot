@@ -17,9 +17,9 @@ const data = {
   updatedAtUtc: '2026-12-20 05:36:26',
   fiatCurrenciesRates: [{ code: 'EUR', rate: '91' }],
   cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
-  fiatCurrencies: [{ code: '_:FIAT', name: 'Example Fiat', minorUnit: 2, rate: '250' }],
+  fiatCurrencies: [{ code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   institutions: [{ id: '_:REMOTE', displayName: 'Remote Bank', regionCode: 'US' }],
-  cryptocurrencies: [{ code: '_:EXAMPLE', name: 'Example Coin', minorUnit: 8, rate: '250' }],
+  cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
   assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: 'Loan to friends', displayGroupRawValue: 'other', defaultUnitType: 'percent' }],
   unitTypes: [{ id: '_:BARREL', displayName: 'Barrel', displayDescription: 'Oil barrel', displayGroupRawValue: 'tangible' }],
 };

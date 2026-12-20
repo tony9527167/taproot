@@ -1,17 +1,22 @@
 import { metadataDisplayName } from './metadataDisplayName';
-import { decodeCustomCurrencies, type CustomCurrencyDefinition } from './customCurrency';
-import { currencyCatalog } from './currencyCatalog';
-import { cryptoCatalog } from './cryptoCatalog';
+import { decodeCustomCurrencies, type CustomCryptocurrencyDefinition } from './customCurrency';
+import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
+import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
 import type { AssetCurrency } from './assetCurrency';
 
-export type CustomCryptocurrency = CustomCurrencyDefinition;
+export type CustomCryptocurrency = CustomCryptocurrencyDefinition;
 
-export const builtinCryptocurrencies = Object.keys(cryptoCatalog) as (keyof typeof cryptoCatalog)[];
+export const builtinCryptocurrencies = Object.keys(cryptocurrencyCatalog) as (keyof typeof cryptocurrencyCatalog)[];
 
 export function decodeCryptocurrencies(value: unknown): CustomCryptocurrency[] {
-  return decodeCustomCurrencies(value, { singular: 'cryptocurrency', plural: 'cryptocurrencies' }, (symbol) => {
-    return Object.hasOwn(cryptoCatalog, symbol) || Object.hasOwn(currencyCatalog, symbol);
-  });
+  return decodeCustomCurrencies(
+    value,
+    { singular: 'cryptocurrency', plural: 'cryptocurrencies' },
+    (symbol) => {
+      return Object.hasOwn(cryptocurrencyCatalog, symbol) || Object.hasOwn(fiatCurrencyCatalog, symbol);
+    },
+    'decimals'
+  );
 }
 
 export function cryptocurrencyRates(custom: readonly CustomCryptocurrency[] = []): Record<string, string> {
@@ -19,9 +24,10 @@ export function cryptocurrencyRates(custom: readonly CustomCryptocurrency[] = []
 }
 
 export function cryptocurrencyName(code: AssetCurrency, language: string, custom: readonly CustomCryptocurrency[] = []): string | undefined {
-  if (Object.hasOwn(cryptoCatalog, code)) {
-    const item = cryptoCatalog[code as keyof typeof cryptoCatalog];
+  if (Object.hasOwn(cryptocurrencyCatalog, code)) {
+    const item = cryptocurrencyCatalog[code as keyof typeof cryptocurrencyCatalog];
     return metadataDisplayName(item.displayName, language);
   }
-  return custom.find((item) => item.code === code)?.name;
+  const item = custom.find((currency) => currency.code === code);
+  return item ? metadataDisplayName(item.displayName, language) : undefined;
 }

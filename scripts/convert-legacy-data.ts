@@ -19,6 +19,35 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+/** Legacy embedded metadata uses `name` and names cryptocurrency precision `minorUnit`. */
+function convertLegacyCryptocurrencies(value: unknown): unknown {
+  if (!Array.isArray(value)) {
+    return value;
+  }
+  return value.map((entry) => {
+    if (!isRecord(entry)) {
+      return entry;
+    }
+    let converted: Record<string, unknown> = entry;
+    if ('minorUnit' in converted && !('decimals' in converted)) {
+      const { minorUnit, ...rest } = converted;
+      converted = { ...rest, decimals: minorUnit };
+    }
+    if (typeof converted.name === 'string' && !('displayName' in converted)) {
+      const { name, ...rest } = converted;
+      converted = { ...rest, displayName: { en: name } };
+    }
+    return converted;
+  });
+}
+
+function convertLegacyMetadata(value: unknown): unknown {
+  if (!isRecord(value) || !Array.isArray(value.cryptocurrencies)) {
+    return value;
+  }
+  return { ...value, cryptocurrencies: convertLegacyCryptocurrencies(value.cryptocurrencies) };
+}
+
 /** Rewrite only identity fields and rate keys; preserve user text and asset UUIDs. */
 function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
   if (typeof value === 'string') {
@@ -77,7 +106,7 @@ export function convertLegacyPayload(value: unknown): VaultDocument {
           }),
           institutions: payload.customInstitutions === undefined ? [] : payload.customInstitutions,
           unitTypes: catalogs.unitTypes === undefined ? [] : catalogs.unitTypes,
-          cryptocurrencies: catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies,
+          cryptocurrencies: convertLegacyCryptocurrencies(catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies),
           exchangeRates: catalogs.exchangeRates === undefined ? {} : catalogs.exchangeRates,
         },
       })
@@ -319,7 +348,7 @@ function decodeCoreVault(text: string): Document {
         version: 2,
         snapshots: metadata.snapshots ?? snapshots,
         assets,
-        metadata: metadata.metadata ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
+        metadata: convertLegacyMetadata(metadata.metadata) ?? { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
       })
     )
   );

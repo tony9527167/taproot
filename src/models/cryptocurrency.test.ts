@@ -5,26 +5,28 @@ import { formatCurrencyTotal } from '../finance/currencyTotal';
 import { encodeVaultPayload, decodeVaultPayload } from '../storage/vaultCodec';
 import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from './asset';
-import { cryptoCatalog, validateCryptoCatalog } from './cryptoCatalog';
+import { cryptocurrencyCatalog, validateCryptoCatalog } from './cryptocurrencyCatalog';
 
 it('validates built-in cryptocurrency metadata and precision', () => {
-  expect(() => validateCryptoCatalog(cryptoCatalog)).not.toThrow();
+  expect(() => validateCryptoCatalog(cryptocurrencyCatalog)).not.toThrow();
   expect(cryptocurrencyName('USDT', 'en')).toBe('Tether USD');
 
-  for (const catalog of [null, [], {}, { 'bad code': cryptoCatalog.BTC }, { BTC: null }]) {
+  for (const catalog of [null, [], {}, { 'bad code': cryptocurrencyCatalog.BTC }, { BTC: null }]) {
     expect(() => validateCryptoCatalog(catalog)).toThrow();
   }
 
   for (const metadata of [
     { displayName: 'Bitcoin' },
-    { displayName: { ...cryptoCatalog.BTC.displayName, en: ' ' } },
-    { displayName: { en: 'Bitcoin', 'zh-CN': '比特币' } },
+    { displayName: { ...cryptocurrencyCatalog.BTC.displayName, en: ' ' } },
+    { displayName: { ...cryptocurrencyCatalog.BTC.displayName, 'zh-TW': null } },
   ]) {
-    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, ...metadata } })).toThrow();
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptocurrencyCatalog.BTC, ...metadata } })).toThrow();
   }
+  expect(() => validateCryptoCatalog({ BTC: { ...cryptocurrencyCatalog.BTC, displayName: { en: 'Bitcoin' } } })).not.toThrow();
+  expect(() => validateCryptoCatalog({ BTC: { ...cryptocurrencyCatalog.BTC, displayName: { en: 'Bitcoin', 'zh-CN': '比特币' } } })).not.toThrow();
 
-  for (const minorUnit of [-1, 19, 1.5, '8']) {
-    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, minorUnit } })).toThrow('precision');
+  for (const decimals of [-1, 19, 1.5, '8']) {
+    expect(() => validateCryptoCatalog({ BTC: { ...cryptocurrencyCatalog.BTC, decimals } })).toThrow('precision');
   }
 });
 
@@ -61,12 +63,21 @@ it('stores crypto amounts exactly and converts using units per 100 USD', () => {
   expect(formatCurrencyTotal([{ ...asset, currency: '_:TEST' }], {})).toBeNull();
 });
 
-it('rejects duplicate codes, invalid precision, invalid rates and built-in collisions', () => {
-  const currency = { code: '_:TEST', name: 'Test currency', minorUnit: 8 };
+it('rejects duplicate codes, invalid precision, invalid rates, missing names and built-in collisions', () => {
+  const currency = { code: '_:TEST' as const, displayName: { en: 'Test currency' }, decimals: 8 };
 
   expect(decodeCryptocurrencies([currency])).toEqual([currency]);
+  expect(decodeCryptocurrencies([{ code: '_:TEST', displayName: { en: 'Test currency' } }])).toEqual([
+    { code: '_:TEST', displayName: { en: 'Test currency' }, decimals: 8 },
+  ]);
+  expect(cryptocurrencyName('_:TEST', 'zh-CN', [{ ...currency, displayName: { en: 'Test currency', 'zh-CN': '测试币' } }])).toBe('测试币');
+  expect(cryptocurrencyName('_:TEST', 'zh-TW', [currency])).toBe('Test currency');
+
   for (const invalid of [
-    { ...currency, minorUnit: 10 },
+    { code: '_:TEST', name: 'Test currency', decimals: 8 },
+    { code: '_:TEST', displayName: { en: ' ' }, decimals: 8 },
+    { code: '_:TEST', displayName: { en: 'Test currency', 'zh-TW': 1 }, decimals: 8 },
+    { ...currency, decimals: 10 },
     { ...currency, code: '_:BTC' },
     { ...currency, code: '_:BAD code' },
     { ...currency, rate: '0' },

@@ -1,6 +1,7 @@
-import { currencyCatalog, validateCurrencyCatalog } from './currencyCatalog';
+import { fiatCurrencyCatalog, validateCurrencyCatalog } from './fiatCurrencyCatalog';
 import { describe, expect, it } from 'vitest';
-import { builtinCurrencies, defaultCurrencyScale, matchesCurrencySearch } from './currency';
+import { builtinCurrencies, defaultCurrencyScale, fiatCurrencyName, matchesCurrencySearch } from './currency';
+import { decodeFiatCurrencies } from './fiatCurrency';
 import * as currencies from './assetCurrency';
 
 describe('currency catalog', () => {
@@ -22,20 +23,50 @@ describe('currency catalog', () => {
     expect(matchesCurrencySearch('USD', 'japanese')).toBe(false);
     expect(matchesCurrencySearch('_:EXAMPLE', 'example')).toBe(true);
   });
+
+  it('uses the precision field for each custom currency kind', () => {
+    const fiat = { code: '_:FIAT' as const, displayName: { en: 'Example Fiat' }, minorUnit: 2 };
+    const coin = { code: '_:COIN' as const, displayName: { en: 'Example Coin' }, decimals: 6 };
+
+    expect(defaultCurrencyScale(fiat.code, [fiat, coin])).toBe(2);
+    expect(defaultCurrencyScale(coin.code, [fiat, coin])).toBe(6);
+    expect(defaultCurrencyScale('_:UNKNOWN', [fiat, coin])).toBe(9);
+    expect(fiatCurrencyName(fiat.code, 'zh-CN', [fiat])).toBe('Example Fiat');
+    expect(fiatCurrencyName(fiat.code, 'zh-CN', [{ ...fiat, displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' } }])).toBe('示例法币');
+    expect(fiatCurrencyName(fiat.code, 'zh-TW', [{ ...fiat, displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' } }])).toBe('Example Fiat');
+  });
 });
 
 it('rejects incomplete currency coverage and invalid precision or names', () => {
-  expect(() => validateCurrencyCatalog(currencyCatalog)).not.toThrow();
+  expect(() => validateCurrencyCatalog(fiatCurrencyCatalog)).not.toThrow();
 
-  const { USD, ...remaining } = currencyCatalog;
+  const { USD, ...remaining } = fiatCurrencyCatalog;
   expect(() => validateCurrencyCatalog(remaining)).toThrow('built-in currency codes');
   expect(() => validateCurrencyCatalog({ ...remaining, BAD: USD })).toThrow('built-in currency codes');
 
-  for (const scale of [-1, 10, 1.5, '2']) {
-    expect(() => validateCurrencyCatalog({ ...currencyCatalog, USD: { ...USD, scale } })).toThrow('precision');
+  for (const minorUnit of [-1, 10, 1.5, '2']) {
+    expect(() => validateCurrencyCatalog({ ...fiatCurrencyCatalog, USD: { ...USD, minorUnit } })).toThrow('precision');
   }
 
-  for (const displayName of [[], 'Dollar', { ...USD.displayName, en: ' ' }, { ...USD.displayName, 'zh-TW': null }, null]) {
-    expect(() => validateCurrencyCatalog({ ...currencyCatalog, USD: { ...USD, displayName } })).toThrow();
+  for (const displayName of [[], 'Dollar', { ...USD.displayName, en: ' ' }, { ...USD.displayName, 'zh-TW': null }, { ...USD.displayName, 'zh-CN': 1 }, null]) {
+    expect(() => validateCurrencyCatalog({ ...fiatCurrencyCatalog, USD: { ...USD, displayName } })).toThrow();
+  }
+});
+
+it('decodes custom fiat metadata with defaults and optional translations', () => {
+  expect(decodeFiatCurrencies([{ code: '_:FIAT', displayName: { en: 'Example Fiat' } }])).toEqual([
+    { code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2 },
+  ]);
+  expect(decodeFiatCurrencies([{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 3 }])).toEqual([
+    { code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 3 },
+  ]);
+
+  for (const invalid of [
+    { code: '_:FIAT', name: 'Example Fiat' },
+    { code: '_:FIAT', displayName: { en: ' ' } },
+    { code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': 1 } },
+    { code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 10 },
+  ]) {
+    expect(() => decodeFiatCurrencies([invalid])).toThrow();
   }
 });
