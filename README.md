@@ -14,7 +14,6 @@ This web app is refactored from a previous closed-source iOS app that originally
 
 ## Documentation
 
-- [Online metadata](docs/online-metadata.md)
 - [Design](docs/design.md)
 - [Implementation](docs/implementation.md)
 - [Development](docs/development.md)
