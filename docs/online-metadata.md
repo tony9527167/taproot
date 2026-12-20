@@ -1,6 +1,6 @@
 # Online metadata
 
-Enable **Settings → Use online metadata**, then open **Online metadata**. The feature is off by default and has no preset service.
+There is no preset service, so no requests are made until you configure a source. Turn on **Settings → Use online metadata** and open **Online metadata** to add one.
 
 Set one **All metadata** URL, individual URLs for **Exchange rates**, **Financial institutions**, or **Cryptocurrencies**, or combine both. An enabled category uses its own URL first, otherwise the all-metadata URL. Disable a category to exclude it. A failed category URL does not fall back to the all-metadata URL.
 

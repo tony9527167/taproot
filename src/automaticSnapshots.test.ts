@@ -1,8 +1,18 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { readSnapshotCycleDay, saveSnapshotCycleDay, snapshotPeriodStart } from './automaticSnapshots';
+import { globalOptions } from './configs';
+import { readSnapshotCycleDay, readSnapshotInterval, saveSnapshotCycleDay, saveSnapshotInterval, snapshotPeriodStart } from './automaticSnapshots';
 
 afterEach(() => localStorage.clear());
+
+it('uses the global auto-snapshot default on a fresh install and persists changes', () => {
+  expect(globalOptions.autoSnapshot).toBe(true);
+  expect(readSnapshotInterval()).toBe(globalOptions.autoSnapshot ? 'monthly' : 'off');
+
+  saveSnapshotInterval('quarterly');
+
+  expect(readSnapshotInterval()).toBe('quarterly');
+});
 
 it('clamps cycle start days in short months and uses the prior cycle before the boundary', () => {
   const february = new Date(2027, 1, 15).getTime();

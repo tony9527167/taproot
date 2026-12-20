@@ -6,12 +6,12 @@ afterEach(() => {
   localStorage.clear();
 });
 
-it('defaults to enabled and persists the preference', () => {
-  expect(readFiatDecimals()).toBe(true);
-
-  saveFiatDecimals(false);
-
+it('defaults to disabled and persists the preference', () => {
   expect(readFiatDecimals()).toBe(false);
+
+  saveFiatDecimals(true);
+
+  expect(readFiatDecimals()).toBe(true);
 });
 
 it('rounds fiat half up without losing large integer precision', () => {

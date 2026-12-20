@@ -1,3 +1,4 @@
+import { globalOptions } from './configs';
 import type { Asset } from './models/asset';
 import type { Snapshot, SnapshotTrigger } from './models/snapshot';
 import { formatCurrencyTotal } from './finance/currencyTotal';
@@ -5,6 +6,10 @@ import { exchangeRates } from './finance/exchange-rates';
 
 export const intervals = ['off', 'monthly', 'quarterly', 'halfYearly'] as const;
 export type SnapshotInterval = (typeof intervals)[number];
+
+// The global option is a boolean; a fresh install starts on the monthly cadence when enabled.
+const defaultSnapshotInterval: SnapshotInterval = globalOptions.autoSnapshot ? 'monthly' : 'off';
+
 export interface SnapshotSchedule {
   interval: SnapshotInterval;
   cycleStartDay?: SnapshotCycleDay;
@@ -40,9 +45,9 @@ const key = 'taproot.snapshotInterval';
 export function readSnapshotInterval(): SnapshotInterval {
   try {
     const value = localStorage.getItem(key);
-    return intervals.find((interval) => interval === value) ?? 'off';
+    return intervals.find((interval) => interval === value) ?? defaultSnapshotInterval;
   } catch {
-    return 'off';
+    return defaultSnapshotInterval;
   }
 }
 

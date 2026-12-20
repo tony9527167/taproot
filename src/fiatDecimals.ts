@@ -1,3 +1,4 @@
+import { globalOptions } from './configs';
 import { currencyCatalog } from './models/currencyCatalog';
 
 const key = 'taproot.showFiatMinorUnitEverywhere';
@@ -7,9 +8,10 @@ export const LIST_RATE_MAX_FRACTION_DIGITS = 2;
 
 export function readFiatDecimals(): boolean {
   try {
-    return localStorage.getItem(key) !== 'false';
+    const value = localStorage.getItem(key);
+    return value === null ? globalOptions.useFiatDecimals : value !== 'false';
   } catch {
-    return true;
+    return globalOptions.useFiatDecimals;
   }
 }
 

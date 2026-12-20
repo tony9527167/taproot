@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { globalOptions } from '../configs';
 import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnlineConfig, metadataUrl } from './model';
 import { mergeCryptocurrencies, mergeInstitutions, retainReferencedCryptocurrencies } from './merge';
 
@@ -6,6 +7,12 @@ const coin = { code: '_:EXAMPLE' as const, name: 'Example Coin', minorUnit: 8, r
 const bank = { id: 'example-bank', displayName: 'Example Bank', regionCode: 'US' };
 
 describe('online metadata contracts', () => {
+  it('takes the default enabled state from the global options', () => {
+    expect(globalOptions.useOnlineMetadata).toBe(false);
+    expect(defaultOnlineConfig().enabled).toBe(globalOptions.useOnlineMetadata);
+    expect(defaultOnlineConfig().url).toBe('');
+  });
+
   it('accepts wrapped and individual payloads without changing decimal strings', () => {
     const rates = { EUR: '85.123456789012345678901234567890' };
 

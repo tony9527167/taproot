@@ -1,3 +1,4 @@
+import { globalOptions } from '../configs';
 import { validateCustomRates } from '../finance/customExchangeRates';
 import { decodeCryptocurrencies } from '../models/cryptocurrency';
 import { decodeInstitution, institutionKey } from '../models/institution';
@@ -29,7 +30,7 @@ export interface OnlineMetadataState {
 
 export function defaultOnlineConfig(): OnlineMetadataConfig {
   return {
-    enabled: false,
+    enabled: globalOptions.useOnlineMetadata,
     url: '',
     sources: {
       exchangeRates: { url: '', enabled: true },
