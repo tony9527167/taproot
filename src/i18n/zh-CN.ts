@@ -68,7 +68,7 @@ export const zhCN: Messages = {
   exchangeRateBase: '基准 100 USD',
   cryptoExchangeRateBase: '基准 100 单位加密币',
   exchangeRateBaseHint: '每条汇率表示对应货币与 USD 100 的换算结果。',
-  bundledRatesSummary: '内置汇率随应用版本更新。最近更新于 {date}。',
+  bundledRatesSummary: '内置汇率随应用版本更新。最近更新于 {updatedAt} UTC。',
   fiatRates: '法币',
   noExchangeRatesFound: '没有匹配的汇率。',
   bundledRateReadOnly: '内置汇率为只读，可新增自定义汇率覆盖。',

@@ -31,10 +31,6 @@ export function validateCryptoCatalog(value: unknown): void {
     ) {
       throw new Error('Invalid cryptocurrency precision.');
     }
-
-    if (!('rate' in item) || typeof item.rate !== 'string' || !/^\d+(?:\.\d+)?$/.test(item.rate) || !/[1-9]/.test(item.rate)) {
-      throw new Error('Invalid cryptocurrency rate.');
-    }
   }
 }
 

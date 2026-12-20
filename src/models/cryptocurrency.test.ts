@@ -7,7 +7,7 @@ import { hidesFiatDecimals } from '../fiatDecimals';
 import type { Asset } from './asset';
 import { cryptoCatalog, validateCryptoCatalog } from './cryptoCatalog';
 
-it('validates built-in cryptocurrency metadata, precision and positive decimal rates', () => {
+it('validates built-in cryptocurrency metadata and precision', () => {
   expect(() => validateCryptoCatalog(cryptoCatalog)).not.toThrow();
   expect(cryptocurrencyName('USDT', 'en')).toBe('Tether USD');
 
@@ -25,10 +25,6 @@ it('validates built-in cryptocurrency metadata, precision and positive decimal r
 
   for (const minorUnit of [-1, 19, 1.5, '8']) {
     expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, minorUnit } })).toThrow('precision');
-  }
-
-  for (const rate of ['0', '0.000', '-1', '1e3', 'invalid', 1]) {
-    expect(() => validateCryptoCatalog({ BTC: { ...cryptoCatalog.BTC, rate } })).toThrow('rate');
   }
 });
 

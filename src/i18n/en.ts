@@ -68,7 +68,7 @@ export const en = {
   exchangeRateBase: 'Base 100 USD',
   cryptoExchangeRateBase: 'Base 100 cryptocurrency units',
   exchangeRateBaseHint: 'Each rate shows how much of that currency equals USD 100.',
-  bundledRatesSummary: 'Built-in exchange rates are updated with app releases. Last updated on {date}.',
+  bundledRatesSummary: 'Built-in exchange rates are updated with app releases. Last updated at {updatedAt} UTC.',
   fiatRates: 'Fiat',
   noExchangeRatesFound: 'No matching exchange rates.',
   bundledRateReadOnly: 'Built-in rates are read-only. Add a custom rate to override one.',

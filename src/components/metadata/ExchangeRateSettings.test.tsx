@@ -5,6 +5,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ExchangeRateSettings } from './ExchangeRateSettings';
 import { messages } from '../../i18n';
 import { currencyCatalog } from '../../models/currencyCatalog';
+import { exchangeRateUpdatedAtUtc } from '../../finance/exchange-rates';
 
 vi.mock('../../language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
@@ -50,6 +51,10 @@ async function submit() {
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 }
+
+it('shows when the bundled rates were last updated in UTC', () => {
+  expect(container.textContent).toContain(messages.en.bundledRatesSummary.replace('{updatedAt}', exchangeRateUpdatedAtUtc));
+});
 
 it('searches native names without saving and provides empty results', async () => {
   input('input[type="search"]', '人民币');

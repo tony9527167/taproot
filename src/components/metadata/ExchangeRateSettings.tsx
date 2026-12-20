@@ -6,11 +6,10 @@ import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { cryptocurrencyName, type CustomCryptocurrency } from '../../models/cryptocurrency';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { formatDate } from '../../dateFormat';
 import { useLanguage } from '../../language';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch, currencySearchNames } from '../../models/currency';
 import type { AssetCurrency } from '../../models/assetCurrency';
-import { exchangeRateDate, exchangeRates } from '../../finance/exchange-rates';
+import { exchangeRateUpdatedAtUtc, exchangeRates } from '../../finance/exchange-rates';
 import { validExchangeRate, type CustomExchangeRates } from '../../finance/customExchangeRates';
 import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { SearchableSelect } from '../inputs/SearchableSelect';
@@ -58,7 +57,7 @@ interface ExchangeRateSettingsProps {
 }
 
 export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrencies = [], onSave, onBack }: ExchangeRateSettingsProps) {
-  const { t, dateFormat, language = 'en' } = useLanguage();
+  const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
   const working = useRef(false);
   const [busy, setBusy] = useState(false);
@@ -328,7 +327,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           </label>
           {section(t.customRate, customCodes, 'custom-rates-title')}
           {section(t.online, onlineCodes, 'online-rates-title')}
-          <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{date}', formatDate(exchangeRateDate, dateFormat))}</p>
+          <p class="mb-6 text-sm text-base-content/65">{t.bundledRatesSummary.replace('{updatedAt}', exchangeRateUpdatedAtUtc)}</p>
           {section(t.fiatRates, fiatCodes, 'fiat-rates-title')}
           {section(t.cryptocurrencies, cryptoCodes, 'crypto-rates-title')}
           {!filtered.length && (

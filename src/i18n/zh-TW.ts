@@ -68,7 +68,7 @@ export const zhTW: Messages = {
   exchangeRateBase: '基準 100 USD',
   cryptoExchangeRateBase: '基準 100 單位加密貨幣',
   exchangeRateBaseHint: '每筆匯率表示 USD 100 可兌換的對應貨幣數量。',
-  bundledRatesSummary: '內建匯率隨應用程式版本更新。最近更新於 {date}。',
+  bundledRatesSummary: '內建匯率隨應用程式版本更新。最近更新於 {updatedAt} UTC。',
   fiatRates: '法定貨幣',
   noExchangeRatesFound: '沒有符合的匯率。',
   bundledRateReadOnly: '內建匯率僅供讀取，可新增自訂匯率覆寫。',
