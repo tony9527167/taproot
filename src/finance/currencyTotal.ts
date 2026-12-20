@@ -13,7 +13,9 @@ export interface ExactCurrencyAmount {
 }
 
 function parseRate(raw: string | undefined): Rate | null {
-  if (!raw || raw.length > 100 || !/^\d+(?:\.\d+)?$/.test(raw)) return null;
+  if (!raw || raw.length > 100 || !/^\d+(?:\.\d+)?$/.test(raw)) {
+    return null;
+  }
   const [whole, fraction = ''] = raw.split('.');
   const value = BigInt(whole + fraction);
   return value === 0n ? null : { value, fractionLength: fraction.length };
@@ -52,7 +54,9 @@ export function currencyAmount(
     } else {
       targetRate ??= rateFor(currency, rates);
       const sourceRate = rateFor(asset.currency, rates);
-      if (!targetRate || !sourceRate) return null;
+      if (!targetRate || !sourceRate) {
+        return null;
+      }
       value *= targetRate.value * 10n ** BigInt(sourceRate.fractionLength);
       divisor *= sourceRate.value * 10n ** BigInt(targetRate.fractionLength);
     }

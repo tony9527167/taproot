@@ -167,18 +167,24 @@ export function AssetsView({
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (editingAsset === null && deletingAsset === null) return;
+    if (editingAsset === null && deletingAsset === null) {
+      return;
+    }
     const previousFocus = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     return () => {
       modal?.close();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
     };
   }, [editingAsset, deletingAsset]);
 
   useEffect(() => {
-    if (!saved && !deleted) return;
+    if (!saved && !deleted) {
+      return;
+    }
     const timer = window.setTimeout(() => {
       setSaved(false);
       setDeleted(false);
@@ -234,7 +240,9 @@ export function AssetsView({
   }
 
   async function deleteAsset() {
-    if (!deletingAsset || savingVault || submitting.current) return;
+    if (!deletingAsset || savingVault || submitting.current) {
+      return;
+    }
     submitting.current = true;
     try {
       if (await saveAssets(assets.filter((asset) => asset.id !== deletingAsset.id))) {
@@ -248,7 +256,9 @@ export function AssetsView({
 
   async function submit(event: SubmitEvent) {
     event.preventDefault();
-    if (editingAsset === null || savingVault || submitting.current) return;
+    if (editingAsset === null || savingVault || submitting.current) {
+      return;
+    }
     setSaved(false);
     let value: bigint;
     try {
@@ -306,10 +316,17 @@ export function AssetsView({
               symbol,
               note,
             };
-      if (institution) asset.institution = institution;
-      else delete asset.institution;
-      if (accountName || original?.accountName !== undefined) asset.accountName = accountName;
-      if (valuationAtUnixMs !== undefined) asset.valuationAtUnixMs = valuationAtUnixMs;
+      if (institution) {
+        asset.institution = institution;
+      } else {
+        delete asset.institution;
+      }
+      if (accountName || original?.accountName !== undefined) {
+        asset.accountName = accountName;
+      }
+      if (valuationAtUnixMs !== undefined) {
+        asset.valuationAtUnixMs = valuationAtUnixMs;
+      }
       if (validateAsset(asset).length) {
         setFieldError({ field: 'asset', message: t.assetValidationFailed });
         return;
@@ -369,7 +386,9 @@ export function AssetsView({
                     }))}
                     onChange={(type) => {
                       setAssetType(type);
-                      if (!original) setUnitType(defaultAssetUnit(type, customAssetTypes));
+                      if (!original) {
+                        setUnitType(defaultAssetUnit(type, customAssetTypes));
+                      }
                       setFieldError(null);
                       markFormDirty();
                     }}
@@ -570,7 +589,9 @@ export function AssetsView({
                       aria-label={t.duplicate}
                       title={t.duplicate}
                       onClick={() => {
-                        if (submitting.current) return;
+                        if (submitting.current) {
+                          return;
+                        }
                         setDuplicateSource(editingAsset);
                         setCurrency(editingAsset.currency);
                         setCurrencyScale(editingAsset.currencyScale);

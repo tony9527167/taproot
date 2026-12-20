@@ -280,12 +280,15 @@ it.each(['close', 'escape', 'cancel'])('closes a built-in rate modal via %s and 
   expect(container.querySelector('dialog')!.textContent).toContain('USD 100 = JPY 16,039.25');
 
   act(() => {
-    if (method === 'escape') container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
-    else if (method === 'close') container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.close}"]`)!.click();
-    else
+    if (method === 'escape') {
+      container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+    } else if (method === 'close') {
+      container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.close}"]`)!.click();
+    } else {
       Array.from(container.querySelectorAll('dialog button'))
         .find((button) => button.textContent === messages.en.cancel)!
         .dispatchEvent(new MouseEvent('click', { bubbles: true }));
+    }
   });
 
   expect(container.querySelector('dialog')).toBeNull();

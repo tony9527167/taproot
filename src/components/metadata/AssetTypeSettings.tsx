@@ -56,19 +56,26 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   }, []);
 
   useEffect(() => {
-    if (!editing) return;
+    if (!editing) {
+      return;
+    }
     const previous = document.activeElement;
     const element = dialog.current;
     element?.showModal();
     return () => {
       element?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
-      else heading.current?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      } else {
+        heading.current?.focus();
+      }
     };
   }, [editing]);
 
   function close() {
-    if (saving || working.current) return;
+    if (saving || working.current) {
+      return;
+    }
     setEditing(null);
     setConfirmDelete(false);
   }
@@ -86,8 +93,12 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   }
 
   async function persist(deleting = false) {
-    if (working.current || saving || readOnly) return;
-    if (deleting && usage > 0) return;
+    if (working.current || saving || readOnly) {
+      return;
+    }
+    if (deleting && usage > 0) {
+      return;
+    }
     if (!deleting && !name.trim()) {
       setError(t.assetTypeNameRequired);
       return;
@@ -110,7 +121,9 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
       if (await onSave(next)) {
         setEditing(null);
         setConfirmDelete(false);
-      } else setError(t.assetTypeSaveFailed);
+      } else {
+        setError(t.assetTypeSaveFailed);
+      }
     } catch {
       setError(t.assetTypeSaveFailed);
     } finally {
@@ -176,9 +189,14 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
           aria-labelledby="type-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (saving || working.current) return;
-            if (confirmDelete) setConfirmDelete(false);
-            else close();
+            if (saving || working.current) {
+              return;
+            }
+            if (confirmDelete) {
+              setConfirmDelete(false);
+            } else {
+              close();
+            }
           }}
         >
           <div class="modal-box w-11/12 max-w-xl bg-base-200">

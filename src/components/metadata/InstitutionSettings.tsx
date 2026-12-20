@@ -59,32 +59,43 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
   }, []);
 
   useEffect(() => {
-    if (!draft) return;
+    if (!draft) {
+      return;
+    }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     return () => {
       modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
-      else heading.current?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      } else {
+        heading.current?.focus();
+      }
     };
     // Keep the dialog and focus stable while its fields are edited.
   }, [draft !== null]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice) {
+      return;
+    }
     const timer = window.setTimeout(() => setNotice(''), 5000);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
   function close() {
-    if (saving || working.current) return;
+    if (saving || working.current) {
+      return;
+    }
     setDraft(null);
     setConfirmDelete(false);
   }
 
   async function persist(deleting = false) {
-    if (!draft || readOnly || working.current || saving || (deleting && inUse)) return;
+    if (!draft || readOnly || working.current || saving || (deleting && inUse)) {
+      return;
+    }
     let normalized: Institution;
     try {
       normalized = decodeInstitution({ ...draft, displayName: draft.displayName.trim(), regionCode: draft.regionCode.trim() });
@@ -93,7 +104,9 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
       return;
     }
     const next = institutions.filter((item) => item.id !== draft.id);
-    if (!deleting) next.push(normalized);
+    if (!deleting) {
+      next.push(normalized);
+    }
     working.current = true;
     setError('');
     try {
@@ -205,8 +218,11 @@ export function InstitutionSettings({ institutions, assets, saving, onSave, onBa
           aria-labelledby="institution-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (confirmDelete) setConfirmDelete(false);
-            else close();
+            if (confirmDelete) {
+              setConfirmDelete(false);
+            } else {
+              close();
+            }
           }}
         >
           <div class="modal-box bg-base-200">

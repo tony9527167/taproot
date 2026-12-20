@@ -21,18 +21,21 @@ export function DataMoreView({
   onBack,
 }: Props) {
   const { t } = useLanguage();
+
   const hasCustomMetadata =
     customAssetTypes.length > 0 ||
     customInstitutions.length > 0 ||
     (catalogs.unitTypes?.length ?? 0) > 0 ||
     (catalogs.cryptocurrencies?.length ?? 0) > 0 ||
     Object.keys(catalogs.exchangeRates ?? {}).length > 0;
+
   const [stage, setStage] = useState<'remove' | 'reset' | null>(null);
   const [removedCount, setRemovedCount] = useState(0);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<'success' | 'failure' | null>(null);
   const [resetNotice, setResetNotice] = useState(consumeSettingsResetNotice);
   const [resetError, setResetError] = useState('');
+
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const removeButton = useRef<HTMLButtonElement>(null);
@@ -41,45 +44,66 @@ export function DataMoreView({
   const backButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (stage === null) return;
+    if (stage === null) {
+      return;
+    }
+
     const modal = dialog.current;
     modal?.showModal();
     cancelButton.current?.focus();
+
     return () => {
       modal?.close();
+
       const focusTarget = stage === 'remove' ? (removeButton.current?.disabled ? backButton : removeButton) : resetButton;
       focusTarget.current?.focus();
     };
   }, [stage]);
 
   useEffect(() => {
-    if (result === null) return;
+    if (result === null) {
+      return;
+    }
+
     const timer = window.setTimeout(() => setResult(null), 5000);
     return () => window.clearTimeout(timer);
   }, [result]);
 
   useEffect(() => {
-    if (!resetNotice) return;
+    if (!resetNotice) {
+      return;
+    }
+
     const timer = window.setTimeout(() => setResetNotice(false), 5000);
     return () => window.clearTimeout(timer);
   }, [resetNotice]);
 
   useEffect(() => {
-    if (!resetError) return;
+    if (!resetError) {
+      return;
+    }
+
     const timer = window.setTimeout(() => setResetError(''), 5000);
     return () => window.clearTimeout(timer);
   }, [resetError]);
 
   function close() {
-    if (!working.current && !savingVault) setStage(null);
+    if (!working.current && !savingVault) {
+      setStage(null);
+    }
   }
 
   async function removeAll() {
-    if (working.current || savingVault) return;
+    if (working.current || savingVault) {
+      return;
+    }
+
     working.current = true;
     setBusy(true);
     setResult(null);
+
     const count = assets.length;
+
     try {
       // Clear history explicitly to prevent an automatic snapshot of the empty vault.
       if (await saveAssets([], [], [], false, [], {})) {
@@ -98,11 +122,15 @@ export function DataMoreView({
   }
 
   function resetSettings() {
-    if (working.current || savingVault) return;
+    if (working.current || savingVault) {
+      return;
+    }
+
     working.current = true;
     setBusy(true);
     setResult(null);
     setResetError('');
+
     try {
       resetAllSettings();
       markSettingsReset();

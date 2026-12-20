@@ -25,23 +25,32 @@ export function assertUnusedAssetTypes(assets: readonly Asset[], previous: reado
 }
 
 export function decodeAssetTypes(value: unknown): CustomAssetType[] {
-  if (!Array.isArray(value)) throw new Error('Expected custom asset types array.');
+  if (!Array.isArray(value)) {
+    throw new Error('Expected custom asset types array.');
+  }
 
   const ids = new Set<string>();
 
   return value.map((item): CustomAssetType => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) throw new Error('Invalid custom asset type.');
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error('Invalid custom asset type.');
+    }
 
     const { id, displayGroupRawValue, displayName, displayDescription, defaultUnitType } = item;
     const group = assetTypeGroups.find((group) => group === displayGroupRawValue);
 
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) throw new Error('Invalid or duplicate custom asset type ID.');
+    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+      throw new Error('Invalid or duplicate custom asset type ID.');
+    }
 
-    if (!group || typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string')
+    if (!group || typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string') {
       throw new Error('Invalid custom asset type metadata.');
+    }
 
     const unit = builtinAssetUnits.find((unit) => unit === defaultUnitType);
-    if (!unit && !isCustomIdentifier(defaultUnitType)) throw new Error('Invalid default asset unit.');
+    if (!unit && !isCustomIdentifier(defaultUnitType)) {
+      throw new Error('Invalid default asset unit.');
+    }
 
     ids.add(id.toLowerCase());
 

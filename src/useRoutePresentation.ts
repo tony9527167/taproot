@@ -138,7 +138,9 @@ export function useRoutePresentation(route: AppRoute, activeView: AppRoute = rou
       }
     }
 
-    if (!pendingHeadingFocus.current) return;
+    if (!pendingHeadingFocus.current) {
+      return;
+    }
     pendingHeadingFocus.current = false;
     if (!document.querySelector('dialog[open]')) {
       document.querySelector<HTMLElement>('[data-page-heading]')?.focus({ preventScroll: true });

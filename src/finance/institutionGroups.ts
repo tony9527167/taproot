@@ -18,8 +18,11 @@ export function groupAssetsByInstitution(
   for (const asset of assets) {
     const key = asset.institution ? institutionKey(asset.institution) : '';
     const group = grouped.get(key);
-    if (group) group.push(asset);
-    else grouped.set(key, [asset]);
+    if (group) {
+      group.push(asset);
+    } else {
+      grouped.set(key, [asset]);
+    }
   }
   const total = currencyAmount(assets, rates, currency);
   return [...grouped]

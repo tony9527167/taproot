@@ -50,13 +50,17 @@ export function customUnitTypeMetadata(unit: CustomUnitType): UnitTypeMetadata {
 
 export function assetTypeName(type: AssetType, language: string, customTypes: readonly CustomAssetType[] = []): string {
   const custom = customTypes.find((item) => item.id === type);
-  if (custom) return custom.displayName;
+  if (custom) {
+    return custom.displayName;
+  }
   return builtinAssetTypes.includes(type as BuiltinAssetType) ? metadataDisplayName(assetTypes[type as BuiltinAssetType].displayName, language) : type;
 }
 
 export function assetUnitName(unit: AssetUnitType, language: string, customUnits: readonly CustomUnitType[] = []): string {
   const custom = customUnits.find((item) => item.id === unit);
-  if (custom) return custom.displayName;
+  if (custom) {
+    return custom.displayName;
+  }
   return builtinAssetUnits.includes(unit as BuiltinAssetUnitType)
     ? metadataDisplayName(builtinUnitMetadata[unit as BuiltinAssetUnitType].displayName, language)
     : unit;
@@ -74,7 +78,9 @@ export function requiresQuantity(type: AssetType): boolean {
 
 export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAssetType[] = []): AssetUnitType {
   const custom = customTypes.find((item) => item.id === type);
-  if (custom) return custom.defaultUnitType;
+  if (custom) {
+    return custom.defaultUnitType;
+  }
   return Object.hasOwn(assetTypes, type) ? (assetTypes[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'unit';
 }
 

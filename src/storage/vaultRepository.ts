@@ -40,7 +40,9 @@ export async function saveVaultEnvelope(envelope: StoredVaultEnvelope, expectedR
     request.onsuccess = () => {
       try {
         const value: unknown = request.result;
-        if (value === undefined) throw new Error('No saved vault exists.');
+        if (value === undefined) {
+          throw new Error('No saved vault exists.');
+        }
         if (validateStoredVaultEnvelope(value).revision !== expectedRevision) {
           throw new Error('Vault revision conflict. Reload before saving.');
         }

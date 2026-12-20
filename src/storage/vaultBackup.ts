@@ -16,7 +16,9 @@ export async function exportBackup(
   customInstitutions?: readonly Institution[],
   catalogs?: VaultCatalogs
 ): Promise<string> {
-  if (!password) return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots, customInstitutions, catalogs));
+  if (!password) {
+    return JSON.stringify(createPlainVault(assets, customAssetTypes, snapshots, customInstitutions, catalogs));
+  }
   const { envelope, session } = await createEncryptedVault(password, assets, customAssetTypes, snapshots, customInstitutions, catalogs);
   session.lock();
   return JSON.stringify(envelope);
@@ -28,7 +30,9 @@ export function parseBackup(text: string) {
   }
   const parsed = JSON.parse(text);
   if (parsed && typeof parsed === 'object' && parsed.format === 'taproot-metadata') {
-    if (parsed.version !== 1) throw new Error('Unsupported metadata backup version.');
+    if (parsed.version !== 1) {
+      throw new Error('Unsupported metadata backup version.');
+    }
     return validateStoredVaultEnvelope(parsed.envelope);
   }
   return validateStoredVaultEnvelope(parsed);
@@ -38,11 +42,17 @@ export async function importBackupDocument(text: string, password = ''): Promise
   const metadataOnly = isMetadataBackup(text);
   const envelope = parseBackup(text);
   const validate = (document: ReturnType<typeof decodeVaultDocument>) => {
-    if (metadataOnly && document.assets.length) throw new Error('Metadata backups must not contain assets.');
+    if (metadataOnly && document.assets.length) {
+      throw new Error('Metadata backups must not contain assets.');
+    }
     return document;
   };
-  if ('payload' in envelope) return validate(decodeVaultDocument(envelope.payload));
-  if (!password) throw new Error('A backup password is required.');
+  if ('payload' in envelope) {
+    return validate(decodeVaultDocument(envelope.payload));
+  }
+  if (!password) {
+    throw new Error('A backup password is required.');
+  }
 
   const session = await unlockVault(password, envelope);
   try {
@@ -63,7 +73,9 @@ export async function importBackup(text: string, password = ''): Promise<Asset[]
 }
 
 export function isMetadataBackup(text: string): boolean {
-  if (text.length > MAX_BACKUP_BYTES) throw new Error('Backup exceeds the supported size.');
+  if (text.length > MAX_BACKUP_BYTES) {
+    throw new Error('Backup exceeds the supported size.');
+  }
   const value: unknown = JSON.parse(text);
   return !!value && typeof value === 'object' && 'format' in value && value.format === 'taproot-metadata';
 }

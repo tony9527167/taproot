@@ -101,24 +101,34 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   const currentRate = detail ? (rates[detail] ?? bundledRates[detail]!) : '';
 
   useEffect(() => {
-    if (!modal) return;
+    if (!modal) {
+      return;
+    }
     const previous = document.activeElement;
     const element = dialog.current;
     element?.showModal();
     return () => {
       element?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      }
     };
   }, [modal]);
 
   useEffect(() => {
-    if (detail) heading.current?.focus();
-    else if (returnCode.current) document.querySelector<HTMLButtonElement>(`[data-rate-code="${returnCode.current}"]`)?.focus();
-    else heading.current?.focus();
+    if (detail) {
+      heading.current?.focus();
+    } else if (returnCode.current) {
+      document.querySelector<HTMLButtonElement>(`[data-rate-code="${returnCode.current}"]`)?.focus();
+    } else {
+      heading.current?.focus();
+    }
   }, [detail]);
 
   function closeModal() {
-    if (working.current) return;
+    if (working.current) {
+      return;
+    }
     setModal(null);
     setConfirmDelete(false);
     setError('');
@@ -134,7 +144,9 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   }
 
   async function persist(deleting = false) {
-    if (working.current) return;
+    if (working.current) {
+      return;
+    }
     const value = draft.trim();
     if (!deleting && !validExchangeRate(value)) {
       setError(t.invalidExchangeRate);
@@ -143,17 +155,23 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
     const next = { ...rates };
     if (deleting) {
       const deletingCode = modal === 'editor' ? originalCode : detail;
-      if (!deletingCode) return;
+      if (!deletingCode) {
+        return;
+      }
       delete next[deletingCode];
     } else {
       // Changing the currency moves the override rather than leaving the old one behind.
-      if (originalCode && originalCode !== code) delete next[originalCode];
+      if (originalCode && originalCode !== code) {
+        delete next[originalCode];
+      }
       next[code] = value;
     }
     working.current = true;
     setBusy(true);
     try {
-      if ((await onSave(next)) === false) throw new Error('Failed to save rates.');
+      if ((await onSave(next)) === false) {
+        throw new Error('Failed to save rates.');
+      }
       setModal(null);
       setConfirmDelete(false);
       setError('');
@@ -177,7 +195,9 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
   }
 
   function section(title: string, codes: AssetCurrency[], id: string) {
-    if (!codes.length) return null;
+    if (!codes.length) {
+      return null;
+    }
     return (
       <section aria-labelledby={id} class="mb-6">
         <div class="mb-2 flex items-center justify-between gap-3 text-sm text-base-content/65">
@@ -325,8 +345,11 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, cryptocurrenci
           aria-labelledby="rate-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (confirmDelete) setConfirmDelete(false);
-            else closeModal();
+            if (confirmDelete) {
+              setConfirmDelete(false);
+            } else {
+              closeModal();
+            }
           }}
         >
           <div class="modal-box w-full max-w-md bg-base-200">

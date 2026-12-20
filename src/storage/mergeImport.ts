@@ -7,7 +7,9 @@ type Document = ReturnType<typeof decodeVaultDocument>;
 // unrelated records remain.
 function mergeBy<T>(current: readonly T[], incoming: readonly T[], identity: (item: T) => string): T[] {
   const records = new Map(current.map((item) => [identity(item), item]));
-  for (const item of incoming) records.set(identity(item), item);
+  for (const item of incoming) {
+    records.set(identity(item), item);
+  }
   return [...records.values()];
 }
 

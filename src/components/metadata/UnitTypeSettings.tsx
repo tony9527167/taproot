@@ -39,7 +39,9 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
   useUnitTypeDialogLifecycle(open, notice, dialog, heading, setNotice);
 
   function close() {
-    if (working.current || saving) return;
+    if (working.current || saving) {
+      return;
+    }
     setDraft(null);
     setBuiltin(null);
     setDeleting(false);
@@ -47,13 +49,17 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
   }
 
   async function persist(remove = false) {
-    if (!draft || saving || working.current || (remove && inUse)) return;
+    if (!draft || saving || working.current || (remove && inUse)) {
+      return;
+    }
     if (!remove && !draft.displayName.trim()) {
       setError(t.metadataNameRequired);
       return;
     }
     const next = units.filter((item) => item.id !== draft.id);
-    if (!remove) next.push({ ...draft, displayName: draft.displayName.trim() });
+    if (!remove) {
+      next.push({ ...draft, displayName: draft.displayName.trim() });
+    }
     working.current = true;
     try {
       if (await onSave(next)) {
@@ -207,8 +213,11 @@ function UnitTypeDialog({
           aria-labelledby="units-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (deleting) setDeleting(false);
-            else close();
+            if (deleting) {
+              setDeleting(false);
+            } else {
+              close();
+            }
           }}
         >
           <div class="modal-box bg-base-200">
@@ -285,19 +294,26 @@ function useUnitTypeDialogLifecycle(
   }, [heading]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     return () => {
       modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
-      else heading.current?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      } else {
+        heading.current?.focus();
+      }
     };
   }, [open, dialog, heading]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice) {
+      return;
+    }
     const timer = window.setTimeout(() => setNotice(''), 5000);
     return () => window.clearTimeout(timer);
   }, [notice, setNotice]);

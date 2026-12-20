@@ -29,7 +29,9 @@ function rawDatabase(version = 1): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
     const request = indexedDB.open('taproot', version);
     request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains('vaults')) request.result.createObjectStore('vaults');
+      if (!request.result.objectStoreNames.contains('vaults')) {
+        request.result.createObjectStore('vaults');
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);

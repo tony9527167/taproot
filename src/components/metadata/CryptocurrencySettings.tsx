@@ -44,25 +44,34 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   }, []);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open) {
+      return;
+    }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     return () => {
       modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
-      else heading.current?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      } else {
+        heading.current?.focus();
+      }
     };
   }, [open]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice) {
+      return;
+    }
     const timer = window.setTimeout(() => setNotice(''), 5000);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
   function close() {
-    if (working.current || saving) return;
+    if (working.current || saving) {
+      return;
+    }
     setDraft(null);
     setBuiltin('');
     setDeleting(false);
@@ -70,11 +79,15 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
   }
 
   async function persist(remove = false) {
-    if (!draft || isOnline || saving || working.current || (remove && inUse)) return;
+    if (!draft || isOnline || saving || working.current || (remove && inUse)) {
+      return;
+    }
     let next: CustomCryptocurrency[];
     try {
       next = cryptocurrencies.filter((item) => item.code !== originalCode);
-      if (!remove) next.push({ ...draft, name: draft.name.trim() });
+      if (!remove) {
+        next.push({ ...draft, name: draft.name.trim() });
+      }
       next = decodeCryptocurrencies(next);
     } catch {
       setError(t.cryptoInvalid);
@@ -161,7 +174,9 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                   if (custom) {
                     setOriginalCode(custom.code);
                     setDraft({ ...custom });
-                  } else setBuiltin(item.id as BuiltinCryptocurrency);
+                  } else {
+                    setBuiltin(item.id as BuiltinCryptocurrency);
+                  }
                 }}
               />
             ))}
@@ -175,8 +190,11 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           aria-labelledby="cryptocurrencies-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (deleting) setDeleting(false);
-            else close();
+            if (deleting) {
+              setDeleting(false);
+            } else {
+              close();
+            }
           }}
         >
           <div class="modal-box bg-base-200">

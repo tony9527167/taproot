@@ -21,7 +21,9 @@ export function CryptoIcon({ code, class: className }: { code: string; class?: s
       onError={(event) => {
         const image = event.currentTarget;
         const fallback = cryptoIconSource(FALLBACK_ICON);
-        if (image.getAttribute('src') !== fallback) image.src = fallback;
+        if (image.getAttribute('src') !== fallback) {
+          image.src = fallback;
+        }
       }}
     />
   );

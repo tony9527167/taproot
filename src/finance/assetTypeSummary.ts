@@ -18,22 +18,32 @@ export interface AssetTypeSummaryRow {
 
 /** Floor to whole percent and show <1% for tiny positive shares. */
 export function formatSharePercent(amount: ExactCurrencyAmount, total: ExactCurrencyAmount, language: Language = 'en'): string {
-  if (amount.numerator <= 0n || total.numerator <= 0n) return '0%';
+  if (amount.numerator <= 0n || total.numerator <= 0n) {
+    return '0%';
+  }
 
   const left = amount.numerator * total.denominator;
   const right = total.numerator * amount.denominator;
-  if (left >= right) return '100%';
+  if (left >= right) {
+    return '100%';
+  }
 
   const floored = (left * 100n) / right;
-  if (floored === 0n) return '<1%';
+  if (floored === 0n) {
+    return '<1%';
+  }
   return `${new Intl.NumberFormat(language).format(Number(floored))}%`;
 }
 
 function compareAmounts(left: ExactCurrencyAmount, right: ExactCurrencyAmount): number {
   const lhs = left.numerator * right.denominator;
   const rhs = right.numerator * left.denominator;
-  if (lhs > rhs) return -1;
-  if (lhs < rhs) return 1;
+  if (lhs > rhs) {
+    return -1;
+  }
+  if (lhs < rhs) {
+    return 1;
+  }
   return 0;
 }
 
@@ -50,8 +60,11 @@ export function summarizeAssetsByType(
   const grouped = new Map<AssetType, Asset[]>();
   for (const asset of assets) {
     const group = grouped.get(asset.type);
-    if (group) group.push(asset);
-    else grouped.set(asset.type, [asset]);
+    if (group) {
+      group.push(asset);
+    } else {
+      grouped.set(asset.type, [asset]);
+    }
   }
 
   const rows: (AssetTypeSummaryRow & { exact: ExactCurrencyAmount | null })[] = [];

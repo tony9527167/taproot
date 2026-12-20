@@ -27,7 +27,9 @@ export interface PlainVaultEnvelopeV1 {
 export type StoredVaultEnvelope = PlainVaultEnvelopeV1 | VaultEnvelopeV1;
 
 function validateRevision(revision: unknown): asserts revision is number {
-  if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) throw new Error('Invalid revision.');
+  if (typeof revision !== 'number' || !Number.isSafeInteger(revision) || revision < 0) {
+    throw new Error('Invalid revision.');
+  }
 }
 
 function encodePlainPayload(
@@ -63,11 +65,19 @@ export function createPlainVault(
 export function validateStoredVaultEnvelope(value: unknown): StoredVaultEnvelope {
   const source = object(value, 'envelope');
   const encryption = object(source.encryption, 'encryption');
-  if (encryption.name !== 'none') return validateVaultEnvelope(value);
-  if (source.envelopeVersion !== 1) throw new Error('Unsupported envelopeVersion.');
+  if (encryption.name !== 'none') {
+    return validateVaultEnvelope(value);
+  }
+  if (source.envelopeVersion !== 1) {
+    throw new Error('Unsupported envelopeVersion.');
+  }
   validateRevision(source.revision);
-  if (Object.hasOwn(source, 'kdf') || Object.hasOwn(source, 'ciphertext')) throw new Error('Plain vault must not contain encrypted fields.');
-  if (typeof source.payload !== 'string') throw new Error('payload: expected codec JSON text.');
+  if (Object.hasOwn(source, 'kdf') || Object.hasOwn(source, 'ciphertext')) {
+    throw new Error('Plain vault must not contain encrypted fields.');
+  }
+  if (typeof source.payload !== 'string') {
+    throw new Error('payload: expected codec JSON text.');
+  }
   if (source.payload.length > MAX_VAULT_CIPHERTEXT_BYTES || new TextEncoder().encode(source.payload).byteLength + 16 > MAX_VAULT_CIPHERTEXT_BYTES) {
     throw new Error('Vault payload exceeds the supported size.');
   }
@@ -77,7 +87,9 @@ export function validateStoredVaultEnvelope(value: unknown): StoredVaultEnvelope
 
 export function readPlainVaultAssets(value: unknown): Asset[] {
   const envelope = validateStoredVaultEnvelope(value);
-  if (!('payload' in envelope)) throw new Error('Encrypted vault requires password unlock.');
+  if (!('payload' in envelope)) {
+    throw new Error('Encrypted vault requires password unlock.');
+  }
   return decodeVaultPayload(envelope.payload);
 }
 
@@ -91,8 +103,12 @@ export function savePlainVault(
   catalogs?: VaultCatalogs
 ): PlainVaultEnvelopeV1 {
   const envelope = validateStoredVaultEnvelope(value);
-  if (!('payload' in envelope)) throw new Error('Encrypted vault requires password unlock.');
-  if (envelope.revision === Number.MAX_SAFE_INTEGER) throw new Error('Vault revision overflow.');
+  if (!('payload' in envelope)) {
+    throw new Error('Encrypted vault requires password unlock.');
+  }
+  if (envelope.revision === Number.MAX_SAFE_INTEGER) {
+    throw new Error('Vault revision overflow.');
+  }
   const previous = decodeVaultDocument(envelope.payload);
   return {
     envelopeVersion: 1,
@@ -122,21 +138,33 @@ export function decodeBase64(value: string): Uint8Array<ArrayBuffer> {
   }
   const binary = atob(value);
   const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
-  if (encodeBase64(bytes) !== value) throw new Error('Base64 must use canonical encoding.');
+  if (encodeBase64(bytes) !== value) {
+    throw new Error('Base64 must use canonical encoding.');
+  }
   return bytes;
 }
 
 function object(value: unknown, path: string): Record<string, unknown> {
-  if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new Error(`${path}: expected an object.`);
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    throw new Error(`${path}: expected an object.`);
+  }
   return value as Record<string, unknown>;
 }
 
 function binary(value: unknown, path: string, exactLength?: number): string {
-  if (typeof value !== 'string') throw new Error(`${path}: expected Base64 text.`);
-  if (exactLength !== undefined && value.length !== 4 * Math.ceil(exactLength / 3)) throw new Error(`${path}: invalid encoded length.`);
+  if (typeof value !== 'string') {
+    throw new Error(`${path}: expected Base64 text.`);
+  }
+  if (exactLength !== undefined && value.length !== 4 * Math.ceil(exactLength / 3)) {
+    throw new Error(`${path}: invalid encoded length.`);
+  }
   const bytes = decodeBase64(value);
-  if (exactLength !== undefined && bytes.length !== exactLength) throw new Error(`${path}: invalid byte length.`);
-  if (path === 'ciphertext' && (bytes.length < 16 || bytes.length > MAX_VAULT_CIPHERTEXT_BYTES)) throw new Error('ciphertext: invalid byte length.');
+  if (exactLength !== undefined && bytes.length !== exactLength) {
+    throw new Error(`${path}: invalid byte length.`);
+  }
+  if (path === 'ciphertext' && (bytes.length < 16 || bytes.length > MAX_VAULT_CIPHERTEXT_BYTES)) {
+    throw new Error('ciphertext: invalid byte length.');
+  }
   return value;
 }
 
@@ -144,10 +172,16 @@ export function validateVaultEnvelope(value: unknown): VaultEnvelopeV1 {
   const source = object(value, 'envelope');
   const kdf = object(source.kdf, 'kdf');
   const encryption = object(source.encryption, 'encryption');
-  if (source.envelopeVersion !== 1) throw new Error('Unsupported envelopeVersion.');
+  if (source.envelopeVersion !== 1) {
+    throw new Error('Unsupported envelopeVersion.');
+  }
   validateRevision(source.revision);
-  if (Object.hasOwn(source, 'payload')) throw new Error('Encrypted vault must not contain a plaintext payload.');
-  if (kdf.name !== 'PBKDF2' || kdf.hash !== 'SHA-256') throw new Error('Unsupported KDF algorithm.');
+  if (Object.hasOwn(source, 'payload')) {
+    throw new Error('Encrypted vault must not contain a plaintext payload.');
+  }
+  if (kdf.name !== 'PBKDF2' || kdf.hash !== 'SHA-256') {
+    throw new Error('Unsupported KDF algorithm.');
+  }
   if (
     typeof kdf.iterations !== 'number' ||
     !Number.isSafeInteger(kdf.iterations) ||
@@ -156,7 +190,9 @@ export function validateVaultEnvelope(value: unknown): VaultEnvelopeV1 {
   ) {
     throw new Error('KDF iterations outside supported bounds.');
   }
-  if (encryption.name !== 'AES-GCM') throw new Error('Unsupported encryption algorithm.');
+  if (encryption.name !== 'AES-GCM') {
+    throw new Error('Unsupported encryption algorithm.');
+  }
   return {
     envelopeVersion: 1,
     revision: source.revision,
@@ -190,17 +226,23 @@ export class VaultSession {
   #assets: Asset[];
   #snapshots: Snapshot[];
   get snapshots(): Snapshot[] {
-    if (!this.#key) throw new Error('Vault is locked.');
+    if (!this.#key) {
+      throw new Error('Vault is locked.');
+    }
     return this.#snapshots.map((item) => ({ ...item }));
   }
   #catalogs: VaultCatalogs;
   get catalogs(): VaultCatalogs {
-    if (!this.#key) throw new Error('Vault is locked.');
+    if (!this.#key) {
+      throw new Error('Vault is locked.');
+    }
     return structuredClone(this.#catalogs);
   }
   #customInstitutions: Institution[];
   get customInstitutions(): Institution[] {
-    if (!this.#key) throw new Error('Vault is locked.');
+    if (!this.#key) {
+      throw new Error('Vault is locked.');
+    }
     return this.#customInstitutions.map((item) => ({ ...item }));
   }
   #customAssetTypes: CustomAssetType[];
@@ -225,12 +267,16 @@ export class VaultSession {
   }
 
   get assets(): Asset[] {
-    if (!this.#key) throw new Error('Vault is locked.');
+    if (!this.#key) {
+      throw new Error('Vault is locked.');
+    }
     return this.#assets.map((asset) => ({ ...asset, ...(asset.institution ? { institution: { ...asset.institution } } : {}) }));
   }
 
   get customAssetTypes(): CustomAssetType[] {
-    if (!this.#key) throw new Error('Vault is locked.');
+    if (!this.#key) {
+      throw new Error('Vault is locked.');
+    }
     return this.#customAssetTypes.map((type) => ({ ...type }));
   }
 
@@ -254,8 +300,12 @@ export class VaultSession {
   /** Returns a candidate session. Adopt it only after persisting its envelope. */
   async seal(assets: readonly Asset[]): Promise<SealedVault> {
     const key = this.#key;
-    if (!key) throw new Error('Vault is locked.');
-    if (this.revision === Number.MAX_SAFE_INTEGER) throw new Error('Vault revision overflow.');
+    if (!key) {
+      throw new Error('Vault is locked.');
+    }
+    if (this.revision === Number.MAX_SAFE_INTEGER) {
+      throw new Error('Vault revision overflow.');
+    }
     const result = await seal(
       key,
       assets,
@@ -288,7 +338,9 @@ async function seal(
   catalogs?: VaultCatalogs
 ): Promise<SealedVault> {
   const plaintext = encodeVaultPayload(assets, customAssetTypes, snapshots, customInstitutions, catalogs);
-  if (new TextEncoder().encode(plaintext).byteLength + 16 > MAX_VAULT_CIPHERTEXT_BYTES) throw new Error('Vault payload exceeds the supported size.');
+  if (new TextEncoder().encode(plaintext).byteLength + 16 > MAX_VAULT_CIPHERTEXT_BYTES) {
+    throw new Error('Vault payload exceeds the supported size.');
+  }
   const validatedDocument = decodeVaultDocument(plaintext);
   const encrypted = await encryptPayload(plaintext, key, authenticatedMetadata(metadata));
   const envelope: VaultEnvelopeV1 = {

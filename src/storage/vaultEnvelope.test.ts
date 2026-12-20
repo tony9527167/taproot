@@ -142,15 +142,25 @@ describe('vault envelopes', () => {
 
   it.each(['revision', 'salt', 'iterations', 'iv', 'ciphertext'] as const)('rejects tampered %s', async (field) => {
     const envelope = structuredClone(created.envelope);
-    if (field === 'revision') envelope.revision++;
-    if (field === 'iterations') envelope.kdf.iterations++;
+    if (field === 'revision') {
+      envelope.revision++;
+    }
+    if (field === 'iterations') {
+      envelope.kdf.iterations++;
+    }
     if (field === 'salt' || field === 'iv' || field === 'ciphertext') {
       const encoded = field === 'salt' ? envelope.kdf.salt : field === 'iv' ? envelope.encryption.iv : envelope.ciphertext;
       const bytes = decodeBase64(encoded);
       bytes[0] ^= 1;
-      if (field === 'salt') envelope.kdf.salt = encodeBase64(bytes);
-      if (field === 'iv') envelope.encryption.iv = encodeBase64(bytes);
-      if (field === 'ciphertext') envelope.ciphertext = encodeBase64(bytes);
+      if (field === 'salt') {
+        envelope.kdf.salt = encodeBase64(bytes);
+      }
+      if (field === 'iv') {
+        envelope.encryption.iv = encodeBase64(bytes);
+      }
+      if (field === 'ciphertext') {
+        envelope.ciphertext = encodeBase64(bytes);
+      }
     }
     await expect(unlockVault(password, envelope)).rejects.toThrow();
   });

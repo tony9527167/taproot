@@ -36,7 +36,9 @@ export function formatDate(iso: string, pattern: DateFormat = defaultDateFormat)
 
 export function localDateTime(timestamp: number, pattern?: DateFormat) {
   const date = new Date(timestamp);
-  if (!Number.isFinite(date.getTime())) return '';
+  if (!Number.isFinite(date.getTime())) {
+    return '';
+  }
   const local = new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString();
   return formatDate(local.slice(0, 10), pattern) + ' ' + local.slice(11, 19);
 }

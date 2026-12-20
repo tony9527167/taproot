@@ -10,7 +10,9 @@ export function validExchangeRate(value: string): boolean {
 }
 
 export function validateCustomRates(value: unknown): CustomExchangeRates {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid exchange rates.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid exchange rates.');
+  }
   const rates: Record<string, string> = {};
   for (const [code, rate] of Object.entries(value)) {
     // USD is the fixed base and cannot be overridden.

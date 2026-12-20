@@ -11,9 +11,13 @@ export function currencyDisplayName(currency: BuiltinAssetCurrency, language: st
 }
 
 export function defaultCurrencyScale(currency: AssetCurrency, custom: readonly CustomCryptocurrency[] = []): number {
-  if (Object.hasOwn(currencyCatalog, currency)) return currencyCatalog[currency as BuiltinAssetCurrency].scale;
+  if (Object.hasOwn(currencyCatalog, currency)) {
+    return currencyCatalog[currency as BuiltinAssetCurrency].scale;
+  }
   // Asset value precision is bounded by the vault schema; excess input is rejected.
-  if (Object.hasOwn(cryptoCatalog, currency)) return Math.min(9, cryptoCatalog[currency as BuiltinCryptocurrency].minorUnit);
+  if (Object.hasOwn(cryptoCatalog, currency)) {
+    return Math.min(9, cryptoCatalog[currency as BuiltinCryptocurrency].minorUnit);
+  }
   return custom.find((item) => item.code === currency)?.minorUnit ?? 9;
 }
 

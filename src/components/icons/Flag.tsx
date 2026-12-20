@@ -19,7 +19,9 @@ export function Flag({ code, class: className }: { code: string; class?: string 
       onError={(event) => {
         const image = event.currentTarget;
         const fallback = flagSource(FALLBACK_FLAG);
-        if (image.getAttribute('src') !== fallback) image.src = fallback;
+        if (image.getAttribute('src') !== fallback) {
+          image.src = fallback;
+        }
       }}
     />
   );

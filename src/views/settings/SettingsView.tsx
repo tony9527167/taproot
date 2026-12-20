@@ -305,7 +305,9 @@ export function SettingsView({
           onChange={(event) => {
             const file = event.currentTarget.files?.[0];
             event.currentTarget.value = '';
-            if (file) void selectFile(file);
+            if (file) {
+              void selectFile(file);
+            }
           }}
         />
       </section>

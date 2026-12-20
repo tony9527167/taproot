@@ -23,7 +23,9 @@ const dayKey = 'taproot.snapshotCycleDay';
 export function readSnapshotCycleDay(): SnapshotCycleDay {
   try {
     const value = localStorage.getItem(dayKey);
-    if (value === 'last') return value;
+    if (value === 'last') {
+      return value;
+    }
     const day = Number(value);
     return Number.isInteger(day) && day >= 1 && day <= 31 ? day : 1;
   } catch {
@@ -32,7 +34,9 @@ export function readSnapshotCycleDay(): SnapshotCycleDay {
 }
 
 export function saveSnapshotCycleDay(day: SnapshotCycleDay) {
-  if (day !== 'last' && (!Number.isInteger(day) || day < 1 || day > 31)) throw new Error('Invalid snapshot cycle day.');
+  if (day !== 'last' && (!Number.isInteger(day) || day < 1 || day > 31)) {
+    throw new Error('Invalid snapshot cycle day.');
+  }
   try {
     localStorage.setItem(dayKey, String(day));
   } catch {
@@ -83,12 +87,18 @@ export function dueSnapshot(
   at: number,
   trigger?: SnapshotTrigger
 ): Snapshot | null {
-  if (interval === 'off' || !assets.length) return null;
+  if (interval === 'off' || !assets.length) {
+    return null;
+  }
   const start = snapshotPeriodStart(interval, at, cycleStartDay);
-  if (history.some((item) => item.trigger !== 'assetsChanged' && item.currency === currency && item.at >= start && item.at <= at)) return null;
+  if (history.some((item) => item.trigger !== 'assetsChanged' && item.currency === currency && item.at >= start && item.at <= at)) {
+    return null;
+  }
   const rates = { ...exchangeRates, ...customRates };
   const total = formatCurrencyTotal(assets, rates, currency);
   const rate = rates[currency];
-  if (total === null || rate === undefined) return null;
+  if (total === null || rate === undefined) {
+    return null;
+  }
   return { at, total, currency, rate, ...(trigger ? { trigger } : {}) };
 }

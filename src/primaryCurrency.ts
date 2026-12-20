@@ -15,7 +15,9 @@ export function isPrimaryCurrency(value: unknown): value is BuiltinAssetCurrency
 export function readPrimaryCurrency(): BuiltinAssetCurrency {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
-    if (isPrimaryCurrency(saved)) return saved;
+    if (isPrimaryCurrency(saved)) {
+      return saved;
+    }
   } catch {
     // Fall back to USD when storage is unavailable.
   }
@@ -23,7 +25,9 @@ export function readPrimaryCurrency(): BuiltinAssetCurrency {
 }
 
 export function savePrimaryCurrency(currency: BuiltinAssetCurrency): void {
-  if (!isPrimaryCurrency(currency)) return;
+  if (!isPrimaryCurrency(currency)) {
+    return;
+  }
   try {
     localStorage.setItem(STORAGE_KEY, currency);
   } catch {

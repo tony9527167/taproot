@@ -32,7 +32,9 @@ const KEY_HOME_REGION = 'taproot.homeRegion';
 export function readHomeRegion(): HomeRegion {
   try {
     const saved = localStorage.getItem(KEY_HOME_REGION);
-    if (saved && Object.hasOwn(regionCurrencies, saved)) return saved as HomeRegion;
+    if (saved && Object.hasOwn(regionCurrencies, saved)) {
+      return saved as HomeRegion;
+    }
   } catch {
     // Default to US when storage is unavailable.
   }

@@ -18,11 +18,15 @@ export function parseAssetQuantity(text: string, original?: Asset): { quantity: 
 
 export function parseValuationInput(text: string, original?: number, pattern: DateFormat = defaultDateFormat): number {
   // Preserve milliseconds and the original instant during daylight saving overlaps.
-  if (original !== undefined && text === valuationInput(original, pattern)) return original;
+  if (original !== undefined && text === valuationInput(original, pattern)) {
+    return original;
+  }
   const field = (token: string) => text.slice(pattern.indexOf(token), pattern.indexOf(token) + token.length);
   const iso = field('YYYY') + '-' + field('MM') + '-' + field('DD') + 'T' + text.slice(pattern.length + 1);
   const value = new Date(iso).getTime();
   // Round-trip to reject wrong separators, rolled-over dates and nonexistent times.
-  if (!Number.isSafeInteger(value) || value < 0 || valuationInput(value, pattern) !== text) throw new Error('Invalid valuation time.');
+  if (!Number.isSafeInteger(value) || value < 0 || valuationInput(value, pattern) !== text) {
+    throw new Error('Invalid valuation time.');
+  }
   return value;
 }

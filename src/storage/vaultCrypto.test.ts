@@ -68,10 +68,18 @@ describe('payload encryption', () => {
     const changedMetadata = metadata.slice();
     const bytes = new Uint8Array(encrypted.ciphertext);
 
-    if (target === 'ciphertext') bytes[0] ^= 1;
-    if (target === 'tag') bytes[bytes.length - 1] ^= 1;
-    if (target === 'iv') encrypted.iv[0] ^= 1;
-    if (target === 'metadata') changedMetadata[0] ^= 1;
+    if (target === 'ciphertext') {
+      bytes[0] ^= 1;
+    }
+    if (target === 'tag') {
+      bytes[bytes.length - 1] ^= 1;
+    }
+    if (target === 'iv') {
+      encrypted.iv[0] ^= 1;
+    }
+    if (target === 'metadata') {
+      changedMetadata[0] ^= 1;
+    }
 
     await expect(decryptPayload(encrypted, key, changedMetadata)).rejects.toThrow();
   });

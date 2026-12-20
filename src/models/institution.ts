@@ -17,18 +17,27 @@ export function institutionKey(institution: Institution): string {
 }
 
 export function decodeInstitution(value: unknown): Institution {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid institution.');
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+    throw new Error('Invalid institution.');
+  }
   const source = value as Record<string, unknown>;
   for (const key of ['id', 'regionCode', 'displayName'] as const) {
-    if (typeof source[key] !== 'string' || !source[key].trim()) throw new Error(`Invalid institution ${key}.`);
+    if (typeof source[key] !== 'string' || !source[key].trim()) {
+      throw new Error(`Invalid institution ${key}.`);
+    }
   }
   if ((source.id as string).includes(':') && !isCustomIdentifier(source.id)) {
     throw new Error('Invalid institution ID.');
   }
-  if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) throw new Error('Invalid institution region.');
-  if (source.description !== undefined && typeof source.description !== 'string') throw new Error('Invalid institution description.');
-  if (source.category !== undefined && !institutionCategories.includes(source.category as InstitutionCategory))
+  if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) {
+    throw new Error('Invalid institution region.');
+  }
+  if (source.description !== undefined && typeof source.description !== 'string') {
+    throw new Error('Invalid institution description.');
+  }
+  if (source.category !== undefined && !institutionCategories.includes(source.category as InstitutionCategory)) {
     throw new Error('Invalid institution category.');
+  }
   return {
     id: source.id as string,
     regionCode: (source.regionCode as string).toUpperCase(),
@@ -39,12 +48,16 @@ export function decodeInstitution(value: unknown): Institution {
 }
 
 export function decodeInstitutions(value: unknown): Institution[] {
-  if (!Array.isArray(value)) throw new Error('Expected custom institutions array.');
+  if (!Array.isArray(value)) {
+    throw new Error('Expected custom institutions array.');
+  }
   const seen = new Set<string>();
   return value.map((item) => {
     const institution = decodeInstitution(item);
     const key = institution.id.toLowerCase();
-    if (!isCustomIdentifier(institution.id) || seen.has(key)) throw new Error('Invalid or duplicate custom institution ID.');
+    if (!isCustomIdentifier(institution.id) || seen.has(key)) {
+      throw new Error('Invalid or duplicate custom institution ID.');
+    }
     seen.add(key);
     return institution;
   });

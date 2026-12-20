@@ -15,8 +15,12 @@ import { validExchangeRate } from '../finance/customExchangeRates';
 import { isPrimaryCurrency } from '../primaryCurrency';
 
 function decodeSnapshots(value: unknown): Snapshot[] {
-  if (value === undefined) return [];
-  if (!Array.isArray(value)) throw new Error('Expected snapshots array.');
+  if (value === undefined) {
+    return [];
+  }
+  if (!Array.isArray(value)) {
+    throw new Error('Expected snapshots array.');
+  }
   return value.map((item) => {
     const { at, currency, total, trigger, rate } = record(item, 'snapshot');
     if (
@@ -27,10 +31,15 @@ function decodeSnapshots(value: unknown): Snapshot[] {
       !isPrimaryCurrency(currency) ||
       typeof total !== 'string' ||
       !/^\d{1,256}(?:\.\d{1,9})?$/.test(total)
-    )
+    ) {
       throw new Error('Invalid snapshot.');
-    if (trigger !== undefined && !snapshotTriggers.includes(trigger as Snapshot['trigger'] & string)) throw new Error('Invalid snapshot trigger.');
-    if (rate !== undefined && (typeof rate !== 'string' || !validExchangeRate(rate))) throw new Error('Invalid snapshot rate.');
+    }
+    if (trigger !== undefined && !snapshotTriggers.includes(trigger as Snapshot['trigger'] & string)) {
+      throw new Error('Invalid snapshot trigger.');
+    }
+    if (rate !== undefined && (typeof rate !== 'string' || !validExchangeRate(rate))) {
+      throw new Error('Invalid snapshot rate.');
+    }
     return {
       at,
       currency,
@@ -121,8 +130,12 @@ function decodeAsset(value: unknown, index: number): Asset {
     note: text(source.note, `${path}.note`),
   };
 
-  if (Object.hasOwn(source, 'institution')) asset.institution = decodeInstitution(source.institution);
-  if (Object.hasOwn(source, 'accountName')) asset.accountName = text(source.accountName, `${path}.accountName`);
+  if (Object.hasOwn(source, 'institution')) {
+    asset.institution = decodeInstitution(source.institution);
+  }
+  if (Object.hasOwn(source, 'accountName')) {
+    asset.accountName = text(source.accountName, `${path}.accountName`);
+  }
 
   if (Object.hasOwn(source, 'valuationAtUnixMs')) {
     if (typeof source.valuationAtUnixMs !== 'number') {

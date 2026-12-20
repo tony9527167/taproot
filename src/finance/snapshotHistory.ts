@@ -6,7 +6,9 @@ import { formatCurrencyAmount } from './currencyTotal';
 type Rate = { value: bigint; fractionLength: number };
 
 function parseRate(raw: string | undefined): Rate | null {
-  if (!raw || raw.length > 100 || !/^\d+(?:\.\d+)?$/.test(raw)) return null;
+  if (!raw || raw.length > 100 || !/^\d+(?:\.\d+)?$/.test(raw)) {
+    return null;
+  }
   const [whole, fraction = ''] = raw.split('.');
   const value = BigInt(whole + fraction);
   return value === 0n ? null : { value, fractionLength: fraction.length };
@@ -17,7 +19,9 @@ function rateFor(code: string, rates: Readonly<Record<string, string>>): Rate | 
 }
 
 function parseTotal(total: string): Rate | null {
-  if (!/^\d{1,256}(?:\.\d{1,9})?$/.test(total)) return null;
+  if (!/^\d{1,256}(?:\.\d{1,9})?$/.test(total)) {
+    return null;
+  }
   const [whole, fraction = ''] = total.split('.');
   return { value: BigInt(whole + fraction), fractionLength: fraction.length };
 }
@@ -29,11 +33,15 @@ export function convertSnapshotTotal(
   to: BuiltinAssetCurrency,
   rates: Readonly<Record<string, string>>
 ): string | null {
-  if (from === to) return total;
+  if (from === to) {
+    return total;
+  }
   const source = rateFor(from, rates);
   const target = rateFor(to, rates);
   const amount = parseTotal(total);
-  if (!source || !target || !amount) return null;
+  if (!source || !target || !amount) {
+    return null;
+  }
 
   const numerator = amount.value * target.value * 10n ** BigInt(source.fractionLength);
   const denominator = source.value * 10n ** BigInt(amount.fractionLength + target.fractionLength);
@@ -48,7 +56,9 @@ function fixed(total: string): bigint {
 
 /** Frozen snapshot totals are decimal strings. Compare them before display rounding. */
 export function snapshotChange(previous: Snapshot, current: Snapshot): { negative: boolean; amount: string; percent: string | null } {
-  if (previous.currency !== current.currency) throw new Error('Cannot compare different snapshot currencies.');
+  if (previous.currency !== current.currency) {
+    throw new Error('Cannot compare different snapshot currencies.');
+  }
   const before = fixed(previous.total);
   const delta = fixed(current.total) - before;
   const absolute = delta < 0n ? -delta : delta;

@@ -66,7 +66,9 @@ it.each(['', 'backup password'])('round trips custom asset types with optional e
     customInstitutions: [],
     catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
   });
-  if (password) expect(text).not.toContain('Family loan');
+  if (password) {
+    expect(text).not.toContain('Family loan');
+  }
 });
 
 it('preserves custom definitions when an encrypted session is resealed and hides them after locking', async () => {

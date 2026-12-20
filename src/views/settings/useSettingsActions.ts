@@ -41,18 +41,24 @@ export function useSettingsActions({
   const dialog = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    if (action === null) return;
+    if (action === null) {
+      return;
+    }
     const previousFocus = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     return () => {
       modal?.close();
-      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
+      if (previousFocus instanceof HTMLElement && previousFocus.isConnected) {
+        previousFocus.focus();
+      }
     };
   }, [action]);
 
   function close() {
-    if (working.current || savingVault) return;
+    if (working.current || savingVault) {
+      return;
+    }
     setAction(null);
     setMetadataOnly(false);
     setPassword('');
@@ -67,7 +73,9 @@ export function useSettingsActions({
   }
 
   async function run(task: () => Promise<void>) {
-    if (working.current || savingVault) return;
+    if (working.current || savingVault) {
+      return;
+    }
     working.current = true;
     setBusy(true);
     setError('');
@@ -107,7 +115,9 @@ export function useSettingsActions({
     await run(async () => {
       setImportMode('replace');
       setMetadataOnly(false);
-      if (file.size > MAX_BACKUP_BYTES) throw new Error('Backup too large.');
+      if (file.size > MAX_BACKUP_BYTES) {
+        throw new Error('Backup too large.');
+      }
       if (!/\.(json|csv)$/i.test(file.name)) {
         throw new Error('Unsupported backup format.');
       }
@@ -125,7 +135,9 @@ export function useSettingsActions({
       const text = fileText;
       const onlyMetadata = isMetadataBackup(text);
       setMetadataOnly(onlyMetadata);
-      if (onlyMetadata) setImportMode('merge');
+      if (onlyMetadata) {
+        setImportMode('merge');
+      }
       const envelope = parseBackup(text);
       if ('payload' in envelope) {
         const document = await importBackupDocument(text);
@@ -148,7 +160,9 @@ export function useSettingsActions({
     if (action === 'export') {
       await download();
     } else if (action === 'import') {
-      if (!password) return;
+      if (!password) {
+        return;
+      }
       await run(async () => {
         const document = await importBackupDocument(backup, password);
         setPending(document.assets);
@@ -169,7 +183,9 @@ export function useSettingsActions({
           customInstitutions: pendingInstitutions,
           catalogs: pendingCatalogs,
         };
-        if (metadataOnly && pending.length) throw new Error('Metadata backup contains assets.');
+        if (metadataOnly && pending.length) {
+          throw new Error('Metadata backup contains assets.');
+        }
         const document =
           metadataOnly || importMode === 'merge'
             ? mergeVaultDocuments(

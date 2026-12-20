@@ -25,14 +25,18 @@ export function FiatCurrencySettings({ onBack }: { onBack: () => void }) {
   }, []);
 
   useEffect(() => {
-    if (!detail) return;
+    if (!detail) {
+      return;
+    }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
     modal?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => {
       modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) previous.focus();
+      if (previous instanceof HTMLElement && previous.isConnected) {
+        previous.focus();
+      }
     };
   }, [detail]);
 

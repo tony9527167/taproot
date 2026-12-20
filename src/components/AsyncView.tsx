@@ -25,10 +25,14 @@ export function AsyncView<Props extends object>({ load, componentProps, loadingL
     setState({ status: 'loading' });
     void load().then(
       (Component) => {
-        if (active) setState({ status: 'ready', Component });
+        if (active) {
+          setState({ status: 'ready', Component });
+        }
       },
       () => {
-        if (active) setState({ status: 'error' });
+        if (active) {
+          setState({ status: 'error' });
+        }
       }
     );
 

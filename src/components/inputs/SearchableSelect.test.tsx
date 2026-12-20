@@ -121,7 +121,9 @@ it('measures the wrapper as the menu anchor, not the input', () => {
   vi.spyOn(combobox, 'getBoundingClientRect').mockReturnValue(inputRect);
   // Make the container the scrollable ancestor so visibleBounds reports bounds {top: 40, bottom: 335}.
   vi.spyOn(window, 'getComputedStyle').mockImplementation(((node: Element) => {
-    if (node === container) return { overflowY: 'auto' };
+    if (node === container) {
+      return { overflowY: 'auto' };
+    }
     return { overflowY: 'visible' };
   }) as typeof window.getComputedStyle);
   vi.spyOn(container, 'getBoundingClientRect').mockReturnValue(rect(40, 335));

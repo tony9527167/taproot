@@ -3,7 +3,9 @@ import type { AssetCurrency } from '../models/assetCurrency';
 
 /** Sum total asset values, aligning stored scales without rounding or multiplying quantity. */
 export function formatAssetTotal(assets: readonly Asset[], minimumScale = 0): string {
-  if (assets.some((asset) => asset.currency !== assets[0]?.currency)) throw new Error('Cannot sum different currencies without conversion.');
+  if (assets.some((asset) => asset.currency !== assets[0]?.currency)) {
+    throw new Error('Cannot sum different currencies without conversion.');
+  }
 
   const scale = assets.reduce((maximum, asset) => Math.max(maximum, asset.currencyScale), minimumScale);
   const total = assets.reduce((sum, asset) => sum + asset.value * 10n ** BigInt(scale - asset.currencyScale), 0n);
@@ -17,8 +19,11 @@ export function groupAssetsByCurrency(assets: readonly Asset[]) {
   const groups = new Map<AssetCurrency, Asset[]>();
   for (const asset of assets) {
     const group = groups.get(asset.currency);
-    if (group) group.push(asset);
-    else groups.set(asset.currency, [asset]);
+    if (group) {
+      group.push(asset);
+    } else {
+      groups.set(asset.currency, [asset]);
+    }
   }
 
   return [...groups]

@@ -9,7 +9,9 @@ import { useLanguage } from '../../language';
 import type { Snapshot } from '../../models/snapshot';
 
 function cutoff(months: number) {
-  if (!months) return 0;
+  if (!months) {
+    return 0;
+  }
   const date = new Date();
   const day = date.getDate();
   date.setMonth(date.getMonth() - months, 1);
@@ -122,7 +124,9 @@ function useSnapshotCapture(
   const [draftDate, setDraftDate] = useState<string>();
 
   useEffect(() => {
-    if (result === undefined) return;
+    if (result === undefined) {
+      return;
+    }
     const timer = window.setTimeout(() => setResult(undefined), 5000);
     return () => window.clearTimeout(timer);
   }, [result]);

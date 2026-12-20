@@ -127,7 +127,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
     saveInProgress.current = true;
     setSavingVault(true);
-    if (!automatic) setSaveVaultError('');
+    if (!automatic) {
+      setSaveVaultError('');
+    }
 
     try {
       let history = snapshots;
@@ -143,8 +145,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
           const previous = current.snapshots.findLast(
             (item) => item.currency === schedule.currency && item.trigger === 'assetsChanged' && item.at >= start && item.at <= at
           );
-          if (previous?.total !== total)
+          if (previous?.total !== total) {
             history = [...current.snapshots.filter((item) => item !== previous), { at, total, currency: schedule.currency, trigger: 'assetsChanged' }];
+          }
         }
       }
       const candidate = savePlainVault(
@@ -171,19 +174,26 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
       return true;
     } catch (error) {
       if (mounted.current) {
-        if (automatic) setAutoSnapshotFailed(true);
-        else setSaveVaultError(error instanceof Error ? error.message : 'Failed to save vault.');
+        if (automatic) {
+          setAutoSnapshotFailed(true);
+        } else {
+          setSaveVaultError(error instanceof Error ? error.message : 'Failed to save vault.');
+        }
       }
       return false;
     } finally {
       saveInProgress.current = false;
-      if (mounted.current) setSavingVault(false);
+      if (mounted.current) {
+        setSavingVault(false);
+      }
     }
   }
 
   async function saveCustomAssetTypes(types: readonly CustomAssetType[]): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     try {
       assertUnusedAssetTypes(current.assets, current.customAssetTypes, types);
     } catch (error) {
@@ -195,7 +205,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
   async function saveCustomInstitutions(institutions: readonly Institution[]): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     const deleted = current.customInstitutions.filter((item) => !institutions.some((next) => next.id === item.id));
     if (current.assets.some((asset) => asset.institution && deleted.some((item) => item.id === asset.institution!.id))) {
       setSaveVaultError('Cannot delete an institution in use.');
@@ -211,7 +223,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
   async function saveCustomUnits(units: readonly CustomUnitType[]): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     const deleted = (current.catalogs.unitTypes ?? []).filter((item) => !units.some((next) => next.id === item.id));
     if (
       deleted.some(
@@ -226,7 +240,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
   async function saveCryptocurrencies(cryptocurrencies: readonly CustomCryptocurrency[]): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     const deleted = (current.catalogs.cryptocurrencies ?? []).filter((item) => !cryptocurrencies.some((next) => next.code === item.code));
     if (deleted.some((item) => current.assets.some((asset) => asset.currency === item.code))) {
       setSaveVaultError('Cannot delete a cryptocurrency in use.');
@@ -237,7 +253,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
   async function saveCustomExchangeRates(rates: CustomExchangeRates): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     try {
       const exchangeRates = validateCustomRates(rates);
       const saved = await saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, exchangeRates });
@@ -250,19 +268,26 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
 
   async function clearSnapshotHistory(): Promise<boolean> {
     const current = currentState.current;
-    if (current.status !== VaultStateReady) return false;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
     const previous = automaticSuppression.current;
-    if (schedule && schedule.interval !== 'off')
+    if (schedule && schedule.interval !== 'off') {
       automaticSuppression.current = { currency: schedule.currency, start: snapshotPeriodStart(schedule.interval, Date.now(), schedule.cycleStartDay) };
+    }
     const saved = await saveAssets(current.assets, undefined, []);
-    if (!saved) automaticSuppression.current = previous;
+    if (!saved) {
+      automaticSuppression.current = previous;
+    }
     return saved;
   }
 
   async function captureDueSnapshot(trigger: SnapshotTrigger): Promise<void> {
     const current = currentState.current;
     automaticSuppression.current = null;
-    if (!schedule || current.status !== VaultStateReady || document.hidden || saveInProgress.current) return;
+    if (!schedule || current.status !== VaultStateReady || document.hidden || saveInProgress.current) {
+      return;
+    }
     const snapshot = dueSnapshot(
       { ...schedule, customRates: { ...schedule.customRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...current.catalogs.exchangeRates } },
       current.assets,
@@ -270,7 +295,9 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
       Date.now(),
       trigger
     );
-    if (snapshot) await saveAssets(current.assets, undefined, [...current.snapshots, snapshot], true);
+    if (snapshot) {
+      await saveAssets(current.assets, undefined, [...current.snapshots, snapshot], true);
+    }
   }
 
   const lastCurrency = useRef<string | undefined>(undefined);
@@ -288,9 +315,13 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
     lastCurrency.current = currency;
     const check = () => {
       // Ignore callbacks from an older revision while the next render is pending.
-      if (document.hidden || state !== currentState.current || saveInProgress.current) return;
+      if (document.hidden || state !== currentState.current || saveInProgress.current) {
+        return;
+      }
       const suppression = automaticSuppression.current;
-      if (suppression?.currency === currency && suppression.start === snapshotPeriodStart(interval, Date.now(), cycleStartDay)) return;
+      if (suppression?.currency === currency && suppression.start === snapshotPeriodStart(interval, Date.now(), cycleStartDay)) {
+        return;
+      }
       const snapshot = dueSnapshot(
         {
           interval,
@@ -303,8 +334,11 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
         Date.now(),
         trigger
       );
-      if (snapshot) void saveAssets(state.assets, undefined, [...state.snapshots, snapshot], true);
-      else setAutoSnapshotFailed(false);
+      if (snapshot) {
+        void saveAssets(state.assets, undefined, [...state.snapshots, snapshot], true);
+      } else {
+        setAutoSnapshotFailed(false);
+      }
     };
     check();
     // Recheck after sleep and across local calendar boundaries without long browser timers.

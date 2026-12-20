@@ -34,7 +34,9 @@ async function writeRaw(value: unknown): Promise<void> {
   await new Promise<void>((resolve, reject) => {
     const request = indexedDB.open('taproot', 1);
     request.onupgradeneeded = () => {
-      if (!request.result.objectStoreNames.contains('vaults')) request.result.createObjectStore('vaults');
+      if (!request.result.objectStoreNames.contains('vaults')) {
+        request.result.createObjectStore('vaults');
+      }
     };
     request.onsuccess = () => {
       const db = request.result;

@@ -68,7 +68,9 @@ export function SearchableSelect<Value extends string>({
   );
 
   useEffect(() => {
-    if (open) document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+    if (open) {
+      document.getElementById(`${id}-option-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+    }
   }, [open, active, query, id]);
 
   function select(code: Value) {
@@ -79,7 +81,9 @@ export function SearchableSelect<Value extends string>({
 
   function updatePlacement() {
     const anchor = wrapper.current;
-    if (!anchor) return;
+    if (!anchor) {
+      return;
+    }
     setDropUp(shouldDropUp(anchor.getBoundingClientRect(), visibleBounds(anchor)));
   }
 
@@ -107,13 +111,17 @@ export function SearchableSelect<Value extends string>({
           placeholder={displayValue}
           onFocus={openDropdown}
           onClick={() => {
-            if (!open) openDropdown();
+            if (!open) {
+              openDropdown();
+            }
           }}
           onInput={(event) => {
             setQuery(event.currentTarget.value);
             setActive(0);
             updatePlacement();
-            if (!open) setOpen(true);
+            if (!open) {
+              setOpen(true);
+            }
           }}
           onBlur={() => {
             setOpen(false);
@@ -121,14 +129,18 @@ export function SearchableSelect<Value extends string>({
           }}
           onKeyDown={(event) => {
             // Let the input method handle candidate confirmation and navigation.
-            if (event.isComposing || event.keyCode === 229) return;
+            if (event.isComposing || event.keyCode === 229) {
+              return;
+            }
             if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
               event.preventDefault();
               setOpen(true);
               setActive(open ? Math.max(0, Math.min(options.length - 1, active + (event.key === 'ArrowDown' ? 1 : -1))) : 0);
             } else if (event.key === 'Enter' && open) {
               event.preventDefault();
-              if (options[active]) select(options[active].value);
+              if (options[active]) {
+                select(options[active].value);
+              }
             } else if (event.key === 'Escape' && open) {
               event.preventDefault();
               event.stopPropagation();

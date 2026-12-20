@@ -32,26 +32,37 @@ export function SnapshotSettings({ interval, cycleStartDay, count, saving, onInt
   }, []);
 
   useEffect(() => {
-    if (!action) return;
+    if (!action) {
+      return;
+    }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
-    if (action === 'clear') modal?.querySelector<HTMLButtonElement>('button')?.focus();
+    if (action === 'clear') {
+      modal?.querySelector<HTMLButtonElement>('button')?.focus();
+    }
     return () => {
       modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected && previous !== clearButton.current) previous.focus();
-      else heading.current?.focus();
+      if (previous instanceof HTMLElement && previous.isConnected && previous !== clearButton.current) {
+        previous.focus();
+      } else {
+        heading.current?.focus();
+      }
     };
   }, [action]);
 
   useEffect(() => {
-    if (!notice) return;
+    if (!notice) {
+      return;
+    }
     const timer = window.setTimeout(() => setNotice(null), 5000);
     return () => window.clearTimeout(timer);
   }, [notice]);
 
   async function submit() {
-    if (saving || working.current) return;
+    if (saving || working.current) {
+      return;
+    }
     if (action === 'frequency') {
       onIntervalChange(frequency);
       setAction(null);
@@ -121,7 +132,9 @@ export function SnapshotSettings({ interval, cycleStartDay, count, saving, onInt
           aria-labelledby="snapshot-settings-title"
           onCancel={(event) => {
             event.preventDefault();
-            if (!saving && !working.current) setAction(null);
+            if (!saving && !working.current) {
+              setAction(null);
+            }
           }}
         >
           <form
