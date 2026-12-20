@@ -1,37 +1,8 @@
-import { isCustomIdentifier } from './customType';
 import { validateCustomRates, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
-import type { CustomUnitType } from './customUnitType';
+import { decodeUnitTypes, type CustomUnitType } from './customUnitType';
 import { decodeInstitutions, type Institution } from './institution';
 import { decodeAssetTypes, type CustomAssetType } from './customAssetType';
-import { assetTypeGroups } from './customAssetType';
-
-function decodeUnitTypes(value: unknown): CustomUnitType[] {
-  if (!Array.isArray(value)) {
-    throw new Error('Expected custom units array.');
-  }
-
-  const ids = new Set<string>();
-
-  return value.map((item): CustomUnitType => {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      throw new Error('Invalid custom unit.');
-    }
-
-    const { id, displayName, displayDescription, displayGroupRawValue } = item;
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
-      throw new Error('Invalid or duplicate unit ID.');
-    }
-
-    if (typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string' || !assetTypeGroups.includes(displayGroupRawValue)) {
-      throw new Error('Invalid unit metadata.');
-    }
-
-    ids.add(id.toLowerCase());
-
-    return { id: id as CustomUnitType['id'], displayName, displayDescription, displayGroupRawValue };
-  });
-}
 
 // All user-defined metadata stored in the web vault.
 export interface VaultMetadata {

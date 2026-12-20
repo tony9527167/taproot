@@ -17,6 +17,8 @@ const data = {
   cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
   fiatCurrencies: [],
   cryptocurrencies: [],
+  assetTypes: [],
+  unitTypes: [],
   institutions: [],
 };
 

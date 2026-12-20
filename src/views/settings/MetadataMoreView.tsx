@@ -1,5 +1,5 @@
 import { useOnlineMetadata } from '../../onlineMetadata/context';
-import { mergeCryptocurrencies } from '../../onlineMetadata/merge';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeUnitTypes } from '../../onlineMetadata/merge';
 import { useAppRoute, routes } from '../../routing';
 import { ArrowLeft, ArrowLeftRight, CircleDollarSign, Globe, Hash } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
@@ -34,6 +34,8 @@ export function MetadataMoreView({
   const online = useOnlineMetadata();
   const effectiveCryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
   const effectiveFiatCurrencies: readonly CustomFiatCurrency[] = online.data.fiatCurrencies ?? [];
+  const effectiveAssetTypes = mergeAssetTypes(customAssetTypes, online.data.assetTypes);
+  const effectiveUnitTypes = mergeUnitTypes(catalogs?.unitTypes, online.data.unitTypes);
   const [route, navigate] = useAppRoute();
   const showUnits = route === routes.units;
   const unitsButton = useRouteFocus(showUnits);
@@ -49,7 +51,7 @@ export function MetadataMoreView({
       <UnitTypeSettings
         units={catalogs?.unitTypes ?? []}
         assets={assets}
-        assetTypes={customAssetTypes}
+        assetTypes={effectiveAssetTypes}
         saving={savingVault}
         onSave={onSaveUnits}
         onBack={() => {
@@ -115,7 +117,7 @@ export function MetadataMoreView({
             ref={unitsButton}
             disabled={savingVault}
             onClick={() => navigate(routes.units)}
-            value={assetUnits(catalogs?.unitTypes).length}
+            value={assetUnits(effectiveUnitTypes).length}
             icon={Hash}
             label={t.unitTypes}
           />

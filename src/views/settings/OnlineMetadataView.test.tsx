@@ -20,6 +20,8 @@ const data = {
   fiatCurrencies: [{ code: '_:FIAT', name: 'Example Fiat', minorUnit: 2, rate: '250' }],
   institutions: [{ id: '_:REMOTE', displayName: 'Remote Bank', regionCode: 'US' }],
   cryptocurrencies: [{ code: '_:EXAMPLE', name: 'Example Coin', minorUnit: 8, rate: '250' }],
+  assetTypes: [{ id: '_:LOAN', displayName: 'Private loan', displayDescription: 'Loan to friends', displayGroupRawValue: 'other', defaultUnitType: 'percent' }],
+  unitTypes: [{ id: '_:BARREL', displayName: 'Barrel', displayDescription: 'Oil barrel', displayGroupRawValue: 'tangible' }],
 };
 let container: HTMLDivElement;
 let location = memoryLocation({ path: '/settings', record: true });
@@ -56,7 +58,16 @@ async function mount(path = '/settings', online = false) {
       <LanguageProvider>
         <OnlineMetadataProvider>
           <Router hook={location.hook}>
-            <SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={save} onSaveInstitutions={save} onSaveCryptocurrencies={save} />
+            <SettingsView
+              assets={[]}
+              savingVault={false}
+              saveVaultError=""
+              saveAssets={save}
+              onSaveInstitutions={save}
+              onSaveCryptocurrencies={save}
+              onSaveAssetTypes={save}
+              onSaveUnits={save}
+            />
           </Router>
         </OnlineMetadataProvider>
       </LanguageProvider>,
@@ -178,9 +189,34 @@ it('shows online cryptocurrencies as read-only and keeps manual save callbacks u
   expect(save).not.toHaveBeenCalled();
 });
 
+it('shows online assets types and unit types as read-only with their source', async () => {
+  await mount('/settings/asset-types', true);
+  await click('Private loan');
+
+  const typeDialog = container.querySelector('dialog')!;
+  expect(typeDialog.textContent).toContain(t.metadataReadOnly);
+  expect(typeDialog.textContent).toContain('_:LOAN');
+  expect(typeDialog.textContent).toContain(url);
+  expect(typeDialog.querySelector('input')).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+
+  act(() => render(null, container));
+  await mount('/settings/unit-types', true);
+  await click('Barrel');
+
+  const unitDialog = container.querySelector('dialog')!;
+  expect(unitDialog.textContent).toContain(t.metadataReadOnly);
+  expect(unitDialog.textContent).toContain('_:BARREL');
+  expect(unitDialog.textContent).toContain(url);
+  expect(unitDialog.querySelector('input')).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+});
+
 it.each([
   { path: '/settings/institutions', label: `${t.other} - Remote Bank` },
   { path: '/settings/cryptocurrencies', label: 'Example Coin' },
+  { path: '/settings/asset-types', label: 'Private loan' },
+  { path: '/settings/unit-types', label: 'Barrel' },
 ])('keeps an open online detail read-only when a pending update removes it: $path', async ({ path, label }) => {
   let finish: (response: Response) => void = () => {};
   vi.stubGlobal(
@@ -203,6 +239,8 @@ it.each([
           cryptocurrenciesRates: [],
           fiatCurrencies: [],
           cryptocurrencies: [],
+          assetTypes: [],
+          unitTypes: [],
           institutions: [],
         })
       )

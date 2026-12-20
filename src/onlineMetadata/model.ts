@@ -1,19 +1,31 @@
 import { globalOptions } from '../configs';
 import { decodeExchangeRateEntries, type ExchangeRateEntry } from '../finance/customExchangeRates';
 import { validateUpdatedAtUtc } from '../finance/updatedAtUtc';
+import { decodeAssetTypes, type CustomAssetType } from '../models/customAssetType';
 import { builtinCryptocurrencies, decodeCryptocurrencies, type CustomCryptocurrency } from '../models/cryptocurrency';
 import { isCustomIdentifier } from '../models/customType';
 import { builtinCurrencies } from '../models/currency';
 import { decodeFiatCurrencies, type CustomFiatCurrency } from '../models/fiatCurrency';
+import { decodeUnitTypes, type CustomUnitType } from '../models/customUnitType';
 import { decodeInstitution, institutionKey, type Institution } from '../models/institution';
 
-export const metadataKinds = ['fiatCurrenciesRates', 'cryptocurrenciesRates', 'fiatCurrencies', 'cryptocurrencies', 'institutions'] as const;
+export const metadataKinds = [
+  'fiatCurrenciesRates',
+  'cryptocurrenciesRates',
+  'fiatCurrencies',
+  'cryptocurrencies',
+  'assetTypes',
+  'unitTypes',
+  'institutions',
+] as const;
 export type MetadataKind = (typeof metadataKinds)[number];
 export interface OnlineMetadata {
   fiatCurrenciesRates: ExchangeRateEntry[];
   cryptocurrenciesRates: ExchangeRateEntry[];
   fiatCurrencies: CustomFiatCurrency[];
   cryptocurrencies: CustomCryptocurrency[];
+  assetTypes: CustomAssetType[];
+  unitTypes: CustomUnitType[];
   institutions: Institution[];
 }
 export interface MetadataSource {
@@ -46,6 +58,8 @@ export function defaultOnlineConfig(): OnlineMetadataConfig {
       cryptocurrenciesRates: { url: '', enabled: true },
       fiatCurrencies: { url: '', enabled: true },
       cryptocurrencies: { url: '', enabled: true },
+      assetTypes: { url: '', enabled: true },
+      unitTypes: { url: '', enabled: true },
       institutions: { url: '', enabled: true },
     },
   };
@@ -110,6 +124,12 @@ export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<On
   }
   if (kind === 'cryptocurrencies') {
     return { cryptocurrencies: decodeCryptocurrencies(value) };
+  }
+  if (kind === 'assetTypes') {
+    return { assetTypes: decodeAssetTypes(value) };
+  }
+  if (kind === 'unitTypes') {
+    return { unitTypes: decodeUnitTypes(value) };
   }
   if (!Array.isArray(value)) {
     throw new Error('Expected institutions array.');

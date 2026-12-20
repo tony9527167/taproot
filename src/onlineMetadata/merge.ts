@@ -1,4 +1,6 @@
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
+import type { CustomAssetType } from '../models/customAssetType';
+import type { CustomUnitType } from '../models/customUnitType';
 import { institutionKey, type Institution } from '../models/institution';
 import type { Asset } from '../models/asset';
 import type { VaultCatalogs } from '../models/vaultCatalogs';
@@ -6,6 +8,16 @@ import type { VaultCatalogs } from '../models/vaultCatalogs';
 export function mergeCryptocurrencies(custom: readonly CustomCryptocurrency[] = [], online: readonly CustomCryptocurrency[] = []): CustomCryptocurrency[] {
   const codes = new Set(custom.map((item) => item.code));
   return [...custom, ...online.filter((item) => !codes.has(item.code))];
+}
+
+export function mergeAssetTypes(custom: readonly CustomAssetType[] = [], online: readonly CustomAssetType[] = []): CustomAssetType[] {
+  const ids = new Set(custom.map((item) => item.id));
+  return [...custom, ...online.filter((item) => !ids.has(item.id))];
+}
+
+export function mergeUnitTypes(custom: readonly CustomUnitType[] = [], online: readonly CustomUnitType[] = []): CustomUnitType[] {
+  const ids = new Set(custom.map((item) => item.id));
+  return [...custom, ...online.filter((item) => !ids.has(item.id))];
 }
 
 export function mergeInstitutions(custom: readonly Institution[] = [], online: readonly Institution[] = []): Institution[] {

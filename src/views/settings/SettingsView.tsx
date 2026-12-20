@@ -16,6 +16,7 @@ import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landma
 import { useRouteFocus } from '../../useRouteFocus';
 import { useLanguage } from '../../language';
 import { institutions, assetTypes } from '../../models/metadata';
+import { mergeAssetTypes } from '../../onlineMetadata/merge';
 import { useSettingsActions } from './useSettingsActions';
 import { DataMoreView } from './DataMoreView';
 import { MetadataMoreView } from './MetadataMoreView';
@@ -49,6 +50,7 @@ export function SettingsView({
   const { showFiatDecimals = true, setShowFiatDecimals, t, dateFormat = defaultDateFormat, language = 'en' } = useLanguage();
   const [route, navigate] = useAppRoute();
   const online = useOnlineMetadata();
+  const effectiveAssetTypes = mergeAssetTypes(customAssetTypes, online.data.assetTypes);
   const showOnline = route === routes.onlineMetadata;
   const onlineButton = useRouteFocus(showOnline);
   const showSnapshots = route === routes.snapshots;
@@ -236,7 +238,7 @@ export function SettingsView({
               ref={typesButton}
               disabled={busy || savingVault}
               onClick={() => navigate(routes.assetTypes)}
-              value={assetTypes(customAssetTypes).length}
+              value={assetTypes(effectiveAssetTypes).length}
               icon={Shapes}
               label={t.assetTypes}
             />

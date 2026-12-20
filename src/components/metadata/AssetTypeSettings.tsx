@@ -1,8 +1,11 @@
 import { createCustomIdentifier } from '../../models/customType';
 import { assetUnits } from '../../models/metadata';
+import { useOnlineMetadata } from '../../onlineMetadata/context';
+import { mergeUnitTypes } from '../../onlineMetadata/merge';
 import { MetadataRow } from './MetadataRow';
 import { AssetTypeIcon } from './AssetTypeIcon';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import type { CustomUnitType } from '../../models/customUnitType';
 import { ArrowLeft, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
@@ -34,6 +37,7 @@ interface Props {
 
 export function AssetTypeSettings({ types, customUnits = [], assets, saving, saveError, onSave, onBack }: Props) {
   const { t, language = 'en' } = useLanguage();
+  const online = useOnlineMetadata();
   const [query, setQuery] = useState('');
   const [editing, setEditing] = useState<AssetType | 'new' | null>(null);
   const [id, setId] = useState<`_:${string}`>('_:');
@@ -41,14 +45,17 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const [description, setDescription] = useState('');
   const [group, setGroup] = useState<AssetTypeGroup>('other');
   const [unit, setUnit] = useState<AssetUnitType>('unit');
+  const [onlineDetail, setOnlineDetail] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [error, setError] = useState('');
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
-  const readOnly = editing !== null && editing !== 'new' && !editing.startsWith('_:');
+  const onlineTypes = (online.data.assetTypes ?? []).filter((item) => !types.some((custom) => custom.id === item.id));
+  const allUnits = mergeUnitTypes(customUnits, online.data.unitTypes);
+  const readOnly = editing !== null && editing !== 'new' && !types.some((item) => item.id === editing);
   const usage = assets.filter((asset) => asset.type === editing).length;
-  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unit.startsWith('_:') ? [unit] : [])])];
+  const unitOptions: readonly AssetUnitType[] = [...new Set([...assetUnits(allUnits), ...(unit.startsWith('_:') ? [unit] : [])])];
   const groupNames = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
   useEffect(() => {
@@ -81,12 +88,15 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   }
 
   function open(type: AssetType | 'new') {
-    const custom = types.find((item) => item.id === type);
+    const own = types.find((item) => item.id === type);
+    const remote = onlineTypes.find((item) => item.id === type);
+    const custom = own ?? remote;
     setId(custom?.id ?? createCustomIdentifier());
-    setName(custom?.displayName ?? (type === 'new' ? '' : assetTypeName(type, language)));
+    setName(custom?.displayName ?? (type === 'new' ? '' : assetTypeName(type, language, types)));
     setDescription(custom?.displayDescription ?? '');
     setGroup(custom?.displayGroupRawValue ?? builtinAssetTypeGroups[type as BuiltinAssetType] ?? 'other');
-    setUnit(custom?.defaultUnitType ?? defaultAssetUnit(type as AssetType));
+    setUnit(custom?.defaultUnitType ?? defaultAssetUnit(type as AssetType, types));
+    setOnlineDetail(!own && !!remote);
     setError('');
     setConfirmDelete(false);
     setEditing(type);
@@ -133,7 +143,9 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
 
   const matches = (code: AssetType, text: string) =>
     `${code} ${text} ${assetTypeSearchNames(code).join(' ')}`.toLowerCase().includes(query.trim().toLowerCase());
-  const customRows = types.filter((type) => matches(type.id, `${type.displayName} ${type.displayDescription} ${groupNames[type.displayGroupRawValue]}`));
+  const matchesCustom = (type: CustomAssetType) => matches(type.id, `${type.displayName} ${type.displayDescription} ${groupNames[type.displayGroupRawValue]}`);
+  const customRows = types.filter(matchesCustom);
+  const onlineRows = onlineTypes.filter(matchesCustom);
   const builtinRows = builtinAssetTypes.filter((type) => matches(type, assetTypeName(type, language)));
 
   return (
@@ -169,6 +181,18 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
           </ul>
         </section>
       )}
+      {onlineRows.length > 0 && (
+        <section class="mb-6" aria-labelledby="online-types-title">
+          <h3 id="online-types-title" class="mb-2 text-sm font-semibold text-base-content/65">
+            {t.online}
+          </h3>
+          <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
+            {onlineRows.map((type) => (
+              <MetadataRow key={type.id} leadingContent={<AssetTypeIcon type={type.id} />} title={type.displayName} onClick={() => open(type.id)} />
+            ))}
+          </ul>
+        </section>
+      )}
       {builtinRows.length > 0 && (
         <section aria-labelledby="builtin-types-title">
           <h3 id="builtin-types-title" class="mb-2 text-sm font-semibold text-base-content/65">
@@ -181,7 +205,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
           </ul>
         </section>
       )}
-      {!customRows.length && !builtinRows.length && <p role="status">{t.noAssetTypesFound}</p>}
+      {!customRows.length && !onlineRows.length && !builtinRows.length && <p role="status">{t.noAssetTypesFound}</p>}
       {editing && (
         <dialog
           ref={dialog}
@@ -225,10 +249,10 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
                   </div>
                   <div>
                     <dt>{t.defaultQuantityUnit}</dt>
-                    <dd>{assetUnitName(unit, language, customUnits)}</dd>
+                    <dd>{assetUnitName(unit, language, allUnits)}</dd>
                   </div>
                 </dl>
-                <BuiltInMetadataReadOnlyHint />
+                {onlineDetail ? <OnlineMetadataDetails kind="assetTypes" /> : <BuiltInMetadataReadOnlyHint />}
                 <div class="modal-action">
                   <button autoFocus class="btn" type="button" onClick={close}>
                     {t.cancel}
@@ -284,13 +308,13 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
                   <SearchableSelect
                     label={t.defaultQuantityUnit}
                     value={unit}
-                    displayValue={assetUnitName(unit, language, customUnits)}
+                    displayValue={assetUnitName(unit, language, allUnits)}
                     emptyMessage={t.noUnitsFound}
                     onChange={setUnit}
-                    options={units.map((value) => ({
+                    options={unitOptions.map((value) => ({
                       value,
-                      label: assetUnitName(value, language, customUnits),
-                      searchText: `${value} ${assetUnitSearchNames(value).join(' ')} ${assetUnitName(value, language, customUnits)}`,
+                      label: assetUnitName(value, language, allUnits),
+                      searchText: `${value} ${assetUnitSearchNames(value).join(' ')} ${assetUnitName(value, language, allUnits)}`,
                     }))}
                   />
                   <label class="fieldset sm:col-span-2">

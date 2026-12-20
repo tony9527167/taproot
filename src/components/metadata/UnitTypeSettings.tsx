@@ -1,8 +1,11 @@
 import { createCustomIdentifier } from '../../models/customType';
 import { unitTypeMetadata } from '../../models/metadata';
+import { useOnlineMetadata } from '../../onlineMetadata/context';
+import { mergeUnitTypes } from '../../onlineMetadata/merge';
 import { MetadataRow } from './MetadataRow';
 import { MetadataSection } from './MetadataSection';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
@@ -23,15 +26,18 @@ interface Props {
 
 function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Props) {
   const { t, language = 'en' } = useLanguage();
+  const online = useOnlineMetadata();
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<CustomUnitType | null>(null);
-  const [builtin, setBuiltin] = useState<UnitTypeMetadata | null>(null);
+  const [builtin, setBuiltin] = useState<(UnitTypeMetadata & { online?: boolean }) | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+  const onlineUnits = (online.data.unitTypes ?? []).filter((item) => !units.some((custom) => custom.id === item.id));
+  const allUnits = mergeUnitTypes(units, onlineUnits);
   const open = draft !== null || builtin !== null;
   const inUse = draft && (assets.some((asset) => asset.unitType === draft.id) || assetTypes.some((type) => type.defaultUnitType === draft.id));
   const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
@@ -79,7 +85,7 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
     }
   }
 
-  const rows = unitTypeMetadata(language, units).filter((item) => {
+  const rows = unitTypeMetadata(language, allUnits).filter((item) => {
     const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => assetUnitSearchNames(id).join(' '));
     return `${item.id} ${item.name} ${item.description ?? ''} ${item.group} ${groups[item.group]} ${aliases.join(' ')}`
       .toLowerCase()
@@ -107,6 +113,8 @@ function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Prop
     inUse,
     persist,
     error,
+    units,
+    onlineUnits,
   };
 }
 
@@ -118,11 +126,13 @@ export function UnitTypeSettings(props: Props) {
 type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'units' | 'saving' | 'onBack'>;
 
 function UnitTypeSettingsContent(props: ContentProps) {
-  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, units, setBuiltin, onBack } = props;
+  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, units, onlineUnits, setBuiltin, onBack } = props;
   const customIds = new Set<UnitTypeMetadata['id']>(units.map((unit) => unit.id));
+  const onlineIds = new Set<UnitTypeMetadata['id']>(onlineUnits.map((unit) => unit.id));
   const sections = [
     { title: t.customRate, rows: rows.filter((item) => customIds.has(item.id)) },
-    { title: t.builtinTypes, rows: rows.filter((item) => !customIds.has(item.id)) },
+    { title: t.online, rows: rows.filter((item) => onlineIds.has(item.id)) },
+    { title: t.builtinTypes, rows: rows.filter((item) => !customIds.has(item.id) && !onlineIds.has(item.id)) },
   ];
 
   return (
@@ -171,7 +181,7 @@ function UnitTypeSettingsContent(props: ContentProps) {
                 if (custom) {
                   setDraft({ ...custom });
                 } else {
-                  setBuiltin(item);
+                  setBuiltin({ ...item, online: onlineUnits.some((unit) => unit.id === item.id) });
                 }
               }}
             />
@@ -240,7 +250,7 @@ function UnitTypeDialog({
                     <dd>{groups[builtin.group]}</dd>
                   </div>
                 </dl>
-                <BuiltInMetadataReadOnlyHint />
+                {builtin.online ? <OnlineMetadataDetails kind="unitTypes" /> : <BuiltInMetadataReadOnlyHint />}
                 <div class="modal-action">
                   <button type="button" class="btn" onClick={close}>
                     {t.close}

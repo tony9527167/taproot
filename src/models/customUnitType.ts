@@ -1,4 +1,5 @@
-import type { AssetTypeGroup } from './customAssetType';
+import { assetTypeGroups, type AssetTypeGroup } from './customAssetType';
+import { isCustomIdentifier } from './customType';
 
 // Custom units use namespaced IDs and a display group for metadata settings.
 export interface CustomUnitType {
@@ -6,4 +7,31 @@ export interface CustomUnitType {
   displayName: string;
   displayDescription: string;
   displayGroupRawValue: AssetTypeGroup;
+}
+
+export function decodeUnitTypes(value: unknown): CustomUnitType[] {
+  if (!Array.isArray(value)) {
+    throw new Error('Expected custom units array.');
+  }
+
+  const ids = new Set<string>();
+
+  return value.map((item): CustomUnitType => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+      throw new Error('Invalid custom unit.');
+    }
+
+    const { id, displayName, displayDescription, displayGroupRawValue } = item;
+    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+      throw new Error('Invalid or duplicate unit ID.');
+    }
+
+    if (typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string' || !assetTypeGroups.includes(displayGroupRawValue)) {
+      throw new Error('Invalid unit metadata.');
+    }
+
+    ids.add(id.toLowerCase());
+
+    return { id: id as CustomUnitType['id'], displayName, displayDescription, displayGroupRawValue };
+  });
 }

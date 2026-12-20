@@ -1,10 +1,18 @@
 import { describe, expect, it } from 'vitest';
 import { globalOptions } from '../configs';
 import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnlineConfig, metadataUrl } from './model';
-import { mergeCryptocurrencies, mergeInstitutions, retainReferencedCryptocurrencies } from './merge';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeInstitutions, mergeUnitTypes, retainReferencedCryptocurrencies } from './merge';
 
 const coin = { code: '_:EXAMPLE' as const, name: 'Example Coin', minorUnit: 8, rate: '250' };
 const fiat = { code: '_:EXAMPLE' as const, name: 'Example Fiat', minorUnit: 2, rate: '250' };
+const assetType = {
+  id: '_:LOAN' as const,
+  displayName: 'Private loan',
+  displayDescription: 'Loan to friends',
+  displayGroupRawValue: 'other' as const,
+  defaultUnitType: 'percent' as const,
+};
+const unitType = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: 'Oil barrel', displayGroupRawValue: 'tangible' as const };
 const bank = { id: 'example-bank', displayName: 'Example Bank', regionCode: 'US' };
 const updatedAtUtc = '2026-12-20 05:36:26';
 
@@ -33,6 +41,8 @@ describe('online metadata contracts', () => {
     expect(decodeMetadataResponse('institutions', [bank], false).data.institutions).toEqual([bank]);
     expect(decodeMetadataResponse('cryptocurrencies', [coin], false).data.cryptocurrencies).toEqual([coin]);
     expect(decodeMetadataResponse('fiatCurrencies', [fiat], false).data.fiatCurrencies).toEqual([fiat]);
+    expect(decodeMetadataResponse('assetTypes', [assetType], false).data.assetTypes).toEqual([assetType]);
+    expect(decodeMetadataResponse('unitTypes', [unitType], false).data.unitTypes).toEqual([unitType]);
   });
 
   it('rejects missing categories, invalid timestamps, duplicate or invalid rates and invalid definitions', () => {
@@ -59,6 +69,27 @@ describe('online metadata contracts', () => {
     expect(() => decodeMetadataResponse('fiatCurrencies', [{ ...fiat, code: '_:EUR' }], false)).toThrow();
     expect(() => decodeMetadataResponse('fiatCurrencies', [{ ...fiat, code: '_:BTC' }], false)).toThrow();
     expect(() => decodeMetadataResponse('fiatCurrencies', [{ ...fiat, minorUnit: -1 }], false)).toThrow();
+    for (const types of [
+      [{ ...assetType, id: 'cash' }],
+      [{ ...assetType, id: '_:' }],
+      [{ ...assetType, displayName: ' ' }],
+      [{ ...assetType, displayDescription: 1 }],
+      [{ ...assetType, displayGroupRawValue: 'unknown' }],
+      [{ ...assetType, defaultUnitType: 'invalid' }],
+      [assetType, assetType],
+    ]) {
+      expect(() => decodeMetadataResponse('assetTypes', types, false)).toThrow();
+    }
+    for (const units of [
+      [{ ...unitType, id: 'unit' }],
+      [{ ...unitType, id: '_:' }],
+      [{ ...unitType, displayName: ' ' }],
+      [{ ...unitType, displayDescription: 1 }],
+      [{ ...unitType, displayGroupRawValue: 'unknown' }],
+      [unitType, unitType],
+    ]) {
+      expect(() => decodeMetadataResponse('unitTypes', units, false)).toThrow();
+    }
     expect(() => decodeMetadataResponse('institutions', [bank, { ...bank, regionCode: 'us' }], false)).toThrow('Duplicate');
     expect(decodeMetadataResponse('institutions', [bank, { ...bank, regionCode: 'GB' }], false).data.institutions).toHaveLength(2);
   });
@@ -109,6 +140,8 @@ describe('online metadata contracts', () => {
 it('deduplicates metadata with manual entries taking priority', () => {
   expect(mergeCryptocurrencies([{ ...coin, name: 'Manual' }], [coin])).toEqual([{ ...coin, name: 'Manual' }]);
   expect(mergeInstitutions([{ ...bank, displayName: 'Manual' }], [{ ...bank, regionCode: 'us' }])).toEqual([{ ...bank, displayName: 'Manual' }]);
+  expect(mergeAssetTypes([{ ...assetType, displayName: 'Manual' }], [assetType])).toEqual([{ ...assetType, displayName: 'Manual' }]);
+  expect(mergeUnitTypes([{ ...unitType, displayName: 'Manual' }], [unitType])).toEqual([{ ...unitType, displayName: 'Manual' }]);
 });
 
 it('retains only referenced definitions without freezing live rates or changing existing precision', () => {

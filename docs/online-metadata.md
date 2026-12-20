@@ -2,7 +2,7 @@
 
 There is no preset service, so no requests are made until you configure a source. Turn on **Settings → Use online metadata** and open **Online metadata** to add one.
 
-Set one **All metadata** URL, individual URLs for **Fiat exchange rates**, **Cryptocurrency exchange rates**, **Fiat currencies**, **Cryptocurrencies**, or **Financial institutions**, or combine both. An enabled category uses its own URL first, otherwise the all-metadata URL. Disable a category to exclude it. A failed category URL does not fall back to the all-metadata URL.
+Set one **All metadata** URL, individual URLs for **Fiat exchange rates**, **Cryptocurrency exchange rates**, **Fiat currencies**, **Cryptocurrencies**, **Asset types**, **Unit types**, or **Financial institutions**, or combine both. An enabled category uses its own URL first, otherwise the all-metadata URL. Disable a category to exclude it. A failed category URL does not fall back to the all-metadata URL.
 
 **Update now** refreshes all enabled, configured categories; the refresh button beside a category updates only that category. Updates also run on launch, enabling the feature, or saving source settings. There is no background polling. A shared URL is downloaded once per update.
 
@@ -21,33 +21,52 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
   ],
   "cryptocurrenciesRates": [{ "code": "BTC", "rate": "0.0013178351" }],
   "fiatCurrencies": [{ "code": "_:FIAT", "name": "Example Fiat", "minorUnit": 2 }],
-  "institutions": [{ "id": "example-bank", "regionCode": "US", "displayName": "Example Bank", "category": "bank", "description": "Example institution" }],
-  "cryptocurrencies": [{ "code": "_:EXAMPLE", "name": "Example Coin", "minorUnit": 8 }]
+  "cryptocurrencies": [{ "code": "_:EXAMPLE", "name": "Example Coin", "minorUnit": 8 }],
+  "assetTypes": [
+    {
+      "id": "_:LOAN",
+      "displayName": "Private loan",
+      "displayDescription": "Loan to friends",
+      "displayGroupRawValue": "other",
+      "defaultUnitType": "percent"
+    }
+  ],
+  "unitTypes": [{ "id": "_:BARREL", "displayName": "Barrel", "displayDescription": "Oil barrel", "displayGroupRawValue": "tangible" }],
+  "institutions": [{ "id": "example-bank", "regionCode": "US", "displayName": "Example Bank", "category": "bank", "description": "Example institution" }]
 }
 ```
 
 A category URL accepts either the same object containing its category field, or the field's value alone. For example, a fiat rates URL can return `[{"code":"EUR","rate":"85.700157"}]`; an institutions URL can return an array. Use the object wrapper to include `updatedAtUtc`.
 
-| Field                          | Meaning                                                                                                                                                                                                 |
-| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `updatedAtUtc`                 | Optional actual update timestamp, `YYYY-MM-DD HH:MM:SS` in UTC; separate from the local download time. Displayed as **Updated (UTC)**. An invalid timestamp rejects the category.                       |
-| `fiatCurrenciesRates[].code`   | Built-in fiat code or custom `_:CODE` identifier; unique within the array. USD is fixed at 100 and must be omitted. Update built-in fiat quotes here.                                                   |
-| `fiatCurrenciesRates[].rate`   | Positive decimal **string** (at most 100 characters), quoted as currency units per **100 USD**.                                                                                                         |
-| `cryptocurrenciesRates[].code` | Built-in cryptocurrency code or custom `_:CODE` identifier; unique within the array. Update built-in crypto quotes here.                                                                                |
-| `cryptocurrenciesRates[].rate` | Positive decimal **string** (at most 100 characters), quoted as currency units per **100 USD**; `"250"` means 250 coins = USD 100.                                                                      |
-| `fiatCurrencies[].code`        | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in fiat or crypto symbol. Update built-in fiat quotes through `fiatCurrenciesRates`.     |
-| `fiatCurrencies[].name`        | Nonempty display name.                                                                                                                                                                                  |
-| `fiatCurrencies[].minorUnit`   | Integer decimal precision, 0–9. Keep the code and precision stable.                                                                                                                                     |
-| `institutions[].id`            | Stable institution ID; unique together with `regionCode`, ignoring case. IDs containing `:` must follow the custom `_:CODE` format.                                                                     |
-| `institutions[].regionCode`    | Two ASCII letters, normalized to uppercase.                                                                                                                                                             |
-| `institutions[].displayName`   | Nonempty display name.                                                                                                                                                                                  |
-| `institutions[].description`   | Optional description string.                                                                                                                                                                            |
-| `institutions[].category`      | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`.                                                                                                                |
-| `cryptocurrencies[].code`      | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in fiat or crypto symbol. Update built-in crypto quotes through `cryptocurrenciesRates`. |
-| `cryptocurrencies[].name`      | Nonempty display name.                                                                                                                                                                                  |
-| `cryptocurrencies[].minorUnit` | Integer decimal precision, 0–9. Keep the code and precision stable.                                                                                                                                     |
+| Field                               | Meaning                                                                                                                                                                                                 |
+| ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `updatedAtUtc`                      | Optional actual update timestamp, `YYYY-MM-DD HH:MM:SS` in UTC; separate from the local download time. Displayed as **Updated (UTC)**. An invalid timestamp rejects the category.                       |
+| `fiatCurrenciesRates[].code`        | Built-in fiat code or custom `_:CODE` identifier; unique within the array. USD is fixed at 100 and must be omitted. Update built-in fiat quotes here.                                                   |
+| `fiatCurrenciesRates[].rate`        | Positive decimal **string** (at most 100 characters), quoted as currency units per **100 USD**.                                                                                                         |
+| `cryptocurrenciesRates[].code`      | Built-in cryptocurrency code or custom `_:CODE` identifier; unique within the array. Update built-in crypto quotes here.                                                                                |
+| `cryptocurrenciesRates[].rate`      | Positive decimal **string** (at most 100 characters), quoted as currency units per **100 USD**; `"250"` means 250 coins = USD 100.                                                                      |
+| `fiatCurrencies[].code`             | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in fiat or crypto symbol. Update built-in fiat quotes through `fiatCurrenciesRates`.     |
+| `fiatCurrencies[].name`             | Nonempty display name.                                                                                                                                                                                  |
+| `fiatCurrencies[].minorUnit`        | Integer decimal precision, 0–9. Keep the code and precision stable.                                                                                                                                     |
+| `cryptocurrencies[].code`           | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in fiat or crypto symbol. Update built-in crypto quotes through `cryptocurrenciesRates`. |
+| `cryptocurrencies[].name`           | Nonempty display name.                                                                                                                                                                                  |
+| `cryptocurrencies[].minorUnit`      | Integer decimal precision, 0–9. Keep the code and precision stable.                                                                                                                                     |
+| `assetTypes[].id`                   | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in asset type.                                                                           |
+| `assetTypes[].displayName`          | Nonempty display name.                                                                                                                                                                                  |
+| `assetTypes[].displayDescription`   | Description string; may be empty.                                                                                                                                                                       |
+| `assetTypes[].displayGroupRawValue` | One of `liquid`, `market`, `tangible`, or `other`.                                                                                                                                                      |
+| `assetTypes[].defaultUnitType`      | Built-in unit code or custom `_:CODE` unit identifier.                                                                                                                                                  |
+| `unitTypes[].id`                    | Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in unit type.                                                                            |
+| `unitTypes[].displayName`           | Nonempty display name.                                                                                                                                                                                  |
+| `unitTypes[].displayDescription`    | Description string; may be empty.                                                                                                                                                                       |
+| `unitTypes[].displayGroupRawValue`  | One of `liquid`, `market`, `tangible`, or `other`.                                                                                                                                                      |
+| `institutions[].id`                 | Stable institution ID; unique together with `regionCode`, ignoring case. IDs containing `:` must follow the custom `_:CODE` format.                                                                     |
+| `institutions[].regionCode`         | Two ASCII letters, normalized to uppercase.                                                                                                                                                             |
+| `institutions[].displayName`        | Nonempty display name.                                                                                                                                                                                  |
+| `institutions[].description`        | Optional description string.                                                                                                                                                                            |
+| `institutions[].category`           | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`.                                                                                                                |
 
-Empty arrays clear that category's online records. Each successful update replaces its category atomically; malformed categories keep their previous cache while valid categories can update. Records are merged by currency code or institution `(regionCode, id)`, with priority **manual custom → online → built-in**. A manual quote overrides an online quote. Metadata lists show online records as read-only, with source, download time, and `updatedAtUtc` when present.
+Empty arrays clear that category's online records. Each successful update replaces its category atomically; malformed categories keep their previous cache while valid categories can update. Records are merged by currency code, asset type or unit type ID, or institution `(regionCode, id)`, with priority **manual custom → online → built-in**. A manual quote overrides an online quote. Metadata lists show online records as read-only, with source, download time, and `updatedAtUtc` when present.
 
 ## Storage and requests
 

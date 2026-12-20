@@ -1,6 +1,6 @@
 import { replaceSnapshotDate } from './models/snapshot';
 import { useOnlineMetadata } from './onlineMetadata/context';
-import { mergeCryptocurrencies, mergeInstitutions } from './onlineMetadata/merge';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeInstitutions, mergeUnitTypes } from './onlineMetadata/merge';
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
 import { appName, sourceCodeUrl } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
@@ -172,7 +172,7 @@ export function App() {
             )}{' '}
             {activeView === ViewOverview && (
               <OverviewView
-                customAssetTypes={vaultState.customAssetTypes}
+                customAssetTypes={mergeAssetTypes(vaultState.customAssetTypes, online.data.assetTypes)}
                 snapshots={vaultState.snapshots}
                 saving={savingVault}
                 onVisit={(trigger) => {
@@ -194,9 +194,9 @@ export function App() {
               <AssetsView
                 primaryCurrency={primaryCurrency}
                 rates={effectiveRates}
-                customAssetTypes={vaultState.customAssetTypes}
+                customAssetTypes={mergeAssetTypes(vaultState.customAssetTypes, online.data.assetTypes)}
                 customInstitutions={mergeInstitutions(vaultState.customInstitutions, online.data.institutions)}
-                customUnits={vaultState.catalogs?.unitTypes}
+                customUnits={mergeUnitTypes(vaultState.catalogs?.unitTypes, online.data.unitTypes)}
                 fiatCurrencies={online.data.fiatCurrencies ?? []}
                 cryptocurrencies={mergeCryptocurrencies(vaultState.catalogs?.cryptocurrencies, online.data.cryptocurrencies)}
                 newAssetCurrency={currencyForRegion(homeRegion)}
