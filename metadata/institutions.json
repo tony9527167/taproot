@@ -7,7 +7,6 @@
       "zh-CN": "花旗环球金融 (Citigroup Global Markets)",
       "zh-TW": "花旗環球金融 (Citigroup Global Markets)"
     },
-    "description": "Citigroup Global Markets Limited",
     "category": "brokerage"
   },
   {
@@ -18,7 +17,6 @@
       "zh-CN": "高盛英国 (Goldman Sachs UK)",
       "zh-TW": "高盛英國 (Goldman Sachs UK)"
     },
-    "description": "Goldman Sachs Group UK Limited; represented by subsidiary Goldman Sachs International",
     "category": "brokerage"
   },
   {
@@ -29,7 +27,6 @@
       "zh-CN": "摩根大通资本控股 (J.P. Morgan Capital Holdings)",
       "zh-TW": "摩根大通資本控股 (J.P. Morgan Capital Holdings)"
     },
-    "description": "J.P. Morgan Capital Holdings Limited; represented by subsidiary J.P. Morgan Europe Limited",
     "category": "bank"
   },
   {
@@ -40,7 +37,6 @@
       "zh-CN": "劳埃德银行 (Lloyds Banking Group)",
       "zh-TW": "勞埃德銀行 (Lloyds Banking Group)"
     },
-    "description": "Lloyds Banking Group plc; represented by subsidiary Lloyds Bank plc",
     "category": "bank"
   },
   {
@@ -61,7 +57,6 @@
       "zh-CN": "摩根士丹利国际 (Morgan Stanley International)",
       "zh-TW": "摩根士丹利國際 (Morgan Stanley International)"
     },
-    "description": "Morgan Stanley International Limited; represented by subsidiary Morgan Stanley & Co. International plc",
     "category": "brokerage"
   },
   {
@@ -72,7 +67,6 @@
       "zh-CN": "全英房屋抵押贷款协会 (Nationwide)",
       "zh-TW": "全英房屋抵押貸款協會 (Nationwide)"
     },
-    "description": "Nationwide Building Society",
     "category": "bank"
   },
   {
@@ -83,7 +77,6 @@
       "zh-CN": "国民威斯敏斯特银行 (NatWest)",
       "zh-TW": "國民西敏寺銀行 (NatWest)"
     },
-    "description": "NatWest Group plc; represented by subsidiary National Westminster Bank plc",
     "category": "bank"
   },
   {
@@ -94,7 +87,6 @@
       "zh-CN": "野村欧洲 (Nomura Europe)",
       "zh-TW": "野村歐洲 (Nomura Europe)"
     },
-    "description": "Nomura Europe Holdings plc; represented by subsidiary Nomura International plc",
     "category": "brokerage"
   },
   {
@@ -105,7 +97,6 @@
       "zh-CN": "桑坦德银行英国 (Santander UK)",
       "zh-TW": "桑坦德銀行英國 (Santander UK)"
     },
-    "description": "Santander UK Group Holdings plc; represented by subsidiary Santander UK plc",
     "category": "bank"
   },
   {
@@ -116,7 +107,6 @@
       "zh-CN": "Wise",
       "zh-TW": "Wise"
     },
-    "description": "Wise Payments Limited",
     "category": "paymentProvider"
   },
   {
@@ -127,7 +117,6 @@
       "zh-CN": "汇丰银行 (HSBC)",
       "zh-TW": "滙豐銀行 (HSBC)"
     },
-    "description": "HSBC Holdings plc",
     "category": "bank"
   },
   {
@@ -138,7 +127,6 @@
       "zh-CN": "巴克莱银行 (Barclays)",
       "zh-TW": "巴克萊銀行 (Barclays)"
     },
-    "description": "Barclays PLC",
     "category": "bank"
   },
   {
@@ -149,7 +137,6 @@
       "zh-CN": "渣打银行 (Standard Chartered)",
       "zh-TW": "渣打銀行 (Standard Chartered)"
     },
-    "description": "Standard Chartered PLC",
     "category": "bank"
   },
   {
@@ -160,7 +147,6 @@
       "zh-CN": "宁波银行",
       "zh-TW": "寧波銀行"
     },
-    "description": "Bank of Ningbo Co., Ltd.",
     "category": "bank"
   },
   {
@@ -171,7 +157,6 @@
       "zh-CN": "江苏银行",
       "zh-TW": "江蘇銀行"
     },
-    "description": "Bank of Jiangsu Co., Ltd.",
     "category": "bank"
   },
   {
@@ -182,7 +167,6 @@
       "zh-CN": "北京银行",
       "zh-TW": "北京銀行"
     },
-    "description": "Bank of Beijing Co., Ltd.",
     "category": "bank"
   },
   {
@@ -193,7 +177,6 @@
       "zh-CN": "南京银行",
       "zh-TW": "南京銀行"
     },
-    "description": "Bank of Nanjing Co., Ltd.",
     "category": "bank"
   },
   {
@@ -204,7 +187,6 @@
       "zh-CN": "浙商银行",
       "zh-TW": "浙商銀行"
     },
-    "description": "China Zheshang Bank Co., Ltd.",
     "category": "bank"
   },
   {
@@ -215,7 +197,6 @@
       "zh-CN": "上海银行",
       "zh-TW": "上海銀行"
     },
-    "description": "Bank of Shanghai Co., Ltd.",
     "category": "bank"
   },
   {
@@ -226,7 +207,6 @@
       "zh-CN": "中国工商银行",
       "zh-TW": "中國工商銀行"
     },
-    "description": "Industrial and Commercial Bank of China",
     "category": "bank"
   },
   {
@@ -237,7 +217,6 @@
       "zh-CN": "中国建设银行",
       "zh-TW": "中國建設銀行"
     },
-    "description": "China Construction Bank",
     "category": "bank"
   },
   {
@@ -248,7 +227,6 @@
       "zh-CN": "中国农业银行",
       "zh-TW": "中國農業銀行"
     },
-    "description": "Agricultural Bank of China",
     "category": "bank"
   },
   {
@@ -259,7 +237,6 @@
       "zh-CN": "中国银行",
       "zh-TW": "中國銀行"
     },
-    "description": "Bank of China",
     "category": "bank"
   },
   {
@@ -280,7 +257,6 @@
       "zh-CN": "中国邮政储蓄银行",
       "zh-TW": "中國郵政儲蓄銀行"
     },
-    "description": "Postal Savings Bank of China",
     "category": "bank"
   },
   {
@@ -291,7 +267,6 @@
       "zh-CN": "招商银行",
       "zh-TW": "招商銀行"
     },
-    "description": "China Merchants Bank",
     "category": "bank"
   },
   {
@@ -302,7 +277,6 @@
       "zh-CN": "中国民生银行",
       "zh-TW": "中國民生銀行"
     },
-    "description": "China Minsheng Bank",
     "category": "bank"
   },
   {
@@ -313,7 +287,6 @@
       "zh-CN": "中信银行",
       "zh-TW": "中信銀行"
     },
-    "description": "China CITIC Bank",
     "category": "bank"
   },
   {
@@ -324,7 +297,6 @@
       "zh-CN": "上海浦东发展银行",
       "zh-TW": "上海浦東發展銀行"
     },
-    "description": "Shanghai Pudong Development Bank",
     "category": "bank"
   },
   {
@@ -345,7 +317,6 @@
       "zh-CN": "平安银行",
       "zh-TW": "平安銀行"
     },
-    "description": "Ping An Bank Co., Ltd.",
     "category": "bank"
   },
   {
@@ -356,7 +327,6 @@
       "zh-CN": "中国光大银行",
       "zh-TW": "中國光大銀行"
     },
-    "description": "China Everbright Bank Co., Ltd.",
     "category": "bank"
   },
   {
@@ -367,7 +337,6 @@
       "zh-CN": "华夏银行",
       "zh-TW": "華夏銀行"
     },
-    "description": "Huaxia Bank Co., Ltd.",
     "category": "bank"
   },
   {
@@ -378,7 +347,6 @@
       "zh-CN": "广发银行",
       "zh-TW": "廣發銀行"
     },
-    "description": "China Guangfa Bank Co., Ltd.",
     "category": "bank"
   },
   {
@@ -489,7 +457,6 @@
       "zh-CN": "支付宝",
       "zh-TW": "支付寶 (Alipay)"
     },
-    "description": "Alibaba Group Holding Limited",
     "category": "paymentProvider"
   },
   {
@@ -500,7 +467,6 @@
       "zh-CN": "微信支付",
       "zh-TW": "微信支付 (WeChat Pay)"
     },
-    "description": "财付通支付科技有限公司",
     "category": "paymentProvider"
   },
   {
@@ -511,7 +477,6 @@
       "zh-CN": "汇丰银行 (HSBC)",
       "zh-TW": "滙豐銀行 (HSBC)"
     },
-    "description": "Hongkong and Shanghai Banking Corporation",
     "category": "bank"
   },
   {
@@ -522,7 +487,6 @@
       "zh-CN": "中银香港 (BOCHK)",
       "zh-TW": "中銀香港 (BOCHK)"
     },
-    "description": "Bank of China (Hong Kong)",
     "category": "bank"
   },
   {
@@ -583,7 +547,6 @@
       "zh-CN": "星展银行（香港）",
       "zh-TW": "星展銀行（香港）"
     },
-    "description": "The Development Bank of Singapore Limited",
     "category": "bank"
   },
   {
@@ -624,7 +587,6 @@
       "zh-CN": "摩根大通（香港分行）",
       "zh-TW": "摩根大通（香港分行）"
     },
-    "description": "JPMorgan Chase & Co. Hong Kong",
     "category": "bank"
   },
   {
@@ -635,7 +597,6 @@
       "zh-CN": "汇丰金融服务（亚洲）",
       "zh-TW": "滙豐金融服務（亞洲）"
     },
-    "description": "HSBC Broking Services (Asia) Limited",
     "category": "brokerage"
   },
   {
@@ -846,7 +807,6 @@
       "zh-CN": "富邦银行（香港）",
       "zh-TW": "富邦銀行（香港）"
     },
-    "description": "Fubon Bank (Hong Kong) Limited",
     "category": "bank"
   },
   {
@@ -857,7 +817,6 @@
       "zh-CN": "北美信托银行 (Northern Trust)",
       "zh-TW": "北方信託 (Northern Trust)"
     },
-    "description": "The Northern Trust Company",
     "category": "bank"
   },
   {
@@ -868,7 +827,6 @@
       "zh-CN": "美国运通 (American Express)",
       "zh-TW": "美國運通 (American Express)"
     },
-    "description": "American Express Company; consumer deposits provided by American Express National Bank",
     "category": "bank"
   },
   {
@@ -879,7 +837,6 @@
       "zh-CN": "五三银行 (Fifth Third Bank)",
       "zh-TW": "五三銀行 (Fifth Third Bank)"
     },
-    "description": "Fifth Third Bank, National Association",
     "category": "bank"
   },
   {
@@ -890,7 +847,6 @@
       "zh-CN": "第一公民银行 (First Citizens Bank)",
       "zh-TW": "第一公民銀行 (First Citizens Bank)"
     },
-    "description": "First-Citizens Bank & Trust Company",
     "category": "bank"
   },
   {
@@ -901,7 +857,6 @@
       "zh-CN": "亨廷顿银行 (Huntington Bank)",
       "zh-TW": "亨廷頓銀行 (Huntington Bank)"
     },
-    "description": "The Huntington National Bank",
     "category": "bank"
   },
   {
@@ -912,7 +867,6 @@
       "zh-CN": "M&T银行 (M&T Bank)",
       "zh-TW": "M&T銀行 (M&T Bank)"
     },
-    "description": "Manufacturers and Traders Trust Company",
     "category": "bank"
   },
   {
@@ -933,7 +887,6 @@
       "zh-CN": "Synchrony",
       "zh-TW": "Synchrony"
     },
-    "description": "Synchrony Financial",
     "category": "bank"
   },
   {
@@ -944,7 +897,6 @@
       "zh-CN": "摩根大通 (JPMorgan Chase)",
       "zh-TW": "摩根大通 (JPMorgan Chase)"
     },
-    "description": "JPMorgan Chase Bank, N.A.",
     "category": "bank"
   },
   {
@@ -955,7 +907,6 @@
       "zh-CN": "美国银行 (Bank of America)",
       "zh-TW": "美國銀行 (Bank of America)"
     },
-    "description": "Bank of America, N.A.",
     "category": "bank"
   },
   {
@@ -966,7 +917,6 @@
       "zh-CN": "富国银行 (Wells Fargo)",
       "zh-TW": "富國銀行 (Wells Fargo)"
     },
-    "description": "Wells Fargo Bank, N.A.",
     "category": "bank"
   },
   {
@@ -977,7 +927,6 @@
       "zh-CN": "花旗银行 (Citibank)",
       "zh-TW": "花旗銀行 (Citibank)"
     },
-    "description": "Citibank, N.A.",
     "category": "bank"
   },
   {
@@ -988,7 +937,6 @@
       "zh-CN": "美国合众银行 (U.S. Bank)",
       "zh-TW": "美國合眾銀行 (U.S. Bank)"
     },
-    "description": "U.S. Bank National Association",
     "category": "bank"
   },
   {
@@ -999,7 +947,6 @@
       "zh-CN": "PNC银行 (PNC Bank)",
       "zh-TW": "PNC銀行 (PNC Bank)"
     },
-    "description": "PNC Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1010,7 +957,6 @@
       "zh-CN": "Truist Bank",
       "zh-TW": "Truist Bank"
     },
-    "description": "Truist Financial Corporation",
     "category": "bank"
   },
   {
@@ -1021,7 +967,6 @@
       "zh-CN": "第一资本银行 (Capital One)",
       "zh-TW": "第一資本銀行 (Capital One)"
     },
-    "description": "Capital One, N.A.",
     "category": "bank"
   },
   {
@@ -1032,7 +977,6 @@
       "zh-CN": "道明银行 (TD Bank)",
       "zh-TW": "道明銀行 (TD Bank)"
     },
-    "description": "TD Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1043,7 +987,6 @@
       "zh-CN": "钥匙银行 (KeyBank)",
       "zh-TW": "鑰匙銀行 (KeyBank)"
     },
-    "description": "KeyBank National Association",
     "category": "bank"
   },
   {
@@ -1054,7 +997,6 @@
       "zh-CN": "公民银行 (Citizens Bank)",
       "zh-TW": "公民銀行 (Citizens Bank)"
     },
-    "description": "Citizens Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1065,7 +1007,6 @@
       "zh-CN": "纽约梅隆银行 (The Bank of New York Mellon)",
       "zh-TW": "紐約梅隆銀行 (The Bank of New York Mellon)"
     },
-    "description": "The Bank of New York Mellon",
     "category": "bank"
   },
   {
@@ -1076,7 +1017,6 @@
       "zh-CN": "富达投资 (Fidelity Investments)",
       "zh-TW": "富達投資 (Fidelity Investments)"
     },
-    "description": "Fidelity Brokerage Services LLC",
     "category": "brokerage"
   },
   {
@@ -1087,7 +1027,6 @@
       "zh-CN": "嘉信理财 (Charles Schwab)",
       "zh-TW": "嘉信理財 (Charles Schwab)"
     },
-    "description": "Charles Schwab & Co., Inc.",
     "category": "brokerage"
   },
   {
@@ -1098,7 +1037,6 @@
       "zh-CN": "先锋领航 (The Vanguard Group)",
       "zh-TW": "先鋒領航 (The Vanguard Group)"
     },
-    "description": "The Vanguard Group",
     "category": "brokerage"
   },
   {
@@ -1109,7 +1047,6 @@
       "zh-CN": "亿创理财 (E*TRADE)",
       "zh-TW": "億創理財 (E*TRADE)"
     },
-    "description": "Morgan Stanley Smith Barney LLC",
     "category": "brokerage"
   },
   {
@@ -1120,7 +1057,6 @@
       "zh-CN": "罗宾汉 (Robinhood)",
       "zh-TW": "羅賓漢 (Robinhood)"
     },
-    "description": "Robinhood Financial LLC",
     "category": "brokerage"
   },
   {
@@ -1131,7 +1067,6 @@
       "zh-CN": "盈透证券 (IBKR)",
       "zh-TW": "盈透證券 (IBKR)"
     },
-    "description": "IBKR Interactive Brokers LLC",
     "category": "brokerage"
   },
   {
@@ -1142,7 +1077,6 @@
       "zh-CN": "美林证券 (Merrill Edge)",
       "zh-TW": "美林證券 (Merrill Edge)"
     },
-    "description": "Merrill Lynch, Pierce, Fenner & Smith",
     "category": "brokerage"
   },
   {
@@ -1153,7 +1087,6 @@
       "zh-CN": "摩根士丹利 (Morgan Stanley)",
       "zh-TW": "摩根士丹利 (Morgan Stanley)"
     },
-    "description": "Morgan Stanley Wealth Management",
     "category": "brokerage"
   },
   {
@@ -1164,7 +1097,6 @@
       "zh-CN": "微牛证券 (Webull)",
       "zh-TW": "微牛證券 (Webull)"
     },
-    "description": "Webull Financial LLC",
     "category": "brokerage"
   },
   {
@@ -1175,7 +1107,6 @@
       "zh-CN": "Public.com",
       "zh-TW": "Public.com"
     },
-    "description": "Open to the Public Investing, Inc.",
     "category": "brokerage"
   },
   {
@@ -1196,7 +1127,6 @@
       "zh-CN": "Ally Bank",
       "zh-TW": "Ally Bank"
     },
-    "description": "Ally Financial Inc.",
     "category": "bank"
   },
   {
@@ -1207,7 +1137,6 @@
       "zh-CN": "SoFi Bank",
       "zh-TW": "SoFi Bank"
     },
-    "description": "SoFi Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1218,7 +1147,6 @@
       "zh-CN": "Chime",
       "zh-TW": "Chime"
     },
-    "description": "Digital banking services via partner banks",
     "category": "bank"
   },
   {
@@ -1229,7 +1157,6 @@
       "zh-CN": "Varo Bank",
       "zh-TW": "Varo Bank"
     },
-    "description": "Varo Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1240,7 +1167,6 @@
       "zh-CN": "Current",
       "zh-TW": "Current"
     },
-    "description": "Current (digital banking app)",
     "category": "bank"
   },
   {
@@ -1251,7 +1177,6 @@
       "zh-CN": "LendingClub Bank",
       "zh-TW": "LendingClub Bank"
     },
-    "description": "LendingClub Bank, N.A.",
     "category": "bank"
   },
   {
@@ -1262,7 +1187,6 @@
       "zh-CN": "Axos Bank",
       "zh-TW": "Axos Bank"
     },
-    "description": "Axos Bank (digital-first)",
     "category": "bank"
   },
   {
@@ -1273,7 +1197,6 @@
       "zh-CN": "发现银行 (Discover Bank)",
       "zh-TW": "發現銀行 (Discover Bank)"
     },
-    "description": "Discover banking brand of Capital One, N.A.",
     "category": "bank"
   },
   {
@@ -1284,7 +1207,6 @@
       "zh-CN": "Marcus by Goldman Sachs",
       "zh-TW": "Marcus by Goldman Sachs"
     },
-    "description": "Marcus online savings products",
     "category": "bank"
   },
   {
@@ -1295,7 +1217,6 @@
       "zh-CN": "PayPal",
       "zh-TW": "PayPal"
     },
-    "description": "PayPal Inc.",
     "category": "paymentProvider"
   },
   {
@@ -1306,7 +1227,6 @@
       "zh-CN": "高盛 (Goldman Sachs)",
       "zh-TW": "高盛 (Goldman Sachs)"
     },
-    "description": "The Goldman Sachs Group, Inc.",
     "category": "bank"
   },
   {
@@ -1317,7 +1237,6 @@
       "zh-CN": "道富银行 (State Street)",
       "zh-TW": "道富銀行 (State Street)"
     },
-    "description": "State Street Corporation",
     "category": "bank"
   },
   {
@@ -1328,7 +1247,6 @@
       "zh-CN": "Coinbase Exchange",
       "zh-TW": "Coinbase Exchange"
     },
-    "description": "Coinbase Global, Inc.",
     "category": "cryptoExchange"
   },
   {
@@ -1339,7 +1257,6 @@
       "zh-CN": "Kraken",
       "zh-TW": "Kraken"
     },
-    "description": "Payward, Inc.",
     "category": "cryptoExchange"
   },
   {
@@ -1350,7 +1267,6 @@
       "zh-CN": "星展银行 (DBS)",
       "zh-TW": "星展銀行 (DBS)"
     },
-    "description": "The Development Bank of Singapore Limited",
     "category": "bank"
   },
   {
@@ -1361,7 +1277,6 @@
       "zh-CN": "华侨银行 (OCBC)",
       "zh-TW": "華僑銀行 (OCBC)"
     },
-    "description": "Oversea-Chinese Banking Corporation Limited",
     "category": "bank"
   },
   {
@@ -1372,7 +1287,6 @@
       "zh-CN": "大华银行 (UOB)",
       "zh-TW": "大華銀行 (UOB)"
     },
-    "description": "United Overseas Bank",
     "category": "bank"
   },
   {
@@ -1383,7 +1297,6 @@
       "zh-CN": "渣打银行（新加坡）",
       "zh-TW": "渣打銀行（新加坡）"
     },
-    "description": "Standard Chartered Bank (Singapore) Limited",
     "category": "bank"
   },
   {
@@ -1394,7 +1307,6 @@
       "zh-CN": "花旗银行（新加坡）",
       "zh-TW": "花旗銀行（新加坡）"
     },
-    "description": "Citibank Singapore Limited",
     "category": "bank"
   },
   {
@@ -1405,7 +1317,6 @@
       "zh-CN": "汇丰银行（新加坡）",
       "zh-TW": "滙豐銀行（新加坡）"
     },
-    "description": "HSBC Bank (Singapore) Limited",
     "category": "bank"
   },
   {
@@ -1416,7 +1327,6 @@
       "zh-CN": "马来亚银行（新加坡）",
       "zh-TW": "馬來亞銀行（新加坡）"
     },
-    "description": "Maybank Singapore Limited",
     "category": "bank"
   },
   {
@@ -1427,7 +1337,6 @@
       "zh-CN": "中国银行（新加坡）",
       "zh-TW": "中國銀行（新加坡）"
     },
-    "description": "Bank of China Singapore Branch",
     "category": "bank"
   },
   {
@@ -1438,7 +1347,6 @@
       "zh-CN": "澳新银行（新加坡）",
       "zh-TW": "澳盛銀行（新加坡）"
     },
-    "description": "Australia and New Zealand Banking Group Singapore",
     "category": "bank"
   },
   {
@@ -1449,7 +1357,6 @@
       "zh-CN": "法国巴黎银行（新加坡）",
       "zh-TW": "法國巴黎銀行（新加坡）"
     },
-    "description": "BNP Paribas Singapore Branch",
     "category": "bank"
   },
   {
@@ -1470,7 +1377,6 @@
       "zh-CN": "星展唯高达 (DBS Vickers)",
       "zh-TW": "星展唯高達 (DBS Vickers)"
     },
-    "description": "DBS Vickers Securities",
     "category": "brokerage"
   },
   {
@@ -1481,7 +1387,6 @@
       "zh-CN": "华侨证券 (OCBC Securities)",
       "zh-TW": "華僑證券 (OCBC Securities)"
     },
-    "description": "OCBC Securities Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1492,7 +1397,6 @@
       "zh-CN": "大华继显 (UOB Kay Hian)",
       "zh-TW": "大華繼顯 (UOB Kay Hian)"
     },
-    "description": "UOB Kay Hian Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1503,7 +1407,6 @@
       "zh-CN": "辉立证券 (Phillip Securities)",
       "zh-TW": "輝立證券 (Phillip Securities)"
     },
-    "description": "Phillip Securities Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1514,7 +1417,6 @@
       "zh-CN": "FSMOne",
       "zh-TW": "FSMOne"
     },
-    "description": "iFAST Financial Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1525,7 +1427,6 @@
       "zh-CN": "盛宝金融（新加坡）",
       "zh-TW": "盛寶金融（新加坡）"
     },
-    "description": "Saxo Capital Markets Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1536,7 +1437,6 @@
       "zh-CN": "老虎证券（新加坡）",
       "zh-TW": "老虎證券（新加坡）"
     },
-    "description": "Tiger Brokers (Singapore) Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1547,7 +1447,6 @@
       "zh-CN": "Moomoo Singapore",
       "zh-TW": "Moomoo Singapore"
     },
-    "description": "Moomoo Financial Singapore",
     "category": "brokerage"
   },
   {
@@ -1558,7 +1457,6 @@
       "zh-CN": "盈透证券（新加坡）",
       "zh-TW": "盈透證券（新加坡）"
     },
-    "description": "IBKR Interactive Brokers Singapore Pte Ltd",
     "category": "brokerage"
   },
   {
@@ -1569,7 +1467,6 @@
       "zh-CN": "中国银河国际证券（新加坡）",
       "zh-TW": "中國銀河國際證券（新加坡）"
     },
-    "description": "CGS International Securities Singapore Pte. Ltd.",
     "category": "brokerage"
   },
   {
@@ -1590,7 +1487,6 @@
       "zh-CN": "GXS Bank",
       "zh-TW": "GXS Bank"
     },
-    "description": "Digital bank by Grab and Singtel",
     "category": "bank"
   },
   {
@@ -1601,7 +1497,6 @@
       "zh-CN": "Trust Bank",
       "zh-TW": "Trust Bank"
     },
-    "description": "Digital bank backed by Standard Chartered and FairPrice",
     "category": "bank"
   },
   {
@@ -1612,7 +1507,6 @@
       "zh-CN": "MariBank",
       "zh-TW": "MariBank"
     },
-    "description": "Sea Group digital bank in Singapore",
     "category": "bank"
   },
   {
@@ -1623,7 +1517,6 @@
       "zh-CN": "Wise Singapore",
       "zh-TW": "Wise Singapore"
     },
-    "description": "Wise multi-currency digital account",
     "category": "bank"
   },
   {
@@ -1634,7 +1527,6 @@
       "zh-CN": "Revolut Singapore",
       "zh-TW": "Revolut Singapore"
     },
-    "description": "Revolut digital account",
     "category": "bank"
   },
   {
@@ -1645,7 +1537,6 @@
       "zh-CN": "法国巴黎银行 (BNP Paribas)",
       "zh-TW": "法國巴黎銀行 (BNP Paribas)"
     },
-    "description": "BNP Paribas S.A.",
     "category": "bank"
   },
   {
@@ -1656,7 +1547,6 @@
       "zh-CN": "法国农业信贷集团 (Crédit Agricole Group)",
       "zh-TW": "法國農業信貸集團 (Crédit Agricole Group)"
     },
-    "description": "Crédit Agricole Group",
     "category": "bank"
   },
   {
@@ -1677,7 +1567,6 @@
       "zh-CN": "法国兴业银行 (Société Générale)",
       "zh-TW": "法國興業銀行 (Société Générale)"
     },
-    "description": "Société Générale S.A.",
     "category": "bank"
   },
   {
@@ -1688,7 +1577,6 @@
       "zh-CN": "德意志银行 (Deutsche Bank AG)",
       "zh-TW": "德意志銀行 (Deutsche Bank AG)"
     },
-    "description": "Deutsche Bank AG",
     "category": "bank"
   },
   {
@@ -1699,7 +1587,6 @@
       "zh-CN": "荷兰国际集团 (ING Groep N.V.)",
       "zh-TW": "荷蘭國際集團 (ING Groep N.V.)"
     },
-    "description": "ING Groep N.V.",
     "category": "bank"
   },
   {
@@ -1710,7 +1597,6 @@
       "zh-CN": "Bitvavo",
       "zh-TW": "Bitvavo"
     },
-    "description": "Bitvavo B.V.",
     "category": "cryptoExchange"
   },
   {
@@ -1721,7 +1607,6 @@
       "zh-CN": "桑坦德银行 (Santander)",
       "zh-TW": "桑坦德銀行 (Santander)"
     },
-    "description": "Banco Santander, S.A.",
     "category": "bank"
   },
   {
@@ -1732,7 +1617,6 @@
       "zh-CN": "瑞银集团 (UBS)",
       "zh-TW": "瑞銀集團 (UBS)"
     },
-    "description": "UBS Group AG",
     "category": "bank"
   },
   {
@@ -1743,7 +1627,6 @@
       "zh-CN": "瑞穗金融集团 (Mizuho Financial Group)",
       "zh-TW": "瑞穗金融集團 (Mizuho Financial Group)"
     },
-    "description": "Mizuho Financial Group, Inc.",
     "category": "bank"
   },
   {
@@ -1754,7 +1637,6 @@
       "zh-CN": "三菱日联金融集团 (Mitsubishi UFJ Financial Group)",
       "zh-TW": "三菱日聯金融集團 (Mitsubishi UFJ Financial Group)"
     },
-    "description": "Mitsubishi UFJ Financial Group, Inc. (MUFG)",
     "category": "bank"
   },
   {
@@ -1765,7 +1647,6 @@
       "zh-CN": "三井住友金融集团 (Sumitomo Mitsui Financial Group)",
       "zh-TW": "三井住友金融集團 (Sumitomo Mitsui Financial Group)"
     },
-    "description": "Sumitomo Mitsui Financial Group, Inc. (SMFG)",
     "category": "bank"
   },
   {
@@ -1776,7 +1657,6 @@
       "zh-CN": "加拿大皇家银行 (Royal Bank of Canada)",
       "zh-TW": "加拿大皇家銀行 (Royal Bank of Canada)"
     },
-    "description": "Royal Bank of Canada (RBC)",
     "category": "bank"
   },
   {
@@ -1787,7 +1667,6 @@
       "zh-CN": "多伦多道明银行 (The Toronto-Dominion Bank)",
       "zh-TW": "多倫多道明銀行 (The Toronto-Dominion Bank)"
     },
-    "description": "The Toronto-Dominion Bank",
     "category": "bank"
   },
   {
@@ -1798,7 +1677,6 @@
       "zh-CN": "欧易 (OKX)",
       "zh-TW": "歐易 (OKX)"
     },
-    "description": "Aux Cayes FinTech Co. Ltd.",
     "category": "cryptoExchange"
   },
   {
@@ -1819,7 +1697,6 @@
       "zh-CN": "币安 (Binance)",
       "zh-TW": "幣安 (Binance)"
     },
-    "description": "Nest Exchange Limited",
     "category": "cryptoExchange"
   },
   {
@@ -1830,7 +1707,6 @@
       "zh-CN": "Bybit",
       "zh-TW": "Bybit"
     },
-    "description": "Bybit Fintech FZE",
     "category": "cryptoExchange"
   },
   {
@@ -1841,7 +1717,6 @@
       "zh-CN": "Gate",
       "zh-TW": "Gate"
     },
-    "description": "Gate Technology Ltd",
     "category": "cryptoExchange"
   },
   {
@@ -1852,7 +1727,6 @@
       "zh-CN": "Bitstamp by Robinhood",
       "zh-TW": "Bitstamp by Robinhood"
     },
-    "description": "Bitstamp Europe S.A.",
     "category": "cryptoExchange"
   },
   {
@@ -1863,7 +1737,6 @@
       "zh-CN": "Crypto.com Exchange",
       "zh-TW": "Crypto.com Exchange"
     },
-    "description": "Foris DAX Limited",
     "category": "cryptoExchange"
   }
 ]

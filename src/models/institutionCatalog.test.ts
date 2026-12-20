@@ -58,22 +58,21 @@ it('uses traditional Chinese for Hong Kong institution names', () => {
 });
 
 it.each([
-  ['HK', 'HSBC', '滙豐銀行', 'zh-TW', 'Hongkong and Shanghai Banking Corporation'],
-  ['HK', 'uSMART', '盈立證券', 'zh-TW', undefined],
-  ['HK', 'Webull Securities', '微牛證券', 'zh-TW', undefined],
-  ['HK', 'Mox Bank', 'Mox 虛擬銀行', 'zh-TW', undefined],
-  ['CN', 'BOC', '中国银行', 'zh-CN', 'Bank of China'],
-  ['CN', 'WeChat Pay', '微信支付', 'zh-CN', '财付通支付科技有限公司'],
-  ['SG', 'UOB', '大华银行', 'zh-CN', 'United Overseas Bank'],
-  ['US', 'Citibank', '花旗银行', 'zh-CN', 'Citibank, N.A.'],
-  ['GB', 'Wise', 'Wise', 'zh-CN', 'Wise Payments Limited'],
-])('separates the native name from the description for %s %s', (regionCode, displayName, nativeName, language, description) => {
+  ['HK', 'HSBC', '滙豐銀行 (HSBC)', 'zh-TW'],
+  ['HK', 'uSMART', '盈立證券 (uSMART)', 'zh-TW'],
+  ['HK', 'Webull Securities', '微牛證券 (Webull Securities)', 'zh-TW'],
+  ['HK', 'Mox Bank', 'Mox 虛擬銀行', 'zh-TW'],
+  ['CN', 'BOC', '中国银行', 'zh-CN'],
+  ['CN', 'WeChat Pay', '微信支付', 'zh-CN'],
+  ['SG', 'UOB', '大华银行 (UOB)', 'zh-CN'],
+  ['US', 'Citibank', '花旗银行 (Citibank)', 'zh-CN'],
+  ['GB', 'Wise', 'Wise', 'zh-CN'],
+])('localizes the %s %s name to %s', (regionCode, displayName, localizedName, language) => {
   const institution = institutionCatalog.find((item) => item.regionCode === regionCode && item.displayName === displayName);
   const localized = localizedInstitutionCatalog(language).find((item) => item.regionCode === regionCode && item.id === institution?.id);
 
   expect(institution).toBeDefined();
-  expect(institution?.description).toBe(description);
-  expect(localized?.displayName).toBe(nativeName);
+  expect(localized?.displayName).toBe(localizedName);
 });
 
 it('loads complete local institution records without comment rows', () => {
