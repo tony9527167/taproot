@@ -4,14 +4,15 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "test:run": "vitest run",
-    "type:check": "tsc -b",
+    "test:run": "npm run generate:catalog-types && vitest run",
+    "generate:catalog-types": "node scripts/generate-catalog-types.mjs",
+    "type:check": "npm run generate:catalog-types && tsc -b",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "cspell:check": "cspell --no-color --no-progress",
     "lint": "eslint . --max-warnings 0",
     "dev": "vite",
-    "build": "tsc -b && vite build",
+    "build": "npm run type:check && vite build",
     "preview": "vite preview",
     "prepare": "husky"
   },

@@ -27,11 +27,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
 import type { Asset } from '../../models/asset';
 import { formatAmount, parseAmount, formatQuantity } from '../../finance/fixedPoint';
-import { AssetTypeCash } from '../../models/assetType';
 import type { AssetCurrency, BuiltinAssetCurrency } from '../../models/assetCurrency';
 import { defaultCurrencyScale, currencySearchNames } from '../../models/currency';
 import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
-import { AssetUnitTypeUnit } from '../../models/assetUnitType';
 import { defaultCurrency } from '../../configs';
 import { clearNavigationBlocker, setNavigationBlocker } from '../../navigationGuard';
 
@@ -156,9 +154,9 @@ export function AssetsView({
     ).values(),
   ];
   const [note, setNote] = useState('');
-  const [assetType, setAssetType] = useState<AssetType>(AssetTypeCash);
+  const [assetType, setAssetType] = useState<AssetType>('cash');
   const [quantity, setQuantity] = useState('1');
-  const [unitType, setUnitType] = useState<AssetUnitType>(AssetUnitTypeUnit);
+  const [unitType, setUnitType] = useState<AssetUnitType>('unit');
   const [symbol, setSymbol] = useState('');
   const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
@@ -237,9 +235,9 @@ export function AssetsView({
   function loadMetadata(asset?: Asset) {
     setInstitution(asset ? asset.institution : defaultInstitution);
     setAccountName(asset?.accountName ?? '');
-    setAssetType(asset?.type ?? AssetTypeCash);
+    setAssetType(asset?.type ?? 'cash');
     setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
-    setUnitType(asset?.unitType ?? AssetUnitTypeUnit);
+    setUnitType(asset?.unitType ?? 'unit');
     setSymbol(asset?.symbol ?? '');
     setValuation(valuationInput(asset?.valuationAtUnixMs ?? Date.now(), dateFormat));
     setFieldError(null);

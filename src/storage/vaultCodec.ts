@@ -5,9 +5,8 @@ import { snapshotTriggers, type Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
 import { TaprootLimitsV1 } from '../limitsV1';
 import type { Asset } from '../models/asset';
-import * as currencies from '../models/assetCurrency';
-import * as assetTypes from '../models/assetType';
-import * as units from '../models/assetUnitType';
+import { builtinCurrencies } from '../models/currency';
+import { builtinAssetTypes, builtinAssetUnits } from '../models/assetMetadata';
 import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
 import { validateAsset } from '../finance/validateAsset';
 import { validExchangeRate } from '../finance/customExchangeRates';
@@ -119,13 +118,13 @@ function decodeAsset(value: unknown, index: number): Asset {
   const asset: Asset = {
     id,
     // Legacy commodity holdings use the precious metals and jewelry category.
-    type: identifier(source.type === 'commodities' ? assetTypes.AssetTypePreciousMetalsAndJewelry : source.type, Object.values(assetTypes), `${path}.type`),
+    type: identifier(source.type === 'commodities' ? 'preciousMetalsAndJewelry' : source.type, builtinAssetTypes, `${path}.type`),
     value: integer(source.value, `${path}.value`),
-    currency: identifier(source.currency, [...Object.values(currencies), ...builtinCryptocurrencies], `${path}.currency`),
+    currency: identifier(source.currency, [...builtinCurrencies, ...builtinCryptocurrencies], `${path}.currency`),
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),
     quantity: integer(source.quantity, `${path}.quantity`),
     quantityScale: scale(source.quantityScale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale, `${path}.quantityScale`),
-    unitType: identifier(source.unitType, Object.values(units), `${path}.unitType`),
+    unitType: identifier(source.unitType, builtinAssetUnits, `${path}.unitType`),
     symbol: text(source.symbol, `${path}.symbol`),
     note: text(source.note, `${path}.note`),
   };

@@ -1,36 +1,19 @@
 import { metadataDisplayName } from './metadataDisplayName';
-import { indexCatalogEntries } from './catalogEntries';
-import groupsEntries from '../../metadata/asset-groups.json';
-
-import assetTypesEntries from '../../metadata/asset-types.json';
-import unitTypesEntries from '../../metadata/unit-types.json';
-import type { CustomUnitType } from './customUnitType';
-import type { CustomAssetType, AssetTypeGroup } from './customAssetType';
+import { assetTypeCatalog } from './assetTypeCatalog';
+import { assetUnitTypeCatalog } from './assetUnitTypeCatalog';
 import type { AssetType, BuiltinAssetType } from './assetType';
 import type { AssetUnitType, BuiltinAssetUnitType } from './assetUnitType';
-
-const assetTypes = indexCatalogEntries(assetTypesEntries, 'id');
-const unitTypes = indexCatalogEntries(unitTypesEntries, 'id');
-const groups = indexCatalogEntries(groupsEntries, 'id');
-
-const assetTypeGroups = Object.keys(groups) as AssetTypeGroup[];
+import type { CustomUnitType } from './customUnitType';
+import type { CustomAssetType, AssetTypeGroup } from './customAssetType';
 
 // Built-in identifiers are persisted in vault payloads; changing them requires migration.
-export const builtinAssetTypes = Object.keys(assetTypes) as BuiltinAssetType[];
-export const builtinAssetTypeGroups = Object.fromEntries(Object.entries(assetTypes).map(([id, metadata]) => [id, metadata.group])) as Record<
+export const builtinAssetTypes = Object.keys(assetTypeCatalog) as BuiltinAssetType[];
+export const builtinAssetTypeGroups = Object.fromEntries(Object.entries(assetTypeCatalog).map(([id, metadata]) => [id, metadata.group])) as Record<
   BuiltinAssetType,
   AssetTypeGroup
 >;
-export const builtinAssetUnits = Object.keys(unitTypes) as BuiltinAssetUnitType[];
-const builtinUnitMetadata = Object.fromEntries(
-  Object.entries(unitTypes).map(([id, metadata]) => {
-    const group = assetTypeGroups.find((group) => group === metadata.group);
-    if (!group) {
-      throw new Error(`Invalid unit group: ${metadata.group}`);
-    }
-    return [id, { ...metadata, group }];
-  })
-);
+export const builtinAssetUnits = Object.keys(assetUnitTypeCatalog) as BuiltinAssetUnitType[];
+const builtinUnitMetadata = assetUnitTypeCatalog;
 
 export interface UnitTypeMetadata {
   id: AssetUnitType;
@@ -41,7 +24,7 @@ export interface UnitTypeMetadata {
 
 export function builtinUnitTypeMetadata(id: BuiltinAssetUnitType, language: string): UnitTypeMetadata {
   const metadata = builtinUnitMetadata[id];
-  return { id, name: metadataDisplayName(metadata.displayName, language), group: metadata.group };
+  return { id, name: metadataDisplayName(metadata.displayName, language), group: metadata.group as AssetTypeGroup };
 }
 
 export function customUnitTypeMetadata(unit: CustomUnitType): UnitTypeMetadata {
@@ -53,7 +36,7 @@ export function assetTypeName(type: AssetType, language: string, customTypes: re
   if (custom) {
     return custom.displayName;
   }
-  return builtinAssetTypes.includes(type as BuiltinAssetType) ? metadataDisplayName(assetTypes[type as BuiltinAssetType].displayName, language) : type;
+  return builtinAssetTypes.includes(type as BuiltinAssetType) ? metadataDisplayName(assetTypeCatalog[type as BuiltinAssetType].displayName, language) : type;
 }
 
 export function assetUnitName(unit: AssetUnitType, language: string, customUnits: readonly CustomUnitType[] = []): string {
@@ -81,13 +64,13 @@ export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAs
   if (custom) {
     return custom.defaultUnitType;
   }
-  return Object.hasOwn(assetTypes, type) ? (assetTypes[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'unit';
+  return Object.hasOwn(assetTypeCatalog, type) ? (assetTypeCatalog[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'unit';
 }
 
 export function assetTypeSearchNames(type: AssetType): readonly string[] {
-  return Object.hasOwn(assetTypes, type) ? Object.values(assetTypes[type].displayName) : [];
+  return Object.hasOwn(assetTypeCatalog, type) ? Object.values(assetTypeCatalog[type as BuiltinAssetType].displayName) : [];
 }
 
 export function assetUnitSearchNames(unit: AssetUnitType): readonly string[] {
-  return Object.hasOwn(unitTypes, unit) ? Object.values(unitTypes[unit].displayName) : [];
+  return Object.hasOwn(assetUnitTypeCatalog, unit) ? Object.values(assetUnitTypeCatalog[unit as BuiltinAssetUnitType].displayName) : [];
 }

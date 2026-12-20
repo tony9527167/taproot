@@ -1,25 +1,17 @@
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/fiat-currencies.json';
-import * as currencies from './assetCurrency';
-import type { BuiltinAssetCurrency } from './assetCurrency';
+import type { BuiltinAssetCurrency } from './catalogTypes.generated';
 
 const MAX_MINOR_UNIT = 9;
 
 export function validateCurrencyCatalog(value: unknown): void {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length === 0) {
     throw new Error('Expected currency catalog object.');
   }
 
-  const codes = Object.values(currencies);
-  if (Object.keys(value).length !== codes.length || codes.some((code) => !Object.hasOwn(value, code))) {
-    throw new Error('Currency catalog must contain exactly the built-in currency codes.');
-  }
-
-  const entries: unknown[] = Object.values(value);
-
-  for (const item of entries) {
-    if (!item || typeof item !== 'object' || Array.isArray(item)) {
+  for (const [code, item] of Object.entries(value)) {
+    if (!/^[A-Z0-9]{1,10}$/.test(code) || !item || typeof item !== 'object' || Array.isArray(item)) {
       throw new Error('Invalid currency metadata.');
     }
 
@@ -41,7 +33,7 @@ export function validateCurrencyCatalog(value: unknown): void {
   }
 }
 
-const indexedRecords = indexCatalogEntries(records, 'code');
-validateCurrencyCatalog(indexedRecords);
+export const fiatCurrencyCatalog: Record<BuiltinAssetCurrency, (typeof records)[number]> = indexCatalogEntries(records, 'code');
+validateCurrencyCatalog(fiatCurrencyCatalog);
 
-export const fiatCurrencyCatalog = indexedRecords as Record<BuiltinAssetCurrency, (typeof records)[number]>;
+export type { BuiltinAssetCurrency } from './catalogTypes.generated';

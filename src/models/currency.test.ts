@@ -2,11 +2,11 @@ import { fiatCurrencyCatalog, validateCurrencyCatalog } from './fiatCurrencyCata
 import { describe, expect, it } from 'vitest';
 import { builtinCurrencies, defaultCurrencyScale, fiatCurrencyName, matchesCurrencySearch } from './currency';
 import { decodeFiatCurrencies } from './fiatCurrency';
-import * as currencies from './assetCurrency';
+import fiatCurrencies from '../../metadata/fiat-currencies.json';
 
 describe('currency catalog', () => {
   it('covers every supported currency and uses the catalog minor units', () => {
-    expect(builtinCurrencies).toEqual(Object.values(currencies));
+    expect(builtinCurrencies).toEqual(fiatCurrencies.map((currency) => currency.code));
     expect(defaultCurrencyScale('USD')).toBe(2);
     expect(defaultCurrencyScale('JPY')).toBe(0);
     expect(defaultCurrencyScale('KRW')).toBe(0);
@@ -37,12 +37,14 @@ describe('currency catalog', () => {
   });
 });
 
-it('rejects incomplete currency coverage and invalid precision or names', () => {
+it('rejects invalid currency codes, precision or names', () => {
   expect(() => validateCurrencyCatalog(fiatCurrencyCatalog)).not.toThrow();
+  expect(() => validateCurrencyCatalog({})).toThrow('currency catalog object');
+  expect(() => validateCurrencyCatalog({ bad: fiatCurrencyCatalog.USD })).toThrow('currency metadata');
+  expect(() => validateCurrencyCatalog({ USD: null })).toThrow('currency metadata');
 
   const { USD, ...remaining } = fiatCurrencyCatalog;
-  expect(() => validateCurrencyCatalog(remaining)).toThrow('built-in currency codes');
-  expect(() => validateCurrencyCatalog({ ...remaining, BAD: USD })).toThrow('built-in currency codes');
+  expect(() => validateCurrencyCatalog(remaining)).not.toThrow();
 
   for (const minorUnit of [-1, 10, 1.5, '2']) {
     expect(() => validateCurrencyCatalog({ ...fiatCurrencyCatalog, USD: { ...USD, minorUnit } })).toThrow('precision');

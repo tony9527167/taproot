@@ -1,6 +1,7 @@
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/cryptocurrencies.json';
+import type { BuiltinCryptocurrency } from './catalogTypes.generated';
 
 const MAX_DECIMALS = 18;
 
@@ -31,5 +32,5 @@ export function validateCryptoCatalog(value: unknown): void {
 const indexedRecords = indexCatalogEntries(records, 'code');
 validateCryptoCatalog(indexedRecords);
 
-export const cryptocurrencyCatalog = indexedRecords;
-export type BuiltinCryptocurrency = keyof typeof cryptocurrencyCatalog;
+export const cryptocurrencyCatalog = indexedRecords as Record<BuiltinCryptocurrency, (typeof records)[number]>;
+export type { BuiltinCryptocurrency } from './catalogTypes.generated';

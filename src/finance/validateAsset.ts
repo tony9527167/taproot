@@ -1,5 +1,5 @@
 import type { Asset } from '../models/asset';
-import { AssetTypeCrypto, AssetTypeSecurities } from '../models/assetType';
+import { requiresValuation } from '../models/assetMetadata';
 import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
 
 export interface AssetValidationError {
@@ -10,10 +10,8 @@ export interface AssetValidationError {
 export function validateAsset(asset: Asset): AssetValidationError[] {
   const errors: AssetValidationError[] = [];
 
-  const requiresValuation = asset.type === AssetTypeSecurities || asset.type === AssetTypeCrypto;
-
   if (asset.valuationAtUnixMs === undefined) {
-    if (requiresValuation) {
+    if (requiresValuation(asset.type)) {
       errors.push({
         field: 'valuationAtUnixMs',
         message: 'Market assets require a valuation time.',
