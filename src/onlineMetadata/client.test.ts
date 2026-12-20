@@ -19,8 +19,8 @@ it('fetches a shared URL once and validates each category independently', async 
   const fetchMock = vi.fn().mockResolvedValue(
     respond({
       updatedAtUtc,
-      fiatCurrenciesRates: [{ code: 'EUR', rate: '85.12345678901234567890' }],
-      cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
+      fiatCurrencyRates: [{ code: 'EUR', rate: '85.12345678901234567890' }],
+      cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }],
       fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
       assetTypes: [{ id: '_:LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
       unitTypes: [{ id: '_:BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
@@ -36,13 +36,13 @@ it('fetches a shared URL once and validates each category independently', async 
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock).toHaveBeenCalledWith(url, expect.objectContaining({ signal, credentials: 'omit', referrerPolicy: 'no-referrer', redirect: 'error' }));
   expect(result.failed).toEqual(['cryptocurrencies']);
-  expect(result.cache.fiatCurrenciesRates).toEqual({
+  expect(result.cache.fiatCurrencyRates).toEqual({
     url,
     fetchedAt: expect.any(Number),
     updatedAtUtc,
-    data: { fiatCurrenciesRates: [{ code: 'EUR', rate: '85.12345678901234567890' }] },
+    data: { fiatCurrencyRates: [{ code: 'EUR', rate: '85.12345678901234567890' }] },
   });
-  expect(result.cache.cryptocurrenciesRates?.data).toEqual({ cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }] });
+  expect(result.cache.cryptocurrencyRates?.data).toEqual({ cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }] });
   expect(result.cache.fiatCurrencies?.data).toEqual({
     fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   });
@@ -58,14 +58,14 @@ it('fetches a shared URL once and validates each category independently', async 
 it('prefers category URLs and can update only one category', async () => {
   const fetchMock = vi.fn().mockResolvedValue(respond([{ code: 'EUR', rate: '90' }]));
   vi.stubGlobal('fetch', fetchMock);
-  const customConfig = { ...config, sources: { ...config.sources, fiatCurrenciesRates: { enabled: true, url: ratesUrl } } };
+  const customConfig = { ...config, sources: { ...config.sources, fiatCurrencyRates: { enabled: true, url: ratesUrl } } };
 
-  const result = await updateMetadata(customConfig, new AbortController().signal, 'fiatCurrenciesRates');
+  const result = await updateMetadata(customConfig, new AbortController().signal, 'fiatCurrencyRates');
 
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock.mock.calls[0][0]).toBe(ratesUrl);
-  expect(Object.keys(result.cache)).toEqual(['fiatCurrenciesRates']);
-  expect(result.cache.fiatCurrenciesRates?.data).toEqual({ fiatCurrenciesRates: [{ code: 'EUR', rate: '90' }] });
+  expect(Object.keys(result.cache)).toEqual(['fiatCurrencyRates']);
+  expect(result.cache.fiatCurrencyRates?.data).toEqual({ fiatCurrencyRates: [{ code: 'EUR', rate: '90' }] });
 });
 
 it('does not fetch disabled categories or sources without URLs', async () => {
@@ -76,9 +76,9 @@ it('does not fetch disabled categories or sources without URLs', async () => {
   await updateMetadata(disabled, new AbortController().signal);
   await updateMetadata({ ...defaultOnlineConfig(), enabled: true }, new AbortController().signal);
   await updateMetadata(
-    { ...config, sources: { ...config.sources, fiatCurrenciesRates: { enabled: false, url: ratesUrl } } },
+    { ...config, sources: { ...config.sources, fiatCurrencyRates: { enabled: false, url: ratesUrl } } },
     new AbortController().signal,
-    'fiatCurrenciesRates'
+    'fiatCurrencyRates'
   );
 
   expect(fetchMock).not.toHaveBeenCalled();
@@ -89,13 +89,13 @@ it('reports failed category requests without falling back to the shared URL', as
   vi.stubGlobal('fetch', fetchMock);
 
   const result = await updateMetadata(
-    { ...config, sources: { ...config.sources, fiatCurrenciesRates: { enabled: true, url: ratesUrl } } },
+    { ...config, sources: { ...config.sources, fiatCurrencyRates: { enabled: true, url: ratesUrl } } },
     new AbortController().signal,
-    'fiatCurrenciesRates'
+    'fiatCurrencyRates'
   );
 
   expect(result.cache).toEqual({});
-  expect(result.failed).toEqual(['fiatCurrenciesRates']);
+  expect(result.failed).toEqual(['fiatCurrencyRates']);
   expect(fetchMock).toHaveBeenCalledTimes(1);
   expect(fetchMock.mock.calls[0][0]).toBe(ratesUrl);
 });
@@ -105,9 +105,9 @@ it.each([new Response('{}', { status: 500 }), new Response('not JSON'), new Resp
   async (response) => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(response));
 
-    const result = await updateMetadata(config, new AbortController().signal, 'fiatCurrenciesRates');
+    const result = await updateMetadata(config, new AbortController().signal, 'fiatCurrencyRates');
 
-    expect(result.failed).toEqual(['fiatCurrenciesRates']);
+    expect(result.failed).toEqual(['fiatCurrencyRates']);
     expect(result.cache).toEqual({});
   }
 );

@@ -91,11 +91,11 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, fiatCurrencies
     );
   };
   const onlineRateKind = (currency: AssetCurrency): MetadataKind => {
-    if (online.data.fiatCurrenciesRates?.some((entry) => entry.code === currency)) {
-      return 'fiatCurrenciesRates';
+    if (online.data.fiatCurrencyRates?.some((entry) => entry.code === currency)) {
+      return 'fiatCurrencyRates';
     }
-    if (online.data.cryptocurrenciesRates?.some((entry) => entry.code === currency)) {
-      return 'cryptocurrenciesRates';
+    if (online.data.cryptocurrencyRates?.some((entry) => entry.code === currency)) {
+      return 'cryptocurrencyRates';
     }
     return isFiat(currency) ? 'fiatCurrencies' : 'cryptocurrencies';
   };

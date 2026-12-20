@@ -32,7 +32,7 @@ Use `npm run preview` to serve the production build locally. Tests use Vitest; r
 
 `.github/workflows/rates.yml` runs daily at 01:17 UTC (09:17 UTC+8). It writes `rates.json` to the orphan `rates` branch, which holds only that file, then dispatches the Pages deploy; `master` never receives daily data commits. Before deploying, `deploy.yml` copies `rates.json` from the `rates` branch into `dist/metadata/`, so the app serves it same-origin at `/metadata/rates.json` (for example `https://taproot-web-app.pages.dev/metadata/rates.json`). Enter that URL for both the **Fiat exchange rates** and **Cryptocurrency exchange rates** sources in Online metadata.
 
-The file follows the [online metadata contract](online-metadata.md) with `updatedAtUtc`, `fiatCurrenciesRates`, and `cryptocurrenciesRates` quoted per 100 USD for every fiat and crypto code in `metadata/rates-fiat-currencies.json` and `metadata/rates-cryptocurrencies.json`, except the fixed `USD` base. The `rates` branch contains only `rates.json`; never merge it into `master`.
+The file follows the [online metadata contract](online-metadata.md) with `updatedAtUtc`, `fiatCurrencyRates`, and `cryptocurrencyRates` quoted per 100 USD for every fiat and crypto code in `metadata/rates-fiat-currencies.json` and `metadata/rates-cryptocurrencies.json`, except the fixed `USD` base. The `rates` branch contains only `rates.json`; never merge it into `master`.
 
 ```sh
 node scripts/fetch-exchange-rates.mjs

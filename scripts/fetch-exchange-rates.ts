@@ -6,8 +6,8 @@ import { decodeMetadataResponse } from '../src/onlineMetadata/model';
 
 export interface ExchangeRatesDocument {
   updatedAtUtc: string;
-  fiatCurrenciesRates: ExchangeRateEntry[];
-  cryptocurrenciesRates: ExchangeRateEntry[];
+  fiatCurrencyRates: ExchangeRateEntry[];
+  cryptocurrencyRates: ExchangeRateEntry[];
 }
 
 export interface FetchExchangeRatesOptions {
@@ -105,11 +105,11 @@ export function buildExchangeRatesDocument(payload: unknown, expectedDate: strin
   const usd = expectRecord(envelope.usd, 'usd');
   const document: ExchangeRatesDocument = {
     updatedAtUtc,
-    fiatCurrenciesRates: collectQuotes(usd, requiredFiatRateCodes),
-    cryptocurrenciesRates: collectQuotes(usd, requiredCryptoRateCodes),
+    fiatCurrencyRates: collectQuotes(usd, requiredFiatRateCodes),
+    cryptocurrencyRates: collectQuotes(usd, requiredCryptoRateCodes),
   };
-  decodeMetadataResponse('fiatCurrenciesRates', document, true);
-  decodeMetadataResponse('cryptocurrenciesRates', document, true);
+  decodeMetadataResponse('fiatCurrencyRates', document, true);
+  decodeMetadataResponse('cryptocurrencyRates', document, true);
   return document;
 }
 

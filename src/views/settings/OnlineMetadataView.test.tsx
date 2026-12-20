@@ -15,8 +15,8 @@ const t = messages.en;
 const url = 'https://example.com/all.json';
 const data = {
   updatedAtUtc: '2026-12-20 05:36:26',
-  fiatCurrenciesRates: [{ code: 'EUR', rate: '91' }],
-  cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013' }],
+  fiatCurrencyRates: [{ code: 'EUR', rate: '91' }],
+  cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }],
   fiatCurrencies: [{ code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   institutions: [{ id: '_:REMOTE', displayName: { en: 'Remote Bank', 'zh-CN': '远程银行' }, regionCode: 'US' }],
   cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
@@ -143,26 +143,26 @@ it('adds the online switch under fiat decimals and saves a source through a focu
 
 it('keeps invalid and canceled source drafts out of saved settings and supports category refresh', async () => {
   await mount('/settings/online-metadata', true);
-  await click(t.fiatCurrenciesRates);
+  await click(t.fiatCurrencyRates);
   inputUrl('http://example.com/rates.json');
   await submit();
 
   expect(container.querySelector('[role="alert"]')?.textContent).toContain(t.metadataInvalidUrl);
-  expect(readOnlineMetadata().config.sources.fiatCurrenciesRates.url).toBe('');
+  expect(readOnlineMetadata().config.sources.fiatCurrencyRates.url).toBe('');
 
   await click(t.cancel);
-  await click(t.fiatCurrenciesRates);
+  await click(t.fiatCurrencyRates);
   inputUrl('https://example.com/rates.json');
   await submit();
 
-  expect(readOnlineMetadata().config.sources.fiatCurrenciesRates.url).toBe('https://example.com/rates.json');
+  expect(readOnlineMetadata().config.sources.fiatCurrencyRates.url).toBe('https://example.com/rates.json');
 
   await vi.waitFor(async () => {
     await act(async () => {});
-    expect(container.querySelector<HTMLButtonElement>(`[aria-label="${t.metadataUpdate}: ${t.fiatCurrenciesRates}"]`)?.disabled).toBe(false);
+    expect(container.querySelector<HTMLButtonElement>(`[aria-label="${t.metadataUpdate}: ${t.fiatCurrencyRates}"]`)?.disabled).toBe(false);
   });
   vi.mocked(fetch).mockClear();
-  await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="${t.metadataUpdate}: ${t.fiatCurrenciesRates}"]`)!.click());
+  await act(async () => container.querySelector<HTMLButtonElement>(`[aria-label="${t.metadataUpdate}: ${t.fiatCurrencyRates}"]`)!.click());
 
   expect(fetch).toHaveBeenCalledTimes(1);
   expect(fetch).toHaveBeenCalledWith('https://example.com/rates.json', expect.anything());
@@ -235,8 +235,8 @@ it.each([
     finish(
       new Response(
         JSON.stringify({
-          fiatCurrenciesRates: [],
-          cryptocurrenciesRates: [],
+          fiatCurrencyRates: [],
+          cryptocurrencyRates: [],
           fiatCurrencies: [],
           cryptocurrencies: [],
           assetTypes: [],

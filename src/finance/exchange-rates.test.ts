@@ -12,14 +12,14 @@ it('loads bundled rates for every built-in fiat and cryptocurrency', () => {
 });
 
 it('keeps positive decimal rate strings and the fixed USD base', () => {
-  const entries = [...fiatRateRecords.fiatCurrenciesRates, ...cryptoRateRecords.cryptocurrenciesRates];
+  const entries = [...fiatRateRecords.fiatCurrencyRates, ...cryptoRateRecords.cryptocurrencyRates];
 
   for (const { rate } of entries) {
     expect(rate).toMatch(/^\d+(?:\.\d+)?$/);
     expect(rate).toMatch(/[1-9]/);
   }
   expect(new Set(entries.map((entry) => entry.code)).size).toBe(entries.length);
-  expect(fiatRateRecords.fiatCurrenciesRates.map((entry) => entry.code)).not.toContain('USD');
+  expect(fiatRateRecords.fiatCurrencyRates.map((entry) => entry.code)).not.toContain('USD');
   expect(fiatRates.USD).toBe(exchangeRateBaseUSD.toString());
   expect(exchangeRates.BTC).toBe(cryptoRates.BTC);
   expect(exchangeRates.EUR).toBe(fiatRates.EUR);

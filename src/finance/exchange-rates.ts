@@ -34,7 +34,7 @@ export const exchangeRateBaseUSD = 100n;
 // USD is the fixed base and is omitted from the published fiat map.
 export const fiatRates: Readonly<Record<string, string>> = {
   USD: exchangeRateBaseUSD.toString(),
-  ...validateRates(fiatRateCatalog.fiatCurrenciesRates, fiatRateCodes, 'fiat'),
+  ...validateRates(fiatRateCatalog.fiatCurrencyRates, fiatRateCodes, 'fiat'),
 };
-export const cryptoRates: Readonly<Record<string, string>> = validateRates(cryptoRateCatalog.cryptocurrenciesRates, builtinCryptocurrencies, 'cryptocurrency');
+export const cryptoRates: Readonly<Record<string, string>> = validateRates(cryptoRateCatalog.cryptocurrencyRates, builtinCryptocurrencies, 'cryptocurrency');
 export const exchangeRates: Readonly<Record<string, string>> = { ...fiatRates, ...cryptoRates };

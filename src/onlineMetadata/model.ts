@@ -10,8 +10,8 @@ import { decodeOnlineUnitTypes, type CustomUnitType } from '../models/customUnit
 import { decodeOnlineInstitution, institutionKey, type Institution } from '../models/institution';
 
 export const metadataKinds = [
-  'fiatCurrenciesRates',
-  'cryptocurrenciesRates',
+  'fiatCurrencyRates',
+  'cryptocurrencyRates',
   'fiatCurrencies',
   'cryptocurrencies',
   'assetTypes',
@@ -20,8 +20,8 @@ export const metadataKinds = [
 ] as const;
 export type MetadataKind = (typeof metadataKinds)[number];
 export interface OnlineMetadata {
-  fiatCurrenciesRates: ExchangeRateEntry[];
-  cryptocurrenciesRates: ExchangeRateEntry[];
+  fiatCurrencyRates: ExchangeRateEntry[];
+  cryptocurrencyRates: ExchangeRateEntry[];
   fiatCurrencies: CustomFiatCurrency[];
   cryptocurrencies: CustomCryptocurrency[];
   assetTypes: CustomAssetType[];
@@ -54,8 +54,8 @@ export function defaultOnlineConfig(): OnlineMetadataConfig {
     enabled: globalOptions.useOnlineMetadata,
     url: '',
     sources: {
-      fiatCurrenciesRates: { url: '', enabled: true },
-      cryptocurrenciesRates: { url: '', enabled: true },
+      fiatCurrencyRates: { url: '', enabled: true },
+      cryptocurrencyRates: { url: '', enabled: true },
       fiatCurrencies: { url: '', enabled: true },
       cryptocurrencies: { url: '', enabled: true },
       assetTypes: { url: '', enabled: true },
@@ -113,11 +113,11 @@ function isOnlineRateCode(code: string, allowedCodes: readonly string[]): boolea
 const fiatRateCodes = builtinCurrencies.filter((code) => code !== 'USD');
 
 export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<OnlineMetadata> {
-  if (kind === 'fiatCurrenciesRates') {
-    return { fiatCurrenciesRates: decodeExchangeRateEntries(value, 'fiat currency', (code) => isOnlineRateCode(code, fiatRateCodes)) };
+  if (kind === 'fiatCurrencyRates') {
+    return { fiatCurrencyRates: decodeExchangeRateEntries(value, 'fiat currency', (code) => isOnlineRateCode(code, fiatRateCodes)) };
   }
-  if (kind === 'cryptocurrenciesRates') {
-    return { cryptocurrenciesRates: decodeExchangeRateEntries(value, 'cryptocurrency', (code) => isOnlineRateCode(code, builtinCryptocurrencies)) };
+  if (kind === 'cryptocurrencyRates') {
+    return { cryptocurrencyRates: decodeExchangeRateEntries(value, 'cryptocurrency', (code) => isOnlineRateCode(code, builtinCryptocurrencies)) };
   }
   if (kind === 'fiatCurrencies') {
     return { fiatCurrencies: decodeFiatCurrencies(value) };

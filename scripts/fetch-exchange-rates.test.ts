@@ -53,10 +53,10 @@ it('splits every built-in fiat and crypto code per 100 USD and satisfies the onl
   const document = buildExchangeRatesDocument(payload, '2026-12-20', updatedAtUtc);
 
   expect(document.updatedAtUtc).toBe(updatedAtUtc);
-  expect(document.fiatCurrenciesRates).toHaveLength(requiredFiatRateCodes.length);
-  expect(document.cryptocurrenciesRates).toHaveLength(requiredCryptoRateCodes.length);
-  expect(Object.keys(document)).toEqual(['updatedAtUtc', 'fiatCurrenciesRates', 'cryptocurrenciesRates']);
-  expect(document.fiatCurrenciesRates).toEqual(
+  expect(document.fiatCurrencyRates).toHaveLength(requiredFiatRateCodes.length);
+  expect(document.cryptocurrencyRates).toHaveLength(requiredCryptoRateCodes.length);
+  expect(Object.keys(document)).toEqual(['updatedAtUtc', 'fiatCurrencyRates', 'cryptocurrencyRates']);
+  expect(document.fiatCurrencyRates).toEqual(
     expect.arrayContaining([
       { code: 'EUR', rate: '85.700157' },
       { code: 'JPY', rate: '16039.246301' },
@@ -65,15 +65,15 @@ it('splits every built-in fiat and crypto code per 100 USD and satisfies the onl
       { code: 'AED', rate: '367.25' },
     ])
   );
-  expect(document.cryptocurrenciesRates).toContainEqual({ code: 'BTC', rate: '0.0013178351' });
-  expect(document.fiatCurrenciesRates.map((entry) => entry.code)).not.toContain('USD');
-  expect(document.cryptocurrenciesRates.map((entry) => entry.code)).not.toContain('USD');
-  expect(decodeMetadataResponse('fiatCurrenciesRates', document, true)).toEqual({
-    data: { fiatCurrenciesRates: document.fiatCurrenciesRates },
+  expect(document.cryptocurrencyRates).toContainEqual({ code: 'BTC', rate: '0.0013178351' });
+  expect(document.fiatCurrencyRates.map((entry) => entry.code)).not.toContain('USD');
+  expect(document.cryptocurrencyRates.map((entry) => entry.code)).not.toContain('USD');
+  expect(decodeMetadataResponse('fiatCurrencyRates', document, true)).toEqual({
+    data: { fiatCurrencyRates: document.fiatCurrencyRates },
     updatedAtUtc,
   });
-  expect(decodeMetadataResponse('cryptocurrenciesRates', document, true).data).toEqual({
-    cryptocurrenciesRates: document.cryptocurrenciesRates,
+  expect(decodeMetadataResponse('cryptocurrencyRates', document, true).data).toEqual({
+    cryptocurrencyRates: document.cryptocurrencyRates,
   });
 });
 
@@ -93,9 +93,9 @@ it('shifts exponent and integer inputs without rounding', () => {
   payload.usd = { ...(payload.usd as Record<string, unknown>), thb: '35.5' };
   const document = buildExchangeRatesDocument(payload, '2026-12-20', updatedAtUtc);
 
-  expect(document.cryptocurrenciesRates).toContainEqual({ code: 'ETH', rate: '0.00001' });
-  expect(document.fiatCurrenciesRates).toContainEqual({ code: 'KRW', rate: '1' + '0'.repeat(23) });
-  expect(document.fiatCurrenciesRates).toContainEqual({ code: 'THB', rate: '3550' });
+  expect(document.cryptocurrencyRates).toContainEqual({ code: 'ETH', rate: '0.00001' });
+  expect(document.fiatCurrencyRates).toContainEqual({ code: 'KRW', rate: '1' + '0'.repeat(23) });
+  expect(document.fiatCurrencyRates).toContainEqual({ code: 'THB', rate: '3550' });
 });
 
 it('rejects payloads with a missing code, wrong date, bad timestamp or malformed shape', () => {
@@ -131,8 +131,8 @@ it('publishes the newest dated snapshot from the primary CDN with the update tim
   expect(result.sourceUrl).toBe(requests[0]);
   expect(result.failures).toEqual([]);
   expect(result.document.updatedAtUtc).toBe(updatedAtUtc);
-  expect(result.document.fiatCurrenciesRates).toContainEqual({ code: 'EUR', rate: '85.700157' });
-  expect(result.document.cryptocurrenciesRates).toContainEqual({ code: 'BTC', rate: '200' });
+  expect(result.document.fiatCurrencyRates).toContainEqual({ code: 'EUR', rate: '85.700157' });
+  expect(result.document.cryptocurrencyRates).toContainEqual({ code: 'BTC', rate: '200' });
 });
 
 it('falls back to the mirror on network errors and to an earlier date on missing snapshots', async () => {

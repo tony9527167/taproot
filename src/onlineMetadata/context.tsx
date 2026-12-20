@@ -96,9 +96,9 @@ function useOnlineMetadataState() {
   const rates = useMemo(
     () => ({
       ...fiatCurrencyRates(data.fiatCurrencies),
-      ...exchangeRateMap(data.fiatCurrenciesRates),
+      ...exchangeRateMap(data.fiatCurrencyRates),
       ...cryptocurrencyRates(data.cryptocurrencies),
-      ...exchangeRateMap(data.cryptocurrenciesRates),
+      ...exchangeRateMap(data.cryptocurrencyRates),
     }),
     [data]
   );

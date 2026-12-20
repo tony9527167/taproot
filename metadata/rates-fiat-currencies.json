@@ -1,6 +1,6 @@
 {
   "updatedAtUtc": "2026-12-20 05:36:26",
-  "fiatCurrenciesRates": [
+  "fiatCurrencyRates": [
     {
       "code": "EUR",
       "rate": "93.712154"

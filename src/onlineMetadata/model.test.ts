@@ -36,13 +36,13 @@ describe('online metadata contracts', () => {
       { code: '_:EXAMPLE', rate: '250' },
     ];
 
-    expect(decodeMetadataResponse('fiatCurrenciesRates', { fiatCurrenciesRates: rates, updatedAtUtc }, true)).toEqual({
-      data: { fiatCurrenciesRates: rates },
+    expect(decodeMetadataResponse('fiatCurrencyRates', { fiatCurrencyRates: rates, updatedAtUtc }, true)).toEqual({
+      data: { fiatCurrencyRates: rates },
       updatedAtUtc,
     });
-    expect(decodeMetadataResponse('fiatCurrenciesRates', rates, false)).toEqual({ data: { fiatCurrenciesRates: rates } });
-    expect(decodeMetadataResponse('cryptocurrenciesRates', { cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013178351' }], updatedAtUtc }, true)).toEqual({
-      data: { cryptocurrenciesRates: [{ code: 'BTC', rate: '0.0013178351' }] },
+    expect(decodeMetadataResponse('fiatCurrencyRates', rates, false)).toEqual({ data: { fiatCurrencyRates: rates } });
+    expect(decodeMetadataResponse('cryptocurrencyRates', { cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013178351' }], updatedAtUtc }, true)).toEqual({
+      data: { cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013178351' }] },
       updatedAtUtc,
     });
     expect(decodeMetadataResponse('institutions', [onlineBank], false).data.institutions).toEqual([{ ...bank, category: 'other' }]);
@@ -66,7 +66,7 @@ describe('online metadata contracts', () => {
   });
 
   it('rejects missing categories, invalid timestamps, duplicate or invalid rates and invalid definitions', () => {
-    expect(() => decodeMetadataResponse('fiatCurrenciesRates', {}, true)).toThrow('Missing metadata');
+    expect(() => decodeMetadataResponse('fiatCurrencyRates', {}, true)).toThrow('Missing metadata');
     for (const rates of [
       { EUR: '85' },
       [{ code: 'USD', rate: '100' }],
@@ -79,11 +79,11 @@ describe('online metadata contracts', () => {
       ],
       [null],
     ]) {
-      expect(() => decodeMetadataResponse('fiatCurrenciesRates', rates, false)).toThrow();
+      expect(() => decodeMetadataResponse('fiatCurrencyRates', rates, false)).toThrow();
     }
-    expect(() => decodeMetadataResponse('cryptocurrenciesRates', [{ code: 'USD', rate: '100' }], false)).toThrow();
-    expect(() => decodeMetadataResponse('fiatCurrenciesRates', { fiatCurrenciesRates: [], updatedAtUtc: '2026-02-30 00:00:00' }, true)).toThrow();
-    expect(() => decodeMetadataResponse('fiatCurrenciesRates', { fiatCurrenciesRates: [], updatedAtUtc: '2026-12-20' }, true)).toThrow();
+    expect(() => decodeMetadataResponse('cryptocurrencyRates', [{ code: 'USD', rate: '100' }], false)).toThrow();
+    expect(() => decodeMetadataResponse('fiatCurrencyRates', { fiatCurrencyRates: [], updatedAtUtc: '2026-02-30 00:00:00' }, true)).toThrow();
+    expect(() => decodeMetadataResponse('fiatCurrencyRates', { fiatCurrencyRates: [], updatedAtUtc: '2026-12-20' }, true)).toThrow();
     expect(() => decodeMetadataResponse('cryptocurrencies', [{ ...coin, decimals: 18 }], false)).toThrow();
     expect(() => decodeMetadataResponse('cryptocurrencies', [{ ...coin, code: '_:BTC' }], false)).toThrow();
     expect(() => decodeMetadataResponse('cryptocurrencies', [{ code: '_:EXAMPLE', name: 'Example Coin', decimals: 8 }], false)).toThrow();
@@ -143,28 +143,28 @@ describe('online metadata contracts', () => {
     const state = {
       config,
       cache: {
-        fiatCurrenciesRates: {
+        fiatCurrencyRates: {
           url: config.url,
           fetchedAt: 10,
           updatedAtUtc,
-          data: { fiatCurrenciesRates: [{ code: 'EUR', rate: '90' }] },
+          data: { fiatCurrencyRates: [{ code: 'EUR', rate: '90' }] },
         },
         institutions: { url: config.url, fetchedAt: 10, data: { institutions: [] } },
       },
     };
 
-    expect(activeMetadata(state)).toEqual({ fiatCurrenciesRates: [{ code: 'EUR', rate: '90' }], institutions: [] });
+    expect(activeMetadata(state)).toEqual({ fiatCurrencyRates: [{ code: 'EUR', rate: '90' }], institutions: [] });
     expect(activeMetadata({ ...state, config: { ...config, enabled: false } })).toEqual({});
     expect(
       activeMetadata({
         ...state,
-        config: { ...config, sources: { ...config.sources, fiatCurrenciesRates: { enabled: true, url: 'https://example.com/rates' } } },
+        config: { ...config, sources: { ...config.sources, fiatCurrencyRates: { enabled: true, url: 'https://example.com/rates' } } },
       })
     ).toEqual({ institutions: [] });
     expect(
       activeMetadata({
         ...state,
-        config: { ...config, sources: { ...config.sources, fiatCurrenciesRates: { enabled: false, url: '' } } },
+        config: { ...config, sources: { ...config.sources, fiatCurrencyRates: { enabled: false, url: '' } } },
       })
     ).toEqual({ institutions: [] });
   });

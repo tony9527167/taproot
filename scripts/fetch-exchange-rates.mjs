@@ -18,8 +18,8 @@ try {
   const target = new URL('../public/metadata/', import.meta.url);
   await mkdir(target, { recursive: true });
   await writeFile(new URL('rates.json', target), formatExchangeRatesFile(document));
-  const fiatCount = document.fiatCurrenciesRates.length;
-  const cryptoCount = document.cryptocurrenciesRates.length;
+  const fiatCount = document.fiatCurrencyRates.length;
+  const cryptoCount = document.cryptocurrencyRates.length;
   console.log(`Wrote ${fiatCount} fiat and ${cryptoCount} crypto rates updated at ${document.updatedAtUtc} UTC from ${sourceUrl}`);
 } finally {
   await server.close();
