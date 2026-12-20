@@ -64,7 +64,7 @@ export function MetadataMoreView({
   if (showFiat) {
     return (
       <FiatCurrencySettings
-        fiatCurrencies={effectiveFiatCurrencies}
+        onlineFiatCurrencies={effectiveFiatCurrencies}
         onBack={() => {
           navigate(routes.metadata);
         }}

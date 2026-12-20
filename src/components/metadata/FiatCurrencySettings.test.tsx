@@ -38,7 +38,7 @@ it('lists custom online fiat currencies with read-only details', () => {
     render(
       <FiatCurrencySettings
         onBack={() => {}}
-        fiatCurrencies={[{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
+        onlineFiatCurrencies={[{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
       />,
       container
     )

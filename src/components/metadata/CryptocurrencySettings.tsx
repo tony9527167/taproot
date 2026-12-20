@@ -162,6 +162,7 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
           {t.add}
         </button>
       </header>
+
       <input
         type="search"
         class="input mb-6 w-full"
@@ -170,7 +171,9 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
+
       {notice && <p role="status">{notice}</p>}
+
       {[t.customRate, t.online, t.builtinTypes].map((source) => (
         <MetadataSection key={source} title={source} count={rows.filter((item) => item.source === source).length}>
           {rows
@@ -195,7 +198,9 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
             ))}
         </MetadataSection>
       ))}
+
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}
+
       {open && (
         <dialog
           ref={dialog}

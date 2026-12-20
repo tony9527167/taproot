@@ -12,25 +12,56 @@ import { CurrencyIcon } from '../icons/CurrencyIcon';
 import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
 import type { BuiltinAssetCurrency, AssetCurrency } from '../../models/assetCurrency';
 import type { CustomFiatCurrency } from '../../models/fiatCurrency';
+import { MetadataSection } from './MetadataSection';
+
+interface IRow {
+  code: AssetCurrency;
+  name: string;
+  searchNames: string;
+  source: string;
+}
 
 // Read-only catalog; viewing a currency never changes the primary currency.
 // Search supports currency codes, catalog display names and online custom fiat names.
-export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: () => void; fiatCurrencies?: readonly CustomFiatCurrency[] }) {
+export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { onBack: () => void; onlineFiatCurrencies?: readonly CustomFiatCurrency[] }) {
   const { t, language = 'en' } = useLanguage();
   const [query, setQuery] = useState('');
   const [detail, setDetail] = useState<AssetCurrency | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const builtinDetail = detail && Object.hasOwn(fiatCurrencyCatalog, detail) ? (detail as BuiltinAssetCurrency) : undefined;
-  const customDetail = detail ? fiatCurrencies.find((item) => item.code === detail) : undefined;
-  const rows = [
-    ...fiatCurrencies.map((item) => ({
+  const customDetail = detail ? onlineFiatCurrencies.find((item) => item.code === detail) : undefined;
+
+  const rows: IRow[] = [
+    ...onlineFiatCurrencies.map((item) => ({
       code: item.code as AssetCurrency,
       name: metadataDisplayName(item.displayName, language),
       searchNames: metadataDisplayNameValues(item.displayName).join(' '),
+      source: t.online,
     })),
-    ...builtinCurrencies.map((code) => ({ code: code as AssetCurrency, name: currencyDisplayName(code, language), searchNames: '' })),
+    ...builtinCurrencies.map((code) => ({
+      code: code as AssetCurrency,
+      name: currencyDisplayName(code, language),
+      searchNames: '',
+      source: t.builtinTypes,
+    })),
   ].filter((row) => matchesCurrencySearch(row.code, query, row.searchNames || row.name));
+
+  const groups = [t.online, t.builtinTypes].map((source) => ({
+    title: source,
+    rows: rows.filter((item) => item.source === source),
+  }));
+
+  const row = (item: IRow) => {
+    return (
+      <MetadataRow
+        key={item.code}
+        title={item.name}
+        leadingContent={<CurrencyIcon code={item.code} class="h-full w-full" />}
+        onClick={() => setDetail(item.code)}
+      />
+    );
+  };
 
   useEffect(() => {
     heading.current?.focus();
@@ -64,6 +95,7 @@ export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: 
           </h2>
         </div>
       </header>
+
       <input
         type="search"
         class="input mb-6 w-full"
@@ -72,19 +104,15 @@ export function FiatCurrencySettings({ onBack, fiatCurrencies = [] }: { onBack: 
         value={query}
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
-      <ul class="divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
-        {rows.map((row) => {
-          return (
-            <MetadataRow
-              key={row.code}
-              title={row.name}
-              leadingContent={<CurrencyIcon code={row.code} class="h-full w-full" />}
-              onClick={() => setDetail(row.code)}
-            />
-          );
-        })}
-      </ul>
+
+      {groups.map((group) => (
+        <MetadataSection key={group.title} title={group.title} count={group.rows.length}>
+          {group.rows.map(row)}
+        </MetadataSection>
+      ))}
+
       {!rows.length && <p role="status">{t.noCurrenciesFound}</p>}
+
       {detail && (
         <dialog
           ref={dialog}
