@@ -29,5 +29,11 @@
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "scripts/convert-legacy-data.ts", "scripts/convert-legacy-data.test.ts"]
+  "include": [
+    "src",
+    "scripts/convert-legacy-data.ts",
+    "scripts/convert-legacy-data.test.ts",
+    "scripts/fetch-exchange-rates.ts",
+    "scripts/fetch-exchange-rates.test.ts"
+  ]
 }

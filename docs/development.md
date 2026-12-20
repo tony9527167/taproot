@@ -28,6 +28,20 @@ npm run build
 
 Use `npm run preview` to serve the production build locally. Tests use Vitest; run affected tests while developing. Verify changed forms, navigation, and responsive behavior in the browser. Follow [AGENTS.md](../AGENTS.md) for coding and interaction conventions.
 
+## Exchange rates feed
+
+`.github/workflows/rates.yml` runs daily at 01:17 UTC (09:17 UTC+8). It writes `rates.json` to the orphan `rates` branch, which holds only that file, then dispatches the Pages deploy; `master` never receives daily data commits. Before deploying, `deploy.yml` copies `rates.json` from the `rates` branch into `dist/metadata/`, so the app serves it same-origin at `/metadata/rates.json` (for example `https://taproot-web-app.pages.dev/metadata/rates.json`). Enter that URL for both the **Fiat exchange rates** and **Cryptocurrency exchange rates** sources in Online metadata.
+
+The file follows the [online metadata contract](online-metadata.md) with `updatedAtUtc`, `fiatCurrenciesRates`, and `cryptocurrenciesRates` quoted per 100 USD for every fiat and crypto code in `metadata/rates-fiat-currencies.json` and `metadata/rates-cryptocurrencies.json`, except the fixed `USD` base. The `rates` branch contains only `rates.json`; never merge it into `master`.
+
+```sh
+node scripts/fetch-exchange-rates.mjs
+```
+
+- The script writes the gitignored `public/metadata/rates.json` for local builds and for the workflow output.
+- The script loads the latest dated `@fawazahmed0/currency-api` v1 USD snapshot from jsDelivr, falling back to the `currency-api.pages.dev` mirror and then to the previous two UTC dates.
+- Any missing or malformed code fails the run, so the last published file stays online.
+
 ## Extending the app
 
 - Add domain contracts in `src/models/` and reusable calculations in `src/finance/`.

@@ -2,7 +2,7 @@ name: CI + Pages deploy
 
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!rates']
   pull_request:
   workflow_dispatch:
 
@@ -45,6 +45,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
+
+      - name: Apply published exchange rates
+        run: |
+          if git fetch --depth=1 origin rates; then
+            mkdir -p dist/metadata
+            git show FETCH_HEAD:rates.json > dist/metadata/rates.json
+          else
+            echo 'No rates branch published yet; using the bundled snapshot.'
+          fi
 
       - name: Select Pages target
         id: target

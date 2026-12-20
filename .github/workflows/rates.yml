@@ -1,0 +1,64 @@
+name: Refresh exchange rates
+
+on:
+  schedule:
+    # 01:17 UTC (09:17 UTC+8), after the currency-api daily snapshot is published.
+    - cron: '17 1 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: refresh-exchange-rates
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch daily exchange rates
+        run: node scripts/fetch-exchange-rates.mjs
+
+      - name: Publish rates to the rates branch
+        id: publish
+        run: |
+          if git ls-remote --exit-code --heads origin rates >/dev/null 2>&1; then
+            git fetch --depth=1 origin rates
+            git checkout -B rates FETCH_HEAD
+          else
+            git checkout --orphan rates
+          fi
+
+          # The rates branch holds only the latest snapshot, keeping master free of daily data commits.
+          git rm -rf --quiet --ignore-unmatch .
+          cp public/metadata/rates.json rates.json
+          git add rates.json
+
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          updated_at=$(jq -r .updatedAtUtc rates.json)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m "chore: refresh exchange rates (${updated_at} UTC)"
+          git push origin HEAD:rates
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger the push-based deploy workflow.
+      - name: Deploy updated site
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: gh workflow run deploy.yml --ref master
