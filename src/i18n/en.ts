@@ -144,6 +144,7 @@ export const en = {
   fiatDecimalPlaces: 'Decimal places',
   currencyCode: 'Code',
   currencyPrecision: 'Decimal places (0–9)',
+  fiatInvalid: 'Invalid fiat currency. Check the code, name, and decimal places.',
   cryptoInvalid: 'Enter a unique 1–10 letter or digit code, a name, and 0–9 decimal places.',
   optionalRate: 'Rate (optional): units per 100 USD',
   unitTypes: 'Unit types',

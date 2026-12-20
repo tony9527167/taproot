@@ -9,6 +9,7 @@ import type { CustomExchangeRates } from '../../finance/customExchangeRates';
 import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
 import type { HomeRegion } from '../../homeRegion';
 import type { Asset } from '../../models/asset';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
 
 export interface SettingsViewProps {
   snapshotInterval?: SnapshotInterval;
@@ -17,6 +18,7 @@ export interface SettingsViewProps {
   onClearHistory?: () => Promise<boolean>;
   onSnapshotIntervalChange?: (interval: SnapshotInterval) => void;
   catalogs?: VaultCatalogs;
+  onSaveFiatCurrencies?: (fiatCurrencies: readonly CustomFiatCurrency[]) => Promise<boolean>;
   onSaveCryptocurrencies?: (cryptocurrencies: readonly CustomCryptocurrency[]) => Promise<boolean>;
   onSaveUnits?: (units: readonly CustomUnitType[]) => Promise<boolean>;
   snapshots?: readonly Snapshot[];

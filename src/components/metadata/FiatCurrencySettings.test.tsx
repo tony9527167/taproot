@@ -97,3 +97,74 @@ it('falls back to the globe flag for an online fiat currency with an unknown cod
 
   expect(dialog.querySelector('img')?.getAttribute('src')).toBe('/flags/globe.svg');
 });
+
+it('saves an existing custom fiat currency and closes on success', async () => {
+  const currency = { code: '_:LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 3 };
+  const onSave = vi.fn().mockResolvedValue(true);
+  document.body.append(container);
+  act(() => render(<FiatCurrencySettings onBack={() => {}} onSave={onSave} fiatCurrencies={[currency]} />, container));
+
+  act(() =>
+    Array.from(container.querySelectorAll<HTMLButtonElement>('li button'))
+      .find((button) => button.textContent?.includes('Local currency'))!
+      .click()
+  );
+  await act(async () => {
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+
+  expect(onSave).toHaveBeenCalledWith([currency]);
+  expect(container.querySelector('dialog')).toBeNull();
+});
+
+it('creates a custom fiat currency from the required fields', async () => {
+  const onSave = vi.fn().mockResolvedValue(true);
+  document.body.append(container);
+  act(() => render(<FiatCurrencySettings onBack={() => {}} onSave={onSave} />, container));
+  act(() =>
+    Array.from(container.querySelectorAll<HTMLButtonElement>('header button'))
+      .find((button) => button.textContent?.includes(messages.en.add))!
+      .click()
+  );
+
+  const values = ['local', 'Local currency', '3'];
+  values.forEach((value, index) => {
+    act(() => {
+      const input = container.querySelectorAll<HTMLInputElement>('dialog input')[index];
+      input.value = value;
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+  await act(async () => {
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+
+  expect(onSave).toHaveBeenCalledWith([{ code: '_:LOCAL', displayName: { en: 'Local currency' }, minorUnit: 3 }]);
+  expect(container.querySelector('dialog')).toBeNull();
+});
+
+it('preserves the draft after a failed save and allows retry', async () => {
+  const currency = { code: '_:LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 2 };
+  const onSave = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
+  document.body.append(container);
+  act(() => render(<FiatCurrencySettings onBack={() => {}} onSave={onSave} fiatCurrencies={[currency]} />, container));
+  act(() =>
+    Array.from(container.querySelectorAll<HTMLButtonElement>('li button'))
+      .find((button) => button.textContent?.includes('Local currency'))!
+      .click()
+  );
+
+  await act(async () => {
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.metadataSaveFailed);
+  expect(container.querySelectorAll<HTMLInputElement>('dialog input')[1].value).toBe('Local currency');
+
+  await act(async () => {
+    container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+  });
+
+  expect(onSave).toHaveBeenCalledTimes(2);
+  expect(container.querySelector('dialog')).toBeNull();
+});

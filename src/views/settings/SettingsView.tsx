@@ -44,6 +44,7 @@ export function SettingsView({
   onSaveInstitutions,
   catalogs,
   onSaveUnits,
+  onSaveFiatCurrencies,
   onSaveCryptocurrencies,
   onSaveAssetTypes,
 }: SettingsViewProps) {
@@ -117,6 +118,7 @@ export function SettingsView({
         customRates={customRates}
         savingVault={savingVault}
         onSaveUnits={onSaveUnits}
+        onSaveFiatCurrencies={onSaveFiatCurrencies}
         onSaveCryptocurrencies={onSaveCryptocurrencies}
         onSaveRates={onSaveRates}
         onBack={() => navigate(routes.settings)}

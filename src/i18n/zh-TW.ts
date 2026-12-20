@@ -144,6 +144,7 @@ export const zhTW: Messages = {
   fiatDecimalPlaces: '小數位數',
   currencyCode: '代碼',
   currencyPrecision: '小數位數（0–9）',
+  fiatInvalid: '法幣資訊無效，請檢查代碼、名稱和小數位數。',
   cryptoInvalid: '請輸入不重複的 1–10 位字母或數字代碼、名稱和 0–9 位小數精度。',
   optionalRate: '匯率（選填）：每 100 美元對應的數量',
   unitTypes: '計量單位',

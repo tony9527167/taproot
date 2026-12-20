@@ -1,3 +1,4 @@
+import { decodeFiatCurrencies, type CustomFiatCurrency } from './fiatCurrency';
 import { validateCustomRates, type CustomExchangeRates } from '../finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
 import { decodeUnitTypes, type CustomUnitType } from './customUnitType';
@@ -9,11 +10,12 @@ export interface VaultMetadata {
   assetTypes: CustomAssetType[];
   institutions: Institution[];
   unitTypes: CustomUnitType[];
+  fiatCurrencies?: CustomFiatCurrency[];
   cryptocurrencies: CustomCryptocurrency[];
   exchangeRates: CustomExchangeRates;
 }
 
-export type VaultCatalogs = Partial<Pick<VaultMetadata, 'unitTypes' | 'cryptocurrencies' | 'exchangeRates'>>;
+export type VaultCatalogs = Partial<Pick<VaultMetadata, 'unitTypes' | 'fiatCurrencies' | 'cryptocurrencies' | 'exchangeRates'>>;
 
 export function decodeMetadata(value: unknown): VaultMetadata {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
@@ -26,6 +28,7 @@ export function decodeMetadata(value: unknown): VaultMetadata {
     assetTypes: decodeAssetTypes(source.assetTypes),
     institutions: decodeInstitutions(source.institutions),
     unitTypes: decodeUnitTypes(source.unitTypes),
+    ...(source.fiatCurrencies === undefined ? {} : { fiatCurrencies: decodeFiatCurrencies(source.fiatCurrencies) }),
     cryptocurrencies: decodeCryptocurrencies(source.cryptocurrencies),
     exchangeRates: validateCustomRates(source.exchangeRates),
   };

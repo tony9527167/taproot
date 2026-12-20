@@ -1,87 +1,144 @@
+import { useOnlineMetadata } from '../../onlineMetadata/context';
+import { OnlineFiatCurrencyDetails } from './OnlineFiatCurrencyDetails';
+import { MetadataSection } from './MetadataSection';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { ArrowLeft } from 'lucide-preact';
+import { CurrencyIcon } from '../icons/CurrencyIcon';
+import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useLanguage } from '../../language';
-import { fiatCurrencyCodeToRegionCode } from '../../homeRegion';
+import type { Asset } from '../../models/asset';
+import { fiatCurrencyCatalog, type BuiltinFiatCurrency } from '../../models/fiatCurrencyCatalog';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '../../models/currency';
+import { decodeFiatCurrencies, type CustomFiatCurrency } from '../../models/fiatCurrency';
 import { metadataDisplayName, metadataDisplayNameValues } from '../../models/metadataDisplayName';
-import { Flag } from '../icons/Flag';
-import { CurrencyIcon } from '../icons/CurrencyIcon';
-import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
-import type { BuiltinFiatCurrency, AssetCurrency } from '../../models/assetCurrency';
-import type { CustomFiatCurrency } from '../../models/fiatCurrency';
-import { MetadataSection } from './MetadataSection';
 
-interface IRow {
-  code: AssetCurrency;
-  name: string;
-  searchNames: string;
-  source: string;
+interface Props {
+  fiatCurrencies?: readonly CustomFiatCurrency[];
+  onlineFiatCurrencies?: readonly CustomFiatCurrency[];
+  assets?: readonly Asset[];
+  saving?: boolean;
+  onSave?: (fiatCurrencies: readonly CustomFiatCurrency[]) => Promise<boolean>;
+  onBack: () => void;
 }
 
-// Read-only catalog; viewing a currency never changes the primary currency.
-// Search supports currency codes, catalog display names and online custom fiat names.
-export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { onBack: () => void; onlineFiatCurrencies?: readonly CustomFiatCurrency[] }) {
+export function FiatCurrencySettings({ fiatCurrencies = [], onlineFiatCurrencies, assets = [], saving = false, onSave, onBack }: Props) {
   const { t, language = 'en' } = useLanguage();
+  const online = useOnlineMetadata();
+  const onlineCurrencies = (onlineFiatCurrencies ?? online.data.fiatCurrencies ?? []).filter(
+    (item) => !fiatCurrencies.some((custom) => custom.code === item.code)
+  );
   const [query, setQuery] = useState('');
-  const [detail, setDetail] = useState<AssetCurrency | null>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
+  const [draft, setDraft] = useState<CustomFiatCurrency | null>(null);
+  const [onlineDetail, setOnlineDetail] = useState(false);
+  const [builtin, setBuiltin] = useState<BuiltinFiatCurrency | ''>('');
+  const [originalCode, setOriginalCode] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
-  const builtinDetail = detail && Object.hasOwn(fiatCurrencyCatalog, detail) ? (detail as BuiltinFiatCurrency) : undefined;
-  const customDetail = detail ? onlineFiatCurrencies.find((item) => item.code === detail) : undefined;
-
-  const rows: IRow[] = [
-    ...onlineFiatCurrencies.map((item) => ({
-      code: item.code as AssetCurrency,
-      name: metadataDisplayName(item.displayName, language),
-      searchNames: metadataDisplayNameValues(item.displayName).join(' '),
-      source: t.online,
-    })),
-    ...builtinCurrencies.map((code) => ({
-      code: code as AssetCurrency,
-      name: currencyDisplayName(code, language),
-      searchNames: '',
-      source: t.builtinTypes,
-    })),
-  ].filter((row) => matchesCurrencySearch(row.code, query, row.searchNames || row.name));
-
-  const groups = [t.online, t.builtinTypes].map((source) => ({
-    title: source,
-    rows: rows.filter((item) => item.source === source),
-  }));
-
-  const row = (item: IRow) => {
-    return (
-      <MetadataRow
-        key={item.code}
-        title={item.name}
-        leadingContent={<CurrencyIcon code={item.code} class="h-full w-full" />}
-        onClick={() => setDetail(item.code)}
-      />
-    );
-  };
+  const heading = useRef<HTMLHeadingElement>(null);
+  const isOnline = draft !== null && onlineDetail;
+  const open = draft !== null || builtin !== '';
+  const inUse = draft && assets.some((asset) => asset.currency === draft.code);
 
   useEffect(() => {
     heading.current?.focus();
   }, []);
 
   useEffect(() => {
-    if (!detail) {
+    if (!open) {
       return;
     }
     const previous = document.activeElement;
     const modal = dialog.current;
     modal?.showModal();
-    modal?.querySelector<HTMLButtonElement>('button')?.focus();
     return () => {
       modal?.close();
       if (previous instanceof HTMLElement && previous.isConnected) {
         previous.focus();
+      } else {
+        heading.current?.focus();
       }
     };
-  }, [detail]);
+  }, [open]);
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+    const timer = window.setTimeout(() => setNotice(''), 5000);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  function close() {
+    if (working.current || saving) {
+      return;
+    }
+    setDraft(null);
+    setBuiltin('');
+    setDeleting(false);
+    setError('');
+  }
+
+  async function persist(remove = false) {
+    if (!onSave || !draft || isOnline || saving || working.current || (remove && inUse)) {
+      return;
+    }
+    let next: CustomFiatCurrency[];
+    try {
+      next = fiatCurrencies.filter((item) => item.code !== originalCode);
+      if (!remove) {
+        next.push({ ...draft, displayName: { ...draft.displayName, en: draft.displayName.en.trim() } });
+      }
+      next = decodeFiatCurrencies(next);
+    } catch {
+      setError(t.fiatInvalid);
+      return;
+    }
+    working.current = true;
+    try {
+      if (await onSave(next)) {
+        setDraft(null);
+        setDeleting(false);
+        setError('');
+        setNotice(t.metadataSaved);
+      } else {
+        setDeleting(false);
+        setError(t.metadataSaveFailed);
+      }
+    } catch {
+      setDeleting(false);
+      setError(t.metadataSaveFailed);
+    } finally {
+      working.current = false;
+    }
+  }
+
+  const rows = [
+    ...fiatCurrencies.map((currency) => ({
+      id: currency.code,
+      name: metadataDisplayName(currency.displayName, language),
+      searchNames: metadataDisplayNameValues(currency.displayName).join(' '),
+      description: currency.code,
+      source: t.customRate,
+    })),
+    ...onlineCurrencies.map((currency) => ({
+      id: currency.code,
+      name: metadataDisplayName(currency.displayName, language),
+      searchNames: metadataDisplayNameValues(currency.displayName).join(' '),
+      description: currency.code,
+      source: t.online,
+    })),
+    ...builtinCurrencies.map((code) => ({
+      id: code,
+      source: t.builtinTypes,
+      name: currencyDisplayName(code, language)!,
+      searchNames: metadataDisplayNameValues(fiatCurrencyCatalog[code].displayName).join(' '),
+      description: Object.values(fiatCurrencyCatalog[code].displayName).join(' '),
+    })),
+  ].filter((item) => matchesCurrencySearch(item.id, query, `${item.name} ${item.description} ${item.searchNames}`));
 
   return (
     <>
@@ -94,6 +151,21 @@ export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { on
             {t.fiatCurrencies}
           </h2>
         </div>
+        <button
+          type="button"
+          class="btn btn-primary"
+          disabled={saving}
+          hidden={!onSave}
+          onClick={() => {
+            setError('');
+            setOriginalCode('');
+            setOnlineDetail(false);
+            setDraft({ code: '_:' as const, displayName: { en: '' }, minorUnit: 2 });
+          }}
+        >
+          <Plus size={18} />
+          {t.add}
+        </button>
       </header>
 
       <input
@@ -105,97 +177,166 @@ export function FiatCurrencySettings({ onBack, onlineFiatCurrencies = [] }: { on
         onInput={(event) => setQuery(event.currentTarget.value)}
       />
 
-      {groups.map((group) => (
-        <MetadataSection key={group.title} title={group.title} count={group.rows.length}>
-          {group.rows.map(row)}
+      {notice && <p role="status">{notice}</p>}
+
+      {[t.customRate, t.online, t.builtinTypes].map((source) => (
+        <MetadataSection key={source} title={source} count={rows.filter((item) => item.source === source).length}>
+          {rows
+            .filter((item) => item.source === source)
+            .map((item) => (
+              <MetadataRow
+                key={item.id}
+                title={item.name}
+                leadingContent={<CurrencyIcon code={item.id} class="h-full w-full" />}
+                onClick={() => {
+                  setError('');
+                  setOnlineDetail(item.source === t.online);
+                  const custom = [...fiatCurrencies, ...onlineCurrencies].find((currency) => currency.code === item.id);
+                  if (custom) {
+                    setOriginalCode(custom.code);
+                    setDraft({ ...custom });
+                  } else {
+                    setBuiltin(item.id as BuiltinFiatCurrency);
+                  }
+                }}
+              />
+            ))}
         </MetadataSection>
       ))}
 
       {!rows.length && <p role="status">{t.noCurrenciesFound}</p>}
 
-      {detail && (
+      {open && (
         <dialog
           ref={dialog}
           class="modal modal-middle"
           aria-labelledby="fiat-dialog-title"
           onCancel={(event) => {
             event.preventDefault();
-            setDetail(null);
+            if (deleting) {
+              setDeleting(false);
+            } else {
+              close();
+            }
           }}
         >
           <div class="modal-box bg-base-200">
             <h3 id="fiat-dialog-title" class="mb-4 text-lg font-semibold">
-              {t.fiatCurrency}
+              {deleting ? t.delete : t.fiatCurrency}
             </h3>
-            {builtinDetail ? (
+            {builtin ? (
               <>
                 <dl class="metadata-details">
                   <div>
                     <dt>{t.currencyCode}</dt>
-                    <dd>{builtinDetail}</dd>
+                    <dd>{builtin}</dd>
                   </div>
 
                   <div>
                     <dt>{t.metadataName}</dt>
-                    <dd>{currencyDisplayName(builtinDetail, language)}</dd>
+                    <dd>{currencyDisplayName(builtin, language)}</dd>
                   </div>
 
                   <div>
                     <dt>{t.regionFlags}</dt>
                     <dd>
-                      <Flag code={fiatCurrencyCodeToRegionCode(builtinDetail) ?? '🏳️'} class="ml-1 inline-block h-7 w-7 align-middle" />
+                      <CurrencyIcon code={builtin} class="ml-1 inline-block h-7 w-7 align-middle" />
                     </dd>
                   </div>
 
                   <div>
-                    <dt>{t.fiatDecimalPlaces}</dt>
-                    <dd>{fiatCurrencyCatalog[builtinDetail].minorUnit}</dd>
+                    <dt>{t.currencyPrecision}</dt>
+                    <dd>{Math.min(9, fiatCurrencyCatalog[builtin].minorUnit)}</dd>
                   </div>
                 </dl>
                 <BuiltInMetadataReadOnlyHint />
+                <div class="modal-action">
+                  <button type="button" class="btn" onClick={close}>
+                    {t.close}
+                  </button>
+                </div>
               </>
+            ) : isOnline && draft ? (
+              <OnlineFiatCurrencyDetails currency={draft} onClose={close} />
             ) : (
-              customDetail && (
+              draft &&
+              (deleting ? (
                 <>
-                  <dl class="metadata-details">
-                    <div>
-                      <dt>{t.currencyCode}</dt>
-                      <dd>{customDetail.code}</dd>
-                    </div>
-
-                    <div>
-                      <dt>{t.metadataName}</dt>
-                      <dd>{metadataDisplayName(customDetail.displayName, language)}</dd>
-                    </div>
-
-                    <div>
-                      <dt>{t.regionFlags}</dt>
-                      <dd>
-                        <Flag code={fiatCurrencyCodeToRegionCode(customDetail.code) ?? '🏳️'} class="ml-1 inline-block h-7 w-7 align-middle" />
-                      </dd>
-                    </div>
-
-                    <div>
-                      <dt>{t.currencyPrecision}</dt>
-                      <dd>{customDetail.minorUnit}</dd>
-                    </div>
-
-                    {customDetail.rate && (
-                      <div>
-                        <dt>{t.exchangeRateValue}</dt>
-                        <dd class="tabular-nums wrap-anywhere">{customDetail.rate}</dd>
-                      </div>
-                    )}
-                  </dl>
-                  <OnlineMetadataDetails kind="fiatCurrencies" />
+                  <p>{t.metadataDeleteConfirm.replace('{name}', metadataDisplayName(draft.displayName, language))}</p>
+                  <div class="modal-action">
+                    <button type="button" class="btn" disabled={saving} onClick={() => setDeleting(false)}>
+                      {t.cancel}
+                    </button>
+                    <button type="button" class="btn btn-error" disabled={saving || !!inUse} onClick={() => void persist(true)}>
+                      {t.confirm}
+                    </button>
+                  </div>
                 </>
-              )
+              ) : (
+                <form
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    void persist();
+                  }}
+                >
+                  <fieldset disabled={saving} class="space-y-3">
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.currencyCode}</span>
+                      <input
+                        class="input w-full"
+                        required
+                        maxLength={14}
+                        pattern="[A-Za-z0-9]{1,14}"
+                        disabled={!!originalCode}
+                        value={draft.code.slice(2)}
+                        onInput={(event) => setDraft({ ...draft, code: `_:${event.currentTarget.value.toUpperCase()}` })}
+                      />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.metadataName}</span>
+                      <input
+                        required
+                        class="input w-full"
+                        value={draft.displayName.en}
+                        onInput={(event) => setDraft({ ...draft, displayName: { ...draft.displayName, en: event.currentTarget.value } })}
+                      />
+                    </label>
+                    <label class="fieldset">
+                      <span class="fieldset-label">{t.currencyPrecision}</span>
+                      <input
+                        class="input w-full"
+                        type="number"
+                        min={0}
+                        max={9}
+                        step={1}
+                        required
+                        value={draft.minorUnit}
+                        onInput={(event) => setDraft({ ...draft, minorUnit: Number(event.currentTarget.value) })}
+                      />
+                    </label>
+                    <p class="flex items-center gap-1 break-all text-xs text-base-content/65">
+                      <CurrencyIcon code={draft.code} class="inline-block h-4 w-4 shrink-0" />
+                      {draft.code}
+                    </p>
+                    {inUse && <p class="text-sm">{t.metadataInUse}</p>}
+                    {error && <p role="alert">{error}</p>}
+                    <div class="modal-action">
+                      {fiatCurrencies.some((currency) => currency.code === originalCode) && (
+                        <button type="button" class="btn btn-ghost btn-sm mr-auto text-error" disabled={!!inUse} onClick={() => setDeleting(true)}>
+                          {t.delete}
+                        </button>
+                      )}
+                      <button type="button" class="btn" onClick={close}>
+                        {t.cancel}
+                      </button>
+                      <button type="submit" class="btn btn-primary">
+                        {t.save}
+                      </button>
+                    </div>
+                  </fieldset>
+                </form>
+              ))
             )}
-            <div class="modal-action">
-              <button type="button" class="btn" onClick={() => setDetail(null)}>
-                {t.close}
-              </button>
-            </div>
           </div>
         </dialog>
       )}

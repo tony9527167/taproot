@@ -144,6 +144,7 @@ export const zhCN: Messages = {
   fiatDecimalPlaces: '小数位数',
   currencyCode: '代码',
   currencyPrecision: '小数位数（0–9）',
+  fiatInvalid: '法币信息无效，请检查代码、名称和小数位数。',
   cryptoInvalid: '请输入唯一的 1–10 位字母或数字代码、名称和 0–9 位小数精度。',
   optionalRate: '汇率（可选）：每 100 美元对应的数量',
   unitTypes: '计量单位',

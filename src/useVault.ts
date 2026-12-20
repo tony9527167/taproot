@@ -1,3 +1,4 @@
+import type { CustomFiatCurrency } from './models/fiatCurrency';
 import { retainReferencedCryptocurrencies } from './onlineMetadata/merge';
 import { validateCustomRates, type CustomExchangeRates } from './finance/customExchangeRates';
 import { cryptocurrencyRates, type CustomCryptocurrency } from './models/cryptocurrency';
@@ -251,6 +252,19 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
     return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, cryptocurrencies: [...cryptocurrencies] });
   }
 
+  async function saveFiatCurrencies(fiatCurrencies: readonly CustomFiatCurrency[]): Promise<boolean> {
+    const current = currentState.current;
+    if (current.status !== VaultStateReady) {
+      return false;
+    }
+    const deleted = (current.catalogs.fiatCurrencies ?? []).filter((item) => !fiatCurrencies.some((next) => next.code === item.code));
+    if (deleted.some((item) => current.assets.some((asset) => asset.currency === item.code))) {
+      setSaveVaultError('Cannot delete a fiat currency in use.');
+      return false;
+    }
+    return saveAssets(current.assets, undefined, undefined, false, undefined, { ...current.catalogs, fiatCurrencies: [...fiatCurrencies] });
+  }
+
   async function saveCustomExchangeRates(rates: CustomExchangeRates): Promise<boolean> {
     const current = currentState.current;
     if (current.status !== VaultStateReady) {
@@ -365,6 +379,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
     saveCustomAssetTypes,
     saveCustomInstitutions,
     saveCustomUnits,
+    saveFiatCurrencies,
     saveCryptocurrencies,
     captureDueSnapshot,
     clearSnapshotHistory,

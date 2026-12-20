@@ -1,3 +1,4 @@
+import type { CustomFiatCurrency } from '../models/fiatCurrency';
 import type { CustomCryptocurrency } from '../models/cryptocurrency';
 import type { CustomAssetType } from '../models/customAssetType';
 import type { CustomUnitType } from '../models/customUnitType';
@@ -6,6 +7,11 @@ import type { Asset } from '../models/asset';
 import type { VaultCatalogs } from '../models/vaultCatalogs';
 
 export function mergeCryptocurrencies(custom: readonly CustomCryptocurrency[] = [], online: readonly CustomCryptocurrency[] = []): CustomCryptocurrency[] {
+  const codes = new Set(custom.map((item) => item.code));
+  return [...custom, ...online.filter((item) => !codes.has(item.code))];
+}
+
+export function mergeFiatCurrencies(custom: readonly CustomFiatCurrency[] = [], online: readonly CustomFiatCurrency[] = []): CustomFiatCurrency[] {
   const codes = new Set(custom.map((item) => item.code));
   return [...custom, ...online.filter((item) => !codes.has(item.code))];
 }

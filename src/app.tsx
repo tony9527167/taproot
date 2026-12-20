@@ -1,6 +1,6 @@
 import { replaceSnapshotDate } from './models/snapshot';
 import { useOnlineMetadata } from './onlineMetadata/context';
-import { mergeAssetTypes, mergeCryptocurrencies, mergeInstitutions, mergeUnitTypes } from './onlineMetadata/merge';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeInstitutions, mergeUnitTypes } from './onlineMetadata/merge';
 import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from './automaticSnapshots';
 import { appName, sourceCodeUrl } from './configs';
 import { exchangeRates } from './finance/exchange-rates';
@@ -64,6 +64,7 @@ export function App() {
     saveCustomAssetTypes,
     saveCustomInstitutions,
     saveCustomUnits,
+    saveFiatCurrencies,
     saveCryptocurrencies,
     captureDueSnapshot,
     clearSnapshotHistory,
@@ -197,7 +198,7 @@ export function App() {
                 customAssetTypes={mergeAssetTypes(vaultState.customAssetTypes, online.data.assetTypes)}
                 customInstitutions={mergeInstitutions(vaultState.customInstitutions, online.data.institutions)}
                 customUnits={mergeUnitTypes(vaultState.catalogs?.unitTypes, online.data.unitTypes)}
-                fiatCurrencies={online.data.fiatCurrencies ?? []}
+                fiatCurrencies={mergeFiatCurrencies(vaultState.catalogs?.fiatCurrencies, online.data.fiatCurrencies)}
                 cryptocurrencies={mergeCryptocurrencies(vaultState.catalogs?.cryptocurrencies, online.data.cryptocurrencies)}
                 newAssetCurrency={currencyForRegion(homeRegion)}
                 initiallyEditing={addAssetRequested}
@@ -230,6 +231,7 @@ export function App() {
                 customInstitutions={vaultState.customInstitutions}
                 catalogs={vaultState.catalogs}
                 onSaveUnits={saveCustomUnits}
+                onSaveFiatCurrencies={saveFiatCurrencies}
                 onSaveCryptocurrencies={saveCryptocurrencies}
                 onSaveAssetTypes={saveCustomAssetTypes}
                 onSaveInstitutions={saveCustomInstitutions}

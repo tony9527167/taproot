@@ -1,5 +1,5 @@
 import { useOnlineMetadata } from '../../onlineMetadata/context';
-import { mergeAssetTypes, mergeCryptocurrencies, mergeUnitTypes } from '../../onlineMetadata/merge';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeUnitTypes } from '../../onlineMetadata/merge';
 import { useAppRoute, routes } from '../../routing';
 import { ArrowLeft, ArrowLeftRight, CircleDollarSign, Globe, Hash } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
@@ -16,7 +16,7 @@ import type { SettingsViewProps } from './settingsTypes';
 
 type Props = Pick<
   SettingsViewProps,
-  'assets' | 'catalogs' | 'customAssetTypes' | 'customRates' | 'savingVault' | 'onSaveUnits' | 'onSaveCryptocurrencies' | 'onSaveRates'
+  'assets' | 'catalogs' | 'customAssetTypes' | 'customRates' | 'savingVault' | 'onSaveUnits' | 'onSaveFiatCurrencies' | 'onSaveCryptocurrencies' | 'onSaveRates'
 > & { onBack: () => void };
 
 export function MetadataMoreView({
@@ -26,6 +26,7 @@ export function MetadataMoreView({
   customRates = {},
   savingVault,
   onSaveUnits,
+  onSaveFiatCurrencies,
   onSaveCryptocurrencies,
   onSaveRates,
   onBack,
@@ -33,7 +34,7 @@ export function MetadataMoreView({
   const { t } = useLanguage();
   const online = useOnlineMetadata();
   const effectiveCryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
-  const effectiveFiatCurrencies: readonly CustomFiatCurrency[] = online.data.fiatCurrencies ?? [];
+  const effectiveFiatCurrencies: readonly CustomFiatCurrency[] = mergeFiatCurrencies(catalogs?.fiatCurrencies, online.data.fiatCurrencies);
   const effectiveAssetTypes = mergeAssetTypes(customAssetTypes, online.data.assetTypes);
   const effectiveUnitTypes = mergeUnitTypes(catalogs?.unitTypes, online.data.unitTypes);
   const [route, navigate] = useAppRoute();
@@ -64,7 +65,10 @@ export function MetadataMoreView({
   if (showFiat) {
     return (
       <FiatCurrencySettings
-        onlineFiatCurrencies={effectiveFiatCurrencies}
+        fiatCurrencies={catalogs?.fiatCurrencies ?? []}
+        assets={assets}
+        saving={savingVault}
+        onSave={onSaveFiatCurrencies}
         onBack={() => {
           navigate(routes.metadata);
         }}

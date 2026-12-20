@@ -17,6 +17,7 @@ export function mergeVaultDocuments(current: Document, incoming: Document): Docu
   const customAssetTypes = mergeBy(current.customAssetTypes, incoming.customAssetTypes, (item) => item.id.toLowerCase());
   const customInstitutions = mergeBy(current.customInstitutions, incoming.customInstitutions, (item) => item.id.toLowerCase());
   const unitTypes = mergeBy(current.catalogs.unitTypes ?? [], incoming.catalogs.unitTypes ?? [], (item) => item.id.toLowerCase());
+  const fiatCurrencies = mergeBy(current.catalogs.fiatCurrencies ?? [], incoming.catalogs.fiatCurrencies ?? [], (item) => item.code);
   const cryptocurrencies = mergeBy(current.catalogs.cryptocurrencies ?? [], incoming.catalogs.cryptocurrencies ?? [], (item) => item.code);
   const assets = mergeBy(current.assets, incoming.assets, (item) => item.id.toLowerCase()).map((asset) => {
     const institution = asset.institution && customInstitutions.find((item) => item.id.toLowerCase() === asset.institution!.id.toLowerCase());
@@ -30,6 +31,7 @@ export function mergeVaultDocuments(current: Document, incoming: Document): Docu
   const snapshots = mergeBy(current.snapshots, incoming.snapshots, (item) => `${item.currency}:${item.at}`).sort((a, b) => a.at - b.at);
   const catalogs = {
     unitTypes,
+    fiatCurrencies,
     cryptocurrencies,
     exchangeRates: { ...current.catalogs.exchangeRates, ...incoming.catalogs.exchangeRates },
   };
