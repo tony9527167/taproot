@@ -1,7 +1,7 @@
-import type { Snapshot } from '@/models/snapshot';
 import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import { exchangeRateBaseUSD } from './exchange-rates';
+import type { Snapshot } from '@/models/snapshot';
 import { formatCurrencyAmount } from './currencyTotal';
+import { exchangeRateBaseUSD } from './exchange-rates';
 
 type Rate = { value: bigint; fractionLength: number };
 

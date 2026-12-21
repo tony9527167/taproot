@@ -1,8 +1,9 @@
-import { fiatCurrencyCatalog, validateCurrencyCatalog } from './fiatCurrencyCatalog';
 import { describe, expect, it } from 'vitest';
+
+import fiatCurrencies from '../../metadata/fiat-currencies.json';
 import { builtinCurrencies, defaultCurrencyScale, fiatCurrencyName, matchesCurrencySearch } from './currency';
 import { decodeFiatCurrencies } from './fiatCurrency';
-import fiatCurrencies from '../../metadata/fiat-currencies.json';
+import { fiatCurrencyCatalog, validateCurrencyCatalog } from './fiatCurrencyCatalog';
 
 describe('currency catalog', () => {
   it('covers every supported currency and uses the catalog minor units', () => {

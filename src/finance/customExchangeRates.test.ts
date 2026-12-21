@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { validateCustomRates, validExchangeRate } from './customExchangeRates';
 
 it('preserves decimal precision and accepts custom currency rates', () => {

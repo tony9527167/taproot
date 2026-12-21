@@ -1,9 +1,21 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+
 import type { Asset } from '@/models/asset';
-import { decryptPayload, encryptPayload, deriveVaultKey } from './vaultCrypto';
-import { createEncryptedVault, decodeBase64, encodeBase64, sealVault, unlockVault, validateVaultEnvelope, VAULT_KDF_ITERATIONS } from './vaultEnvelope';
+import { decryptPayload, deriveVaultKey, encryptPayload } from './vaultCrypto';
+import {
+  createEncryptedVault,
+  createPlainVault,
+  decodeBase64,
+  encodeBase64,
+  readPlainVaultAssets,
+  savePlainVault,
+  sealVault,
+  unlockVault,
+  validateStoredVaultEnvelope,
+  validateVaultEnvelope,
+  VAULT_KDF_ITERATIONS,
+} from './vaultEnvelope';
 import type { SealedVault } from './vaultEnvelope';
-import { createPlainVault, readPlainVaultAssets, savePlainVault, validateStoredVaultEnvelope } from './vaultEnvelope';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',

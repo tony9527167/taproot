@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+
 import { useLanguage } from '@/i18n/language';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { metadataUrl, type MetadataKind } from '@/onlineMetadata/model';

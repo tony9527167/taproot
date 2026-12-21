@@ -1,12 +1,13 @@
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { expect, it, vi, afterEach } from 'vitest';
-import { LanguageProvider } from '@/i18n/language';
-import { messages } from '@/i18n/i18n';
+import { afterEach, expect, it, vi } from 'vitest';
+
 import { SettingsView } from '@/features/settings/SettingsView';
+import { parseValuationInput, valuationInput } from '@/finance/assetForm';
+import { messages } from '@/i18n/i18n';
+import { LanguageProvider } from '@/i18n/language';
 import { formatDate, localDateTimeFromUtc, readDateFormat, type DateFormat } from './dateFormat';
-import { valuationInput, parseValuationInput } from '@/finance/assetForm';
 
 afterEach(() => {
   act(() => render(null, document.body));

@@ -1,6 +1,6 @@
 import type { Asset } from '@/models/asset';
-import type { Snapshot } from '@/models/snapshot';
 import { builtinInstitutions } from '@/models/metadata';
+import type { Snapshot } from '@/models/snapshot';
 import { decodeVaultDocument, encodeVaultPayload } from './vaultCodec';
 
 // Account, institution and asset fields share a row; optional snapshot columns carry history.

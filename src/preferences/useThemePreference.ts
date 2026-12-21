@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+
 import { readThemePreference, resolveTheme, saveThemePreference } from './theme';
 
 export function useThemePreference() {

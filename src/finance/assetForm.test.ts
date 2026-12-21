@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { parseAssetQuantity, parseValuationInput, valuationInput } from './assetForm';
+
 import type { Asset } from '@/models/asset';
+import { parseAssetQuantity, parseValuationInput, valuationInput } from './assetForm';
 
 const original: Asset = {
   id: 'asset',

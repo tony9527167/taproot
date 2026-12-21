@@ -1,9 +1,9 @@
-import type { VaultCatalogs } from '@/models/vaultCatalogs';
+import type { Asset } from '@/models/asset';
+import type { CustomAssetType } from '@/models/customAssetType';
 import type { Institution } from '@/models/institution';
 import type { Snapshot } from '@/models/snapshot';
-import type { CustomAssetType } from '@/models/customAssetType';
+import type { VaultCatalogs } from '@/models/vaultCatalogs';
 import { decodeVaultDocument, type VaultDocument } from './vaultCodec';
-import type { Asset } from '@/models/asset';
 import { createEncryptedVault, createPlainVault, unlockVault, validateStoredVaultEnvelope } from './vaultEnvelope';
 
 export const MAX_BACKUP_BYTES = 32 * 1024 * 1024;

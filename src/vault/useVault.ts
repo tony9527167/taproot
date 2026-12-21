@@ -1,20 +1,19 @@
-import type { CustomFiatCurrency } from '@/models/fiatCurrency';
-import { retainReferencedCryptocurrencies } from '@/onlineMetadata/merge';
-import { validateCustomRates, type CustomExchangeRates } from '@/finance/customExchangeRates';
-import { cryptocurrencyRates, type CustomCryptocurrency } from '@/models/cryptocurrency';
-import type { CustomUnitType } from '@/models/customUnitType';
-import type { VaultCatalogs } from '@/models/vaultCatalogs';
-import type { Institution } from '@/models/institution';
-import { dueSnapshot, snapshotPeriodStart, type SnapshotSchedule } from '@/preferences/automaticSnapshots';
-import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
-import { assertUnusedAssetTypes, type CustomAssetType } from '@/models/customAssetType';
-import { formatCurrencyTotal } from '@/finance/currencyTotal';
-import { exchangeRates } from '@/finance/exchange-rates';
-import { decodeVaultDocument, type VaultDocument } from '@/storage/vaultCodec';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
+import { formatCurrencyTotal } from '@/finance/currencyTotal';
+import { validateCustomRates, type CustomExchangeRates } from '@/finance/customExchangeRates';
+import { exchangeRates } from '@/finance/exchange-rates';
 import type { Asset } from '@/models/asset';
-
+import { cryptocurrencyRates, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import { assertUnusedAssetTypes, type CustomAssetType } from '@/models/customAssetType';
+import type { CustomUnitType } from '@/models/customUnitType';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import type { Institution } from '@/models/institution';
+import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
+import type { VaultCatalogs } from '@/models/vaultCatalogs';
+import { retainReferencedCryptocurrencies } from '@/onlineMetadata/merge';
+import { dueSnapshot, snapshotPeriodStart, type SnapshotSchedule } from '@/preferences/automaticSnapshots';
+import { decodeVaultDocument, type VaultDocument } from '@/storage/vaultCodec';
 import { createPlainVault, savePlainVault, type PlainVaultEnvelopeV1 } from '@/storage/vaultEnvelope';
 import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from '@/storage/vaultRepository';
 

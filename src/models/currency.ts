@@ -1,9 +1,9 @@
-import { metadataDisplayName, metadataDisplayNameValues } from './metadataDisplayName';
+import type { AssetCurrency, BuiltinFiatCurrency } from './assetCurrency';
+import type { CustomCryptocurrency } from './cryptocurrency';
 import { cryptocurrencyCatalog, type BuiltinCryptocurrency } from './cryptocurrencyCatalog';
 import type { CustomFiatCurrency } from './fiatCurrency';
-import type { CustomCryptocurrency } from './cryptocurrency';
-import type { AssetCurrency, BuiltinFiatCurrency } from './assetCurrency';
 import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
+import { metadataDisplayName, metadataDisplayNameValues } from './metadataDisplayName';
 
 export const builtinCurrencies = Object.keys(fiatCurrencyCatalog) as BuiltinFiatCurrency[];
 

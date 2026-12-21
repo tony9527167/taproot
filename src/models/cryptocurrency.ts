@@ -1,8 +1,8 @@
-import { metadataDisplayName } from './metadataDisplayName';
+import type { AssetCurrency } from './assetCurrency';
+import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
 import { decodeCustomCurrencies, type CustomCryptocurrencyDefinition } from './customCurrency';
 import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
-import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
-import type { AssetCurrency } from './assetCurrency';
+import { metadataDisplayName } from './metadataDisplayName';
 
 export type CustomCryptocurrency = CustomCryptocurrencyDefinition;
 

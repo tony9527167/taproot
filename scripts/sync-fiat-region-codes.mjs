@@ -6,7 +6,7 @@
 
 // TODO: use https://github.com/giant-stone/iso3166/blob/master/gen/ts/iso4217.ts as default data source.
 
-import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const sourceUrl = 'https://raw.githubusercontent.com/mledoze/countries/master/countries.json';
 

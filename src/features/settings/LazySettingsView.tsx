@@ -1,4 +1,5 @@
 import type { ComponentType } from 'preact';
+
 import { AsyncView } from '@/components/AsyncView';
 import { useLanguage } from '@/i18n/language';
 import type { SettingsViewProps } from './settingsTypes';

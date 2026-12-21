@@ -1,9 +1,9 @@
-import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import type { Asset } from '@/models/asset';
 import type { CustomCryptocurrency } from '@/models/cryptocurrency';
 import type { CustomAssetType } from '@/models/customAssetType';
 import type { CustomUnitType } from '@/models/customUnitType';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
 import { institutionKey, type Institution } from '@/models/institution';
-import type { Asset } from '@/models/asset';
 import type { VaultCatalogs } from '@/models/vaultCatalogs';
 
 export function mergeCryptocurrencies(custom: readonly CustomCryptocurrency[] = [], online: readonly CustomCryptocurrency[] = []): CustomCryptocurrency[] {

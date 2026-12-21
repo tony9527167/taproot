@@ -1,11 +1,11 @@
+import { messages, type Language } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
 import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
 import { institutionKey } from '@/models/institution';
 import { institutionDisplayName } from '@/models/institutionCatalog';
-import { messages, type Language } from '@/i18n/i18n';
 import { hidesFiatDecimals } from '@/preferences/fiatDecimals';
-import { currencyAmount, formatCurrencyAmount } from './currencyTotal';
 import { formatSharePercent } from './assetTypeSummary';
+import { currencyAmount, formatCurrencyAmount } from './currencyTotal';
 
 export function accountKey(asset: Asset): string {
   return JSON.stringify([asset.institution ? institutionKey(asset.institution) : '', asset.accountName ?? '']);

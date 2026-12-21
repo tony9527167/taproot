@@ -1,9 +1,17 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
-import { currencyForRegion, currencyRegionCodes, fiatCurrencyCodeToRegionCode, readHomeRegion, regionCurrencies, saveHomeRegion } from './homeRegion';
+
 import { builtinCurrencies } from '@/models/currency';
 import regions from '../../metadata/regions.json';
-import { resolveRegionCurrency } from './homeRegion';
+import {
+  currencyForRegion,
+  currencyRegionCodes,
+  fiatCurrencyCodeToRegionCode,
+  readHomeRegion,
+  regionCurrencies,
+  resolveRegionCurrency,
+  saveHomeRegion,
+} from './homeRegion';
 
 afterEach(() => {
   vi.restoreAllMocks();

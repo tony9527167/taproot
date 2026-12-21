@@ -1,28 +1,28 @@
+import { Globe, Monitor, Moon, Sun } from 'lucide-preact';
+import { useEffect, useState } from 'preact/hooks';
+
+import { formatPageTitle, pageLabelForRoute } from '@/app/routing/pageTitle';
+import { routes, useAppRoute } from '@/app/routing/routing';
+import { useRoutePresentation } from '@/app/routing/useRoutePresentation';
+import { appName, sourceCodeUrl } from '@/configs';
+import { AssetsView, type AssetGrouping } from '@/features/assets/AssetsView';
+import { OverviewView } from '@/features/overview/OverviewView';
+import { LazySettingsView } from '@/features/settings/LazySettingsView';
+import { exchangeRates } from '@/finance/exchange-rates';
+import { type LanguagePreference } from '@/i18n/i18n';
+import { useLanguage } from '@/i18n/language';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { cryptocurrencyRates } from '@/models/cryptocurrency';
 import { replaceSnapshotDate } from '@/models/snapshot';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeInstitutions, mergeUnitTypes } from '@/onlineMetadata/merge';
-import { readSnapshotInterval, readSnapshotCycleDay, saveSnapshotCycleDay, saveSnapshotInterval } from '@/preferences/automaticSnapshots';
-import { appName, sourceCodeUrl } from '@/configs';
-import { exchangeRates } from '@/finance/exchange-rates';
-import { readHomeRegion, saveHomeRegion, currencyForRegion } from '@/preferences/homeRegion';
+import { readSnapshotCycleDay, readSnapshotInterval, saveSnapshotCycleDay, saveSnapshotInterval } from '@/preferences/automaticSnapshots';
+import { currencyForRegion, readHomeRegion, saveHomeRegion } from '@/preferences/homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from '@/preferences/primaryCurrency';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import { useEffect, useState } from 'preact/hooks';
-import { useAppRoute, routes } from '@/app/routing/routing';
-import { formatPageTitle, pageLabelForRoute } from '@/app/routing/pageTitle';
-import { updateDocumentMetadata } from './documentMetadata';
-import { useRoutePresentation } from '@/app/routing/useRoutePresentation';
-
-import { OverviewView } from '@/features/overview/OverviewView';
-import { cryptocurrencyRates } from '@/models/cryptocurrency';
-import { AssetsView, type AssetGrouping } from '@/features/assets/AssetsView';
-import { LazySettingsView } from '@/features/settings/LazySettingsView';
-import { type LanguagePreference } from '@/i18n/i18n';
-import { useLanguage } from '@/i18n/language';
-import { useThemePreference } from '@/preferences/useThemePreference';
 import { type ThemePreference } from '@/preferences/theme';
+import { useThemePreference } from '@/preferences/useThemePreference';
 import { useVault, VaultStateError, VaultStateLoading, VaultStateLocked, VaultStateReady } from '@/vault/useVault';
-import { Globe, Monitor, Moon, Sun } from 'lucide-preact';
+import { updateDocumentMetadata } from './documentMetadata';
 
 import './app.css';
 

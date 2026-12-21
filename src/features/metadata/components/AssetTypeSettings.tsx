@@ -1,29 +1,30 @@
-import { createCustomIdentifier } from '@/models/customType';
-import { assetUnits } from '@/models/metadata';
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { mergeUnitTypes } from '@/onlineMetadata/merge';
-import { MetadataRow } from './MetadataRow';
-import { AssetTypeIcon } from './AssetTypeIcon';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import type { CustomUnitType } from '@/models/customUnitType';
 import { ArrowLeft, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { SearchableSelect } from '@/components/inputs/SearchableSelect';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import type { AssetType, BuiltinAssetType } from '@/models/assetType';
-import { assetTypeGroups, type CustomAssetType, type AssetTypeGroup } from '@/models/customAssetType';
 import {
-  builtinAssetTypes,
-  builtinAssetTypeGroups,
   assetTypeName,
   assetTypeSearchNames,
   assetUnitName,
   assetUnitSearchNames,
+  builtinAssetTypeGroups,
+  builtinAssetTypes,
   defaultAssetUnit,
 } from '@/models/assetMetadata';
+import type { AssetType, BuiltinAssetType } from '@/models/assetType';
 import type { AssetUnitType } from '@/models/assetUnitType';
-import { SearchableSelect } from '@/components/inputs/SearchableSelect';
+import { assetTypeGroups, type AssetTypeGroup, type CustomAssetType } from '@/models/customAssetType';
+import { createCustomIdentifier } from '@/models/customType';
+import type { CustomUnitType } from '@/models/customUnitType';
+import { assetUnits } from '@/models/metadata';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { mergeUnitTypes } from '@/onlineMetadata/merge';
+import { AssetTypeIcon } from './AssetTypeIcon';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { MetadataRow } from './MetadataRow';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 interface Props {
   types: readonly CustomAssetType[];

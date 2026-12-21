@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef } from 'preact/hooks';
+
 import { navigationKind } from './navigationGuard';
 import type { AppRoute } from './routing';
 

@@ -1,10 +1,10 @@
-import { metadataDisplayName } from './metadataDisplayName';
-import { assetTypeCatalog } from './assetTypeCatalog';
-import { assetUnitTypeCatalog } from './assetUnitTypeCatalog';
 import type { AssetType, BuiltinAssetType } from './assetType';
+import { assetTypeCatalog } from './assetTypeCatalog';
 import type { AssetUnitType, BuiltinAssetUnitType } from './assetUnitType';
+import { assetUnitTypeCatalog } from './assetUnitTypeCatalog';
+import type { AssetTypeGroup, CustomAssetType } from './customAssetType';
 import type { CustomUnitType } from './customUnitType';
-import type { CustomAssetType, AssetTypeGroup } from './customAssetType';
+import { metadataDisplayName } from './metadataDisplayName';
 
 // Built-in identifiers are persisted in vault payloads; changing them requires migration.
 export const builtinAssetTypes = Object.keys(assetTypeCatalog) as BuiltinAssetType[];

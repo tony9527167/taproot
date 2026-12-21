@@ -3,12 +3,12 @@ import { render } from 'preact';
 import { useLayoutEffect } from 'preact/hooks';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { routes, type AppRoute } from './routing';
-
-vi.mock('./navigationGuard', () => ({ navigationKind: vi.fn(() => 'push') }));
 
 import { navigationKind } from './navigationGuard';
+import { routes, type AppRoute } from './routing';
 import { clearScrollPositions, rememberScroll, scrollPositionFor, useRoutePresentation } from './useRoutePresentation';
+
+vi.mock('./navigationGuard', () => ({ navigationKind: vi.fn(() => 'push') }));
 
 interface Location {
   route: AppRoute;

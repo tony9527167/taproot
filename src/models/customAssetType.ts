@@ -1,9 +1,9 @@
-import { assetGroupCatalog } from './assetGroupCatalog';
-import { isCustomIdentifier } from './customType';
-import { builtinAssetUnits } from './assetMetadata';
-import { validateMetadataDisplayName } from './metadataDisplayName';
-import type { AssetUnitType } from './assetUnitType';
 import type { Asset } from './asset';
+import { assetGroupCatalog } from './assetGroupCatalog';
+import { builtinAssetUnits } from './assetMetadata';
+import type { AssetUnitType } from './assetUnitType';
+import { isCustomIdentifier } from './customType';
+import { validateMetadataDisplayName } from './metadataDisplayName';
 
 export type AssetTypeGroup = keyof typeof assetGroupCatalog;
 export const assetTypeGroups = Object.keys(assetGroupCatalog) as AssetTypeGroup[];

@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
-import assetTypes from '../../metadata/asset-types.json';
-import groups from '../../metadata/asset-groups.json';
-import units from '../../metadata/unit-types.json';
-import regions from '../../metadata/regions.json';
-import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
-import { assetTypeName, assetUnitName, builtinAssetTypes, defaultAssetUnit } from './assetMetadata';
+
 import { messages } from '@/i18n/i18n';
+import groups from '../../metadata/asset-groups.json';
+import assetTypes from '../../metadata/asset-types.json';
+import regions from '../../metadata/regions.json';
+import units from '../../metadata/unit-types.json';
+import { assetTypeName, assetUnitName, builtinAssetTypes, defaultAssetUnit } from './assetMetadata';
+import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
 
 it('resolves every asset type to an existing group, unit and localized name', () => {
   for (const id of builtinAssetTypes) {

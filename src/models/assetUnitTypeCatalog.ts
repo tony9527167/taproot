@@ -1,6 +1,6 @@
-import { indexCatalogEntries } from './catalogEntries';
-import { assetGroupCatalog } from './assetGroupCatalog';
 import units from '../../metadata/unit-types.json';
+import { assetGroupCatalog } from './assetGroupCatalog';
+import { indexCatalogEntries } from './catalogEntries';
 import type { BuiltinAssetUnitType } from './catalogTypes.generated';
 
 const indexedUnits = indexCatalogEntries(units, 'id');

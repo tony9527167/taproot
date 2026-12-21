@@ -1,21 +1,22 @@
 // cspell:ignore ICBC ICBKCNBJXXX
 // @vitest-environment happy-dom
-import type { Asset } from '@/models/asset';
+import { IDBFactory } from 'fake-indexeddb';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
-import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { flagSource } from '@/components/icons/Flag';
+import { assetRowNoteMaxCharacters } from '@/finance/assetDisplay';
+import { assetNoteInputMaxCharacters, valuationInput } from '@/finance/assetForm';
+import { messages } from '@/i18n/i18n';
+import type { Asset } from '@/models/asset';
 import { builtinAssetTypes } from '@/models/assetMetadata';
 import { defaultInstitution, institutions } from '@/models/metadata';
-import { assetNoteInputMaxCharacters, valuationInput } from '@/finance/assetForm';
-import { assetRowNoteMaxCharacters } from '@/finance/assetDisplay';
 import { decodeVaultPayload, encodeVaultPayload } from '@/storage/vaultCodec';
-import { AssetsView } from './AssetsView';
-import { flagSource } from '@/components/icons/Flag';
-import { messages } from '@/i18n/i18n';
-import { useVault } from '@/vault/useVault';
-import { loadVaultEnvelope } from '@/storage/vaultRepository';
 import { readPlainVaultAssets } from '@/storage/vaultEnvelope';
+import { loadVaultEnvelope } from '@/storage/vaultRepository';
+import { useVault } from '@/vault/useVault';
+import { AssetsView } from './AssetsView';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 

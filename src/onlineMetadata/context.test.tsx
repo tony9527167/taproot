@@ -2,10 +2,11 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { metadataRequestTimeoutMs } from './client';
 import { OnlineMetadataProvider, useOnlineMetadata } from './context';
 import { defaultOnlineConfig, metadataKinds } from './model';
 import { readOnlineMetadata, saveOnlineMetadata } from './storage';
-import { metadataRequestTimeoutMs } from './client';
 
 let container: HTMLDivElement;
 let current: ReturnType<typeof useOnlineMetadata>;

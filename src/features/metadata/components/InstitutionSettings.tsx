@@ -1,20 +1,21 @@
-import { institutionSearchNames } from '@/models/institutionCatalog';
-import { InstitutionCategoryIcon } from './InstitutionCategoryIcon';
-import { regionCurrencies, regionDisplayName, regionSearchNames } from '@/preferences/homeRegion';
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { MetadataSection } from './MetadataSection';
-import { createCustomIdentifier } from '@/models/customType';
-import { MetadataRow } from './MetadataRow';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
 import { Flag } from '@/components/icons/Flag';
+import { SearchableSelect } from '@/components/inputs/SearchableSelect';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
+import { createCustomIdentifier } from '@/models/customType';
 import { decodeInstitution, institutionCategories, institutionKey, type Institution } from '@/models/institution';
+import { institutionSearchNames } from '@/models/institutionCatalog';
 import { institutions as metadataInstitutions } from '@/models/metadata';
-import { SearchableSelect } from '@/components/inputs/SearchableSelect';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { regionCurrencies, regionDisplayName, regionSearchNames } from '@/preferences/homeRegion';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { InstitutionCategoryIcon } from './InstitutionCategoryIcon';
+import { MetadataRow } from './MetadataRow';
+import { MetadataSection } from './MetadataSection';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 interface Props {
   institutions: readonly Institution[];

@@ -1,7 +1,7 @@
 import { en } from './en';
+import type { Messages } from './en';
 import { zhCN } from './zh-CN';
 import { zhTW } from './zh-TW';
-import type { Messages } from './en';
 
 export type { Messages } from './en';
 

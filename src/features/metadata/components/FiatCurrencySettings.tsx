@@ -1,17 +1,18 @@
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { OnlineFiatCurrencyDetails } from './OnlineFiatCurrencyDetails';
-import { MetadataSection } from './MetadataSection';
-import { MetadataRow } from './MetadataRow';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import { fiatCurrencyCatalog, type BuiltinFiatCurrency } from '@/models/fiatCurrencyCatalog';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '@/models/currency';
 import { decodeFiatCurrencies, type CustomFiatCurrency } from '@/models/fiatCurrency';
+import { fiatCurrencyCatalog, type BuiltinFiatCurrency } from '@/models/fiatCurrencyCatalog';
 import { metadataDisplayName, metadataDisplayNameValues } from '@/models/metadataDisplayName';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { MetadataRow } from './MetadataRow';
+import { MetadataSection } from './MetadataSection';
+import { OnlineFiatCurrencyDetails } from './OnlineFiatCurrencyDetails';
 
 interface Props {
   fiatCurrencies?: readonly CustomFiatCurrency[];

@@ -1,11 +1,12 @@
 import { expect, it } from 'vitest';
-import { decodeCryptocurrencies, cryptocurrencyName } from './cryptocurrency';
-import { defaultCurrencyScale, matchesCurrencySearch } from './currency';
+
 import { formatCurrencyTotal } from '@/finance/currencyTotal';
-import { encodeVaultPayload, decodeVaultPayload } from '@/storage/vaultCodec';
 import { hidesFiatDecimals } from '@/preferences/fiatDecimals';
+import { decodeVaultPayload, encodeVaultPayload } from '@/storage/vaultCodec';
 import type { Asset } from './asset';
+import { cryptocurrencyName, decodeCryptocurrencies } from './cryptocurrency';
 import { cryptocurrencyCatalog, validateCryptoCatalog } from './cryptocurrencyCatalog';
+import { defaultCurrencyScale, matchesCurrencySearch } from './currency';
 
 it('validates built-in cryptocurrency metadata and precision', () => {
   expect(() => validateCryptoCatalog(cryptocurrencyCatalog)).not.toThrow();

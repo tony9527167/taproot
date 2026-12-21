@@ -1,7 +1,7 @@
-import { validateMetadataDisplayName } from './metadataDisplayName';
-import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/fiat-currencies.json';
+import { indexCatalogEntries } from './catalogEntries';
 import type { BuiltinFiatCurrency } from './catalogTypes.generated';
+import { validateMetadataDisplayName } from './metadataDisplayName';
 
 const MAX_MINOR_UNIT = 9;
 

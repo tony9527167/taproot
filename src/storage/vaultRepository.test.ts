@@ -1,9 +1,10 @@
 // cspell:words unstub
 import { IDBFactory, IDBObjectStore } from 'fake-indexeddb';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './vaultRepository';
-import { createPlainVault, createEncryptedVault, readPlainVaultAssets, savePlainVault } from './vaultEnvelope';
+
 import type { Asset } from '@/models/asset';
+import { createEncryptedVault, createPlainVault, readPlainVaultAssets, savePlainVault } from './vaultEnvelope';
+import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from './vaultRepository';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',

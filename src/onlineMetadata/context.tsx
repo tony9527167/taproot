@@ -1,9 +1,10 @@
 import { createContext, type ComponentChildren } from 'preact';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'preact/hooks';
+
 import { exchangeRateMap } from '@/finance/customExchangeRates';
 import { cryptocurrencyRates } from '@/models/cryptocurrency';
 import { fiatCurrencyRates } from '@/models/fiatCurrency';
-import { updateMetadata, metadataRequestTimeoutMs } from './client';
+import { metadataRequestTimeoutMs, updateMetadata } from './client';
 import { activeMetadata, decodeOnlineConfig, defaultOnlineConfig, metadataKinds, sourceUrl, type MetadataKind, type OnlineMetadataConfig } from './model';
 import { readOnlineMetadata, saveOnlineMetadata } from './storage';
 

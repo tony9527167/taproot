@@ -2,6 +2,7 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, it } from 'vitest';
+
 import { CurrencyIcon } from './CurrencyIcon';
 
 const container = document.createElement('div');

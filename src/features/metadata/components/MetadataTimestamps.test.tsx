@@ -2,11 +2,12 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
+import { OnlineMetadataView } from '@/features/settings/OnlineMetadataView';
 import { LanguageProvider, useLanguage } from '@/i18n/language';
 import { OnlineMetadataProvider } from '@/onlineMetadata/context';
 import { defaultOnlineConfig } from '@/onlineMetadata/model';
 import { saveOnlineMetadata } from '@/onlineMetadata/storage';
-import { OnlineMetadataView } from '@/features/settings/OnlineMetadataView';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 const sourceUrl = 'https://example.com/metadata.json';

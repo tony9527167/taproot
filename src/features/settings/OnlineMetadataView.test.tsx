@@ -4,8 +4,9 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Router } from 'wouter-preact';
 import { memoryLocation } from 'wouter-preact/memory-location';
-import { LanguageProvider } from '@/i18n/language';
+
 import { messages } from '@/i18n/i18n';
+import { LanguageProvider } from '@/i18n/language';
 import { OnlineMetadataProvider } from '@/onlineMetadata/context';
 import { defaultOnlineConfig, metadataKinds } from '@/onlineMetadata/model';
 import { readOnlineMetadata, saveOnlineMetadata } from '@/onlineMetadata/storage';

@@ -1,5 +1,6 @@
 /// <reference types="node" />
 import { expect, it } from 'vitest';
+
 import { decodeMetadataResponse } from '../src/onlineMetadata/model';
 import {
   buildExchangeRatesDocument,

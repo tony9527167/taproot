@@ -1,14 +1,15 @@
-import { mergeVaultDocuments } from '@/storage/mergeImport';
-import { exportAssetCsv, importAssetCsv } from '@/storage/assetCsv';
-import type { VaultCatalogs } from '@/models/vaultCatalogs';
-import type { Institution } from '@/models/institution';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
 import { useLanguage } from '@/i18n/language';
-import { defaultDateFormat, localDateTime } from '@/preferences/dateFormat';
-import type { Snapshot } from '@/models/snapshot';
-import type { CustomAssetType } from '@/models/customAssetType';
 import type { Asset } from '@/models/asset';
-import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup, MAX_BACKUP_BYTES } from '@/storage/vaultBackup';
+import type { CustomAssetType } from '@/models/customAssetType';
+import type { Institution } from '@/models/institution';
+import type { Snapshot } from '@/models/snapshot';
+import type { VaultCatalogs } from '@/models/vaultCatalogs';
+import { defaultDateFormat, localDateTime } from '@/preferences/dateFormat';
+import { exportAssetCsv, importAssetCsv } from '@/storage/assetCsv';
+import { mergeVaultDocuments } from '@/storage/mergeImport';
+import { exportBackup, importBackupDocument, isMetadataBackup, MAX_BACKUP_BYTES, parseBackup } from '@/storage/vaultBackup';
 import type { SettingsViewProps } from './settingsTypes';
 
 type Action = 'date' | 'currency' | 'region' | 'export' | 'import' | 'confirm' | null;

@@ -1,12 +1,13 @@
-import { convertSnapshotTotal, snapshotChange } from '@/finance/snapshotHistory';
-import { exchangeRates } from '@/finance/exchange-rates';
-import { displayFiatAmount, LIST_RATE_MAX_FRACTION_DIGITS } from '@/preferences/fiatDecimals';
-import { localDateTime } from '@/preferences/dateFormat';
-import { SnapshotDialog } from './SnapshotDialog';
 import { Camera } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { exchangeRates } from '@/finance/exchange-rates';
+import { convertSnapshotTotal, snapshotChange } from '@/finance/snapshotHistory';
 import { useLanguage } from '@/i18n/language';
 import type { Snapshot } from '@/models/snapshot';
+import { localDateTime } from '@/preferences/dateFormat';
+import { displayFiatAmount, LIST_RATE_MAX_FRACTION_DIGITS } from '@/preferences/fiatDecimals';
+import { SnapshotDialog } from './SnapshotDialog';
 
 function cutoff(months: number) {
   if (!months) {

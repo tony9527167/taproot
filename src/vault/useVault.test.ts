@@ -1,8 +1,9 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { loadInitialVaultState } from './useVault';
-import { createVaultEnvelope, loadVaultEnvelope } from '@/storage/vaultRepository';
-import { createPlainVault, createEncryptedVault } from '@/storage/vaultEnvelope';
+
 import type { Asset } from '@/models/asset';
+import { createEncryptedVault, createPlainVault } from '@/storage/vaultEnvelope';
+import { createVaultEnvelope, loadVaultEnvelope } from '@/storage/vaultRepository';
+import { loadInitialVaultState } from './useVault';
 
 vi.mock('@/storage/vaultRepository', () => ({ createVaultEnvelope: vi.fn(), loadVaultEnvelope: vi.fn() }));
 

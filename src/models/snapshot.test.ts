@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { replaceSnapshotDate, snapshotDate, type Snapshot } from './snapshot';
 
 it('uses the local calendar date across midnight', () => {

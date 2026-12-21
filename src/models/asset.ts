@@ -1,8 +1,8 @@
-import type { Institution } from './institution';
 import type { AssetCurrency } from './assetCurrency';
 import type { AssetType } from './assetType';
 import type { AssetUnitType } from './assetUnitType';
 import type { UUID } from './customType';
+import type { Institution } from './institution';
 
 export interface Asset {
   id: UUID;

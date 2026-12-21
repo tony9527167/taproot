@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { expect, it } from 'vitest';
+
 import { decodeVaultDocument } from './vaultCodec';
 
 const sampleFiles = ['tw-public-official.json', 'hk-finance-professional.json', 'us-diversified-middle-class.json'] as const;

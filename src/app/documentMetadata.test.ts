@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest';
+
 import { updateDocumentMetadata } from './documentMetadata';
 
 it('updates search and social metadata for the active page and language', () => {

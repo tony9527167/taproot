@@ -1,19 +1,20 @@
+import { ArrowLeft, Plus } from 'lucide-preact';
+import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { useLanguage } from '@/i18n/language';
+import type { Asset } from '@/models/asset';
+import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '@/models/assetMetadata';
+import type { CustomAssetType } from '@/models/customAssetType';
 import { createCustomIdentifier } from '@/models/customType';
+import type { CustomUnitType } from '@/models/customUnitType';
 import { unitTypeMetadata } from '@/models/metadata';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeUnitTypes } from '@/onlineMetadata/merge';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { MetadataRow } from './MetadataRow';
 import { MetadataSection } from './MetadataSection';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { ArrowLeft, Plus } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
-import { useLanguage } from '@/i18n/language';
-import type { Asset } from '@/models/asset';
-import type { CustomAssetType } from '@/models/customAssetType';
 import { UnitTypeEditor } from './UnitTypeEditor';
-import type { CustomUnitType } from '@/models/customUnitType';
-import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '@/models/assetMetadata';
 
 interface Props {
   units: readonly CustomUnitType[];

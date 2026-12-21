@@ -1,9 +1,9 @@
-import { decodeFiatCurrencies, type CustomFiatCurrency } from './fiatCurrency';
 import { validateCustomRates, type CustomExchangeRates } from '@/finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
-import { decodeUnitTypes, type CustomUnitType } from './customUnitType';
-import { decodeInstitutions, type Institution } from './institution';
 import { decodeAssetTypes, type CustomAssetType } from './customAssetType';
+import { decodeUnitTypes, type CustomUnitType } from './customUnitType';
+import { decodeFiatCurrencies, type CustomFiatCurrency } from './fiatCurrency';
+import { decodeInstitutions, type Institution } from './institution';
 
 // All user-defined metadata stored in the web vault.
 export interface VaultMetadata {

@@ -1,16 +1,16 @@
+import type { Language } from '@/i18n/i18n';
+import { mergeInstitutions } from '@/onlineMetadata/merge';
+import type { AssetCurrency } from './assetCurrency';
 import { builtinAssetTypes, builtinAssetUnits, builtinUnitTypeMetadata, customUnitTypeMetadata, type UnitTypeMetadata } from './assetMetadata';
-import { builtinCurrencies } from './currency';
-import { builtinCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
-import type { CustomFiatCurrency } from './fiatCurrency';
-import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 import type { AssetType } from './assetType';
 import type { AssetUnitType } from './assetUnitType';
-import type { AssetCurrency } from './assetCurrency';
+import { builtinCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
+import { builtinCurrencies } from './currency';
 import type { CustomAssetType } from './customAssetType';
 import type { CustomUnitType } from './customUnitType';
+import type { CustomFiatCurrency } from './fiatCurrency';
 import type { Institution } from './institution';
-import { mergeInstitutions } from '@/onlineMetadata/merge';
-import type { Language } from '@/i18n/i18n';
+import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
 
 // Local catalogs contain full built-in records; application lists combine
 // those records or their stable identifiers with the vault's custom entries.

@@ -1,6 +1,6 @@
+import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
 import { decodeCustomCurrencies, type CustomFiatCurrencyDefinition } from './customCurrency';
 import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
-import { cryptocurrencyCatalog } from './cryptocurrencyCatalog';
 
 export type CustomFiatCurrency = CustomFiatCurrencyDefinition;
 

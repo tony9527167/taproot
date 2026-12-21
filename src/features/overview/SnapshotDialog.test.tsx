@@ -2,9 +2,10 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { HistoryCard } from './HistoryCard';
+
 import { messages } from '@/i18n/i18n';
 import { snapshotDate } from '@/models/snapshot';
+import { HistoryCard } from './HistoryCard';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 

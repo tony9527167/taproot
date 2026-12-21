@@ -2,9 +2,10 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { AssetTypeSettings } from './AssetTypeSettings';
+
 import { messages } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
+import { AssetTypeSettings } from './AssetTypeSettings';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 

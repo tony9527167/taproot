@@ -1,10 +1,11 @@
 import { expect, it } from 'vitest';
-import type { CustomAssetType } from './customAssetType';
-import { assertUnusedAssetTypes } from './customAssetType';
+
 import { decodeVaultDocument, encodeVaultPayload } from '@/storage/vaultCodec';
 import { createPlainVault, savePlainVault } from '@/storage/vaultEnvelope';
-import { assetTypeName, defaultAssetUnit } from './assetMetadata';
 import type { Asset } from './asset';
+import { assetTypeName, defaultAssetUnit } from './assetMetadata';
+import type { CustomAssetType } from './customAssetType';
+import { assertUnusedAssetTypes } from './customAssetType';
 
 const type: CustomAssetType = {
   id: '_:LOAN',

@@ -1,9 +1,10 @@
 import { ArrowLeft, CalendarDays, Clock, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { intervals, type SnapshotCycleDay, type SnapshotInterval } from '@/preferences/automaticSnapshots';
-import { useLanguage } from '@/i18n/language';
-import { SettingsRow } from '@/components/settings/SettingsRow';
+
 import { SearchableSelect } from '@/components/inputs/SearchableSelect';
+import { SettingsRow } from '@/components/settings/SettingsRow';
+import { useLanguage } from '@/i18n/language';
+import { intervals, type SnapshotCycleDay, type SnapshotInterval } from '@/preferences/automaticSnapshots';
 
 interface Props {
   interval: SnapshotInterval;

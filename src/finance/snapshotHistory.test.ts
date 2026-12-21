@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { convertSnapshotTotal, snapshotChange } from './snapshotHistory';
 
 const snapshot = { at: 1700000000000, total: '100.00', currency: 'USD' as const };

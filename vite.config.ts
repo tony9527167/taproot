@@ -1,7 +1,7 @@
 import preact from '@preact/preset-vite';
+import tailwindcss from '@tailwindcss/vite';
 import { defineConfig } from 'vitest/config';
 
-import tailwindcss from '@tailwindcss/vite';
 import { appName } from './src/app/brand.ts';
 
 // https://vite.dev/config/

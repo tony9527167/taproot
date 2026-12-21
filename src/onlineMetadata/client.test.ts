@@ -1,4 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest';
+
 import { updateMetadata } from './client';
 import { defaultOnlineConfig } from './model';
 

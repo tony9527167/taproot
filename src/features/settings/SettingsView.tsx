@@ -1,31 +1,32 @@
-import { OnlineMetadataToggle } from '@/features/metadata/components/OnlineMetadataToggle';
-import { OnlineMetadataView } from './OnlineMetadataView';
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { useAppRoute, routes } from '@/app/routing/routing';
-import { AssetTypeSettings } from '@/features/metadata/components/AssetTypeSettings';
-import { InstitutionSettings } from '@/features/metadata/components/InstitutionSettings';
+import { ArrowLeftRight, CalendarDays, CircleDollarSign, Download, Ellipsis, Globe, Hash, Landmark, Shapes, Upload } from 'lucide-preact';
+
+import { routes, useAppRoute } from '@/app/routing/routing';
+import { useRouteFocus } from '@/app/routing/useRouteFocus';
+import { Flag } from '@/components/icons/Flag';
 import { SettingsDialog } from '@/components/settings/SettingsDialog';
 import { SettingsRow } from '@/components/settings/SettingsRow';
-import { SnapshotSettings } from '@/features/settings/components/SnapshotSettings';
 import { defaultCurrency } from '@/configs';
-import { defaultDateFormat } from '@/preferences/dateFormat';
-import { Flag } from '@/components/icons/Flag';
-import { fiatCurrencyCodeToRegionCode, regionDisplayName } from '@/preferences/homeRegion';
-import { currencyDisplayName } from '@/models/currency';
-import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis, ArrowLeftRight } from 'lucide-preact';
-import { useRouteFocus } from '@/app/routing/useRouteFocus';
-import { useLanguage } from '@/i18n/language';
-import { institutions, assetTypes, assetUnits, fiatCurrencies, cryptocurrencies, currencies } from '@/models/metadata';
-import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeUnitTypes } from '@/onlineMetadata/merge';
-import { useSettingsActions } from './useSettingsActions';
-import { DataMoreView } from './DataMoreView';
-import type { SettingsViewProps } from './settingsTypes';
-import type { CustomFiatCurrency } from '@/models/fiatCurrency';
-import { UnitTypeSettings } from '@/features/metadata/components/UnitTypeSettings';
-import { FiatCurrencySettings } from '@/features/metadata/components/FiatCurrencySettings';
+import { AssetTypeSettings } from '@/features/metadata/components/AssetTypeSettings';
 import { CryptocurrencySettings } from '@/features/metadata/components/CryptocurrencySettings';
 import { ExchangeRateSettings } from '@/features/metadata/components/ExchangeRateSettings';
+import { FiatCurrencySettings } from '@/features/metadata/components/FiatCurrencySettings';
+import { InstitutionSettings } from '@/features/metadata/components/InstitutionSettings';
+import { OnlineMetadataToggle } from '@/features/metadata/components/OnlineMetadataToggle';
+import { UnitTypeSettings } from '@/features/metadata/components/UnitTypeSettings';
+import { SnapshotSettings } from '@/features/settings/components/SnapshotSettings';
+import { useLanguage } from '@/i18n/language';
 import { cryptocurrencyRates } from '@/models/cryptocurrency';
+import { currencyDisplayName } from '@/models/currency';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import { assetTypes, assetUnits, cryptocurrencies, currencies, fiatCurrencies, institutions } from '@/models/metadata';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeUnitTypes } from '@/onlineMetadata/merge';
+import { defaultDateFormat } from '@/preferences/dateFormat';
+import { fiatCurrencyCodeToRegionCode, regionDisplayName } from '@/preferences/homeRegion';
+import { DataMoreView } from './DataMoreView';
+import { OnlineMetadataView } from './OnlineMetadataView';
+import type { SettingsViewProps } from './settingsTypes';
+import { useSettingsActions } from './useSettingsActions';
 
 export function SettingsView({
   assets,

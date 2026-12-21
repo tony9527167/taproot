@@ -1,6 +1,6 @@
-import type { Messages } from './en';
-import { assetTypes, unitTypes, groups } from './catalogs';
 import { onlineMetadataTraditionalChinese } from '@/onlineMetadata/messages';
+import { assetTypes, groups, unitTypes } from './catalogs';
+import type { Messages } from './en';
 
 export const zhTW: Messages = {
   ...onlineMetadataTraditionalChinese,

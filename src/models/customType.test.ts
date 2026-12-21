@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { createCustomIdentifier, isCustomIdentifier } from './customType';
 
 it.each(['_:A', '_:ABCDEFGHIJKLMN', '_:POINTS123'])('accepts v2 identifier %s', (id) => {

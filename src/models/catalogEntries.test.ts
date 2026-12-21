@@ -1,4 +1,5 @@
 import { expect, it } from 'vitest';
+
 import { indexCatalogEntries } from './catalogEntries';
 
 it('indexes list entries without discarding their identifiers or order', () => {

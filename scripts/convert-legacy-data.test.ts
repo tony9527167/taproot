@@ -1,12 +1,13 @@
 /// <reference types="node" />
 import { readFile } from 'node:fs/promises';
+import { expect, it } from 'vitest';
+
 import type { Asset } from '../src/models/asset';
 import { exportAssetCsv } from '../src/storage/assetCsv';
-import { expect, it } from 'vitest';
-import { convertLegacyData, convertLegacyJson } from './convert-legacy-data.ts';
 import { importBackupDocument } from '../src/storage/vaultBackup';
-import { createEncryptedVault, decodeBase64, encodeBase64 } from '../src/storage/vaultEnvelope';
 import { deriveVaultKey, encryptPayload } from '../src/storage/vaultCrypto';
+import { createEncryptedVault, decodeBase64, encodeBase64 } from '../src/storage/vaultEnvelope';
+import { convertLegacyData, convertLegacyJson } from './convert-legacy-data.ts';
 
 const asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',

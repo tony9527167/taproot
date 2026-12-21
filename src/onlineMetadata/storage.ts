@@ -1,6 +1,6 @@
 import {
-  decodeOnlineConfig,
   decodeMetadataResponse,
+  decodeOnlineConfig,
   defaultOnlineConfig,
   metadataKinds,
   metadataUrl,

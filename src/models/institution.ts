@@ -1,5 +1,6 @@
 import { isCustomIdentifier } from './customType';
 import { validateMetadataDisplayName } from './metadataDisplayName';
+
 export type InstitutionCategory = (typeof institutionCategories)[number];
 
 export interface Institution {

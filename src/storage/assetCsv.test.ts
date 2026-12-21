@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { assetCsvHeaders, exportAssetCsv, importAssetCsv, parseCsv } from './assetCsv';
+
 import type { Asset } from '@/models/asset';
+import { assetCsvHeaders, exportAssetCsv, importAssetCsv, parseCsv } from './assetCsv';
 
 const asset: Asset = {
   id: '11111111-1111-4111-8111-111111111111',

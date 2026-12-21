@@ -1,15 +1,15 @@
-import type { CustomCryptocurrency } from '@/models/cryptocurrency';
-import type { CustomUnitType } from '@/models/customUnitType';
-import type { VaultCatalogs } from '@/models/vaultCatalogs';
-import type { Institution } from '@/models/institution';
-import type { SnapshotInterval, SnapshotCycleDay } from '@/preferences/automaticSnapshots';
-import type { Snapshot } from '@/models/snapshot';
-import type { CustomAssetType } from '@/models/customAssetType';
 import type { CustomExchangeRates } from '@/finance/customExchangeRates';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import type { HomeRegion } from '@/preferences/homeRegion';
 import type { Asset } from '@/models/asset';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { CustomCryptocurrency } from '@/models/cryptocurrency';
+import type { CustomAssetType } from '@/models/customAssetType';
+import type { CustomUnitType } from '@/models/customUnitType';
 import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import type { Institution } from '@/models/institution';
+import type { Snapshot } from '@/models/snapshot';
+import type { VaultCatalogs } from '@/models/vaultCatalogs';
+import type { SnapshotCycleDay, SnapshotInterval } from '@/preferences/automaticSnapshots';
+import type { HomeRegion } from '@/preferences/homeRegion';
 
 export interface SettingsViewProps {
   snapshotInterval?: SnapshotInterval;

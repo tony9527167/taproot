@@ -1,5 +1,5 @@
-import { assetTypes, unitTypes, groups } from './catalogs';
 import { onlineMetadataEnglish } from '@/onlineMetadata/messages';
+import { assetTypes, groups, unitTypes } from './catalogs';
 
 export const en = {
   ...onlineMetadataEnglish,

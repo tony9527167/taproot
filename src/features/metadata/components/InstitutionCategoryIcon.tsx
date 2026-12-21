@@ -1,4 +1,5 @@
 import { Bitcoin, Building2, ChartNoAxesCombined, CreditCard, Landmark, Wallet } from 'lucide-preact';
+
 import type { InstitutionCategory } from '@/models/institution';
 
 const institutionCategoryIcons = {

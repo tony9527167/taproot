@@ -1,7 +1,7 @@
-import { indexCatalogEntries } from './catalogEntries';
+import types from '../../metadata/asset-types.json';
 import { assetGroupCatalog } from './assetGroupCatalog';
 import { assetUnitTypeCatalog } from './assetUnitTypeCatalog';
-import types from '../../metadata/asset-types.json';
+import { indexCatalogEntries } from './catalogEntries';
 import type { BuiltinAssetType } from './catalogTypes.generated';
 
 const indexedTypes = indexCatalogEntries(types, 'id');

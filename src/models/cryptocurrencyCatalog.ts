@@ -1,7 +1,7 @@
-import { validateMetadataDisplayName } from './metadataDisplayName';
-import { indexCatalogEntries } from './catalogEntries';
 import records from '../../metadata/cryptocurrencies.json';
+import { indexCatalogEntries } from './catalogEntries';
 import type { BuiltinCryptocurrency } from './catalogTypes.generated';
+import { validateMetadataDisplayName } from './metadataDisplayName';
 
 const MAX_DECIMALS = 18;
 

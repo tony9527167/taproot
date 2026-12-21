@@ -1,5 +1,6 @@
 import { ArrowLeft, Globe, RefreshCw } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { MetadataSourceDialog } from '@/features/metadata/components/MetadataSourceDialog';
 import { useLanguage } from '@/i18n/language';

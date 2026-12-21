@@ -1,6 +1,6 @@
 import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
-import { Flag } from './Flag';
 import { CryptoIcon } from './CryptoIcon';
+import { Flag } from './Flag';
 
 /** Fiat currencies use a regional flag; cryptocurrencies and custom codes use a token icon. */
 export function CurrencyIcon({ code, class: className }: { code: string; class?: string }) {

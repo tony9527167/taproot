@@ -1,12 +1,13 @@
 import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
-import { primaryCurrencyCodes } from '@/preferences/primaryCurrency';
-import { useLanguage } from '@/i18n/language';
-import { currencyDisplayName, currencySearchNames } from '@/models/currency';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
+
 import { Flag } from '@/components/icons/Flag';
 import { SettingsRow } from '@/components/settings/SettingsRow';
+import { useLanguage } from '@/i18n/language';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { currencyDisplayName, currencySearchNames } from '@/models/currency';
+import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
+import { primaryCurrencyCodes } from '@/preferences/primaryCurrency';
 
 export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinFiatCurrency; onChange: (currency: BuiltinFiatCurrency) => void }) {
   const { t, language } = useLanguage();

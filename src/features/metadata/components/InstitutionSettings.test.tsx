@@ -3,9 +3,10 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { InstitutionSettings } from './InstitutionSettings';
+
 import { messages } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
+import { InstitutionSettings } from './InstitutionSettings';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 

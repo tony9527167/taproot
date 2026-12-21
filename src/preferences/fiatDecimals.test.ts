@@ -1,5 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
+
 import { displayFiatAmount, groupAmountDigits, LIST_RATE_MAX_FRACTION_DIGITS, readFiatDecimals, saveFiatDecimals } from './fiatDecimals';
 
 afterEach(() => {

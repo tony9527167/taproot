@@ -2,8 +2,9 @@
 // cspell:ignore Huatai CICC CSCLCNBJXXX HUSECNBNXXX CICPCNBBXXX FUTUHKH SSPISGSGXXX
 // cspell:ignore ALIPAYCNHZ TENPAYCNSZ ICBKCNBJXXX ICBC
 import { expect, it } from 'vitest';
-import { institutionCatalog, institutionDisplayName, localizedInstitutionCatalog } from './institutionCatalog';
+
 import { institutionKey } from './institution';
+import { institutionCatalog, institutionDisplayName, localizedInstitutionCatalog } from './institutionCatalog';
 
 // Catalog selection: https://www.coingecko.com/en/exchanges
 // Entity locations: official terms, regulatory registers, and exchange disclosures.

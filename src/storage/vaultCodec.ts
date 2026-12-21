@@ -1,16 +1,15 @@
-import { builtinCryptocurrencies } from '@/models/cryptocurrency';
-import { decodeMetadata, type VaultMetadata, type VaultCatalogs } from '@/models/vaultCatalogs';
-import { decodeInstitution, type Institution } from '@/models/institution';
-import { snapshotTriggers, type Snapshot } from '@/models/snapshot';
-import type { CustomAssetType } from '@/models/customAssetType';
-import { TaprootLimitsV1 } from '@/models/limitsV1';
-import type { Asset } from '@/models/asset';
-import { builtinCurrencies } from '@/models/currency';
-import { builtinAssetTypes, builtinAssetUnits } from '@/models/assetMetadata';
-import { isCustomIdentifier, customIdentifierPrefix } from '@/models/customType';
-import { validateAsset } from '@/finance/validateAsset';
 import { validExchangeRate } from '@/finance/customExchangeRates';
-
+import { validateAsset } from '@/finance/validateAsset';
+import type { Asset } from '@/models/asset';
+import { builtinAssetTypes, builtinAssetUnits } from '@/models/assetMetadata';
+import { builtinCryptocurrencies } from '@/models/cryptocurrency';
+import { builtinCurrencies } from '@/models/currency';
+import type { CustomAssetType } from '@/models/customAssetType';
+import { customIdentifierPrefix, isCustomIdentifier } from '@/models/customType';
+import { decodeInstitution, type Institution } from '@/models/institution';
+import { TaprootLimitsV1 } from '@/models/limitsV1';
+import { snapshotTriggers, type Snapshot } from '@/models/snapshot';
+import { decodeMetadata, type VaultCatalogs, type VaultMetadata } from '@/models/vaultCatalogs';
 import { isPrimaryCurrency } from '@/preferences/primaryCurrency';
 
 function decodeSnapshots(value: unknown): Snapshot[] {

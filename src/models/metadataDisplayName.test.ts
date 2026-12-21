@@ -1,12 +1,13 @@
 import { expect, it } from 'vitest';
-import { metadataDisplayName, validateMetadataDisplayName } from './metadataDisplayName';
-import assetTypes from '../../metadata/asset-types.json';
+
 import groups from '../../metadata/asset-groups.json';
-import units from '../../metadata/unit-types.json';
-import currencies from '../../metadata/fiat-currencies.json';
+import assetTypes from '../../metadata/asset-types.json';
 import cryptocurrencies from '../../metadata/cryptocurrencies.json';
+import currencies from '../../metadata/fiat-currencies.json';
 import institutions from '../../metadata/institutions.json';
 import regions from '../../metadata/regions.json';
+import units from '../../metadata/unit-types.json';
+import { metadataDisplayName, validateMetadataDisplayName } from './metadataDisplayName';
 
 it('uses the same display name contract throughout the built-in catalogs', () => {
   for (const entries of [assetTypes, groups, units, currencies, cryptocurrencies, institutions, regions]) {

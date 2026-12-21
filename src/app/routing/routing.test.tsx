@@ -4,9 +4,10 @@ import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { Router } from 'wouter-preact';
 import { useHashLocation } from 'wouter-preact/use-hash-location';
+
+import { SettingsView } from '@/features/settings/SettingsView';
 import { messages } from '@/i18n/i18n';
 import { resolveRoute, routes } from './routing';
-import { SettingsView } from '@/features/settings/SettingsView';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 

@@ -2,6 +2,7 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { SearchableSelect, shouldDropUp } from './SearchableSelect';
 
 let container: HTMLDivElement;

@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest';
-import { groupAssetsByInstitution } from './institutionGroups';
+
 import type { Asset } from '@/models/asset';
+import { groupAssetsByInstitution } from './institutionGroups';
 
 const asset: Asset = {
   id: 'a',

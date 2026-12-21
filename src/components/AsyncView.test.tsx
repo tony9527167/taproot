@@ -3,6 +3,7 @@ import type { ComponentType } from 'preact';
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+
 import { AsyncView } from './AsyncView';
 
 interface LoadedProps {

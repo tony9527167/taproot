@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
+
 import type { Asset } from '@/models/asset';
-import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacyVersion } from './vaultCodec';
+import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, isLegacyVersion, LegacyVaultVersionError } from './vaultCodec';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',

@@ -1,9 +1,10 @@
 // @vitest-environment happy-dom
 import { IDBFactory } from 'fake-indexeddb';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { loadInitialVaultState } from './useVault';
-import { createVaultEnvelope, loadVaultEnvelope } from '@/storage/vaultRepository';
+
 import { createPlainVault } from '@/storage/vaultEnvelope';
+import { createVaultEnvelope, loadVaultEnvelope } from '@/storage/vaultRepository';
+import { loadInitialVaultState } from './useVault';
 
 const v1Payload = {
   version: 1,

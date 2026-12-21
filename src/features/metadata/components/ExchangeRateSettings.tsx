@@ -1,22 +1,23 @@
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { currencies } from '@/models/metadata';
-import { MetadataRow } from './MetadataRow';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { cryptocurrencyName, type CustomCryptocurrency } from '@/models/cryptocurrency';
-import type { CustomFiatCurrency } from '@/models/fiatCurrency';
-import type { MetadataKind } from '@/onlineMetadata/model';
-import { metadataDisplayNameValues } from '@/models/metadataDisplayName';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useLanguage } from '@/i18n/language';
-import { builtinCurrencies, currencyDisplayName, fiatCurrencyName, matchesCurrencySearch, currencySearchNames } from '@/models/currency';
-import type { AssetCurrency } from '@/models/assetCurrency';
-import { exchangeRateUpdatedAtUtc, exchangeRates } from '@/finance/exchange-rates';
-import { validExchangeRate, type CustomExchangeRates } from '@/finance/customExchangeRates';
+
 import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
 import { SearchableSelect } from '@/components/inputs/SearchableSelect';
+import { validExchangeRate, type CustomExchangeRates } from '@/finance/customExchangeRates';
+import { exchangeRates, exchangeRateUpdatedAtUtc } from '@/finance/exchange-rates';
+import { useLanguage } from '@/i18n/language';
+import type { AssetCurrency } from '@/models/assetCurrency';
+import { cryptocurrencyName, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import { builtinCurrencies, currencyDisplayName, currencySearchNames, fiatCurrencyName, matchesCurrencySearch } from '@/models/currency';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import { currencies } from '@/models/metadata';
+import { metadataDisplayNameValues } from '@/models/metadataDisplayName';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import type { MetadataKind } from '@/onlineMetadata/model';
 import { LIST_RATE_MAX_FRACTION_DIGITS } from '@/preferences/fiatDecimals';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { MetadataRow } from './MetadataRow';
+import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 function cryptocurrencyUSDPrice(rate: string): string {
   const [whole, fraction = ''] = rate.split('.');

@@ -1,15 +1,16 @@
-import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { SettingsView as RoutedSettingsView } from './SettingsView';
-import type { SettingsViewProps } from './settingsTypes';
 import { Router } from 'wouter-preact';
 import { memoryLocation } from 'wouter-preact/memory-location';
+
 import { messages } from '@/i18n/i18n';
-import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '@/storage/vaultBackup';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 import { resetAllSettings } from '@/preferences/resetSettings';
+import { exportBackup, importBackupDocument, isMetadataBackup, parseBackup } from '@/storage/vaultBackup';
+import type { SettingsViewProps } from './settingsTypes';
+import { SettingsView as RoutedSettingsView } from './SettingsView';
 
 vi.mock('@/preferences/resetSettings', async (importOriginal) => {
   const actual = await importOriginal<typeof import('@/preferences/resetSettings')>();

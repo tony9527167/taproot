@@ -28,6 +28,11 @@ files:
   - 'src/**/*.{ts,tsx,css}'
   - '*.{md,json,ts,js.yaml}'
 
+overrides:
+  - filename: package.json
+    ignoreRegExpList:
+      - '@ianvs/prettier-plugin-sort-imports'
+
 ignorePaths:
   - /dist/**
   - /node_modules/**

@@ -2,8 +2,9 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it } from 'vitest';
-import { LanguageProvider } from '@/i18n/language';
+
 import { SettingsView } from '@/features/settings/SettingsView';
+import { LanguageProvider } from '@/i18n/language';
 import { readFiatDecimals } from './fiatDecimals';
 
 it('exposes a disabled, labeled toggle and saves changes across remounts', () => {

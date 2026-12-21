@@ -1,4 +1,5 @@
 import { LockKeyhole } from 'lucide-preact';
+
 import { useLanguage } from '@/i18n/language';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import type { MetadataKind } from '@/onlineMetadata/model';

@@ -1,5 +1,5 @@
-import type { ComponentChildren, ComponentType, Ref } from 'preact';
 import { Check, ChevronRight } from 'lucide-preact';
+import type { ComponentChildren, ComponentType, Ref } from 'preact';
 
 interface SettingsRowProps {
   icon?: ComponentType<{ size: number; 'aria-hidden': 'true' }>;

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+
 import { assetRowNote, assetRowNoteMaxCharacters } from './assetDisplay';
 
 describe('assetRowNote', () => {

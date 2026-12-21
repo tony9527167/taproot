@@ -1,5 +1,5 @@
-import { exchangeRates } from '@/finance/exchange-rates';
 import { defaultCurrency } from '@/configs';
+import { exchangeRates } from '@/finance/exchange-rates';
 import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
 import { builtinCurrencies } from '@/models/currency';
 

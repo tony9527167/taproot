@@ -1,8 +1,8 @@
-import { readFiatDecimals, saveFiatDecimals } from '@/preferences/fiatDecimals';
-import { readDateFormat, saveDateFormat } from '@/preferences/dateFormat';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useState } from 'preact/hooks';
 
+import { readDateFormat, saveDateFormat } from '@/preferences/dateFormat';
+import { readFiatDecimals, saveFiatDecimals } from '@/preferences/fiatDecimals';
 import { messages, readLanguagePreference, resolveLanguage, saveLanguagePreference } from './i18n';
 
 function useLanguagePreference() {

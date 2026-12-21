@@ -1,8 +1,8 @@
+import { Flag } from '@/components/icons/Flag';
+import { useLanguage } from '@/i18n/language';
 import type { CustomFiatCurrency } from '@/models/fiatCurrency';
 import { metadataDisplayName } from '@/models/metadataDisplayName';
-import { Flag } from '@/components/icons/Flag';
 import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
-import { useLanguage } from '@/i18n/language';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 export function OnlineFiatCurrencyDetails({ currency, onClose }: { currency: CustomFiatCurrency; onClose: () => void }) {

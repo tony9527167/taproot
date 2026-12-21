@@ -1,5 +1,6 @@
 import { ArrowLeft, RotateCcw, Trash2 } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
 import { useLanguage } from '@/i18n/language';
 import { consumeSettingsResetNotice, markSettingsReset, resetAllSettings } from '@/preferences/resetSettings';
 import type { SettingsViewProps } from './settingsTypes';

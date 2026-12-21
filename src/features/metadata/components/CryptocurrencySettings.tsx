@@ -1,16 +1,17 @@
-import { useOnlineMetadata } from '@/onlineMetadata/context';
-import { OnlineCryptocurrencyDetails } from './OnlineCryptocurrencyDetails';
-import { MetadataSection } from './MetadataSection';
-import { MetadataRow } from './MetadataRow';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { CryptoIcon } from '@/components/icons/CryptoIcon';
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
+
+import { CryptoIcon } from '@/components/icons/CryptoIcon';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import { cryptocurrencyCatalog, type BuiltinCryptocurrency } from '@/models/cryptocurrencyCatalog';
 import { builtinCryptocurrencies, cryptocurrencyName, decodeCryptocurrencies, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import { cryptocurrencyCatalog, type BuiltinCryptocurrency } from '@/models/cryptocurrencyCatalog';
 import { metadataDisplayName, metadataDisplayNameValues } from '@/models/metadataDisplayName';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
+import { MetadataRow } from './MetadataRow';
+import { MetadataSection } from './MetadataSection';
+import { OnlineCryptocurrencyDetails } from './OnlineCryptocurrencyDetails';
 
 interface Props {
   cryptocurrencies: readonly CustomCryptocurrency[];
