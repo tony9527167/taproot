@@ -19,6 +19,7 @@ import { assetTypeGroups, type AssetTypeGroup, type CustomAssetType } from '@/mo
 import { createCustomIdentifier } from '@/models/customType';
 import type { CustomUnitType } from '@/models/customUnitType';
 import { assetUnits } from '@/models/metadata';
+import { isCustomUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeUnitTypes } from '@/onlineMetadata/merge';
 import { AssetTypeIcon } from './AssetTypeIcon';
@@ -56,7 +57,7 @@ export function AssetTypeSettings({ types, customUnits = [], assets, saving, sav
   const allUnits = mergeUnitTypes(customUnits, online.data.unitTypes);
   const readOnly = editing !== null && editing !== 'new' && !types.some((item) => item.id === editing);
   const usage = assets.filter((asset) => asset.type === editing).length;
-  const unitOptions: readonly AssetUnitType[] = [...new Set([...assetUnits(allUnits), ...(unit.startsWith('_:') ? [unit] : [])])];
+  const unitOptions: readonly AssetUnitType[] = [...new Set([...assetUnits(allUnits), ...(isCustomUnitTypeIdentifier(unit) ? [unit] : [])])];
   const groupNames = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
   useEffect(() => {

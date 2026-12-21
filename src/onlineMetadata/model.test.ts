@@ -18,8 +18,8 @@ const decodedAssetType = {
   displayGroupRawValue: 'other' as const,
   defaultUnitType: 'unit' as const,
 };
-const unitType = { id: '_:BARREL' as const, group: 'tangible' as const, displayName: { en: 'Barrel', 'zh-CN': '桶' } };
-const decodedUnitType = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+const unitType = { id: 'BARREL' as const, group: 'tangible' as const, displayName: { en: 'Barrel', 'zh-CN': '桶' } };
+const decodedUnitType = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
 const bank = { id: 'example-bank', displayName: 'Example Bank', regionCode: 'US' };
 const onlineBank = { id: 'example-bank', displayName: { en: 'Example Bank', 'zh-CN': '示例银行' }, regionCode: 'US' };
 const updatedAtUtc = '2026-12-20 05:36:26';
@@ -61,8 +61,8 @@ describe('online metadata contracts', () => {
     expect(decodeMetadataResponse('assetTypes', [{ id: '_:DEFAULT', displayName: { en: 'Default' } }], false).data.assetTypes).toEqual([
       { ...decodedAssetType, id: '_:DEFAULT', displayName: 'Default' },
     ]);
-    expect(decodeMetadataResponse('unitTypes', [{ id: '_:DEFAULT', displayName: { en: 'Default' } }], false).data.unitTypes).toEqual([
-      { ...decodedUnitType, id: '_:DEFAULT', displayName: 'Default', displayGroupRawValue: 'other' },
+    expect(decodeMetadataResponse('unitTypes', [{ id: 'DEFAULT', displayName: { en: 'Default' } }], false).data.unitTypes).toEqual([
+      { ...decodedUnitType, id: 'DEFAULT', displayName: 'Default', displayGroupRawValue: 'other' },
     ]);
   });
 

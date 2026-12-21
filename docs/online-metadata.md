@@ -29,7 +29,7 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
       "displayName": { "en": "Private loan", "zh-CN": "私人贷款", "zh-TW": "私人貸款" }
     }
   ],
-  "unitTypes": [{ "id": "_:BARREL", "group": "tangible", "displayName": { "en": "Barrel", "zh-CN": "桶", "zh-TW": "桶" } }],
+  "unitTypes": [{ "id": "BARREL", "group": "tangible", "displayName": { "en": "Barrel", "zh-CN": "桶", "zh-TW": "桶" } }],
   "institutions": [
     {
       "id": "example-bank",
@@ -63,7 +63,7 @@ A category URL accepts either the same object containing its category field, or 
 | `assetTypes[].group`                | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
 | `assetTypes[].displayName.en`       | Required nonempty English display name.                                                                                                                                                                         |
 | `assetTypes[].displayName.*`        | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
-| `unitTypes[].id`                    | Required. Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in unit type.                                                                          |
+| `unitTypes[].id`                    | Required. Unique unit identifier matching `[A-Z][A-Z0-9_]{0,15}` (at most 16 characters). Must not duplicate a built-in unit type, ignoring case.                                                               |
 | `unitTypes[].group`                 | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
 | `unitTypes[].displayName.en`        | Required nonempty English display name.                                                                                                                                                                         |
 | `unitTypes[].displayName.*`         | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |

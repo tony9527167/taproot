@@ -32,6 +32,7 @@ export function UnitTypeEditor({ draft, saving, inUse, existing, error, onChange
             <dd>{draft.id}</dd>
           </div>
         </dl>
+
         <label class="fieldset">
           <span class="fieldset-label">{t.metadataName}</span>
           <input required class="input w-full" value={draft.displayName} onInput={(event) => onChange({ ...draft, displayName: event.currentTarget.value })} />
@@ -48,6 +49,7 @@ export function UnitTypeEditor({ draft, saving, inUse, existing, error, onChange
             ))}
           </select>
         </label>
+
         <label class="fieldset">
           <span class="fieldset-label">{t.metadataDescription}</span>
           <textarea
@@ -56,17 +58,22 @@ export function UnitTypeEditor({ draft, saving, inUse, existing, error, onChange
             onInput={(event) => onChange({ ...draft, displayDescription: event.currentTarget.value })}
           />
         </label>
+
         {inUse && <p class="text-sm">{t.metadataInUse}</p>}
+
         {error && <p role="alert">{error}</p>}
+
         <div class="modal-action">
           {existing && (
             <button type="button" class="btn btn-ghost btn-sm mr-auto text-error" disabled={!!inUse} onClick={() => onDelete()}>
               {t.delete}
             </button>
           )}
+
           <button type="button" class="btn" onClick={onClose}>
             {t.cancel}
           </button>
+
           <button type="submit" class="btn btn-primary">
             {t.save}
           </button>

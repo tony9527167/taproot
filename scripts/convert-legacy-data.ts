@@ -56,21 +56,26 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
     }
     const suffix = value.slice(7).toUpperCase();
     if (/^[A-Z0-9]{1,14}$/.test(suffix)) {
-      return `_:${suffix}`;
+      return field === 'unitType' || field === 'defaultUnitType' ? `U${suffix}` : `_:${suffix}`;
     }
     // Keep arbitrary legacy names distinct, including UUIDs and non-ASCII IDs.
     let hash = 2166136261;
     for (const character of value.toLowerCase()) {
       hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;
     }
-    return `_:${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 6)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
+    const converted = `${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 6)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
+    return field === 'unitType' || field === 'defaultUnitType' ? `U${converted}` : `_:${converted}`;
   }
   if (Array.isArray(value)) {
-    return value.map((item) => convertLegacyIdentifiers(item));
+    return value.map((item) => convertLegacyIdentifiers(item, field));
   }
   if (isRecord(value)) {
     const entries = Object.entries(value).map(
-      ([key, item]) => [field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : key, convertLegacyIdentifiers(item, key)] as const
+      ([key, item]) =>
+        [
+          field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : key,
+          convertLegacyIdentifiers(item, field === 'unitTypes' && key === 'id' ? 'unitType' : key),
+        ] as const
     );
     if (new Set(entries.map(([key]) => key)).size !== entries.length) {
       throw new Error('Duplicate converted exchange rate code.');

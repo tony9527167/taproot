@@ -31,6 +31,7 @@ import { institutionKey, type Institution } from '@/models/institution';
 import { institutionDisplayName, institutionSearchNames } from '@/models/institutionCatalog';
 import { assetTypes, assetUnits, defaultInstitution, institutions as metadataInstitutions } from '@/models/metadata';
 import { metadataDisplayNameValues } from '@/models/metadataDisplayName';
+import { isCustomUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 import { defaultDateFormat, formatDate } from '@/preferences/dateFormat';
 import { displayFiatAmount, groupAmountDigits } from '@/preferences/fiatDecimals';
 
@@ -164,7 +165,7 @@ export function AssetsView({
   const [formDirty, setFormDirty] = useState(false);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
   const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('_:') ? [assetType] : [])])];
-  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(unitType.startsWith('_:') ? [unitType] : [])])];
+  const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(isCustomUnitTypeIdentifier(unitType) ? [unitType] : [])])];
 
   const [invalidAmount, setInvalidAmount] = useState(false);
   const [saved, setSaved] = useState(false);

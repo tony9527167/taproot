@@ -4,6 +4,7 @@ import { builtinAssetUnits } from './assetMetadata';
 import type { AssetUnitType } from './assetUnitType';
 import { isCustomIdentifier } from './customType';
 import { validateMetadataDisplayName } from './metadataDisplayName';
+import { isCustomUnitTypeIdentifier } from './unitTypeIdentifier';
 
 export type AssetTypeGroup = keyof typeof assetGroupCatalog;
 export const assetTypeGroups = Object.keys(assetGroupCatalog) as AssetTypeGroup[];
@@ -49,7 +50,7 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
     }
 
     const unit = builtinAssetUnits.find((unit) => unit === defaultUnitType);
-    if (!unit && !isCustomIdentifier(defaultUnitType)) {
+    if (!unit && !isCustomUnitTypeIdentifier(defaultUnitType)) {
       throw new Error('Invalid default asset unit.');
     }
 
@@ -60,7 +61,7 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
       displayGroupRawValue: group,
       displayName,
       displayDescription,
-      defaultUnitType: unit ?? (defaultUnitType as `_:${string}`),
+      defaultUnitType: unit ?? (defaultUnitType as AssetUnitType),
     };
   });
 }

@@ -9,6 +9,7 @@ import { customIdentifierPrefix, isCustomIdentifier } from '@/models/customType'
 import { decodeInstitution, type Institution } from '@/models/institution';
 import { TaprootLimitsV1 } from '@/models/limitsV1';
 import { snapshotTriggers, type Snapshot } from '@/models/snapshot';
+import { isCustomUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 import { decodeMetadata, type VaultCatalogs, type VaultMetadata } from '@/models/vaultCatalogs';
 import { isPrimaryCurrency } from '@/preferences/primaryCurrency';
 
@@ -85,6 +86,15 @@ function identifier<T extends string>(value: unknown, builtins: readonly T[], pa
   throw new Error(`${path}: unsupported identifier or empty custom suffix.`);
 }
 
+function unitIdentifier(value: unknown, path: string): string {
+  const id = text(value, path);
+  if (builtinAssetUnits.some((unit) => unit === id) || isCustomUnitTypeIdentifier(id)) {
+    return id;
+  }
+
+  throw new Error(`${path}: unsupported unit identifier.`);
+}
+
 function integer(value: unknown, path: string): bigint {
   if (typeof value !== 'string' || value.length > TaprootLimitsV1.maxInt64.toString().length || !/^(0|[1-9][0-9]*)$/.test(value)) {
     throw new Error(`${path}: expected a nonnegative integer encoded as a decimal string.`);
@@ -123,7 +133,7 @@ function decodeAsset(value: unknown, index: number): Asset {
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),
     quantity: integer(source.quantity, `${path}.quantity`),
     quantityScale: scale(source.quantityScale, TaprootLimitsV1.minQuantityScale, TaprootLimitsV1.maxQuantityScale, `${path}.quantityScale`),
-    unitType: identifier(source.unitType, builtinAssetUnits, `${path}.unitType`),
+    unitType: unitIdentifier(source.unitType, `${path}.unitType`),
     symbol: text(source.symbol, `${path}.symbol`),
     note: text(source.note, `${path}.note`),
   };

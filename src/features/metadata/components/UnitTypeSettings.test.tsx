@@ -10,7 +10,7 @@ import { UnitTypeSettings } from './UnitTypeSettings';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
-const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
@@ -78,10 +78,20 @@ it('keeps the failed draft retryable and preserves identity on rename', async ()
 
 it('creates a stable custom identity and opens built-ins read-only', async () => {
   await click(messages.en.add);
+  expect(container.querySelectorAll('dialog input')).toHaveLength(1);
+  expect(container.querySelector('dialog dt')?.textContent).not.toBe('ID');
+
   name('Crate');
+  save.mockResolvedValueOnce(false);
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Crate' });
+  const generatedId = save.mock.lastCall![0][1].id;
+  name('Wooden crate');
+  await submit();
+
+  expect(save.mock.lastCall![0][1].id).toBe(generatedId);
+
+  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^[A-Z][A-Z0-9_]{0,15}$/), displayName: 'Wooden crate' });
 
   await open('Unit');
 

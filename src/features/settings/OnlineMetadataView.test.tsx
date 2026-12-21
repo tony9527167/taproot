@@ -22,7 +22,7 @@ const data = {
   institutions: [{ id: '_:REMOTE', displayName: { en: 'Remote Bank', 'zh-CN': '远程银行' }, regionCode: 'US' }],
   cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
   assetTypes: [{ id: '_:LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
-  unitTypes: [{ id: '_:BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
+  unitTypes: [{ id: 'BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
 };
 let container: HTMLDivElement;
 let location = memoryLocation({ path: '/settings', record: true });
@@ -207,7 +207,7 @@ it('shows online assets types and unit types as read-only with their source', as
 
   const unitDialog = container.querySelector('dialog')!;
   expect(unitDialog.textContent).toContain(t.metadataReadOnly);
-  expect(unitDialog.textContent).toContain('_:BARREL');
+  expect(unitDialog.textContent).toContain('BARREL');
   expect(unitDialog.textContent).toContain(url);
   expect(unitDialog.querySelector('input')).toBeNull();
   expect(save).not.toHaveBeenCalled();

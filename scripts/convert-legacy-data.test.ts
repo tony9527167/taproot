@@ -159,9 +159,9 @@ it('converts metadata, asset references, and rate keys together without rewritin
 
   expect(document.assets[0].type).toBe(document.customAssetTypes[0].id);
   expect(document.customAssetTypes[0].id).toMatch(/^_:[A-Z0-9]{1,14}$/);
-  expect(document.assets[0].unitType).toBe('_:LOT');
-  expect(document.customAssetTypes[0].defaultUnitType).toBe('_:LOT');
-  expect(document.catalogs.unitTypes?.[0].id).toBe('_:LOT');
+  expect(document.assets[0].unitType).toBe('ULOT');
+  expect(document.customAssetTypes[0].defaultUnitType).toBe('ULOT');
+  expect(document.catalogs.unitTypes?.[0].id).toBe('ULOT');
   expect(document.assets[0].currency).toBe('_:POINTS');
   expect(document.catalogs.cryptocurrencies?.[0].code).toBe('_:POINTS');
   expect(document.catalogs.cryptocurrencies?.[0].displayName).toEqual({ en: 'Points' });

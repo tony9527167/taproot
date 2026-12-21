@@ -7,9 +7,9 @@ import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
 import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '@/models/assetMetadata';
 import type { CustomAssetType } from '@/models/customAssetType';
-import { createCustomIdentifier } from '@/models/customType';
 import type { CustomUnitType } from '@/models/customUnitType';
 import { unitTypeMetadata } from '@/models/metadata';
+import { createUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeUnitTypes } from '@/onlineMetadata/merge';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -163,7 +163,12 @@ function UnitTypeSettingsContent(props: ContentProps) {
           disabled={saving}
           onClick={() => {
             setError('');
-            setDraft({ id: createCustomIdentifier(), displayName: '', displayDescription: '', displayGroupRawValue: 'tangible' });
+            setDraft({
+              id: createUnitTypeIdentifier([...unitTypes, ...onlineUnits].map((unit) => unit.id)),
+              displayName: '',
+              displayDescription: '',
+              displayGroupRawValue: 'tangible',
+            });
           }}
         >
           <Plus size={18} />

@@ -757,7 +757,7 @@ describe('asset types and metadata', () => {
       currencyScale: 6,
       quantity: 123456789012345678n,
       quantityScale: 18,
-      unitType: '_:LOT' as const,
+      unitType: 'LOT' as const,
       symbol: 'AAPL',
       note: 'Keep',
       valuationAtUnixMs: 1797141000123,

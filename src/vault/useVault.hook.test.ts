@@ -406,7 +406,7 @@ it('renames institution snapshots atomically, preserves failed edits and rejects
 });
 
 it('protects units referenced by assets or custom asset-type defaults', async () => {
-  const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
   const type = { id: '_:OIL' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [type], [], [], { unitTypes: [unit] }));
   await mount();

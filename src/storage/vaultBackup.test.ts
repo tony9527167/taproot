@@ -127,7 +127,7 @@ it.each(['', 'backup password'])('preserves institutions and account names throu
 });
 
 it.each(['', 'backup password'])('preserves custom units and defaults through backups %j', async (password) => {
-  const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: 'Volume', displayGroupRawValue: 'tangible' as const };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: 'Volume', displayGroupRawValue: 'tangible' as const };
   const type = { id: '_:OIL' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
   const linked = { ...asset, unitType: unit.id };
   const catalogs = { unitTypes: [unit] };

@@ -55,7 +55,7 @@ describe('vault codec', () => {
   });
 
   it('preserves custom identifiers and a market valuation timestamp', () => {
-    const custom: Asset = { ...asset, type: '_:REWARDS', currency: '_:POINTS', unitType: '_:TOLA' };
+    const custom: Asset = { ...asset, type: '_:REWARDS', currency: '_:POINTS', unitType: 'TOLA' };
     const market: Asset = { ...asset, type: 'securities', valuationAtUnixMs: 1795392000000 };
     for (const value of [custom, market]) {
       expect(decodeVaultPayload(encodeVaultPayload([value]))).toEqual([value]);
@@ -135,7 +135,7 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 });
 
 it('stores all custom metadata in one required container', () => {
-  const unit = { id: '_:LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
+  const unit = { id: 'LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
   const type = { id: '_:BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
   const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
@@ -193,4 +193,18 @@ it('treats only numeric v0 and v1 payloads as convertible legacy versions', () =
   expect(isLegacyVersion('1')).toBe(false);
   expect(isLegacyVersion(1.5)).toBe(false);
   expect(isLegacyVersion(undefined)).toBe(false);
+});
+
+it('round trips new unit IDs with definitions and asset references', () => {
+  const unit = { id: 'OIL_BARREL', displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const holding = { ...asset, unitType: unit.id };
+  const decoded = decodeVaultDocument(encodeVaultPayload([holding], [], [], [], { unitTypes: [unit] }));
+
+  expect(decoded.assets).toEqual([holding]);
+  expect(decoded.catalogs.unitTypes).toEqual([unit]);
+});
+
+it('rejects former namespaced unit references', () => {
+  expect(() => decodeVaultPayload(payload({ unitType: '_:BARREL' }))).toThrow('unitType');
+  expect(() => encodeVaultPayload([{ ...asset, unitType: '_:BARREL' }])).toThrow('unitType');
 });

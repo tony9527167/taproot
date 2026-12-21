@@ -1,10 +1,10 @@
 import { assetTypeGroups, type AssetTypeGroup } from './customAssetType';
-import { isCustomIdentifier } from './customType';
 import { validateMetadataDisplayName } from './metadataDisplayName';
+import { isCustomUnitTypeIdentifier } from './unitTypeIdentifier';
 
-// Custom units use namespaced IDs and a display group for metadata settings.
+// Custom units keep stable IDs and a display group for metadata settings.
 export interface CustomUnitType {
-  id: `_:${string}`;
+  id: string;
   displayName: string;
   displayDescription: string;
   displayGroupRawValue: AssetTypeGroup;
@@ -23,7 +23,7 @@ export function decodeUnitTypes(value: unknown): CustomUnitType[] {
     }
 
     const { id, displayName, displayDescription, displayGroupRawValue } = item;
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+    if (!isCustomUnitTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate unit ID.');
     }
 
@@ -46,19 +46,19 @@ export function decodeOnlineUnitTypes(value: unknown): CustomUnitType[] {
 
   return value.map((item): CustomUnitType => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) {
-      throw new Error('Invalid custom unit.');
+      throw new Error('Invalid custom unit type.');
     }
 
     const source = item as Record<string, unknown>;
     const { id, displayName } = source;
     const group = assetTypeGroups.find((group) => group === (source.group ?? 'other'));
 
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
-      throw new Error('Invalid or duplicate unit ID.');
+    if (!isCustomUnitTypeIdentifier(id) || ids.has(id.toLowerCase())) {
+      throw new Error('Invalid or duplicate unit type ID.');
     }
 
     if (!group) {
-      throw new Error('Invalid unit metadata.');
+      throw new Error('Invalid unit type metadata.');
     }
 
     validateMetadataDisplayName(displayName);

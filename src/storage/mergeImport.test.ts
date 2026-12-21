@@ -32,7 +32,7 @@ it('updates matching UUIDs regardless of casing and appends new assets without m
 it('merges definitions and history by identity and applies renamed institution metadata consistently', () => {
   const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Old bank' };
   const renamed = { ...institution, displayName: 'New bank' };
-  const unit = { id: '_:CRATE' as const, displayName: 'Crate', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const unit = { id: 'CRATE' as const, displayName: 'Crate', displayDescription: '', displayGroupRawValue: 'tangible' as const };
   const snapshot = { at: 1700000000000, currency: 'USD' as const, total: '1.00' };
   const current = { ...empty, assets: [{ ...asset, institution }], customInstitutions: [institution], snapshots: [snapshot], catalogs: { unitTypes: [unit] } };
   const incoming = { ...empty, customInstitutions: [renamed], snapshots: [{ ...snapshot, total: '2.00' }] };
