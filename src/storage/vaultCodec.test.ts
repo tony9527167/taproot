@@ -213,3 +213,27 @@ it('rejects former namespaced asset type references', () => {
   expect(() => decodeVaultPayload(payload({ type: '_:LOAN' }))).toThrow('type');
   expect(() => encodeVaultPayload([{ ...asset, type: '_:LOAN' }])).toThrow('type');
 });
+
+it('preserves snapshot comparisons and asset modification times through storage', () => {
+  const holding = { ...asset, modifiedAtUnixMs: 1234 };
+  const snapshot = { at: 1234, total: '1.00', currency: 'USD', comparison: { usdTotal: '1.000000000', assetCount: 1, assetRevisions: '[]' } };
+  const restored = decodeVaultDocument(encodeVaultPayload([holding], [], [snapshot]));
+
+  expect(restored.assets).toEqual([holding]);
+  expect(restored.snapshots).toEqual([snapshot]);
+});
+
+it.each([-1, 1.5, '1234', null])('rejects invalid modification time %s', (modifiedAtUnixMs) => {
+  expect(() => decodeVaultPayload(payload({ modifiedAtUnixMs }))).toThrow('modifiedAtUnixMs');
+});
+
+it.each([
+  { usdTotal: 'bad', assetCount: 1, assetRevisions: '[]' },
+  { usdTotal: '1.00', assetCount: -1, assetRevisions: '[]' },
+  { usdTotal: '1.00', assetCount: 1, assetRevisions: null },
+])('rejects malformed snapshot comparison %s', (comparison) => {
+  const document = JSON.parse(encodeVaultPayload([]));
+  document.snapshots = [{ at: 1234, total: '1.00', currency: 'USD', comparison }];
+
+  expect(() => decodeVaultDocument(JSON.stringify(document))).toThrow('Invalid snapshot comparison.');
+});

@@ -12,10 +12,11 @@ import type { Institution } from '@/models/institution';
 import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
 import type { VaultCatalogs } from '@/models/vaultCatalogs';
 import { retainReferencedCryptocurrencies } from '@/onlineMetadata/merge';
-import { dueSnapshot, snapshotPeriodStart, type SnapshotSchedule } from '@/preferences/automaticSnapshots';
+import { changedSinceSnapshot, dueSnapshot, snapshotComparison, snapshotPeriodStart, type SnapshotSchedule } from '@/preferences/automaticSnapshots';
 import { decodeVaultDocument, type VaultDocument } from '@/storage/vaultCodec';
 import { createPlainVault, savePlainVault, type PlainVaultEnvelopeV1 } from '@/storage/vaultEnvelope';
 import { createVaultEnvelope, loadVaultEnvelope, saveVaultEnvelope } from '@/storage/vaultRepository';
+import { updateAssetRevisions } from './assetRevisions';
 
 export const VaultStateLoading = 'loading';
 export const VaultStateReady = 'ready';
@@ -132,18 +133,25 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
     }
 
     try {
+      const at = Date.now();
+      const assetsChanged = assets !== current.assets;
+      if (snapshots === undefined && assetsChanged) {
+        assets = updateAssetRevisions(assets, current.assets, at);
+      }
+      const rates = effectiveExchangeRates(catalogs ?? current.catalogs, schedule?.customRates ?? {});
+      const comparison = snapshotComparison(assets, rates);
       let history = snapshots;
-      if (!automatic && history === undefined && schedule && schedule.interval !== 'off' && assets !== current.assets) {
-        const total = formatCurrencyTotal(assets, effectiveExchangeRates(current.catalogs, schedule.customRates), schedule.currency);
-        if (total !== null) {
-          const at = Date.now();
+      if (!automatic && history === undefined && schedule && schedule.interval !== 'off' && assetsChanged) {
+        const total = formatCurrencyTotal(assets, rates, schedule.currency);
+        if (total !== null && changedSinceSnapshot(comparison, current.snapshots, at)) {
           const start = snapshotPeriodStart(schedule.interval, at, schedule.cycleStartDay);
           const previous = current.snapshots.findLast(
             (item) => item.currency === schedule.currency && item.trigger === 'assetsChanged' && item.at >= start && item.at <= at
           );
-          if (previous?.total !== total) {
-            history = [...current.snapshots.filter((item) => item !== previous), { at, total, currency: schedule.currency, trigger: 'assetsChanged' }];
-          }
+          history = [
+            ...current.snapshots.filter((item) => item !== previous),
+            { at, total, currency: schedule.currency, rate: rates[schedule.currency], comparison, trigger: 'assetsChanged' },
+          ];
         }
       }
       const candidate = savePlainVault(
@@ -311,7 +319,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
   const currency = schedule?.currency;
   const customRates = schedule?.customRates;
   useEffect(() => {
-    if (!interval || interval === 'off' || !currency || !customRates || state.status !== VaultStateReady || !state.assets.length) {
+    if (!interval || interval === 'off' || !currency || !customRates || state.status !== VaultStateReady) {
       setAutoSnapshotFailed(false);
       return;
     }

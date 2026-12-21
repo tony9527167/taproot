@@ -631,7 +631,10 @@ describe('cash asset entry', () => {
       ...readPlainVaultAssets(stored)[0],
       value: 23456n,
       note: 'Updated savings',
+      modifiedAtUnixMs: expect.any(Number),
     });
+
+    expect(updatedAssets[0].modifiedAtUnixMs).toBeGreaterThan(readPlainVaultAssets(stored)[0].modifiedAtUnixMs!);
 
     act(() => render(null, container));
 

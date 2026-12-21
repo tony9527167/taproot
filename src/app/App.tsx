@@ -17,7 +17,7 @@ import { cryptocurrencyRates } from '@/models/cryptocurrency';
 import { replaceSnapshotDate } from '@/models/snapshot';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeInstitutions, mergeUnitTypes } from '@/onlineMetadata/merge';
-import { readSnapshotCycleDay, readSnapshotInterval, saveSnapshotCycleDay, saveSnapshotInterval } from '@/preferences/automaticSnapshots';
+import { readSnapshotCycleDay, readSnapshotInterval, saveSnapshotCycleDay, saveSnapshotInterval, snapshotComparison } from '@/preferences/automaticSnapshots';
 import { currencyForRegion, readHomeRegion, saveHomeRegion } from '@/preferences/homeRegion';
 import { readPrimaryCurrency, savePrimaryCurrency } from '@/preferences/primaryCurrency';
 import { type ThemePreference } from '@/preferences/theme';
@@ -183,7 +183,13 @@ export function App() {
                 onVisit={(trigger) => {
                   void captureDueSnapshot(trigger);
                 }}
-                onCapture={(snapshot) => saveAssets(vaultState.assets, undefined, replaceSnapshotDate(vaultState.snapshots, snapshot))}
+                onCapture={(snapshot) =>
+                  saveAssets(
+                    vaultState.assets,
+                    undefined,
+                    replaceSnapshotDate(vaultState.snapshots, { ...snapshot, comparison: snapshotComparison(vaultState.assets, effectiveRates) })
+                  )
+                }
                 rates={effectiveRates}
                 customRateCodes={Object.keys({ ...cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies), ...customRates })}
                 primaryCurrency={primaryCurrency}

@@ -51,7 +51,7 @@ export const zhCN: Messages = {
   monthly: '每月',
   quarterly: '每季度',
   halfYearly: '每半年',
-  autoSnapshotHint: '当 Taproot 在前台且已解锁时，保存每个自然周期内首次可用的净值。同币种的手动快照也计入当期。',
+  autoSnapshotHint: '仅在资产数量、美元总值或资产修改时间变化时保存。无变化的周期和主货币切换不会生成快照。',
   autoSnapshotFailed: '自动快照保存失败，Taproot 将在一分钟后重试。',
   primaryCurrency: '主货币',
   primaryCurrencyHint: '总净资产以此货币显示。',

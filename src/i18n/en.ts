@@ -50,8 +50,7 @@ export const en = {
   monthly: 'Monthly',
   quarterly: 'Quarterly',
   halfYearly: 'Every six months',
-  autoSnapshotHint:
-    'Save the first available balance in each configured period while Taproot is visible and unlocked. A manual snapshot in the same currency counts.',
+  autoSnapshotHint: 'Save only when asset count, USD value or asset modification times change. Unchanged periods and primary currency changes are skipped.',
   autoSnapshotFailed: 'Could not save the automatic snapshot. Taproot will retry in one minute.',
   primaryCurrency: 'Primary currency',
   primaryCurrencyHint: 'Your net worth is shown in this currency.',

@@ -135,7 +135,7 @@ describe('useVault saving', () => {
       await saving;
     });
     const candidate = vi.mocked(saveVaultEnvelope).mock.calls[0][0];
-    expect(readPlainVaultAssets(candidate)).toEqual([{ ...asset, note: 'Snapshot' }]);
+    expect(readPlainVaultAssets(candidate)).toEqual([{ ...asset, note: 'Snapshot', modifiedAtUnixMs: expect.any(Number) }]);
     expect(vault.state).toMatchObject({ assets: [{ ...asset, note: 'Snapshot' }] });
   });
 
@@ -306,7 +306,7 @@ describe('automatic snapshots', () => {
     const settings = { ...monthly, interval };
 
     expect(dueSnapshot(settings, [asset], history, start - 1)).toBeNull();
-    expect(dueSnapshot(settings, [asset], history, start)).toEqual({ at: start, total: '90071992547409.93', currency: 'USD', rate: '100' });
+    expect(dueSnapshot(settings, [asset], history, start)).toMatchObject({ at: start, total: '90071992547409.93', currency: 'USD', rate: '100' });
   });
 
   it('uses custom rates and counts manual captures only in the selected currency', () => {
@@ -316,12 +316,12 @@ describe('automatic snapshots', () => {
 
     expect(dueSnapshot(monthly, [asset], history, at)).toBeNull();
     expect(dueSnapshot(settings, [asset], history, at)).toMatchObject({ total: '180143985094819.86', rate: '200' });
-    expect(dueSnapshot(settings, [], history, at)).toBeNull();
+    expect(dueSnapshot(settings, [], history, at)).toMatchObject({ total: '0.00' });
     expect(dueSnapshot({ ...settings, interval: 'off' }, [asset], history, at)).toBeNull();
     expect(dueSnapshot({ ...settings, customRates: { EUR: '0' } }, [asset], history, at)).toBeNull();
   });
 
-  it('waits for visibility and captures only once until the next month', async () => {
+  it('waits for visibility and skips unchanged assets across a new month', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2027, 0, 31, 23, 59, 30));
     const hidden = vi.spyOn(document, 'hidden', 'get').mockReturnValue(true);
@@ -344,8 +344,15 @@ describe('automatic snapshots', () => {
       await vi.advanceTimersByTimeAsync(60000);
     });
 
-    expect(saveVaultEnvelope).toHaveBeenCalledTimes(2);
-    expect(vault.state).toMatchObject({ status: 'ready', snapshots: [{ currency: 'USD' }, { currency: 'USD' }] });
+    expect(saveVaultEnvelope).toHaveBeenCalledTimes(1);
+    expect(vault.state).toMatchObject({ status: 'ready', snapshots: [{ currency: 'USD' }] });
+
+    schedule = { ...monthly, currency: 'EUR', customRates: { EUR: '200' } };
+    await act(async () => {
+      render(h(Probe, {}), container);
+    });
+
+    expect(saveVaultEnvelope).toHaveBeenCalledTimes(1);
   });
 
   it('retries failed writes without publishing a phantom snapshot', async () => {
@@ -437,6 +444,15 @@ it('updates asset-change history in the same period and keeps explicit clearing 
   });
 
   expect(vault.state).toMatchObject({ snapshots: [periodic, { total: '2.00', trigger: 'assetsChanged' }] });
+
+  const previousRevision = vault.state.status === 'ready' ? vault.state.assets[0].modifiedAtUnixMs : undefined;
+  await act(async () => {
+    expect(await vault.saveAssets([{ ...asset, value: 200n, note: 'Changed note' }])).toBe(true);
+  });
+
+  expect(vault.state).toMatchObject({
+    snapshots: [periodic, { total: '2.00', comparison: { assetRevisions: expect.stringContaining(String((previousRevision ?? 0) + 1)) } }],
+  });
 
   await act(async () => {
     expect(await vault.saveAssets([{ ...asset, value: 300n }])).toBe(true);

@@ -51,7 +51,7 @@ export const zhTW: Messages = {
   monthly: '每月',
   quarterly: '每季',
   halfYearly: '每半年',
-  autoSnapshotHint: '當 Taproot 在前景且已解鎖時，儲存每個日曆週期內首次可用的淨值。同幣別的手動快照也計入當期。',
+  autoSnapshotHint: '僅在資產數量、美元總值或資產修改時間變化時儲存。無變化的週期和主要幣別切換不會建立快照。',
   autoSnapshotFailed: '自動快照儲存失敗，Taproot 將在一分鐘後重試。',
   primaryCurrency: '主要幣別',
   primaryCurrencyHint: '總淨資產以此幣別顯示。',

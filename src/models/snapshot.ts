@@ -11,6 +11,7 @@ export interface Snapshot {
   total: string;
   /** Currency units per 100 USD for `currency` at capture time. */
   rate?: string;
+  comparison?: { usdTotal: string; assetCount: number; assetRevisions: string };
 }
 
 export function snapshotDate(at: number): string {

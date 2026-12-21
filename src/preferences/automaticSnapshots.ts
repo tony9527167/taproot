@@ -1,5 +1,5 @@
 import { globalOptions } from '@/configs';
-import { formatCurrencyTotal } from '@/finance/currencyTotal';
+import { currencyAmount, formatCurrencyAmount, formatCurrencyTotal } from '@/finance/currencyTotal';
 import { exchangeRates } from '@/finance/exchange-rates';
 import type { Asset } from '@/models/asset';
 import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
@@ -79,6 +79,35 @@ export function snapshotPeriodStart(interval: Exclude<SnapshotInterval, 'off'>, 
   return start > at ? boundary(-months[interval]) : start;
 }
 
+const USD_COMPARISON_SCALE = 9;
+
+export function snapshotComparison(assets: readonly Asset[], rates: Readonly<Record<string, string>>): Snapshot['comparison'] {
+  const amount = currencyAmount(assets, rates, 'USD');
+  if (amount === null) {
+    return undefined;
+  }
+  return {
+    usdTotal: formatCurrencyAmount({ ...amount, scale: USD_COMPARISON_SCALE }),
+    assetCount: assets.length,
+    assetRevisions: JSON.stringify(
+      assets.map((asset) => [asset.id, asset.modifiedAtUnixMs ?? 0]).sort(([left], [right]) => String(left).localeCompare(String(right)))
+    ),
+  };
+}
+
+export function changedSinceSnapshot(comparison: Snapshot['comparison'], history: readonly Snapshot[], at: number): boolean {
+  const latest = history
+    .filter((item) => item.at <= at)
+    .reduce<Snapshot | undefined>((latest, item) => (!latest || item.at >= latest.at ? item : latest), undefined);
+  return (
+    comparison !== undefined &&
+    (!latest?.comparison ||
+      comparison.usdTotal !== latest.comparison.usdTotal ||
+      comparison.assetCount !== latest.comparison.assetCount ||
+      comparison.assetRevisions !== latest.comparison.assetRevisions)
+  );
+}
+
 // Manual snapshots also cover their local calendar period. Never backdate today's value.
 export function dueSnapshot(
   { interval, currency, customRates, cycleStartDay = 1 }: SnapshotSchedule,
@@ -87,18 +116,22 @@ export function dueSnapshot(
   at: number,
   trigger?: SnapshotTrigger
 ): Snapshot | null {
-  if (interval === 'off' || !assets.length) {
+  if (interval === 'off' || (!assets.length && !history.length)) {
+    return null;
+  }
+  const rates = { ...exchangeRates, ...customRates };
+  const comparison = snapshotComparison(assets, rates);
+  if (!changedSinceSnapshot(comparison, history, at)) {
     return null;
   }
   const start = snapshotPeriodStart(interval, at, cycleStartDay);
   if (history.some((item) => item.trigger !== 'assetsChanged' && item.currency === currency && item.at >= start && item.at <= at)) {
     return null;
   }
-  const rates = { ...exchangeRates, ...customRates };
   const total = formatCurrencyTotal(assets, rates, currency);
   const rate = rates[currency];
   if (total === null || rate === undefined) {
     return null;
   }
-  return { at, total, currency, rate, ...(trigger ? { trigger } : {}) };
+  return { at, total, currency, rate, comparison, ...(trigger ? { trigger } : {}) };
 }

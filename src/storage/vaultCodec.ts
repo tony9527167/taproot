@@ -22,7 +22,7 @@ function decodeSnapshots(value: unknown): Snapshot[] {
     throw new Error('Expected snapshots array.');
   }
   return value.map((item) => {
-    const { at, currency, total, trigger, rate } = record(item, 'snapshot');
+    const { at, currency, total, trigger, rate, comparison } = record(item, 'snapshot');
     if (
       typeof at !== 'number' ||
       !Number.isSafeInteger(at) ||
@@ -40,8 +40,24 @@ function decodeSnapshots(value: unknown): Snapshot[] {
     if (rate !== undefined && (typeof rate !== 'string' || !validExchangeRate(rate))) {
       throw new Error('Invalid snapshot rate.');
     }
+    let validatedComparison: Snapshot['comparison'];
+    if (comparison !== undefined) {
+      const value = record(comparison, 'snapshot.comparison');
+      if (
+        typeof value.usdTotal !== 'string' ||
+        !/^\d{1,256}(?:\.\d{1,9})?$/.test(value.usdTotal) ||
+        typeof value.assetCount !== 'number' ||
+        !Number.isSafeInteger(value.assetCount) ||
+        value.assetCount < 0 ||
+        typeof value.assetRevisions !== 'string'
+      ) {
+        throw new Error('Invalid snapshot comparison.');
+      }
+      validatedComparison = { usdTotal: value.usdTotal, assetCount: value.assetCount, assetRevisions: value.assetRevisions };
+    }
     return {
       at,
+      ...(validatedComparison === undefined ? {} : { comparison: validatedComparison }),
       currency,
       total,
       ...(trigger === undefined ? {} : { trigger: trigger as Snapshot['trigger'] }),
@@ -153,6 +169,13 @@ function decodeAsset(value: unknown, index: number): Asset {
   }
   if (Object.hasOwn(source, 'accountName')) {
     asset.accountName = text(source.accountName, `${path}.accountName`);
+  }
+
+  if (source.modifiedAtUnixMs !== undefined) {
+    if (typeof source.modifiedAtUnixMs !== 'number' || !Number.isSafeInteger(source.modifiedAtUnixMs) || source.modifiedAtUnixMs < 0) {
+      throw new Error(`${path}.modifiedAtUnixMs: invalid timestamp.`);
+    }
+    asset.modifiedAtUnixMs = source.modifiedAtUnixMs;
   }
 
   if (Object.hasOwn(source, 'valuationAtUnixMs')) {

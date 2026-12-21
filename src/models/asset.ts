@@ -32,6 +32,8 @@ export interface Asset {
   // Required for market assets (for example: securities, crypto).
   valuationAtUnixMs?: number;
 
+  modifiedAtUnixMs?: number;
+
   note: string;
 
   institution?: Institution;
