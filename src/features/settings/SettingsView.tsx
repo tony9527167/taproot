@@ -49,7 +49,7 @@ export function SettingsView({
   customInstitutions,
   onSaveInstitutions,
   catalogs,
-  onSaveUnits,
+  onSaveUnitTypes,
   onSaveFiatCurrencies,
   onSaveCryptocurrencies,
   onSaveAssetTypes,
@@ -128,14 +128,14 @@ export function SettingsView({
     );
   }
 
-  if (showUnitTypes && onSaveUnits) {
+  if (showUnitTypes && onSaveUnitTypes) {
     return (
       <UnitTypeSettings
-        units={catalogs?.unitTypes ?? []}
+        unitTypes={catalogs?.unitTypes ?? []}
         assets={assets}
         assetTypes={effectiveAssetTypes}
         saving={savingVault}
-        onSave={onSaveUnits}
+        onSave={onSaveUnitTypes}
         onBack={() => {
           navigate(routes.settings);
         }}
@@ -320,7 +320,7 @@ export function SettingsView({
             />
           )}
 
-          {onSaveUnits && (
+          {onSaveUnitTypes && (
             <SettingsRow
               ref={unitsButton}
               disabled={savingVault}

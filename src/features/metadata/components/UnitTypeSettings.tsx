@@ -17,7 +17,7 @@ import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { UnitTypeEditor } from './UnitTypeEditor';
 
 interface Props {
-  units: readonly CustomUnitType[];
+  unitTypes: readonly CustomUnitType[];
   assets: readonly Asset[];
   assetTypes: readonly CustomAssetType[];
   saving: boolean;
@@ -25,18 +25,21 @@ interface Props {
   onBack: () => void;
 }
 
-function useUnitTypeSettings({ units, assets, assetTypes, saving, onSave }: Props) {
+function useUnitTypeSettings({ unitTypes: units, assets, assetTypes, saving, onSave }: Props) {
   const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
+
   const [query, setQuery] = useState('');
   const [draft, setDraft] = useState<CustomUnitType | null>(null);
   const [builtin, setBuiltin] = useState<(UnitTypeMetadata & { online?: boolean }) | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+
   const working = useRef(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
+
   const onlineUnits = (online.data.unitTypes ?? []).filter((item) => !units.some((custom) => custom.id === item.id));
   const allUnits = mergeUnitTypes(units, onlineUnits);
   const open = draft !== null || builtin !== null;
@@ -124,11 +127,11 @@ export function UnitTypeSettings(props: Props) {
   return <UnitTypeSettingsContent {...props} {...state} />;
 }
 
-type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'units' | 'saving' | 'onBack'>;
+type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'unitTypes' | 'saving' | 'onBack'>;
 
 function UnitTypeSettingsContent(props: ContentProps) {
-  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, units, onlineUnits, setBuiltin, onBack } = props;
-  const customIds = new Set<UnitTypeMetadata['id']>(units.map((unit) => unit.id));
+  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, unitTypes, onlineUnits, setBuiltin, onBack } = props;
+  const customIds = new Set<UnitTypeMetadata['id']>(unitTypes.map((unit) => unit.id));
   const onlineIds = new Set<UnitTypeMetadata['id']>(onlineUnits.map((unit) => unit.id));
   const sections = [
     { title: t.customRate, rows: rows.filter((item) => customIds.has(item.id)) },
@@ -178,7 +181,7 @@ function UnitTypeSettingsContent(props: ContentProps) {
               onClick={() => {
                 setError('');
 
-                const custom = units.find((unit) => unit.id === item.id);
+                const custom = unitTypes.find((unit) => unit.id === item.id);
                 if (custom) {
                   setDraft({ ...custom });
                 } else {
@@ -198,7 +201,7 @@ function UnitTypeSettingsContent(props: ContentProps) {
 function UnitTypeDialog({
   t,
   saving,
-  units,
+  unitTypes,
   open,
   dialog,
   deleting,
@@ -212,7 +215,7 @@ function UnitTypeDialog({
   setDraft,
 }: Pick<
   ContentProps,
-  't' | 'saving' | 'units' | 'open' | 'dialog' | 'deleting' | 'setDeleting' | 'close' | 'builtin' | 'draft' | 'inUse' | 'persist' | 'error' | 'setDraft'
+  't' | 'saving' | 'unitTypes' | 'open' | 'dialog' | 'deleting' | 'setDeleting' | 'close' | 'builtin' | 'draft' | 'inUse' | 'persist' | 'error' | 'setDraft'
 >) {
   const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
   return (
@@ -277,7 +280,7 @@ function UnitTypeDialog({
                   draft={draft}
                   saving={saving}
                   inUse={!!inUse}
-                  existing={units.some((unit) => unit.id === draft.id)}
+                  existing={unitTypes.some((unit) => unit.id === draft.id)}
                   error={error}
                   onChange={setDraft}
                   onSave={persist}

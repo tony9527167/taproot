@@ -230,7 +230,7 @@ export function App() {
                 customAssetTypes={vaultState.customAssetTypes}
                 customInstitutions={vaultState.customInstitutions}
                 catalogs={vaultState.catalogs}
-                onSaveUnits={saveCustomUnits}
+                onSaveUnitTypes={saveCustomUnits}
                 onSaveFiatCurrencies={saveFiatCurrencies}
                 onSaveCryptocurrencies={saveCryptocurrencies}
                 onSaveAssetTypes={saveCustomAssetTypes}

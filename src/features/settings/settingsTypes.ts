@@ -20,7 +20,7 @@ export interface SettingsViewProps {
   catalogs?: VaultCatalogs;
   onSaveFiatCurrencies?: (fiatCurrencies: readonly CustomFiatCurrency[]) => Promise<boolean>;
   onSaveCryptocurrencies?: (cryptocurrencies: readonly CustomCryptocurrency[]) => Promise<boolean>;
-  onSaveUnits?: (units: readonly CustomUnitType[]) => Promise<boolean>;
+  onSaveUnitTypes?: (units: readonly CustomUnitType[]) => Promise<boolean>;
   snapshots?: readonly Snapshot[];
   customInstitutions?: readonly Institution[];
   onSaveInstitutions?: (institutions: readonly Institution[]) => Promise<boolean>;

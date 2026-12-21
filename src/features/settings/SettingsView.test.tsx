@@ -448,7 +448,7 @@ it('shows metadata in Settings and data actions in More', async () => {
         savingVault={false}
         saveVaultError=""
         saveAssets={saveAssets}
-        onSaveUnits={vi.fn()}
+        onSaveUnitTypes={vi.fn()}
         onSaveCryptocurrencies={vi.fn()}
         onSaveRates={vi.fn()}
       />,

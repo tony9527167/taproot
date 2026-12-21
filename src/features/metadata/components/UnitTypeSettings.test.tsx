@@ -15,7 +15,7 @@ const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
 function draw(assets: Asset[] = [], units: readonly CustomUnitType[] = [unit]) {
-  act(() => render(<UnitTypeSettings units={units} assets={assets} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />, container));
+  act(() => render(<UnitTypeSettings unitTypes={units} assets={assets} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />, container));
 }
 
 beforeEach(() => {

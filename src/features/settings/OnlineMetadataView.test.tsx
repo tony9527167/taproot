@@ -67,7 +67,7 @@ async function mount(path = '/settings', online = false) {
               onSaveInstitutions={save}
               onSaveCryptocurrencies={save}
               onSaveAssetTypes={save}
-              onSaveUnits={save}
+              onSaveUnitTypes={save}
             />
           </Router>
         </OnlineMetadataProvider>
