@@ -12,13 +12,13 @@ vi.mock('@/onlineMetadata/context', () => ({
   useOnlineMetadata: () => ({
     cache: {},
     data: {
-      assetTypes: [{ id: 'REMOTE_ASSET', displayName: 'Online asset', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'unit' }],
-      unitTypes: [{ id: 'REMOTE_UNIT', displayName: 'Online unit', displayDescription: '', displayGroupRawValue: 'tangible' }],
+      assetTypes: [{ id: 'REMOTE_ASSET', displayName: 'Online asset', description: '', group: 'other', unit: 'unit' }],
+      unitTypes: [{ id: 'REMOTE_UNIT', displayName: 'Online unit', description: '', group: 'tangible' }],
     },
   }),
 }));
 
-const entry = { id: 'EXAMPLE', displayName: 'Example', displayDescription: 'Original description', displayGroupRawValue: 'other' as const };
+const entry = { id: 'EXAMPLE', displayName: 'Example', description: 'Original description', group: 'other' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
@@ -67,7 +67,7 @@ describe.each(['asset', 'unit'] as const)('shared %s type editing', (kind) => {
     act(() =>
       render(
         kind === 'asset' ? (
-          <AssetTypeSettings types={[{ ...entry, defaultUnitType: 'unit' }]} assets={[]} saving={false} saveError="" onSave={save} onBack={() => {}} />
+          <AssetTypeSettings types={[{ ...entry, unit: 'unit' }]} assets={[]} saving={false} saveError="" onSave={save} onBack={() => {}} />
         ) : (
           <UnitTypeSettings unitTypes={[entry]} assets={[]} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />
         ),
@@ -130,7 +130,7 @@ describe.each(['asset', 'unit'] as const)('shared %s type editing', (kind) => {
 
     expect(container.querySelector('[role="alert"]')).not.toBeNull();
     expect(container.querySelector<HTMLInputElement>('dialog input[type="text"]')?.value).toBe('Draft example');
-    expect(container.querySelector<HTMLTextAreaElement>('dialog textarea')?.value).toBe(entry.displayDescription);
+    expect(container.querySelector<HTMLTextAreaElement>('dialog textarea')?.value).toBe(entry.description);
 
     await submit();
 

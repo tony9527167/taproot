@@ -227,11 +227,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
       return false;
     }
     const deleted = (current.catalogs.unitTypes ?? []).filter((item) => !units.some((next) => next.id === item.id));
-    if (
-      deleted.some(
-        (item) => current.assets.some((asset) => asset.unitType === item.id) || current.customAssetTypes.some((type) => type.defaultUnitType === item.id)
-      )
-    ) {
+    if (deleted.some((item) => current.assets.some((asset) => asset.unitType === item.id) || current.customAssetTypes.some((type) => type.unit === item.id))) {
       setSaveVaultError('Cannot delete a unit in use.');
       return false;
     }

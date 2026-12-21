@@ -177,18 +177,18 @@ rate in effect when the frozen total was saved.
 
 ### Metadata
 
-| Collection         | Entry fields                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------- |
-| `assetTypes`       | `id`, `displayName`, `displayDescription`, `displayGroupRawValue`, `defaultUnitType`. |
-| `unitTypes`        | `id`, `displayName`, `displayDescription`, `displayGroupRawValue`.                    |
-| `institutions`     | `id`, `regionCode`, `displayName`; optional `description` and `category`.             |
-| `cryptocurrencies` | `code`, `displayName`, `decimals`; optional `rate`.                                   |
-| `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.                       |
+| Collection         | Entry fields                                                              |
+| ------------------ | ------------------------------------------------------------------------- |
+| `assetTypes`       | `id`, `displayName`, `description`, `group`, `unit`.                      |
+| `unitTypes`        | `id`, `displayName`, `description`, `group`.                              |
+| `institutions`     | `id`, `regionCode`, `displayName`; optional `description` and `category`. |
+| `cryptocurrencies` | `code`, `displayName`, `decimals`; optional `rate`.                       |
+| `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.           |
 
 Custom asset type and unit IDs match `[A-Z][A-Z0-9_]{0,15}`; names must not be blank, descriptions are
 strings (empty allowed), and groups are `liquid`, `market`, `tangible`, or `other`.
-`defaultUnitType` uses the same identifiers as asset `unitType`. IDs are unique
-ignoring case within each collection.
+`unit` uses the same identifiers as asset `unitType`. IDs are unique
+ignoring case within each collection. Older `displayGroupRawValue`, `displayDescription`, and `defaultUnitType` fields are accepted on read; saves use `group`, `description`, and `unit`.
 
 Institutions require nonempty `id` and `displayName` (whitespace alone is invalid), plus a two-letter ASCII
 `regionCode`, normalized to uppercase. In metadata, IDs match `[A-Z][A-Z0-9_]{0,15}` and

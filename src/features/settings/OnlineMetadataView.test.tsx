@@ -256,3 +256,30 @@ it.each([
   expect(container.querySelector('dialog input')).toBeNull();
   expect(save).not.toHaveBeenCalled();
 });
+it('shows shared-feed validation errors beside only the malformed category', async () => {
+  vi.stubGlobal(
+    'fetch',
+    vi.fn().mockImplementation(
+      async () =>
+        new Response(
+          JSON.stringify({
+            updatedAtUtc: data.updatedAtUtc,
+            assetTypes: [{ id: 'LOAN' }],
+            fiatCurrencyRates: data.fiatCurrencyRates,
+          })
+        )
+    )
+  );
+
+  await mount('/settings/online-metadata', true);
+  await vi.waitFor(async () => {
+    await act(async () => {});
+    expect(container.querySelector('button[aria-label="Update now: Asset types"]')?.parentElement?.querySelector('[role="alert"]')?.textContent).toBe(
+      t.metadataUpdateFailed
+    );
+  });
+
+  const rateButton = container.querySelector(`[aria-label="${t.metadataUpdate}: ${t.fiatCurrencyRates}"]`);
+  expect(rateButton?.parentElement?.querySelector('[role="alert"]')).toBeNull();
+  expect(readOnlineMetadata().cache.fiatCurrencyRates?.data.fiatCurrencyRates).toEqual(data.fiatCurrencyRates);
+});

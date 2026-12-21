@@ -9,10 +9,10 @@ import { assertUnusedAssetTypes } from './customAssetType';
 
 const type: CustomAssetType = {
   id: 'LOAN',
-  displayGroupRawValue: 'other',
+  group: 'other',
   displayName: 'Private loan',
-  displayDescription: 'Loan to friends',
-  defaultUnitType: 'percent',
+  description: 'Loan to friends',
+  unit: 'percent',
 };
 const asset: Asset = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -64,8 +64,8 @@ it.each(
     [{ ...type, id: 'cash' }],
     [{ ...type, id: '_:' }],
     [{ ...type, displayName: '  ' }],
-    [{ ...type, displayGroupRawValue: 'unknown' }],
-    [{ ...type, defaultUnitType: 'invalid' }],
+    [{ ...type, group: 'unknown' }],
+    [{ ...type, unit: 'invalid' }],
     [type, { ...type, id: 'LOAN' }],
   ].map((customAssetTypes) => ({ customAssetTypes }))
 )('rejects malformed definitions and duplicate IDs', ({ customAssetTypes }) => {
@@ -78,4 +78,25 @@ it.each(
       })
     )
   ).toThrow();
+});
+
+it('reads previous field names and returns the current asset type model', () => {
+  const document = decodeVaultDocument(
+    JSON.stringify({
+      version: 2,
+      assets: [],
+      metadata: {
+        assetTypes: [
+          { id: 'LOAN', displayName: 'Loan', displayGroupRawValue: 'market', displayDescription: 'Existing description', defaultUnitType: 'percent' },
+        ],
+        institutions: [],
+        unitTypes: [{ id: 'BARREL', displayName: 'Barrel', displayDescription: 'Existing unit', displayGroupRawValue: 'tangible' }],
+        cryptocurrencies: [],
+        exchangeRates: {},
+      },
+    })
+  );
+
+  expect(document.customAssetTypes).toEqual([{ id: 'LOAN', displayName: 'Loan', group: 'market', description: 'Existing description', unit: 'percent' }]);
+  expect(document.catalogs.unitTypes).toEqual([{ id: 'BARREL', displayName: 'Barrel', description: 'Existing unit', group: 'tangible' }]);
 });

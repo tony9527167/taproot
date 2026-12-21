@@ -100,9 +100,9 @@ it('summarizes asset types in descending value with converted totals and percent
           {
             id: '_:FUND',
             displayName: 'Family fund',
-            displayDescription: '',
-            displayGroupRawValue: 'other',
-            defaultUnitType: 'unit',
+            description: '',
+            group: 'other',
+            unit: 'unit',
           },
         ]}
         onAddAsset={() => {}}

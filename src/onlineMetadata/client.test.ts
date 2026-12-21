@@ -48,10 +48,10 @@ it('fetches a shared URL once and validates each category independently', async 
     fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   });
   expect(result.cache.assetTypes?.data).toEqual({
-    assetTypes: [{ id: 'LOAN', displayName: 'Private loan', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'unit' }],
+    assetTypes: [{ id: 'LOAN', displayName: 'Private loan', description: '', group: 'other', unit: 'unit' }],
   });
   expect(result.cache.unitTypes?.data).toEqual({
-    unitTypes: [{ id: 'BARREL', displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' }],
+    unitTypes: [{ id: 'BARREL', displayName: 'Barrel', description: '', group: 'tangible' }],
   });
   expect(result.cache.institutions?.data).toEqual({ institutions: [] });
 });

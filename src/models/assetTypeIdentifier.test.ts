@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { createAssetTypeIdentifier, isCustomAssetTypeIdentifier } from './assetTypeIdentifier';
 import { decodeAssetTypes, decodeOnlineAssetTypes } from './customAssetType';
 
-const type = { id: 'PRIVATE_LOAN', displayName: 'Loan', displayDescription: '', displayGroupRawValue: 'other', defaultUnitType: 'unit' };
+const type = { id: 'PRIVATE_LOAN', displayName: 'Loan', description: '', group: 'other', unit: 'unit' };
 
 afterEach(() => {
   vi.restoreAllMocks();

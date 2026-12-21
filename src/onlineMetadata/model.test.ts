@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import { globalOptions } from '@/configs';
 import { mergeAssetTypes, mergeCryptocurrencies, mergeInstitutions, mergeUnitTypes, retainReferencedCryptocurrencies } from './merge';
-import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnlineConfig, metadataUrl } from './model';
+import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnlineConfig, metadataKinds, metadataUrl } from './model';
 
 const coin = { code: '_:EXAMPLE' as const, displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' };
 const fiat = { code: '_:EXAMPLE' as const, displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' };
@@ -14,12 +14,12 @@ const assetType = {
 const decodedAssetType = {
   id: 'LOAN' as const,
   displayName: 'Private loan',
-  displayDescription: '',
-  displayGroupRawValue: 'other' as const,
-  defaultUnitType: 'unit' as const,
+  description: '',
+  group: 'other' as const,
+  unit: 'unit' as const,
 };
 const unitType = { id: 'BARREL' as const, group: 'tangible' as const, displayName: { en: 'Barrel', 'zh-CN': '桶' } };
-const decodedUnitType = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+const decodedUnitType = { id: 'BARREL' as const, displayName: 'Barrel', description: '', group: 'tangible' as const };
 const bank = { id: 'EXAMPLE_BANK', displayName: 'Example Bank', regionCode: 'US' };
 const onlineBank = { id: 'EXAMPLE_BANK', displayName: { en: 'Example Bank', 'zh-CN': '示例银行' }, regionCode: 'US' };
 const updatedAtUtc = '2026-12-20 05:36:26';
@@ -62,12 +62,12 @@ describe('online metadata contracts', () => {
       { ...decodedAssetType, id: 'DEFAULT', displayName: 'Default' },
     ]);
     expect(decodeMetadataResponse('unitTypes', [{ id: 'DEFAULT', displayName: { en: 'Default' } }], false).data.unitTypes).toEqual([
-      { ...decodedUnitType, id: 'DEFAULT', displayName: 'Default', displayGroupRawValue: 'other' },
+      { ...decodedUnitType, id: 'DEFAULT', displayName: 'Default', group: 'other' },
     ]);
   });
 
-  it('rejects missing categories, invalid timestamps, duplicate or invalid rates and invalid definitions', () => {
-    expect(() => decodeMetadataResponse('fiatCurrencyRates', {}, true)).toThrow('Missing metadata');
+  it('rejects invalid timestamps, duplicate or invalid rates and invalid definitions', () => {
+    expect(decodeMetadataResponse('fiatCurrencyRates', {}, true)).toEqual({ data: {} });
     for (const rates of [
       { EUR: '85' },
       [{ code: 'USD', rate: '100' }],
@@ -128,6 +128,14 @@ describe('online metadata contracts', () => {
     expect(decodeMetadataResponse('institutions', [onlineBank, { ...onlineBank, regionCode: 'GB' }], false).data.institutions).toHaveLength(2);
   });
 
+  it.each(metadataKinds)('accepts an omitted %s but validates present arrays and required item fields', (kind) => {
+    expect(decodeMetadataResponse(kind, {}, true)).toEqual({ data: {} });
+    expect(decodeMetadataResponse(kind, { [kind]: [] }, true)).toEqual({ data: { [kind]: [] } });
+    expect(() => decodeMetadataResponse(kind, { [kind]: null }, true)).toThrow();
+    expect(() => decodeMetadataResponse(kind, { [kind]: [{}] }, true)).toThrow();
+    expect(() => decodeMetadataResponse(kind, { updatedAtUtc: '2026-02-30 00:00:00' }, true)).toThrow();
+  });
+
   it('validates URLs and persisted settings', () => {
     expect(metadataUrl(' https://example.com/data.json ')).toBe('https://example.com/data.json');
     expect(metadataUrl('http://localhost:5173/data.json')).toContain('localhost');
@@ -185,4 +193,17 @@ it('retains only referenced definitions without freezing live rates or changing 
   expect(retainReferencedCryptocurrencies(assets, {}, [coin])).toEqual({ cryptocurrencies: [{ code: coin.code, displayName: coin.displayName, decimals: 8 }] });
   expect(retainReferencedCryptocurrencies(assets, { cryptocurrencies: [existing] }, [coin]).cryptocurrencies).toEqual([existing]);
   expect(retainReferencedCryptocurrencies([], {}, [coin]).cryptocurrencies).toEqual([]);
+});
+
+it('parses online default units and descriptions and rejects invalid values', () => {
+  const value = { id: 'LOAN', displayName: { en: 'Loan' }, group: 'other', unit: 'percent', description: 'Private lending' };
+
+  expect(decodeMetadataResponse('assetTypes', [value], false).data.assetTypes).toEqual([
+    { id: 'LOAN', displayName: 'Loan', group: 'other', unit: 'percent', description: 'Private lending' },
+  ]);
+  expect(decodeMetadataResponse('assetTypes', [{ ...value, unit: 'BARREL' }], false).data.assetTypes?.[0].unit).toBe('BARREL');
+  for (const unit of [null, '', 12, '_:INVALID']) {
+    expect(() => decodeMetadataResponse('assetTypes', [{ ...value, unit }], false)).toThrow();
+  }
+  expect(() => decodeMetadataResponse('assetTypes', [{ ...value, description: 12 }], false)).toThrow();
 });

@@ -30,7 +30,7 @@ function useUnitTypeSettings({ unitTypes, assets, assetTypes, saving, onSave }: 
     entries: unitTypes,
     saving,
     onSave,
-    isInUse: (unit) => assets.some((asset) => asset.unitType === unit.id) || assetTypes.some((type) => type.defaultUnitType === unit.id),
+    isInUse: (unit) => assets.some((asset) => asset.unitType === unit.id) || assetTypes.some((type) => type.unit === unit.id),
     nameRequired: t.metadataNameRequired,
     saveFailed: t.metadataSaveFailed,
     saved: t.metadataSaved,
@@ -56,8 +56,8 @@ function useUnitTypeSettings({ unitTypes, assets, assetTypes, saving, onSave }: 
     state.open({
       id: createUnitTypeIdentifier([...unitTypes, ...onlineUnits].map((unit) => unit.id)),
       displayName: '',
-      displayDescription: '',
-      displayGroupRawValue: 'tangible',
+      description: '',
+      group: 'tangible',
     });
   }
 
@@ -98,12 +98,7 @@ export function UnitTypeSettings(props: Props) {
             <MetadataRow
               key={item.id}
               title={item.name}
-              onClick={() =>
-                state.open(
-                  { id: item.id, displayName: item.name, displayDescription: item.description ?? '', displayGroupRawValue: item.group },
-                  section.source
-                )
-              }
+              onClick={() => state.open({ id: item.id, displayName: item.name, description: item.description ?? '', group: item.group }, section.source)}
             />
           ))}
         </MetadataSection>

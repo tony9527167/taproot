@@ -11,10 +11,10 @@ vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, langua
 
 const type = {
   id: 'LOAN' as const,
-  displayGroupRawValue: 'other' as const,
+  group: 'other' as const,
   displayName: 'Private loan',
-  displayDescription: 'For family',
-  defaultUnitType: 'percent' as const,
+  description: 'For family',
+  unit: 'percent' as const,
 };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
@@ -99,7 +99,7 @@ it('adds a custom type in a modal with a generated stable ID', async () => {
   expect(save.mock.lastCall![0][1]).toMatchObject({
     id: expect.stringMatching(/^[A-Z][A-Z0-9_]{0,15}$/),
     displayName: 'Venture investment',
-    defaultUnitType: 'unit',
+    unit: 'unit',
   });
   expect(container.querySelector('dialog')).toBeNull();
 });

@@ -391,7 +391,7 @@ export function AssetsView({
                       value: type,
                       label: assetTypeName(type, language, customAssetTypes),
                       leadingContent: <AssetTypeIcon type={type} />,
-                      searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.displayDescription ?? ''}`,
+                      searchText: `${type} ${assetTypeName(type, 'en', customAssetTypes)} ${assetTypeName(type, 'zh-CN', customAssetTypes)} ${customAssetTypes.find((item) => item.id === type)?.description ?? ''}`,
                     }))}
                     onChange={(type) => {
                       setAssetType(type);

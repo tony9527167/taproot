@@ -63,11 +63,7 @@ export function MetadataTypeEditor<T extends CustomUnitType>({
         {children}
         <label class="fieldset sm:col-span-2">
           <span class="fieldset-label">{t.metadataDescription}</span>
-          <textarea
-            class="textarea w-full"
-            value={draft.displayDescription}
-            onInput={(event) => onChange({ ...draft, displayDescription: event.currentTarget.value })}
-          />
+          <textarea class="textarea w-full" value={draft.description} onInput={(event) => onChange({ ...draft, description: event.currentTarget.value })} />
         </label>
         {inUse && <p class="text-sm sm:col-span-2">{inUseMessage}</p>}
         {error && (
@@ -102,11 +98,11 @@ function MetadataTypeGroup<T extends CustomUnitType>({ draft, onChange }: Pick<P
       <span class="fieldset-label">{t.assetTypeGroup}</span>
       <select
         class="select w-full"
-        value={draft.displayGroupRawValue}
+        value={draft.group}
         onChange={(event) => {
           const group = assetTypeGroups.find((group) => group === event.currentTarget.value);
           if (group) {
-            onChange({ ...draft, displayGroupRawValue: group });
+            onChange({ ...draft, group: group });
           }
         }}
       >

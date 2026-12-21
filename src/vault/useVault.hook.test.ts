@@ -230,10 +230,10 @@ describe('useVault saving', () => {
 it('saves custom metadata atomically, preserves it on asset edits, and blocks referenced deletions', async () => {
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Private loan',
-    displayDescription: '',
-    defaultUnitType: 'unit' as const,
+    description: '',
+    unit: 'unit' as const,
   };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([{ ...asset, type: type.id }], [type]));
   await mount();
@@ -273,10 +273,10 @@ it('keeps both assets and definitions unchanged when a replacement import fails'
   await mount();
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Private loan',
-    displayDescription: '',
-    defaultUnitType: 'unit' as const,
+    description: '',
+    unit: 'unit' as const,
   };
   vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
 
@@ -406,8 +406,8 @@ it('renames institution snapshots atomically, preserves failed edits and rejects
 });
 
 it('protects units referenced by assets or custom asset-type defaults', async () => {
-  const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
-  const type = { id: 'OIL' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: '', group: 'tangible' as const };
+  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'tangible' as const, unit: unit.id };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [type], [], [], { unitTypes: [unit] }));
   await mount();
 

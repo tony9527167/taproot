@@ -50,10 +50,10 @@ it.each(['', 'backup password'])('round trips custom asset types with optional e
   const { importBackupDocument } = await import('./vaultBackup');
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Private loan',
-    displayDescription: 'Family loan',
-    defaultUnitType: 'percent' as const,
+    description: 'Family loan',
+    unit: 'percent' as const,
   };
   const customAsset = { ...asset, type: type.id };
 
@@ -76,10 +76,10 @@ it('preserves custom definitions when an encrypted session is resealed and hides
   const { createEncryptedVault, unlockVault, sealVault } = await import('./vaultEnvelope');
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Private loan',
-    displayDescription: '',
-    defaultUnitType: 'unit' as const,
+    description: '',
+    unit: 'unit' as const,
   };
   const created = await createEncryptedVault('password', [asset], [type]);
   const saved = await sealVault(created.session, []);
@@ -127,8 +127,8 @@ it.each(['', 'backup password'])('preserves institutions and account names throu
 });
 
 it.each(['', 'backup password'])('preserves custom units and defaults through backups %j', async (password) => {
-  const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: 'Volume', displayGroupRawValue: 'tangible' as const };
-  const type = { id: 'OIL' as const, displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible' as const, defaultUnitType: unit.id };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: 'Volume', group: 'tangible' as const };
+  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'tangible' as const, unit: unit.id };
   const linked = { ...asset, unitType: unit.id };
   const catalogs = { unitTypes: [unit] };
 

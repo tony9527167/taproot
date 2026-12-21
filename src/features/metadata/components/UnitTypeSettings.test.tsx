@@ -10,7 +10,7 @@ import { UnitTypeSettings } from './UnitTypeSettings';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
-const unit = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: '', group: 'tangible' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 

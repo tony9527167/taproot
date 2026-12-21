@@ -10,7 +10,7 @@ The daily exchange-rates feed published by this repository at `/metadata/rates.j
 
 ## JSON contract
 
-The all-metadata URL returns an object with the relevant fields below. Each enabled category using that URL must have its field present. Omit categories that are disabled or use their own URL.
+The all-metadata URL returns an object with the relevant fields below. All top-level fields are optional. Present category fields must contain valid arrays and valid required item fields. Omitted categories contribute no online records. Errors appear beside the affected category, including categories using the all-metadata URL.
 
 ```json
 {
@@ -25,6 +25,8 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
   "assetTypes": [
     {
       "id": "LOAN",
+      "unit": "unit",
+      "description": "Private lending",
       "group": "other",
       "displayName": { "en": "Private loan", "zh-CN": "私人贷款", "zh-TW": "私人貸款" }
     }
@@ -61,10 +63,13 @@ A category URL accepts either the same object containing its category field, or 
 | `cryptocurrencies[].displayName.*`  | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
 | `assetTypes[].id`                   | Required. Unique asset-type identifier matching `[A-Z][A-Z0-9_]{0,15}` (at most 16 characters). Must not duplicate a built-in asset type, ignoring case.                                                        |
 | `assetTypes[].group`                | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
+| `assetTypes[].unit`                 | Optional default unit for newly created assets; defaults to `unit`. Use a built-in unit ID from `metadata/unit-types.json` or a custom unit ID defined in `unitTypes`. Existing assets keep their unit.         |
+| `assetTypes[].description`          | Optional description string; defaults to an empty string.                                                                                                                                                       |
 | `assetTypes[].displayName.en`       | Required nonempty English display name.                                                                                                                                                                         |
 | `assetTypes[].displayName.*`        | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
 | `unitTypes[].id`                    | Required. Unique unit identifier matching `[A-Z][A-Z0-9_]{0,15}` (at most 16 characters). Must not duplicate a built-in unit type, ignoring case.                                                               |
 | `unitTypes[].group`                 | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
+| `unitTypes[].description`           | Optional description string; defaults to an empty string.                                                                                                                                                       |
 | `unitTypes[].displayName.en`        | Required nonempty English display name.                                                                                                                                                                         |
 | `unitTypes[].displayName.*`         | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
 | `institutions[].id`                 | Required. Stable ID matching `[A-Z][A-Z0-9_]{0,15}`. Unique together with `regionCode`, ignoring case. Built-in institution IDs are reserved across all regions.                                                |
@@ -73,6 +78,8 @@ A category URL accepts either the same object containing its category field, or 
 | `institutions[].displayName.*`      | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
 | `institutions[].description`        | Optional description string.                                                                                                                                                                                    |
 | `institutions[].category`           | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`; defaults to `other`.                                                                                                   |
+
+Asset types use `group`, `description`, and `unit` consistently with the internal model and built-in catalog. Online `displayName` is a localized object; the custom model stores the resolved English name as a string. Built-in `icon` is not currently supported by online asset types. The UI labels `unit` as **Default unit**.
 
 Empty arrays clear that category's online records. Each successful update replaces its category atomically; malformed categories keep their previous cache while valid categories can update. Records are merged by currency code, asset type or unit type ID, or institution `(regionCode, id)`, with priority **manual custom → online → built-in**. A manual quote overrides an online quote. Metadata lists show online records as read-only, with source, download time, and `updatedAtUtc` when present.
 

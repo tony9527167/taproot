@@ -28,7 +28,7 @@ export function builtinUnitTypeMetadata(id: BuiltinAssetUnitType, language: stri
 }
 
 export function customUnitTypeMetadata(unit: CustomUnitType): UnitTypeMetadata {
-  return { id: unit.id, name: unit.displayName, group: unit.displayGroupRawValue, description: unit.displayDescription || undefined };
+  return { id: unit.id, name: unit.displayName, group: unit.group, description: unit.description || undefined };
 }
 
 export function assetTypeName(type: AssetType, language: string, customTypes: readonly CustomAssetType[] = []): string {
@@ -62,7 +62,7 @@ export function requiresQuantity(type: AssetType): boolean {
 export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAssetType[] = []): AssetUnitType {
   const custom = customTypes.find((item) => item.id === type);
   if (custom) {
-    return custom.defaultUnitType;
+    return custom.unit;
   }
   return Object.hasOwn(assetTypeCatalog, type) ? (assetTypeCatalog[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'unit';
 }

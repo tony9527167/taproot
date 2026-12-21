@@ -12,10 +12,10 @@ export const assetTypeGroups = Object.keys(assetGroupCatalog) as AssetTypeGroup[
 // Custom asset types include a default unit for newly created assets.
 export interface CustomAssetType {
   id: string;
-  displayGroupRawValue: AssetTypeGroup;
+  group: AssetTypeGroup;
   displayName: string;
-  displayDescription: string;
-  defaultUnitType: AssetUnitType;
+  description: string;
+  unit: AssetUnitType;
 }
 
 export function assertUnusedAssetTypes(assets: readonly Asset[], previous: readonly CustomAssetType[], next: readonly CustomAssetType[]): void {
@@ -38,19 +38,22 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
       throw new Error('Invalid custom asset type.');
     }
 
-    const { id, displayGroupRawValue, displayName, displayDescription, defaultUnitType } = item;
-    const group = assetTypeGroups.find((group) => group === displayGroupRawValue);
+    const { id, displayName } = item;
+    const groupValue = Object.hasOwn(item, 'group') ? item.group : item.displayGroupRawValue;
+    const description = Object.hasOwn(item, 'description') ? item.description : item.displayDescription;
+    const unitValue = Object.hasOwn(item, 'unit') ? item.unit : item.defaultUnitType;
+    const group = assetTypeGroups.find((group) => group === groupValue);
 
     if (!isCustomAssetTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate custom asset type ID.');
     }
 
-    if (!group || typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string') {
+    if (!group || typeof displayName !== 'string' || !displayName.trim() || typeof description !== 'string') {
       throw new Error('Invalid custom asset type metadata.');
     }
 
-    const unit = builtinAssetUnits.find((unit) => unit === defaultUnitType);
-    if (!unit && !isCustomUnitTypeIdentifier(defaultUnitType)) {
+    const unit = builtinAssetUnits.find((unit) => unit === unitValue);
+    if (!unit && !isCustomUnitTypeIdentifier(unitValue)) {
       throw new Error('Invalid default asset unit.');
     }
 
@@ -58,10 +61,10 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
 
     return {
       id: id as CustomAssetType['id'],
-      displayGroupRawValue: group,
+      group,
       displayName,
-      displayDescription,
-      defaultUnitType: unit ?? (defaultUnitType as AssetUnitType),
+      description,
+      unit: unit ?? (unitValue as AssetUnitType),
     };
   });
 }
@@ -91,14 +94,19 @@ export function decodeOnlineAssetTypes(value: unknown): CustomAssetType[] {
     }
 
     validateMetadataDisplayName(displayName);
+    const unit = source.unit === undefined ? 'unit' : source.unit;
+    const description = source.description === undefined ? '' : source.description;
+    if ((!builtinAssetUnits.some((builtin) => builtin === unit) && !isCustomUnitTypeIdentifier(unit)) || typeof description !== 'string') {
+      throw new Error('Invalid custom asset type unit or description.');
+    }
     ids.add(id.toLowerCase());
 
     return {
       id,
-      displayGroupRawValue: group,
+      group,
       displayName: displayName.en,
-      displayDescription: '',
-      defaultUnitType: 'unit',
+      description,
+      unit: unit as AssetUnitType,
     };
   });
 }

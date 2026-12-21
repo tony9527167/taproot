@@ -174,7 +174,7 @@ export const zhTW: Messages = {
   groupLiquid: groups.liquid.displayName['zh-TW'],
   groupMarket: groups.market.displayName['zh-TW'],
   groupTangible: groups.tangible.displayName['zh-TW'],
-  defaultQuantityUnit: '預設數量單位',
+  defaultUnit: '預設單位',
   assetTypeInUse: '已有 {count} 項資產使用此類型，請先移除引用再刪除。',
   assetTypeNameRequired: '請輸入資產類型名稱。',
   assetTypeSaveFailed: '無法儲存資產類型，草稿已保留，請重試。',

@@ -135,8 +135,8 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 });
 
 it('stores all custom metadata in one required container', () => {
-  const unit = { id: 'LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
-  const type = { id: 'BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
+  const unit = { id: 'LOT' as const, displayName: 'Lot', description: '', group: 'market' as const };
+  const type = { id: 'BOND' as const, displayName: 'Bond', description: '', group: 'market' as const, unit: unit.id };
   const institution = { id: 'BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
     unitTypes: [unit],
@@ -196,7 +196,7 @@ it('treats only numeric v0 and v1 payloads as convertible legacy versions', () =
 });
 
 it('round trips new unit IDs with definitions and asset references', () => {
-  const unit = { id: 'OIL_BARREL', displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
+  const unit = { id: 'OIL_BARREL', displayName: 'Barrel', description: '', group: 'tangible' as const };
   const holding = { ...asset, unitType: unit.id };
   const decoded = decodeVaultDocument(encodeVaultPayload([holding], [], [], [], { unitTypes: [unit] }));
 

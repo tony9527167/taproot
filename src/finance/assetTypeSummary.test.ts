@@ -40,10 +40,10 @@ describe('asset type summaries', () => {
   it('uses custom asset type names', () => {
     const custom: CustomAssetType = {
       id: 'LOAN',
-      displayGroupRawValue: 'other',
+      group: 'other',
       displayName: 'Private loan',
-      displayDescription: '',
-      defaultUnitType: 'unit',
+      description: '',
+      unit: 'unit',
     };
 
     const rows = summarizeAssetsByType([asset({ type: custom.id, value: 50n })], {}, 'USD', 'en', [custom]);

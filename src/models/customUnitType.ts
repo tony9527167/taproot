@@ -6,8 +6,8 @@ import { isCustomUnitTypeIdentifier } from './unitTypeIdentifier';
 export interface CustomUnitType {
   id: string;
   displayName: string;
-  displayDescription: string;
-  displayGroupRawValue: AssetTypeGroup;
+  description: string;
+  group: AssetTypeGroup;
 }
 
 export function decodeUnitTypes(value: unknown): CustomUnitType[] {
@@ -22,18 +22,20 @@ export function decodeUnitTypes(value: unknown): CustomUnitType[] {
       throw new Error('Invalid custom unit.');
     }
 
-    const { id, displayName, displayDescription, displayGroupRawValue } = item;
+    const { id, displayName } = item;
+    const description = Object.hasOwn(item, 'description') ? item.description : item.displayDescription;
+    const group = Object.hasOwn(item, 'group') ? item.group : item.displayGroupRawValue;
     if (!isCustomUnitTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate unit ID.');
     }
 
-    if (typeof displayName !== 'string' || !displayName.trim() || typeof displayDescription !== 'string' || !assetTypeGroups.includes(displayGroupRawValue)) {
+    if (typeof displayName !== 'string' || !displayName.trim() || typeof description !== 'string' || !assetTypeGroups.includes(group)) {
       throw new Error('Invalid unit metadata.');
     }
 
     ids.add(id.toLowerCase());
 
-    return { id: id as CustomUnitType['id'], displayName, displayDescription, displayGroupRawValue };
+    return { id: id as CustomUnitType['id'], displayName, description, group };
   });
 }
 
@@ -61,9 +63,13 @@ export function decodeOnlineUnitTypes(value: unknown): CustomUnitType[] {
       throw new Error('Invalid unit type metadata.');
     }
 
+    const description = source.description === undefined ? '' : source.description;
+    if (typeof description !== 'string') {
+      throw new Error('Invalid unit type description.');
+    }
     validateMetadataDisplayName(displayName);
     ids.add(id.toLowerCase());
 
-    return { id, displayName: displayName.en, displayDescription: '', displayGroupRawValue: group };
+    return { id, displayName: displayName.en, description, group };
   });
 }

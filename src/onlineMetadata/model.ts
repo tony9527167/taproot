@@ -145,15 +145,16 @@ export function decodeOnlineData(kind: MetadataKind, value: unknown): Partial<On
 export function decodeMetadataResponse(kind: MetadataKind, value: unknown, bundled: boolean): Pick<MetadataCacheEntry, 'data' | 'updatedAtUtc'> {
   const envelope = value !== null && typeof value === 'object' && !Array.isArray(value) ? record(value) : null;
   const wrapped = envelope !== null && Object.hasOwn(envelope, kind);
-  if (bundled && !wrapped) {
-    throw new Error(`Missing metadata: ${kind}.`);
+  if (bundled && !envelope) {
+    throw new Error('Expected metadata object.');
   }
 
-  const updatedAtUtc = wrapped ? envelope.updatedAtUtc : undefined;
+  const updatedAtUtc = envelope?.updatedAtUtc;
   if (updatedAtUtc !== undefined) {
     validateUpdatedAtUtc(updatedAtUtc);
   }
-  return { data: decodeOnlineData(kind, wrapped ? envelope[kind] : value), ...(typeof updatedAtUtc === 'string' ? { updatedAtUtc } : {}) };
+  const data = bundled && !wrapped ? {} : decodeOnlineData(kind, wrapped ? envelope[kind] : value);
+  return { data, ...(typeof updatedAtUtc === 'string' ? { updatedAtUtc } : {}) };
 }
 
 export function sourceUrl(config: OnlineMetadataConfig, kind: MetadataKind): string {

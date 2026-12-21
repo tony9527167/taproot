@@ -21,7 +21,27 @@ function decodeCacheEntry(kind: MetadataKind, value: unknown): MetadataCacheEntr
   if (!value.data || typeof value.data !== 'object' || Array.isArray(value.data)) {
     return undefined;
   }
-  const envelope = { ...value.data, ...('updatedAtUtc' in value ? { updatedAtUtc: value.updatedAtUtc } : {}) };
+  const data = { ...value.data };
+  const items: unknown = Reflect.get(data, kind);
+  if (['assetTypes', 'unitTypes', 'institutions'].includes(kind) && Array.isArray(items)) {
+    Reflect.set(
+      data,
+      kind,
+      items.map((item: unknown) => {
+        if (!item || typeof item !== 'object' || !('displayName' in item) || typeof item.displayName !== 'string') {
+          return item;
+        }
+        return {
+          ...item,
+          displayName: { en: item.displayName },
+          ...(!('group' in item) && 'displayGroupRawValue' in item ? { group: item.displayGroupRawValue } : {}),
+          ...(!('description' in item) && 'displayDescription' in item ? { description: item.displayDescription } : {}),
+          ...(!('unit' in item) && 'defaultUnitType' in item ? { unit: item.defaultUnitType } : {}),
+        };
+      })
+    );
+  }
+  const envelope = { ...data, ...('updatedAtUtc' in value ? { updatedAtUtc: value.updatedAtUtc } : {}) };
   return { url: metadataUrl(value.url), fetchedAt: value.fetchedAt, ...decodeMetadataResponse(kind, envelope, true) };
 }
 

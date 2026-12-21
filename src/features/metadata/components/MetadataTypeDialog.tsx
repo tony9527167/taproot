@@ -122,7 +122,7 @@ function MetadataTypeDetails<T extends CustomUnitType>({ state, kind, closeLabel
         </div>
         <div>
           <dt>{t.assetTypeGroup}</dt>
-          <dd>{groups[draft.displayGroupRawValue]}</dd>
+          <dd>{groups[draft.group]}</dd>
         </div>
         {children}
       </dl>

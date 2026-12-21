@@ -39,7 +39,7 @@ it.each([0, 1])('converts raw and plain v%s data without losing precision, histo
 
     expect(document.assets[0]).toEqual({ ...asset, value: 9007199254740993n, quantity: 1n });
     expect(document.snapshots).toEqual(previous.snapshots);
-    expect(document.customAssetTypes[0].defaultUnitType).toBe('unit');
+    expect(document.customAssetTypes[0].unit).toBe('unit');
     expect(document.customInstitutions).toEqual([{ ...previous.customInstitutions[0], id: 'IBANK' }]);
     expect(document.catalogs.exchangeRates).toEqual(previous.catalogs.exchangeRates);
     expect(output).toHaveProperty('revision', 0);
@@ -160,7 +160,7 @@ it('converts metadata, asset references, and rate keys together without rewritin
   expect(document.assets[0].type).toBe(document.customAssetTypes[0].id);
   expect(document.customAssetTypes[0].id).toMatch(/^[A-Z][A-Z0-9_]{0,15}$/);
   expect(document.assets[0].unitType).toBe('ULOT');
-  expect(document.customAssetTypes[0].defaultUnitType).toBe('ULOT');
+  expect(document.customAssetTypes[0].unit).toBe('ULOT');
   expect(document.catalogs.unitTypes?.[0].id).toBe('ULOT');
   expect(document.assets[0].currency).toBe('_:POINTS');
   expect(document.catalogs.cryptocurrencies?.[0].code).toBe('_:POINTS');

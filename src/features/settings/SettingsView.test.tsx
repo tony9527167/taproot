@@ -293,10 +293,10 @@ it('opens a dedicated rates page from Settings and restores focus when returning
 it('previews custom definitions and restores them with assets only after confirmation', async () => {
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Family loan',
-    displayDescription: '',
-    defaultUnitType: 'unit' as const,
+    description: '',
+    unit: 'unit' as const,
   };
   vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [type] });
 

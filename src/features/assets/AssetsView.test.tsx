@@ -805,10 +805,10 @@ describe('asset types and metadata', () => {
 it('selects named custom types with their default units and preserves existing assets after renaming', async () => {
   const type = {
     id: 'LOAN' as const,
-    displayGroupRawValue: 'other' as const,
+    group: 'other' as const,
     displayName: 'Private loan',
-    displayDescription: 'Family lending',
-    defaultUnitType: 'percent' as const,
+    description: 'Family lending',
+    unit: 'percent' as const,
   };
 
   act(() =>
@@ -830,7 +830,7 @@ it('selects named custom types with their default units and preserves existing a
     render(
       <AssetsView
         assets={[asset]}
-        customAssetTypes={[{ ...type, displayName: 'Family loan', defaultUnitType: 'unit' }]}
+        customAssetTypes={[{ ...type, displayName: 'Family loan', unit: 'unit' }]}
         savingVault={false}
         saveVaultError=""
         saveAssets={saveAssets}

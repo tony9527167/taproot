@@ -50,15 +50,15 @@ function useAssetTypeSettings({ types, customUnits = [], assets, saving, onSave 
   const allUnits = mergeUnitTypes(customUnits, online.data.unitTypes);
   const groups = useMetadataTypeGroupNames();
   const matches = (type: CustomAssetType) =>
-    `${type.id} ${type.displayName} ${type.displayDescription} ${groups[type.displayGroupRawValue]} ${assetTypeSearchNames(type.id).join(' ')}`
+    `${type.id} ${type.displayName} ${type.description} ${groups[type.group]} ${assetTypeSearchNames(type.id).join(' ')}`
       .toLowerCase()
       .includes(state.query.trim().toLowerCase());
   const builtinTypes = builtinAssetTypes.map((id) => ({
     id,
     displayName: assetTypeName(id, language),
-    displayDescription: '',
-    displayGroupRawValue: builtinAssetTypeGroups[id],
-    defaultUnitType: defaultAssetUnit(id),
+    description: '',
+    group: builtinAssetTypeGroups[id],
+    unit: defaultAssetUnit(id),
   }));
   const sections = [
     { title: t.customRate, source: 'custom' as const, rows: types.filter(matches) },
@@ -70,9 +70,9 @@ function useAssetTypeSettings({ types, customUnits = [], assets, saving, onSave 
     state.open({
       id: createAssetTypeIdentifier([...types, ...onlineTypes].map((item) => item.id)),
       displayName: '',
-      displayDescription: '',
-      displayGroupRawValue: 'other',
-      defaultUnitType: 'unit',
+      description: '',
+      group: 'other',
+      unit: 'unit',
     });
   }
 
@@ -134,7 +134,7 @@ export function AssetTypeSettings(props: Props) {
 
 function AssetTypeDialog({ t, language, state, allUnits, usage, saveError }: SettingsState & Pick<Props, 'saveError'>) {
   const draft = state.draft;
-  const unit = draft?.defaultUnitType ?? 'unit';
+  const unit = draft?.unit ?? 'unit';
   const unitOptions = [...new Set([...assetUnits(allUnits), ...(isCustomUnitTypeIdentifier(unit) ? [unit] : [])])];
   const title = state.source !== 'custom' ? t.assetType : state.existing ? t.edit : t.add;
   const errorState = { ...state, error: state.error ? `${state.error} ${saveError}`.trim() : '' };
@@ -150,19 +150,19 @@ function AssetTypeDialog({ t, language, state, allUnits, usage, saveError }: Set
       closeLabel={t.cancel}
       readOnlyFields={
         <div>
-          <dt>{t.defaultQuantityUnit}</dt>
+          <dt>{t.defaultUnit}</dt>
           <dd>{assetUnitName(unit, language, allUnits)}</dd>
         </div>
       }
     >
       <SearchableSelect
-        label={t.defaultQuantityUnit}
+        label={t.defaultUnit}
         value={unit}
         displayValue={assetUnitName(unit, language, allUnits)}
         emptyMessage={t.noUnitsFound}
-        onChange={(defaultUnitType) => {
+        onChange={(unit) => {
           if (draft) {
-            state.change({ ...draft, defaultUnitType });
+            state.change({ ...draft, unit });
           }
         }}
         options={unitOptions.map((value) => ({
