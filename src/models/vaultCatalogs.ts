@@ -1,5 +1,5 @@
 import { decodeFiatCurrencies, type CustomFiatCurrency } from './fiatCurrency';
-import { validateCustomRates, type CustomExchangeRates } from '../finance/customExchangeRates';
+import { validateCustomRates, type CustomExchangeRates } from '@/finance/customExchangeRates';
 import { decodeCryptocurrencies, type CustomCryptocurrency } from './cryptocurrency';
 import { decodeUnitTypes, type CustomUnitType } from './customUnitType';
 import { decodeInstitutions, type Institution } from './institution';

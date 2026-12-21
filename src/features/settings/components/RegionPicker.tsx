@@ -1,9 +1,9 @@
 import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
-import { useLanguage } from '../../../i18n/language';
-import { regionCurrencies, regionDisplayName, regionSearchNames, type HomeRegion } from '../../../preferences/homeRegion';
-import { Flag } from '../../../components/icons/Flag';
-import { SettingsRow } from '../../../components/settings/SettingsRow';
+import { useLanguage } from '@/i18n/language';
+import { regionCurrencies, regionDisplayName, regionSearchNames, type HomeRegion } from '@/preferences/homeRegion';
+import { Flag } from '@/components/icons/Flag';
+import { SettingsRow } from '@/components/settings/SettingsRow';
 
 export function RegionPicker({ value, onChange }: { value: HomeRegion; onChange: (region: HomeRegion) => void }) {
   const { t, language } = useLanguage();

@@ -1,7 +1,7 @@
-import { indexCatalogEntries } from '../../../models/catalogEntries';
+import { indexCatalogEntries } from '@/models/catalogEntries';
 import assetTypesEntries from '../../../../metadata/asset-types.json';
 import { Banknote, Bitcoin, Car, ChartNoAxesCombined, Gem, House, Landmark, Laptop, Package, Shapes } from 'lucide-preact';
-import type { AssetType, BuiltinAssetType } from '../../../models/assetType';
+import type { AssetType, BuiltinAssetType } from '@/models/assetType';
 
 const assetTypes = indexCatalogEntries(assetTypesEntries, 'id');
 

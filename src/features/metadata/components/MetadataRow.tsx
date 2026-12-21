@@ -1,5 +1,5 @@
 import type { ComponentChildren } from 'preact';
-import { SettingsRow } from '../../../components/settings/SettingsRow';
+import { SettingsRow } from '@/components/settings/SettingsRow';
 
 interface MetadataRowProps {
   leadingContent?: ComponentChildren;

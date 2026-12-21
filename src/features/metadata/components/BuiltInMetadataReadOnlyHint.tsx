@@ -1,5 +1,5 @@
 import { LockKeyhole } from 'lucide-preact';
-import { useLanguage } from '../../../i18n/language';
+import { useLanguage } from '@/i18n/language';
 
 export function BuiltInMetadataReadOnlyHint() {
   const { t } = useLanguage();

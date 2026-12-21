@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useLanguage } from '../../../i18n/language';
-import { useOnlineMetadata } from '../../../onlineMetadata/context';
-import { metadataUrl, type MetadataKind } from '../../../onlineMetadata/model';
+import { useLanguage } from '@/i18n/language';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { metadataUrl, type MetadataKind } from '@/onlineMetadata/model';
 
 export function MetadataSourceDialog({ kind, onClose }: { kind: MetadataKind | 'all'; onClose: () => void }) {
   const { t } = useLanguage();

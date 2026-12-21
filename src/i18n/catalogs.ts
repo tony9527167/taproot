@@ -1,4 +1,4 @@
-import { indexCatalogEntries } from '../models/catalogEntries';
+import { indexCatalogEntries } from '@/models/catalogEntries';
 import assetTypesEntries from '../../metadata/asset-types.json';
 import unitTypesEntries from '../../metadata/unit-types.json';
 import groupsEntries from '../../metadata/asset-groups.json';

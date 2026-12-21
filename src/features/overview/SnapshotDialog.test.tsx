@@ -3,10 +3,10 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { HistoryCard } from './HistoryCard';
-import { messages } from '../../i18n/i18n';
-import { snapshotDate } from '../../models/snapshot';
+import { messages } from '@/i18n/i18n';
+import { snapshotDate } from '@/models/snapshot';
 
-vi.mock('../../i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
+vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
 
 let container: HTMLDivElement;
 

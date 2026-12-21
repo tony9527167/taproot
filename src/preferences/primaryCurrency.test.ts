@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 import { isPrimaryCurrency, primaryCurrencyCodes, readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
-import { builtinCurrencies } from '../models/currency';
+import { builtinCurrencies } from '@/models/currency';
 
 afterEach(() => {
   vi.restoreAllMocks();

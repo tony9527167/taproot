@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { globalOptions } from '../configs';
+import { globalOptions } from '@/configs';
 import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnlineConfig, metadataUrl } from './model';
 import { mergeAssetTypes, mergeCryptocurrencies, mergeInstitutions, mergeUnitTypes, retainReferencedCryptocurrencies } from './merge';
 

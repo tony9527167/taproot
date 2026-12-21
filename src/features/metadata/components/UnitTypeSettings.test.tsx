@@ -3,11 +3,11 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { UnitTypeSettings } from './UnitTypeSettings';
-import { messages } from '../../../i18n/i18n';
-import type { Asset } from '../../../models/asset';
-import type { CustomUnitType } from '../../../models/customUnitType';
+import { messages } from '@/i18n/i18n';
+import type { Asset } from '@/models/asset';
+import type { CustomUnitType } from '@/models/customUnitType';
 
-vi.mock('../../../i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
+vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
 const unit = { id: '_:BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
 const save = vi.fn().mockResolvedValue(true);

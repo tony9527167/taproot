@@ -1,9 +1,9 @@
-import { groupAmountDigits } from '../../preferences/fiatDecimals';
-import { summarizeAssetsByType } from '../../finance/assetTypeSummary';
-import { useLanguage } from '../../i18n/language';
-import type { Asset } from '../../models/asset';
-import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
-import type { CustomAssetType } from '../../models/customAssetType';
+import { groupAmountDigits } from '@/preferences/fiatDecimals';
+import { summarizeAssetsByType } from '@/finance/assetTypeSummary';
+import { useLanguage } from '@/i18n/language';
+import type { Asset } from '@/models/asset';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { CustomAssetType } from '@/models/customAssetType';
 
 export function AssetSummaryCard({
   assets,

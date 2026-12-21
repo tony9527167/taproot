@@ -1,8 +1,8 @@
 import { expect, it } from 'vitest';
 import fiatRateRecords from '../../metadata/rates-fiat-currencies.json';
 import cryptoRateRecords from '../../metadata/rates-cryptocurrencies.json';
-import { cryptocurrencyCatalog } from '../models/cryptocurrencyCatalog';
-import { fiatCurrencyCatalog } from '../models/fiatCurrencyCatalog';
+import { cryptocurrencyCatalog } from '@/models/cryptocurrencyCatalog';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 import { cryptoRates, exchangeRateBaseUSD, exchangeRateDate, exchangeRateUpdatedAtUtc, exchangeRates, fiatRates } from './exchange-rates';
 
 it('loads bundled rates for every built-in fiat and cryptocurrency', () => {

@@ -1,6 +1,6 @@
-import type { Asset } from '../models/asset';
-import { requiresValuation } from '../models/assetMetadata';
-import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType';
+import type { Asset } from '@/models/asset';
+import { requiresValuation } from '@/models/assetMetadata';
+import { isCustomIdentifier, customIdentifierPrefix } from '@/models/customType';
 
 export interface AssetValidationError {
   field: keyof Asset;

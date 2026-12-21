@@ -1,13 +1,13 @@
-import { globalOptions } from '../configs';
-import { decodeExchangeRateEntries, type ExchangeRateEntry } from '../finance/customExchangeRates';
-import { validateUpdatedAtUtc } from '../finance/updatedAtUtc';
-import { decodeOnlineAssetTypes, type CustomAssetType } from '../models/customAssetType';
-import { builtinCryptocurrencies, decodeCryptocurrencies, type CustomCryptocurrency } from '../models/cryptocurrency';
-import { isCustomIdentifier } from '../models/customType';
-import { builtinCurrencies } from '../models/currency';
-import { decodeFiatCurrencies, type CustomFiatCurrency } from '../models/fiatCurrency';
-import { decodeOnlineUnitTypes, type CustomUnitType } from '../models/customUnitType';
-import { decodeOnlineInstitution, institutionKey, type Institution } from '../models/institution';
+import { globalOptions } from '@/configs';
+import { decodeExchangeRateEntries, type ExchangeRateEntry } from '@/finance/customExchangeRates';
+import { validateUpdatedAtUtc } from '@/finance/updatedAtUtc';
+import { decodeOnlineAssetTypes, type CustomAssetType } from '@/models/customAssetType';
+import { builtinCryptocurrencies, decodeCryptocurrencies, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import { isCustomIdentifier } from '@/models/customType';
+import { builtinCurrencies } from '@/models/currency';
+import { decodeFiatCurrencies, type CustomFiatCurrency } from '@/models/fiatCurrency';
+import { decodeOnlineUnitTypes, type CustomUnitType } from '@/models/customUnitType';
+import { decodeOnlineInstitution, institutionKey, type Institution } from '@/models/institution';
 
 export const metadataKinds = [
   'fiatCurrencyRates',

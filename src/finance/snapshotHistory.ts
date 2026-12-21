@@ -1,5 +1,5 @@
-import type { Snapshot } from '../models/snapshot';
-import type { BuiltinFiatCurrency } from '../models/assetCurrency';
+import type { Snapshot } from '@/models/snapshot';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
 import { exchangeRateBaseUSD } from './exchange-rates';
 import { formatCurrencyAmount } from './currencyTotal';
 

@@ -1,5 +1,5 @@
-import { appName } from '../../configs';
-import type { Messages } from '../../i18n/i18n';
+import { appName } from '@/configs';
+import type { Messages } from '@/i18n/i18n';
 import { routes, type AppRoute } from './routing';
 
 const titleKeys: Record<AppRoute, keyof Messages> = {

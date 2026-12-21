@@ -1,7 +1,7 @@
 import { Check, Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
-import { dateFormats, localDateTime, defaultDateFormat, type DateFormat } from '../../../preferences/dateFormat';
-import { useLanguage } from '../../../i18n/language';
+import { dateFormats, localDateTime, defaultDateFormat, type DateFormat } from '@/preferences/dateFormat';
+import { useLanguage } from '@/i18n/language';
 
 export function DateFormatPicker({ onChange }: { onChange: (format: DateFormat) => void }) {
   const { t, language, dateFormat = defaultDateFormat } = useLanguage();

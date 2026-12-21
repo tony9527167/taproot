@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { mergeVaultDocuments } from './mergeImport';
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 
 const asset: Asset = {
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',

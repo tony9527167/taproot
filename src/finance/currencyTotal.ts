@@ -1,7 +1,7 @@
-import { hidesFiatDecimals } from '../preferences/fiatDecimals';
-import type { Asset } from '../models/asset';
-import type { BuiltinFiatCurrency } from '../models/assetCurrency';
-import { defaultCurrencyScale } from '../models/currency';
+import { hidesFiatDecimals } from '@/preferences/fiatDecimals';
+import type { Asset } from '@/models/asset';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { defaultCurrencyScale } from '@/models/currency';
 import { exchangeRateBaseUSD, exchangeRates } from './exchange-rates';
 
 type Rate = { value: bigint; fractionLength: number };

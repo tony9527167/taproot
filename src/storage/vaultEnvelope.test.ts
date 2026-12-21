@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 import { decryptPayload, encryptPayload, deriveVaultKey } from './vaultCrypto';
 import { createEncryptedVault, decodeBase64, encodeBase64, sealVault, unlockVault, validateVaultEnvelope, VAULT_KDF_ITERATIONS } from './vaultEnvelope';
 import type { SealedVault } from './vaultEnvelope';

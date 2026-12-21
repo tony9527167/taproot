@@ -1,7 +1,7 @@
 import { Globe } from 'lucide-preact';
-import { useLanguage } from '../../../i18n/language';
-import { useOnlineMetadata } from '../../../onlineMetadata/context';
-import { SettingsRow } from '../../../components/settings/SettingsRow';
+import { useLanguage } from '@/i18n/language';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { SettingsRow } from '@/components/settings/SettingsRow';
 import type { Ref } from 'preact';
 
 export function OnlineMetadataToggle({ onOpen, buttonRef }: { onOpen: () => void; buttonRef: Ref<HTMLButtonElement> }) {

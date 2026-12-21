@@ -42,6 +42,10 @@ node scripts/fetch-exchange-rates.mjs
 - The script loads the latest dated `@fawazahmed0/currency-api` v1 USD snapshot from jsDelivr, falling back to the `currency-api.pages.dev` mirror and then to the previous two UTC dates.
 - Any missing or malformed code fails the run, so the last published file stays online.
 
+## Source imports
+
+Use `@/` for imports across source folders, such as `@/configs` or `@/models/asset`. Keep relative imports for neighboring files. The alias is defined in `tsconfig.app.json`; Vite and Vitest use Vite's built-in `resolve.tsconfigPaths` support to read that mapping. Keep Vite configuration imports and standalone Node.js scripts relative to their files.
+
 ## Extending the app
 
 - Add domain contracts in `src/models/` and reusable calculations in `src/finance/`.

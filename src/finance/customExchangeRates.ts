@@ -1,6 +1,6 @@
-import { isCustomIdentifier } from '../models/customType';
-import { builtinCryptocurrencies } from '../models/cryptocurrency';
-import { builtinCurrencies } from '../models/currency';
+import { isCustomIdentifier } from '@/models/customType';
+import { builtinCryptocurrencies } from '@/models/cryptocurrency';
+import { builtinCurrencies } from '@/models/currency';
 
 export type CustomExchangeRates = Readonly<Record<string, string>>;
 

@@ -1,7 +1,7 @@
-import { exchangeRates } from '../finance/exchange-rates';
-import { defaultCurrency } from '../configs';
-import type { BuiltinFiatCurrency } from '../models/assetCurrency';
-import { builtinCurrencies } from '../models/currency';
+import { exchangeRates } from '@/finance/exchange-rates';
+import { defaultCurrency } from '@/configs';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { builtinCurrencies } from '@/models/currency';
 
 const STORAGE_KEY = 'taproot.primaryCurrency';
 

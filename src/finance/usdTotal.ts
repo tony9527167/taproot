@@ -1,4 +1,4 @@
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 import { exchangeRates } from './exchange-rates';
 import { formatCurrencyTotal } from './currencyTotal';
 

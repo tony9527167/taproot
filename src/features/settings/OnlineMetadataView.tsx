@@ -1,11 +1,11 @@
 import { ArrowLeft, Globe, RefreshCw } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { SettingsRow } from '../../components/settings/SettingsRow';
-import { MetadataSourceDialog } from '../metadata/components/MetadataSourceDialog';
-import { useLanguage } from '../../i18n/language';
-import { useOnlineMetadata } from '../../onlineMetadata/context';
-import { metadataKinds, sourceUrl, type MetadataKind } from '../../onlineMetadata/model';
-import { localDateTime, localDateTimeFromUtc } from '../../preferences/dateFormat';
+import { SettingsRow } from '@/components/settings/SettingsRow';
+import { MetadataSourceDialog } from '@/features/metadata/components/MetadataSourceDialog';
+import { useLanguage } from '@/i18n/language';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { metadataKinds, sourceUrl, type MetadataKind } from '@/onlineMetadata/model';
+import { localDateTime, localDateTimeFromUtc } from '@/preferences/dateFormat';
 
 export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
   const { t, dateFormat } = useLanguage();

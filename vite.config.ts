@@ -6,6 +6,7 @@ import { appName } from './src/app/brand.ts';
 
 // https://vite.dev/config/
 export default defineConfig({
+  resolve: { tsconfigPaths: true },
   plugins: [
     {
       name: 'app-title',

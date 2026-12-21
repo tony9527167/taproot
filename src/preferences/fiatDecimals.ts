@@ -1,5 +1,5 @@
-import { globalOptions } from '../configs';
-import { fiatCurrencyCatalog } from '../models/fiatCurrencyCatalog';
+import { globalOptions } from '@/configs';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 
 const key = 'taproot.showFiatMinorUnitEverywhere';
 

@@ -1,4 +1,4 @@
-import { fiatCurrencyCodeToRegionCode } from '../../preferences/homeRegion';
+import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
 import { Flag } from './Flag';
 import { CryptoIcon } from './CryptoIcon';
 

@@ -1,10 +1,10 @@
-import { metadataDisplayName } from '../models/metadataDisplayName';
+import { metadataDisplayName } from '@/models/metadataDisplayName';
 import regions from '../../metadata/regions.json';
 import fiatRegionCodes from '../../metadata/fiat-region-codes.json';
-import type { BuiltinFiatCurrency } from '../models/assetCurrency';
-import { defaultCurrency } from '../configs';
-import { indexCatalogEntries } from '../models/catalogEntries';
-import { fiatCurrencyCatalog } from '../models/fiatCurrencyCatalog';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { defaultCurrency } from '@/configs';
+import { indexCatalogEntries } from '@/models/catalogEntries';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 
 const regionCatalog = indexCatalogEntries(regions, 'code');
 

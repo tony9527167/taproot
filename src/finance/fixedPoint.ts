@@ -1,4 +1,4 @@
-import { TaprootLimitsV1 } from '../models/limitsV1';
+import { TaprootLimitsV1 } from '@/models/limitsV1';
 
 function validateScale(scale: number, minScale: number, maxScale: number): void {
   if (!Number.isInteger(scale) || scale < minScale || scale > maxScale) {

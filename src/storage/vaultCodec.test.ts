@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, LegacyVaultVersionError, isLegacyVersion } from './vaultCodec';
 
 const asset: Asset = {

@@ -2,11 +2,11 @@
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
-import { messages } from '../../../i18n/i18n';
-import { fiatCurrencyCatalog } from '../../../models/fiatCurrencyCatalog';
+import { messages } from '@/i18n/i18n';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 import { PrimaryCurrencyPicker } from './PrimaryCurrencyPicker';
 
-vi.mock('../../../i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
+vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
 afterEach(() => {
   vi.restoreAllMocks();

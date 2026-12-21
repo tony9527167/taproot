@@ -3,7 +3,7 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { expect, it, vi } from 'vitest';
 import { MetadataRow } from './MetadataRow';
-import { SettingsRow } from '../../../components/settings/SettingsRow';
+import { SettingsRow } from '@/components/settings/SettingsRow';
 
 it('reuses settings row styling while preserving metadata content and interaction', () => {
   const container = document.createElement('div');

@@ -1,8 +1,8 @@
-import type { VaultCatalogs } from '../models/vaultCatalogs';
-import type { Institution } from '../models/institution';
-import type { Snapshot } from '../models/snapshot';
-import type { CustomAssetType } from '../models/customAssetType';
-import type { Asset } from '../models/asset';
+import type { VaultCatalogs } from '@/models/vaultCatalogs';
+import type { Institution } from '@/models/institution';
+import type { Snapshot } from '@/models/snapshot';
+import type { CustomAssetType } from '@/models/customAssetType';
+import type { Asset } from '@/models/asset';
 import { decodeVaultPayload, decodeVaultDocument, encodeVaultPayload } from './vaultCodec';
 import { decryptPayload, deriveVaultKey, encryptPayload } from './vaultCrypto';
 import type { VaultEnvelopeV1 } from './vaultCrypto';

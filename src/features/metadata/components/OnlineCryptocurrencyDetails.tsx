@@ -1,6 +1,6 @@
-import type { CustomCryptocurrency } from '../../../models/cryptocurrency';
-import { metadataDisplayName } from '../../../models/metadataDisplayName';
-import { useLanguage } from '../../../i18n/language';
+import type { CustomCryptocurrency } from '@/models/cryptocurrency';
+import { metadataDisplayName } from '@/models/metadataDisplayName';
+import { useLanguage } from '@/i18n/language';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 
 export function OnlineCryptocurrencyDetails({ currency, onClose }: { currency: CustomCryptocurrency; onClose: () => void }) {

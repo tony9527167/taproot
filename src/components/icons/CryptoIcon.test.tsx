@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { expect, it } from 'vitest';
 import { cryptoIconSource } from './CryptoIcon';
-import { cryptocurrencyCatalog } from '../../models/cryptocurrencyCatalog';
+import { cryptocurrencyCatalog } from '@/models/cryptocurrencyCatalog';
 
 const publicFile = (source: string) => resolve(import.meta.dirname, '../../../public', source.slice(1));
 

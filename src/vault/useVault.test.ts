@@ -1,10 +1,10 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadInitialVaultState } from './useVault';
-import { createVaultEnvelope, loadVaultEnvelope } from '../storage/vaultRepository';
-import { createPlainVault, createEncryptedVault } from '../storage/vaultEnvelope';
-import type { Asset } from '../models/asset';
+import { createVaultEnvelope, loadVaultEnvelope } from '@/storage/vaultRepository';
+import { createPlainVault, createEncryptedVault } from '@/storage/vaultEnvelope';
+import type { Asset } from '@/models/asset';
 
-vi.mock('../storage/vaultRepository', () => ({ createVaultEnvelope: vi.fn(), loadVaultEnvelope: vi.fn() }));
+vi.mock('@/storage/vaultRepository', () => ({ createVaultEnvelope: vi.fn(), loadVaultEnvelope: vi.fn() }));
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',

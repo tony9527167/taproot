@@ -1,6 +1,6 @@
-import { useLanguage } from '../../../i18n/language';
-import { assetTypeGroups } from '../../../models/customAssetType';
-import type { CustomUnitType } from '../../../models/customUnitType';
+import { useLanguage } from '@/i18n/language';
+import { assetTypeGroups } from '@/models/customAssetType';
+import type { CustomUnitType } from '@/models/customUnitType';
 
 interface Props {
   draft: CustomUnitType;

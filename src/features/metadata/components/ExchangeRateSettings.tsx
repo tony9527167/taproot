@@ -1,22 +1,22 @@
-import { useOnlineMetadata } from '../../../onlineMetadata/context';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { currencies } from '../../../models/metadata';
+import { currencies } from '@/models/metadata';
 import { MetadataRow } from './MetadataRow';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
-import { cryptocurrencyName, type CustomCryptocurrency } from '../../../models/cryptocurrency';
-import type { CustomFiatCurrency } from '../../../models/fiatCurrency';
-import type { MetadataKind } from '../../../onlineMetadata/model';
-import { metadataDisplayNameValues } from '../../../models/metadataDisplayName';
+import { cryptocurrencyName, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import type { MetadataKind } from '@/onlineMetadata/model';
+import { metadataDisplayNameValues } from '@/models/metadataDisplayName';
 import { ArrowLeft, Plus, Search, Trash2, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useLanguage } from '../../../i18n/language';
-import { builtinCurrencies, currencyDisplayName, fiatCurrencyName, matchesCurrencySearch, currencySearchNames } from '../../../models/currency';
-import type { AssetCurrency } from '../../../models/assetCurrency';
-import { exchangeRateUpdatedAtUtc, exchangeRates } from '../../../finance/exchange-rates';
-import { validExchangeRate, type CustomExchangeRates } from '../../../finance/customExchangeRates';
-import { CurrencyIcon } from '../../../components/icons/CurrencyIcon';
-import { SearchableSelect } from '../../../components/inputs/SearchableSelect';
-import { LIST_RATE_MAX_FRACTION_DIGITS } from '../../../preferences/fiatDecimals';
+import { useLanguage } from '@/i18n/language';
+import { builtinCurrencies, currencyDisplayName, fiatCurrencyName, matchesCurrencySearch, currencySearchNames } from '@/models/currency';
+import type { AssetCurrency } from '@/models/assetCurrency';
+import { exchangeRateUpdatedAtUtc, exchangeRates } from '@/finance/exchange-rates';
+import { validExchangeRate, type CustomExchangeRates } from '@/finance/customExchangeRates';
+import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
+import { SearchableSelect } from '@/components/inputs/SearchableSelect';
+import { LIST_RATE_MAX_FRACTION_DIGITS } from '@/preferences/fiatDecimals';
 
 function cryptocurrencyUSDPrice(rate: string): string {
   const [whole, fraction = ''] = rate.split('.');

@@ -3,9 +3,9 @@ import { render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, expect, it, vi } from 'vitest';
 import { FiatCurrencySettings } from './FiatCurrencySettings';
-import { messages } from '../../../i18n/i18n';
+import { messages } from '@/i18n/i18n';
 
-vi.mock('../../../i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
+vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
 const container = document.createElement('div');
 

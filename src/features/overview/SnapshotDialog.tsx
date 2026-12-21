@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { displayFiatAmount } from '../../preferences/fiatDecimals';
-import { useLanguage } from '../../i18n/language';
-import { snapshotDate, type Snapshot } from '../../models/snapshot';
+import { displayFiatAmount } from '@/preferences/fiatDecimals';
+import { useLanguage } from '@/i18n/language';
+import { snapshotDate, type Snapshot } from '@/models/snapshot';
 
 interface Props {
   initialDate?: string;

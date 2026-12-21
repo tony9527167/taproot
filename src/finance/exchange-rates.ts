@@ -1,5 +1,5 @@
-import { builtinCryptocurrencies } from '../models/cryptocurrency';
-import { builtinCurrencies } from '../models/currency';
+import { builtinCryptocurrencies } from '@/models/cryptocurrency';
+import { builtinCurrencies } from '@/models/currency';
 import fiatRateCatalog from '../../metadata/rates-fiat-currencies.json';
 import cryptoRateCatalog from '../../metadata/rates-cryptocurrencies.json';
 import { decodeExchangeRateEntries, exchangeRateMap } from './customExchangeRates';

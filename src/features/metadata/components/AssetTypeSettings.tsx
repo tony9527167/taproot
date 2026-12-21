@@ -1,18 +1,18 @@
-import { createCustomIdentifier } from '../../../models/customType';
-import { assetUnits } from '../../../models/metadata';
-import { useOnlineMetadata } from '../../../onlineMetadata/context';
-import { mergeUnitTypes } from '../../../onlineMetadata/merge';
+import { createCustomIdentifier } from '@/models/customType';
+import { assetUnits } from '@/models/metadata';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { mergeUnitTypes } from '@/onlineMetadata/merge';
 import { MetadataRow } from './MetadataRow';
 import { AssetTypeIcon } from './AssetTypeIcon';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import type { CustomUnitType } from '../../../models/customUnitType';
+import type { CustomUnitType } from '@/models/customUnitType';
 import { ArrowLeft, Plus, Search, X } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { useLanguage } from '../../../i18n/language';
-import type { Asset } from '../../../models/asset';
-import type { AssetType, BuiltinAssetType } from '../../../models/assetType';
-import { assetTypeGroups, type CustomAssetType, type AssetTypeGroup } from '../../../models/customAssetType';
+import { useLanguage } from '@/i18n/language';
+import type { Asset } from '@/models/asset';
+import type { AssetType, BuiltinAssetType } from '@/models/assetType';
+import { assetTypeGroups, type CustomAssetType, type AssetTypeGroup } from '@/models/customAssetType';
 import {
   builtinAssetTypes,
   builtinAssetTypeGroups,
@@ -21,9 +21,9 @@ import {
   assetUnitName,
   assetUnitSearchNames,
   defaultAssetUnit,
-} from '../../../models/assetMetadata';
-import type { AssetUnitType } from '../../../models/assetUnitType';
-import { SearchableSelect } from '../../../components/inputs/SearchableSelect';
+} from '@/models/assetMetadata';
+import type { AssetUnitType } from '@/models/assetUnitType';
+import { SearchableSelect } from '@/components/inputs/SearchableSelect';
 
 interface Props {
   types: readonly CustomAssetType[];

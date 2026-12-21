@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it } from 'vitest';
-import { globalOptions } from '../configs';
+import { globalOptions } from '@/configs';
 import { readSnapshotCycleDay, readSnapshotInterval, saveSnapshotCycleDay, saveSnapshotInterval, snapshotPeriodStart } from './automaticSnapshots';
 
 afterEach(() => localStorage.clear());

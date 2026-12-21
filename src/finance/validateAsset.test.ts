@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 import { validateAsset } from './validateAsset';
 
 function makeAsset(overrides: Partial<Asset> = {}): Asset {

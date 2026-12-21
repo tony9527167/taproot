@@ -1,7 +1,7 @@
 // @vitest-environment happy-dom
 import { expect, it } from 'vitest';
-import { appName } from '../../configs';
-import { messages } from '../../i18n/i18n';
+import { appName } from '@/configs';
+import { messages } from '@/i18n/i18n';
 import { formatPageTitle, pageLabelForRoute, titleKeyForRoute } from './pageTitle';
 import { routes, type AppRoute } from './routing';
 

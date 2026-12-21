@@ -1,16 +1,16 @@
-import { useOnlineMetadata } from '../../onlineMetadata/context';
-import { groupAmountDigits } from '../../preferences/fiatDecimals';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import { groupAmountDigits } from '@/preferences/fiatDecimals';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import type { Snapshot, SnapshotTrigger } from '../../models/snapshot';
+import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
 import { HistoryCard } from './HistoryCard';
 import { PrimaryCurrencyDialog } from './PrimaryCurrencyDialog';
-import type { Asset } from '../../models/asset';
-import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
-import { formatCurrencyTotal } from '../../finance/currencyTotal';
-import { useLanguage } from '../../i18n/language';
-import { defaultCurrency } from '../../configs';
+import type { Asset } from '@/models/asset';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { formatCurrencyTotal } from '@/finance/currencyTotal';
+import { useLanguage } from '@/i18n/language';
+import { defaultCurrency } from '@/configs';
 import { AssetSummaryCard } from './AssetSummaryCard';
-import type { CustomAssetType } from '../../models/customAssetType';
+import type { CustomAssetType } from '@/models/customAssetType';
 
 export function OverviewView({
   assets,

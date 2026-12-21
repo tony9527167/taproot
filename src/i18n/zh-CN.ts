@@ -1,6 +1,6 @@
 import type { Messages } from './en';
 import { assetTypes, unitTypes, groups } from './catalogs';
-import { onlineMetadataChinese } from '../onlineMetadata/messages';
+import { onlineMetadataChinese } from '@/onlineMetadata/messages';
 
 export const zhCN: Messages = {
   ...onlineMetadataChinese,

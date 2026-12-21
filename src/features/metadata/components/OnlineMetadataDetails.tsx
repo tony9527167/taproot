@@ -1,8 +1,8 @@
 import { LockKeyhole } from 'lucide-preact';
-import { useLanguage } from '../../../i18n/language';
-import { useOnlineMetadata } from '../../../onlineMetadata/context';
-import type { MetadataKind } from '../../../onlineMetadata/model';
-import { localDateTime, localDateTimeFromUtc } from '../../../preferences/dateFormat';
+import { useLanguage } from '@/i18n/language';
+import { useOnlineMetadata } from '@/onlineMetadata/context';
+import type { MetadataKind } from '@/onlineMetadata/model';
+import { localDateTime, localDateTimeFromUtc } from '@/preferences/dateFormat';
 
 export function OnlineMetadataDetails({ kind }: { kind: MetadataKind }) {
   const { t, dateFormat } = useLanguage();

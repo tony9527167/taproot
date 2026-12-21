@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'preact/hooks';
-import { useLanguage } from '../../i18n/language';
-import type { BuiltinFiatCurrency } from '../../models/assetCurrency';
-import { PrimaryCurrencyPicker } from '../settings/components/PrimaryCurrencyPicker';
+import { useLanguage } from '@/i18n/language';
+import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import { PrimaryCurrencyPicker } from '@/features/settings/components/PrimaryCurrencyPicker';
 
 interface PrimaryCurrencyDialogProps {
   value: BuiltinFiatCurrency;

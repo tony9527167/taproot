@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exportBackup, importBackupDocument, importBackup, MAX_BACKUP_BYTES } from './vaultBackup';
 import { createPlainVault, savePlainVault } from './vaultEnvelope';
-import type { Asset } from '../models/asset';
+import type { Asset } from '@/models/asset';
 
 const asset: Asset = {
   id: '11111111-1111-4111-8111-111111111111',

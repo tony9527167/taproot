@@ -1,12 +1,12 @@
-import { builtinCurrencies } from '../../models/currency';
-import { currencies } from '../../models/metadata';
-import { cryptocurrencyName, type CustomCryptocurrency } from '../../models/cryptocurrency';
-import type { CustomFiatCurrency } from '../../models/fiatCurrency';
-import { useLanguage } from '../../i18n/language';
-import type { AssetCurrency } from '../../models/assetCurrency';
-import { currencySearchNames, currencyDisplayName, fiatCurrencyName } from '../../models/currency';
-import { metadataDisplayNameValues } from '../../models/metadataDisplayName';
-import { CurrencyIcon } from '../icons/CurrencyIcon';
+import { builtinCurrencies } from '@/models/currency';
+import { currencies } from '@/models/metadata';
+import { cryptocurrencyName, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import type { CustomFiatCurrency } from '@/models/fiatCurrency';
+import { useLanguage } from '@/i18n/language';
+import type { AssetCurrency } from '@/models/assetCurrency';
+import { currencySearchNames, currencyDisplayName, fiatCurrencyName } from '@/models/currency';
+import { metadataDisplayNameValues } from '@/models/metadataDisplayName';
+import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
 import { SearchableSelect } from './SearchableSelect';
 
 export function CurrencyInput({

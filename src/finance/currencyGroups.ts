@@ -1,5 +1,5 @@
-import type { Asset } from '../models/asset';
-import type { AssetCurrency } from '../models/assetCurrency';
+import type { Asset } from '@/models/asset';
+import type { AssetCurrency } from '@/models/assetCurrency';
 
 /** Sum total asset values, aligning stored scales without rounding or multiplying quantity. */
 export function formatAssetTotal(assets: readonly Asset[], minimumScale = 0): string {

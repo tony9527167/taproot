@@ -1,8 +1,8 @@
-import { globalOptions } from '../configs';
-import type { Asset } from '../models/asset';
-import type { Snapshot, SnapshotTrigger } from '../models/snapshot';
-import { formatCurrencyTotal } from '../finance/currencyTotal';
-import { exchangeRates } from '../finance/exchange-rates';
+import { globalOptions } from '@/configs';
+import type { Asset } from '@/models/asset';
+import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
+import { formatCurrencyTotal } from '@/finance/currencyTotal';
+import { exchangeRates } from '@/finance/exchange-rates';
 
 export const intervals = ['off', 'monthly', 'quarterly', 'halfYearly'] as const;
 export type SnapshotInterval = (typeof intervals)[number];

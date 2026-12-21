@@ -1,4 +1,4 @@
-import { fiatCurrencyCatalog } from '../../models/fiatCurrencyCatalog';
+import { fiatCurrencyCatalog } from '@/models/fiatCurrencyCatalog';
 // @vitest-environment happy-dom
 import { render } from 'preact';
 import { act } from 'preact/test-utils';
@@ -7,16 +7,16 @@ import { SettingsView as RoutedSettingsView } from './SettingsView';
 import type { SettingsViewProps } from './settingsTypes';
 import { Router } from 'wouter-preact';
 import { memoryLocation } from 'wouter-preact/memory-location';
-import { messages } from '../../i18n/i18n';
-import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '../../storage/vaultBackup';
-import { resetAllSettings } from '../../preferences/resetSettings';
+import { messages } from '@/i18n/i18n';
+import { exportBackup, isMetadataBackup, importBackupDocument, parseBackup } from '@/storage/vaultBackup';
+import { resetAllSettings } from '@/preferences/resetSettings';
 
-vi.mock('../../preferences/resetSettings', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('../../preferences/resetSettings')>();
+vi.mock('@/preferences/resetSettings', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/preferences/resetSettings')>();
   return { ...actual, resetAllSettings: vi.fn(actual.resetAllSettings) };
 });
-vi.mock('../../i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
-vi.mock('../../storage/vaultBackup', () => ({
+vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en }) }));
+vi.mock('@/storage/vaultBackup', () => ({
   exportBackup: vi.fn(),
   isMetadataBackup: vi.fn(),
   importBackupDocument: vi.fn(),
@@ -607,7 +607,7 @@ it('shows the specific reason when resetting settings fails', async () => {
 });
 
 it('previews a CSV import without asking for a password and saves only after confirmation', async () => {
-  const { exportAssetCsv } = await import('../../storage/assetCsv');
+  const { exportAssetCsv } = await import('@/storage/assetCsv');
   const asset = {
     id: '11111111-1111-4111-8111-111111111111',
     type: 'cash' as const,

@@ -1,9 +1,9 @@
 import { expect, it } from 'vitest';
 import { decodeCryptocurrencies, cryptocurrencyName } from './cryptocurrency';
 import { defaultCurrencyScale, matchesCurrencySearch } from './currency';
-import { formatCurrencyTotal } from '../finance/currencyTotal';
-import { encodeVaultPayload, decodeVaultPayload } from '../storage/vaultCodec';
-import { hidesFiatDecimals } from '../preferences/fiatDecimals';
+import { formatCurrencyTotal } from '@/finance/currencyTotal';
+import { encodeVaultPayload, decodeVaultPayload } from '@/storage/vaultCodec';
+import { hidesFiatDecimals } from '@/preferences/fiatDecimals';
 import type { Asset } from './asset';
 import { cryptocurrencyCatalog, validateCryptoCatalog } from './cryptocurrencyCatalog';
 

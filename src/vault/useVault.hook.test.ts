@@ -2,14 +2,14 @@
 import { h, render } from 'preact';
 import { act } from 'preact/test-utils';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { dueSnapshot, type SnapshotSchedule } from '../preferences/automaticSnapshots';
+import { dueSnapshot, type SnapshotSchedule } from '@/preferences/automaticSnapshots';
 import { useVault } from './useVault';
-import { loadVaultEnvelope, saveVaultEnvelope } from '../storage/vaultRepository';
-import { createPlainVault, createEncryptedVault, readPlainVaultAssets } from '../storage/vaultEnvelope';
-import { LegacyVaultVersionError } from '../storage/vaultCodec';
-import type { Asset } from '../models/asset';
+import { loadVaultEnvelope, saveVaultEnvelope } from '@/storage/vaultRepository';
+import { createPlainVault, createEncryptedVault, readPlainVaultAssets } from '@/storage/vaultEnvelope';
+import { LegacyVaultVersionError } from '@/storage/vaultCodec';
+import type { Asset } from '@/models/asset';
 
-vi.mock('../storage/vaultRepository', () => ({
+vi.mock('@/storage/vaultRepository', () => ({
   loadVaultEnvelope: vi.fn(),
   createVaultEnvelope: vi.fn(),
   saveVaultEnvelope: vi.fn(),
