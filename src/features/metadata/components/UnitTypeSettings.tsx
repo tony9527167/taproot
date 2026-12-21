@@ -1,6 +1,8 @@
 import { ArrowLeft, Plus } from 'lucide-preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 
+import { useModalDialog } from '@/hooks/useModalDialog';
+import { useTransientNotice } from '@/hooks/useTransientNotice';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
 import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '@/models/assetMetadata';
@@ -46,7 +48,12 @@ function useUnitTypeSettings({ unitTypes: units, assets, assetTypes, saving, onS
   const inUse = draft && (assets.some((asset) => asset.unitType === draft.id) || assetTypes.some((type) => type.defaultUnitType === draft.id));
   const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
 
-  useUnitTypeDialogLifecycle(open, notice, dialog, heading, setNotice);
+  useEffect(() => {
+    heading.current?.focus();
+  }, [heading]);
+
+  useModalDialog(open, dialog, heading);
+  useTransientNotice(notice, setNotice);
 
   function close() {
     if (working.current || saving) {
@@ -294,41 +301,4 @@ function UnitTypeDialog({
       )}
     </>
   );
-}
-
-function useUnitTypeDialogLifecycle(
-  open: boolean,
-  notice: string,
-  dialog: { current: HTMLDialogElement | null },
-  heading: { current: HTMLHeadingElement | null },
-  setNotice: (notice: string) => void
-) {
-  useEffect(() => {
-    heading.current?.focus();
-  }, [heading]);
-
-  useEffect(() => {
-    if (!open) {
-      return;
-    }
-    const previous = document.activeElement;
-    const modal = dialog.current;
-    modal?.showModal();
-    return () => {
-      modal?.close();
-      if (previous instanceof HTMLElement && previous.isConnected) {
-        previous.focus();
-      } else {
-        heading.current?.focus();
-      }
-    };
-  }, [open, dialog, heading]);
-
-  useEffect(() => {
-    if (!notice) {
-      return;
-    }
-    const timer = window.setTimeout(() => setNotice(''), 5000);
-    return () => window.clearTimeout(timer);
-  }, [notice, setNotice]);
 }
