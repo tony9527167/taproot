@@ -5,13 +5,13 @@ import { mergeVaultDocuments } from './mergeImport';
 
 const asset: Asset = {
   id: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
-  type: 'cash',
+  type: 'CASH',
   currency: 'USD',
   currencyScale: 2,
   value: 100n,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: 'Current',
 };
@@ -32,7 +32,7 @@ it('updates matching UUIDs regardless of casing and appends new assets without m
 it('merges definitions and history by identity and applies renamed institution metadata consistently', () => {
   const institution = { id: 'BANK', regionCode: 'US', displayName: 'Old bank' };
   const renamed = { ...institution, displayName: 'New bank' };
-  const unit = { id: 'CRATE' as const, displayName: 'Crate', description: '', group: 'tangible' as const };
+  const unit = { id: 'CRATE' as const, displayName: 'Crate', description: '', group: 'TANGIBLE' as const };
   const snapshot = { at: 1700000000000, currency: 'USD' as const, total: '1.00' };
   const current = { ...empty, assets: [{ ...asset, institution }], customInstitutions: [institution], snapshots: [snapshot], catalogs: { unitTypes: [unit] } };
   const incoming = { ...empty, customInstitutions: [renamed], snapshots: [{ ...snapshot, total: '2.00' }] };

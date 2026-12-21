@@ -1,7 +1,7 @@
 [
   {
-    "id": "unit",
-    "group": "liquid",
+    "id": "UNIT",
+    "group": "LIQUID",
     "displayName": {
       "en": "Unit",
       "zh-CN": "单位",
@@ -9,8 +9,8 @@
     }
   },
   {
-    "id": "share",
-    "group": "market",
+    "id": "SHARE",
+    "group": "MARKET",
     "displayName": {
       "en": "Share",
       "zh-CN": "股",
@@ -18,8 +18,8 @@
     }
   },
   {
-    "id": "gram",
-    "group": "tangible",
+    "id": "GRAM",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Gram",
       "zh-CN": "克",
@@ -27,8 +27,8 @@
     }
   },
   {
-    "id": "ping",
-    "group": "tangible",
+    "id": "PING",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Ping",
       "zh-CN": "坪",
@@ -36,8 +36,8 @@
     }
   },
   {
-    "id": "sqFoot",
-    "group": "tangible",
+    "id": "SQ_FOOT",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Square foot",
       "zh-CN": "平方英尺",
@@ -45,8 +45,8 @@
     }
   },
   {
-    "id": "sqMeter",
-    "group": "tangible",
+    "id": "SQ_METER",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Square meter",
       "zh-CN": "平方米",
@@ -54,8 +54,8 @@
     }
   },
   {
-    "id": "acre",
-    "group": "tangible",
+    "id": "ACRE",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Acre",
       "zh-CN": "英亩",
@@ -63,8 +63,8 @@
     }
   },
   {
-    "id": "hectare",
-    "group": "tangible",
+    "id": "HECTARE",
+    "group": "TANGIBLE",
     "displayName": {
       "en": "Hectare",
       "zh-CN": "公顷",
@@ -72,8 +72,8 @@
     }
   },
   {
-    "id": "percent",
-    "group": "market",
+    "id": "PERCENT",
+    "group": "MARKET",
     "displayName": {
       "en": "Percent",
       "zh-CN": "百分比",
@@ -81,8 +81,8 @@
     }
   },
   {
-    "id": "other",
-    "group": "other",
+    "id": "OTHER",
+    "group": "OTHER",
     "displayName": {
       "en": "Other",
       "zh-CN": "其他",

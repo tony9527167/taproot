@@ -12,13 +12,13 @@ vi.mock('@/onlineMetadata/context', () => ({
   useOnlineMetadata: () => ({
     cache: {},
     data: {
-      assetTypes: [{ id: 'REMOTE_ASSET', displayName: 'Online asset', description: '', group: 'other', unit: 'unit' }],
-      unitTypes: [{ id: 'REMOTE_UNIT', displayName: 'Online unit', description: '', group: 'tangible' }],
+      assetTypes: [{ id: 'REMOTE_ASSET', displayName: 'Online asset', description: '', group: 'OTHER', unit: 'UNIT' }],
+      unitTypes: [{ id: 'REMOTE_UNIT', displayName: 'Online unit', description: '', group: 'TANGIBLE' }],
     },
   }),
 }));
 
-const entry = { id: 'EXAMPLE', displayName: 'Example', description: 'Original description', group: 'other' as const };
+const entry = { id: 'EXAMPLE', displayName: 'Example', description: 'Original description', group: 'OTHER' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 
@@ -62,12 +62,12 @@ function escape() {
   });
 }
 
-describe.each(['asset', 'unit'] as const)('shared %s type editing', (kind) => {
+describe.each(['asset', 'UNIT'] as const)('shared %s type editing', (kind) => {
   function draw() {
     act(() =>
       render(
         kind === 'asset' ? (
-          <AssetTypeSettings types={[{ ...entry, unit: 'unit' }]} assets={[]} saving={false} saveError="" onSave={save} onBack={() => {}} />
+          <AssetTypeSettings types={[{ ...entry, unit: 'UNIT' }]} assets={[]} saving={false} saveError="" onSave={save} onBack={() => {}} />
         ) : (
           <UnitTypeSettings unitTypes={[entry]} assets={[]} assetTypes={[]} saving={false} onSave={save} onBack={() => {}} />
         ),

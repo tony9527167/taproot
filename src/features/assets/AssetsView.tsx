@@ -12,13 +12,14 @@ import { accountKey, groupAssetsByAccount } from '@/finance/accountGroups';
 import { assetRowNote } from '@/finance/assetDisplay';
 import { assetNoteInputMaxCharacters, parseAssetQuantity, parseValuationInput, valuationInput } from '@/finance/assetForm';
 import { summarizeAssetsByType } from '@/finance/assetTypeSummary';
+import { isCurrencyAvailable } from '@/finance/currencyAvailability';
 import { groupAssetsByCurrency } from '@/finance/currencyGroups';
 import { formatAmount, formatQuantity, parseAmount } from '@/finance/fixedPoint';
 import { groupAssetsByInstitution } from '@/finance/institutionGroups';
 import { validateAsset } from '@/finance/validateAsset';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import type { AssetCurrency, BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import { assetTypeName, assetTypeSearchNames, assetUnitName, defaultAssetUnit, requiresQuantity, requiresValuation } from '@/models/assetMetadata';
 import type { AssetType } from '@/models/assetType';
 import { isCustomAssetTypeIdentifier } from '@/models/assetTypeIdentifier';
@@ -39,7 +40,7 @@ import { displayFiatAmount, groupAmountDigits } from '@/preferences/fiatDecimals
 export type AssetGrouping = 'none' | 'currency' | 'type' | 'institution' | 'account';
 
 interface AssetsViewProps {
-  primaryCurrency?: BuiltinFiatCurrency;
+  primaryCurrency?: AssetCurrency;
   rates?: Readonly<Record<string, string>>;
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
@@ -48,7 +49,7 @@ interface AssetsViewProps {
   fiatCurrencies?: readonly CustomFiatCurrency[];
   cryptocurrencies?: readonly CustomCryptocurrency[];
   initiallyEditing?: boolean;
-  newAssetCurrency?: BuiltinFiatCurrency;
+  newAssetCurrency?: AssetCurrency;
   query?: string;
   onQueryChange?: (query: string) => void;
   grouping?: AssetGrouping;
@@ -157,9 +158,9 @@ export function AssetsView({
     ).values(),
   ];
   const [note, setNote] = useState('');
-  const [assetType, setAssetType] = useState<AssetType>('cash');
+  const [assetType, setAssetType] = useState<AssetType>('CASH');
   const [quantity, setQuantity] = useState('1');
-  const [unitType, setUnitType] = useState<AssetUnitType>('unit');
+  const [unitType, setUnitType] = useState<AssetUnitType>('UNIT');
   const [symbol, setSymbol] = useState('');
   const [valuation, setValuation] = useState(() => valuationInput(Date.now(), dateFormat));
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
@@ -240,9 +241,9 @@ export function AssetsView({
   function loadMetadata(asset?: Asset) {
     setInstitution(asset ? asset.institution : defaultInstitution);
     setAccountName(asset?.accountName ?? '');
-    setAssetType(asset?.type ?? 'cash');
+    setAssetType(asset?.type ?? 'CASH');
     setQuantity(asset ? formatQuantity(asset.quantity, asset.quantityScale) : '1');
-    setUnitType(asset?.unitType ?? 'unit');
+    setUnitType(asset?.unitType ?? 'UNIT');
     setSymbol(asset?.symbol ?? '');
     setValuation(valuationInput(asset?.valuationAtUnixMs ?? Date.now(), dateFormat));
     setFieldError(null);
@@ -266,6 +267,10 @@ export function AssetsView({
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (editingAsset === null || savingVault || submitting.current) {
+      return;
+    }
+    if ((editingAsset === 'new' || editingAsset.currency !== currency) && !isCurrencyAvailable(currency, rates, fiatCurrencies, cryptocurrencies)) {
+      setFieldError({ field: 'currency', message: t.currencyRateMissing });
       return;
     }
     setSaved(false);
@@ -424,6 +429,7 @@ export function AssetsView({
                     />
                   </label>
                   <CurrencyInput
+                    rates={rates}
                     value={currency}
                     fiatCurrencies={fiatCurrencies}
                     cryptocurrencies={cryptocurrencies}
@@ -523,7 +529,7 @@ export function AssetsView({
 
                 <details
                   key={requiresQuantity(assetType) ? 'required' : 'optional'}
-                  open={requiresQuantity(assetType) || assetType === 'other' || isCustomAssetTypeIdentifier(assetType)}
+                  open={requiresQuantity(assetType) || assetType === 'OTHER' || isCustomAssetTypeIdentifier(assetType)}
                   class="rounded-box border border-base-300 p-3 sm:col-span-2"
                 >
                   <summary class="cursor-pointer font-medium">{requiresQuantity(assetType) ? t.quantity : t.assetMetadata}</summary>

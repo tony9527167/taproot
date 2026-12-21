@@ -9,10 +9,10 @@ import { assertUnusedAssetTypes } from './customAssetType';
 
 const type: CustomAssetType = {
   id: 'LOAN',
-  group: 'other',
+  group: 'OTHER',
   displayName: 'Private loan',
   description: 'Loan to friends',
-  unit: 'percent',
+  unit: 'PERCENT',
 };
 const asset: Asset = {
   id: '11111111-1111-4111-8111-111111111111',
@@ -22,7 +22,7 @@ const asset: Asset = {
   value: 10000n,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'percent',
+  unitType: 'PERCENT',
   symbol: '',
   note: '',
 };
@@ -39,7 +39,7 @@ it('preserves definitions on asset saves and resolves renamed labels by stable I
     catalogs: { unitTypes: [], cryptocurrencies: [], exchangeRates: {} },
   });
   expect(assetTypeName(asset.type, 'en', [renamed])).toBe('Family loan');
-  expect(defaultAssetUnit(type.id, [renamed])).toBe('percent');
+  expect(defaultAssetUnit(type.id, [renamed])).toBe('PERCENT');
 });
 
 it('blocks deletion while referenced and allows renames and deletion after references are removed', () => {
@@ -61,7 +61,7 @@ it('preserves custom identifiers without metadata definitions', () => {
 
 it.each(
   [
-    [{ ...type, id: 'cash' }],
+    [{ ...type, id: 'CASH' }],
     [{ ...type, id: '_:' }],
     [{ ...type, displayName: '  ' }],
     [{ ...type, group: 'unknown' }],
@@ -80,23 +80,22 @@ it.each(
   ).toThrow();
 });
 
-it('reads previous field names and returns the current asset type model', () => {
-  const document = decodeVaultDocument(
-    JSON.stringify({
-      version: 2,
-      assets: [],
-      metadata: {
-        assetTypes: [
-          { id: 'LOAN', displayName: 'Loan', displayGroupRawValue: 'market', displayDescription: 'Existing description', defaultUnitType: 'percent' },
-        ],
-        institutions: [],
-        unitTypes: [{ id: 'BARREL', displayName: 'Barrel', displayDescription: 'Existing unit', displayGroupRawValue: 'tangible' }],
-        cryptocurrencies: [],
-        exchangeRates: {},
-      },
-    })
-  );
-
-  expect(document.customAssetTypes).toEqual([{ id: 'LOAN', displayName: 'Loan', group: 'market', description: 'Existing description', unit: 'percent' }]);
-  expect(document.catalogs.unitTypes).toEqual([{ id: 'BARREL', displayName: 'Barrel', description: 'Existing unit', group: 'tangible' }]);
+it('rejects previous metadata field names in v2', () => {
+  expect(() =>
+    decodeVaultDocument(
+      JSON.stringify({
+        version: 2,
+        assets: [],
+        metadata: {
+          assetTypes: [
+            { id: 'LOAN', displayName: 'Loan', displayGroupRawValue: 'MARKET', displayDescription: 'Existing description', defaultUnitType: 'PERCENT' },
+          ],
+          institutions: [],
+          unitTypes: [{ id: 'BARREL', displayName: 'Barrel', displayDescription: 'Existing unit', displayGroupRawValue: 'TANGIBLE' }],
+          cryptocurrencies: [],
+          exchangeRates: {},
+        },
+      })
+    )
+  ).toThrow();
 });

@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { CurrencyIcon } from '@/components/icons/CurrencyIcon';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
+import { builtinCryptocurrencies } from '@/models/cryptocurrency';
 import { builtinCurrencies, currencyDisplayName, matchesCurrencySearch } from '@/models/currency';
+import { createCustomIdentifier } from '@/models/customType';
 import { decodeFiatCurrencies, type CustomFiatCurrency } from '@/models/fiatCurrency';
 import { fiatCurrencyCatalog, type BuiltinFiatCurrency } from '@/models/fiatCurrencyCatalog';
 import { metadataDisplayName, metadataDisplayNameValues } from '@/models/metadataDisplayName';
@@ -15,6 +17,7 @@ import { MetadataSection } from './MetadataSection';
 import { OnlineFiatCurrencyDetails } from './OnlineFiatCurrencyDetails';
 
 interface Props {
+  reservedCurrencyCodes?: readonly string[];
   fiatCurrencies?: readonly CustomFiatCurrency[];
   onlineFiatCurrencies?: readonly CustomFiatCurrency[];
   assets?: readonly Asset[];
@@ -23,7 +26,15 @@ interface Props {
   onBack: () => void;
 }
 
-export function FiatCurrencySettings({ fiatCurrencies = [], onlineFiatCurrencies, assets = [], saving = false, onSave, onBack }: Props) {
+export function FiatCurrencySettings({
+  fiatCurrencies = [],
+  onlineFiatCurrencies,
+  assets = [],
+  saving = false,
+  onSave,
+  onBack,
+  reservedCurrencyCodes = [],
+}: Props) {
   const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
   const onlineCurrencies = (onlineFiatCurrencies ?? online.data.fiatCurrencies ?? []).filter(
@@ -161,7 +172,19 @@ export function FiatCurrencySettings({ fiatCurrencies = [], onlineFiatCurrencies
             setError('');
             setOriginalCode('');
             setOnlineDetail(false);
-            setDraft({ code: '_:' as const, displayName: { en: '' }, minorUnit: 2 });
+            setDraft({
+              code: createCustomIdentifier([
+                ...reservedCurrencyCodes,
+                ...builtinCurrencies,
+                ...builtinCryptocurrencies,
+                ...fiatCurrencies.map((item) => item.code),
+                ...(online.data.fiatCurrencies ?? []).map((item) => item.code),
+                ...(online.data.cryptocurrencies ?? []).map((item) => item.code),
+                ...(onlineFiatCurrencies ?? []).map((item) => item.code),
+              ]),
+              displayName: { en: '' },
+              minorUnit: 2,
+            });
           }}
         >
           <Plus size={18} />
@@ -281,18 +304,12 @@ export function FiatCurrencySettings({ fiatCurrencies = [], onlineFiatCurrencies
                   }}
                 >
                   <fieldset disabled={saving} class="space-y-3">
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.currencyCode}</span>
-                      <input
-                        class="input w-full"
-                        required
-                        maxLength={14}
-                        pattern="[A-Za-z0-9]{1,14}"
-                        disabled={!!originalCode}
-                        value={draft.code.slice(2)}
-                        onInput={(event) => setDraft({ ...draft, code: `_:${event.currentTarget.value.toUpperCase()}` })}
-                      />
-                    </label>
+                    <dl class="metadata-details">
+                      <div>
+                        <dt>ID</dt>
+                        <dd>{draft.code}</dd>
+                      </div>
+                    </dl>
                     <label class="fieldset">
                       <span class="fieldset-label">{t.metadataName}</span>
                       <input

@@ -1,6 +1,6 @@
 import type { CustomExchangeRates } from '@/finance/customExchangeRates';
 import type { Asset } from '@/models/asset';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import type { CustomCryptocurrency } from '@/models/cryptocurrency';
 import type { CustomAssetType } from '@/models/customAssetType';
 import type { CustomUnitType } from '@/models/customUnitType';
@@ -28,8 +28,8 @@ export interface SettingsViewProps {
   onSaveAssetTypes?: (types: readonly CustomAssetType[]) => Promise<boolean>;
   customRates?: CustomExchangeRates;
   onSaveRates?: (rates: CustomExchangeRates) => void | Promise<boolean>;
-  primaryCurrency?: BuiltinFiatCurrency;
-  onPrimaryCurrencyChange?: (currency: BuiltinFiatCurrency) => void;
+  primaryCurrency?: AssetCurrency;
+  onPrimaryCurrencyChange?: (currency: AssetCurrency) => void;
   homeRegion?: HomeRegion;
   onHomeRegionChange?: (region: HomeRegion) => void;
   assets: readonly Asset[];

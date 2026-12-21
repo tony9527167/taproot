@@ -1,6 +1,5 @@
 import { expect, it } from 'vitest';
 
-import { messages } from '@/i18n/i18n';
 import groups from '../../metadata/asset-groups.json';
 import assetTypes from '../../metadata/asset-types.json';
 import regions from '../../metadata/regions.json';
@@ -19,7 +18,6 @@ it('resolves every asset type to an existing group, unit and localized name', ()
 
     for (const language of ['en', 'zh-CN', 'zh-TW'] as const) {
       expect(assetTypeName(id, language)).toBe(metadata.displayName[language]);
-      expect(messages[language][id]).toBe(metadata.displayName[language]);
       expect(assetUnitName(defaultAssetUnit(id), language)).not.toBe('');
     }
   }

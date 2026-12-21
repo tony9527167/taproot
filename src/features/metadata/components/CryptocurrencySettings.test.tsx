@@ -27,7 +27,7 @@ function field(label: string, value: string) {
   });
 }
 
-it('creates a custom currency with an explicit code, precision and exact decimal rate', async () => {
+it('creates a custom currency with an automatically generated ID, precision and exact decimal rate', async () => {
   document.body.append(container);
   act(() => render(<CryptocurrencySettings cryptocurrencies={[]} assets={[]} saving={false} onSave={save} onBack={() => {}} />, container));
   act(() =>
@@ -36,7 +36,9 @@ it('creates a custom currency with an explicit code, precision and exact decimal
       .click()
   );
 
-  field(messages.en.currencyCode, 'test');
+  const id = container.querySelector('dialog dd')!.textContent!;
+  expect(id).toMatch(/^[A-Z][A-Z0-9_]{0,15}$/);
+  expect(Array.from(container.querySelectorAll('label')).some((label) => label.textContent?.trim() === messages.en.currencyCode)).toBe(false);
   field(messages.en.metadataName, 'Test currency');
   field(messages.en.currencyPrecision, '6');
   field(messages.en.optionalRate, '0.123456789123456789');
@@ -44,7 +46,7 @@ it('creates a custom currency with an explicit code, precision and exact decimal
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 
-  expect(save).toHaveBeenCalledWith([{ code: '_:TEST', displayName: { en: 'Test currency' }, decimals: 6, rate: '0.123456789123456789' }]);
+  expect(save).toHaveBeenCalledWith([{ code: id, displayName: { en: 'Test currency' }, decimals: 6, rate: '0.123456789123456789' }]);
   expect(container.querySelector('dialog')).toBeNull();
 });
 

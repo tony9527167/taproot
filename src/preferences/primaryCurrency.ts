@@ -1,18 +1,14 @@
 import { defaultCurrency } from '@/configs';
-import { exchangeRates } from '@/finance/exchange-rates';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import { builtinCurrencies } from '@/models/currency';
+import type { AssetCurrency } from '@/models/assetCurrency';
+import { isMetadataIdentifier } from '@/models/metadataIdentifier';
 
 const STORAGE_KEY = 'taproot.primaryCurrency';
 
-/** Currencies that can be used for the net worth total. All built-ins have a bundled rate. */
-export const primaryCurrencyCodes = builtinCurrencies.filter((code) => exchangeRates[code] !== undefined);
-
-export function isPrimaryCurrency(value: unknown): value is BuiltinFiatCurrency {
-  return typeof value === 'string' && primaryCurrencyCodes.some((code) => code === value);
+export function isPrimaryCurrency(value: unknown): value is AssetCurrency {
+  return isMetadataIdentifier(value);
 }
 
-export function readPrimaryCurrency(): BuiltinFiatCurrency {
+export function readPrimaryCurrency(): AssetCurrency {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (isPrimaryCurrency(saved)) {
@@ -24,7 +20,7 @@ export function readPrimaryCurrency(): BuiltinFiatCurrency {
   return defaultCurrency;
 }
 
-export function savePrimaryCurrency(currency: BuiltinFiatCurrency): void {
+export function savePrimaryCurrency(currency: AssetCurrency): void {
   if (!isPrimaryCurrency(currency)) {
     return;
   }

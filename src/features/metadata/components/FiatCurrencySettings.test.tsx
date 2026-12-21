@@ -39,7 +39,7 @@ it('lists custom online fiat currencies with read-only details', () => {
     render(
       <FiatCurrencySettings
         onBack={() => {}}
-        onlineFiatCurrencies={[{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
+        onlineFiatCurrencies={[{ code: 'FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
       />,
       container
     )
@@ -53,7 +53,7 @@ it('lists custom online fiat currencies with read-only details', () => {
 
   const dialog = container.querySelector('dialog')!;
 
-  expect(dialog.textContent).toContain('_:FIAT');
+  expect(dialog.textContent).toContain('FIAT');
   expect(dialog.textContent).toContain('250');
   expect(dialog.textContent).toContain(messages.en.metadataReadOnly);
   expect(dialog.querySelector('input')).toBeNull();
@@ -65,7 +65,7 @@ it('shows the region flag for an online fiat currency with a known code', () => 
     render(
       <FiatCurrencySettings
         onBack={() => {}}
-        onlineFiatCurrencies={[{ code: '_:MYR', displayName: { en: 'Malaysian Ringgit', 'zh-CN': '马来西亚林吉特' }, minorUnit: 2 }]}
+        onlineFiatCurrencies={[{ code: 'MYR', displayName: { en: 'Malaysian Ringgit', 'zh-CN': '马来西亚林吉特' }, minorUnit: 2 }]}
       />,
       container
     )
@@ -85,7 +85,7 @@ it('falls back to the globe flag for an online fiat currency with an unknown cod
   document.body.append(container);
   act(() =>
     render(
-      <FiatCurrencySettings onBack={() => {}} onlineFiatCurrencies={[{ code: '_:XYZ', displayName: { en: 'Example', 'zh-CN': '示例' }, minorUnit: 2 }]} />,
+      <FiatCurrencySettings onBack={() => {}} onlineFiatCurrencies={[{ code: 'XYZ', displayName: { en: 'Example', 'zh-CN': '示例' }, minorUnit: 2 }]} />,
       container
     )
   );
@@ -100,7 +100,7 @@ it('falls back to the globe flag for an online fiat currency with an unknown cod
 });
 
 it('saves an existing custom fiat currency and closes on success', async () => {
-  const currency = { code: '_:LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 3 };
+  const currency = { code: 'LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 3 };
   const onSave = vi.fn().mockResolvedValue(true);
   document.body.append(container);
   act(() => render(<FiatCurrencySettings onBack={() => {}} onSave={onSave} fiatCurrencies={[currency]} />, container));
@@ -128,7 +128,11 @@ it('creates a custom fiat currency from the required fields', async () => {
       .click()
   );
 
-  const values = ['local', 'Local currency', '3'];
+  const id = container.querySelector('dialog dd')!.textContent!;
+  expect(id).toMatch(/^[A-Z][A-Z0-9_]{0,15}$/);
+  expect(container.querySelectorAll('dialog input')).toHaveLength(2);
+
+  const values = ['Local currency', '3'];
   values.forEach((value, index) => {
     act(() => {
       const input = container.querySelectorAll<HTMLInputElement>('dialog input')[index];
@@ -140,12 +144,12 @@ it('creates a custom fiat currency from the required fields', async () => {
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
   });
 
-  expect(onSave).toHaveBeenCalledWith([{ code: '_:LOCAL', displayName: { en: 'Local currency' }, minorUnit: 3 }]);
+  expect(onSave).toHaveBeenCalledWith([{ code: id, displayName: { en: 'Local currency' }, minorUnit: 3 }]);
   expect(container.querySelector('dialog')).toBeNull();
 });
 
 it('preserves the draft after a failed save and allows retry', async () => {
-  const currency = { code: '_:LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 2 };
+  const currency = { code: 'LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 2 };
   const onSave = vi.fn().mockResolvedValueOnce(false).mockResolvedValueOnce(true);
   document.body.append(container);
   act(() => render(<FiatCurrencySettings onBack={() => {}} onSave={onSave} fiatCurrencies={[currency]} />, container));
@@ -160,7 +164,7 @@ it('preserves the draft after a failed save and allows retry', async () => {
   });
 
   expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.metadataSaveFailed);
-  expect(container.querySelectorAll<HTMLInputElement>('dialog input')[1].value).toBe('Local currency');
+  expect(container.querySelectorAll<HTMLInputElement>('dialog input')[0].value).toBe('Local currency');
 
   await act(async () => {
     container.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));

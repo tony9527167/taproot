@@ -23,6 +23,8 @@ function decodeCacheEntry(kind: MetadataKind, value: unknown): MetadataCacheEntr
   }
   const data = { ...value.data };
   const items: unknown = Reflect.get(data, kind);
+  // Cached models store their English display names as strings; the response
+  // decoder validates the multilingual wire format.
   if (['assetTypes', 'unitTypes', 'institutions'].includes(kind) && Array.isArray(items)) {
     Reflect.set(
       data,
@@ -31,13 +33,7 @@ function decodeCacheEntry(kind: MetadataKind, value: unknown): MetadataCacheEntr
         if (!item || typeof item !== 'object' || !('displayName' in item) || typeof item.displayName !== 'string') {
           return item;
         }
-        return {
-          ...item,
-          displayName: { en: item.displayName },
-          ...(!('group' in item) && 'displayGroupRawValue' in item ? { group: item.displayGroupRawValue } : {}),
-          ...(!('description' in item) && 'displayDescription' in item ? { description: item.displayDescription } : {}),
-          ...(!('unit' in item) && 'defaultUnitType' in item ? { unit: item.defaultUnitType } : {}),
-        };
+        return { ...item, displayName: { en: item.displayName } };
       })
     );
   }

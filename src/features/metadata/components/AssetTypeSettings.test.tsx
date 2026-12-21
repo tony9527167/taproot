@@ -11,10 +11,10 @@ vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, langua
 
 const type = {
   id: 'LOAN' as const,
-  group: 'other' as const,
+  group: 'OTHER' as const,
   displayName: 'Private loan',
   description: 'For family',
-  unit: 'percent' as const,
+  unit: 'PERCENT' as const,
 };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
@@ -99,7 +99,7 @@ it('adds a custom type in a modal with a generated stable ID', async () => {
   expect(save.mock.lastCall![0][1]).toMatchObject({
     id: expect.stringMatching(/^[A-Z][A-Z0-9_]{0,15}$/),
     displayName: 'Venture investment',
-    unit: 'unit',
+    unit: 'UNIT',
   });
   expect(container.querySelector('dialog')).toBeNull();
 });
@@ -120,7 +120,7 @@ it('renames without changing ID or losing the default unit and keeps failed draf
 
 it('blocks deletion when a type is referenced', async () => {
   draw([
-    { id: 'asset', type: type.id, currency: 'USD', currencyScale: 2, value: 100n, quantity: 1n, quantityScale: 0, unitType: 'unit', symbol: '', note: '' },
+    { id: 'asset', type: type.id, currency: 'USD', currencyScale: 2, value: 100n, quantity: 1n, quantityScale: 0, unitType: 'UNIT', symbol: '', note: '' },
   ]);
   await clickRow('Private loan');
 

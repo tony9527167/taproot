@@ -41,3 +41,34 @@ it('shows the catalog name and selects CNH when the browser only returns its cod
     act(() => render(null, container));
   }
 });
+
+it.each(['fiat', 'crypto'])('requires rates for a custom %s primary currency and updates after a rate is added', (kind) => {
+  const container = document.createElement('div');
+  const onChange = vi.fn();
+  const catalogs =
+    kind === 'fiat'
+      ? { fiatCurrencies: [{ code: 'LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }] }
+      : { cryptocurrencies: [{ code: 'LOCAL', displayName: { en: 'Local currency' }, decimals: 6 }] };
+
+  try {
+    act(() => render(<PrimaryCurrencyPicker value="USD" onChange={onChange} {...catalogs} rates={{}} />, container));
+    act(() => {
+      const input = container.querySelector('input')!;
+      input.value = 'LOCAL';
+      input.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    const button = container.querySelector('button')!;
+    expect(button.disabled).toBe(true);
+    expect(button.querySelector('[title]')?.getAttribute('title')).toBe(messages.en.currencyRateMissing);
+    act(() => button.click());
+    expect(onChange).not.toHaveBeenCalled();
+
+    act(() => render(<PrimaryCurrencyPicker value="USD" onChange={onChange} {...catalogs} rates={{ LOCAL: '25' }} />, container));
+    expect(container.querySelector('button')!.disabled).toBe(false);
+    act(() => container.querySelector('button')!.click());
+    expect(onChange).toHaveBeenCalledWith('LOCAL');
+  } finally {
+    act(() => render(null, container));
+  }
+});

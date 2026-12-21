@@ -19,13 +19,13 @@ import type { SealedVault } from './vaultEnvelope';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 9007199254740993n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 9223372036854775807n,
   quantityScale: 18,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: 'Savings 💰',
 };

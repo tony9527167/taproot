@@ -22,9 +22,9 @@ it('fetches a shared URL once and validates each category independently', async 
       updatedAtUtc,
       fiatCurrencyRates: [{ code: 'EUR', rate: '85.12345678901234567890' }],
       cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }],
-      fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
-      assetTypes: [{ id: 'LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
-      unitTypes: [{ id: 'BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
+      fiatCurrencies: [{ code: 'EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
+      assetTypes: [{ id: 'LOAN', group: 'OTHER', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
+      unitTypes: [{ id: 'BARREL', group: 'TANGIBLE', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
       institutions: [],
       cryptocurrencies: [{ code: 'BAD' }],
     })
@@ -45,13 +45,13 @@ it('fetches a shared URL once and validates each category independently', async 
   });
   expect(result.cache.cryptocurrencyRates?.data).toEqual({ cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }] });
   expect(result.cache.fiatCurrencies?.data).toEqual({
-    fiatCurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
+    fiatCurrencies: [{ code: 'EXAMPLE', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   });
   expect(result.cache.assetTypes?.data).toEqual({
-    assetTypes: [{ id: 'LOAN', displayName: 'Private loan', description: '', group: 'other', unit: 'unit' }],
+    assetTypes: [{ id: 'LOAN', displayName: 'Private loan', description: '', group: 'OTHER', unit: 'UNIT' }],
   });
   expect(result.cache.unitTypes?.data).toEqual({
-    unitTypes: [{ id: 'BARREL', displayName: 'Barrel', description: '', group: 'tangible' }],
+    unitTypes: [{ id: 'BARREL', displayName: 'Barrel', description: '', group: 'TANGIBLE' }],
   });
   expect(result.cache.institutions?.data).toEqual({ institutions: [] });
 });

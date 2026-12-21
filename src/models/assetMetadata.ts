@@ -50,13 +50,13 @@ export function assetUnitName(unit: AssetUnitType, language: string, customUnits
 }
 
 export function requiresValuation(type: AssetType): boolean {
-  return type === 'securities' || type === 'crypto';
+  return type === 'SECURITIES' || type === 'CRYPTO';
 }
 
 // Property and precious metals and jewelry require a quantity. Other types may retain optional
 // quantity metadata. Total value already includes quantity and is never multiplied.
 export function requiresQuantity(type: AssetType): boolean {
-  return type === 'realEstate' || type === 'preciousMetalsAndJewelry';
+  return type === 'REAL_ESTATE' || type === 'PRECIOUS_METALS_AND_JEWELRY';
 }
 
 export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAssetType[] = []): AssetUnitType {
@@ -64,7 +64,7 @@ export function defaultAssetUnit(type: AssetType, customTypes: readonly CustomAs
   if (custom) {
     return custom.unit;
   }
-  return Object.hasOwn(assetTypeCatalog, type) ? (assetTypeCatalog[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'unit';
+  return Object.hasOwn(assetTypeCatalog, type) ? (assetTypeCatalog[type as BuiltinAssetType].unit as BuiltinAssetUnitType) : 'UNIT';
 }
 
 export function assetTypeSearchNames(type: AssetType): readonly string[] {

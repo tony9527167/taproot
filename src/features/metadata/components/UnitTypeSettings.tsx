@@ -57,7 +57,7 @@ function useUnitTypeSettings({ unitTypes, assets, assetTypes, saving, onSave }: 
       id: createUnitTypeIdentifier([...unitTypes, ...onlineUnits].map((unit) => unit.id)),
       displayName: '',
       description: '',
-      group: 'tangible',
+      group: 'TANGIBLE',
     });
   }
 

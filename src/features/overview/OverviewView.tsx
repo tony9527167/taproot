@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 
+import type { CurrencyOptionsProps } from '@/components/inputs/useCurrencyOptions';
 import { defaultCurrency } from '@/configs';
 import { formatCurrencyTotal } from '@/finance/currencyTotal';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import type { CustomAssetType } from '@/models/customAssetType';
 import type { Snapshot, SnapshotTrigger } from '@/models/snapshot';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
@@ -15,6 +16,8 @@ import { PrimaryCurrencyDialog } from './PrimaryCurrencyDialog';
 
 export function OverviewView({
   assets,
+  fiatCurrencies,
+  cryptocurrencies,
   onAddAsset,
   onVisit,
   snapshots = [],
@@ -25,7 +28,7 @@ export function OverviewView({
   primaryCurrency = defaultCurrency,
   onPrimaryCurrencyChange,
   customAssetTypes = [],
-}: {
+}: CurrencyOptionsProps & {
   assets: readonly Asset[];
   customAssetTypes?: readonly CustomAssetType[];
   snapshots?: readonly Snapshot[];
@@ -33,10 +36,9 @@ export function OverviewView({
   onCapture?: (snapshot: Snapshot) => Promise<boolean>;
   onAddAsset: () => void;
   onVisit?: (trigger: SnapshotTrigger) => void;
-  rates?: Readonly<Record<string, string>>;
   customRateCodes?: readonly string[];
-  primaryCurrency?: BuiltinFiatCurrency;
-  onPrimaryCurrencyChange?: (currency: BuiltinFiatCurrency) => void;
+  primaryCurrency?: AssetCurrency;
+  onPrimaryCurrencyChange?: (currency: AssetCurrency) => void;
 }) {
   const visit = useRef(onVisit);
   visit.current = onVisit;
@@ -104,7 +106,14 @@ export function OverviewView({
       {onCapture && <HistoryCard snapshots={snapshots} currency={primaryCurrency} total={total} rates={rates} saving={saving} onCapture={onCapture} />}
 
       {editingCurrency && onPrimaryCurrencyChange && (
-        <PrimaryCurrencyDialog value={primaryCurrency} onChange={onPrimaryCurrencyChange} onClose={() => setEditingCurrency(false)} />
+        <PrimaryCurrencyDialog
+          fiatCurrencies={fiatCurrencies}
+          cryptocurrencies={cryptocurrencies}
+          rates={rates}
+          value={primaryCurrency}
+          onChange={onPrimaryCurrencyChange}
+          onClose={() => setEditingCurrency(false)}
+        />
       )}
     </>
   );

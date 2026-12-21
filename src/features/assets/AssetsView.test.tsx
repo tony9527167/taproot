@@ -10,7 +10,7 @@ import { assetRowNoteMaxCharacters } from '@/finance/assetDisplay';
 import { assetNoteInputMaxCharacters, valuationInput } from '@/finance/assetForm';
 import { messages } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
-import { builtinAssetTypes } from '@/models/assetMetadata';
+import { assetTypeName, builtinAssetTypes } from '@/models/assetMetadata';
 import { defaultInstitution, institutions } from '@/models/metadata';
 import { decodeVaultPayload, encodeVaultPayload } from '@/storage/vaultCodec';
 import { readPlainVaultAssets } from '@/storage/vaultEnvelope';
@@ -272,7 +272,7 @@ describe('cash asset entry', () => {
 
     expect(saveAssets).toHaveBeenCalledTimes(1);
     expect(saveAssets.mock.calls[0][0][0]).toMatchObject({
-      type: 'cash',
+      type: 'CASH',
       value: 9007199254740993n,
       currency: 'USD',
       currencyScale: 2,
@@ -682,7 +682,7 @@ describe('asset types and metadata', () => {
     expect(asset.type).toBe(type);
     expect(asset.value).toBe(12345n);
     expect(decodeVaultPayload(encodeVaultPayload([asset]))).toEqual([asset]);
-    if (type === 'securities' || type === 'crypto') {
+    if (type === 'SECURITIES' || type === 'CRYPTO') {
       expect(asset.valuationAtUnixMs).toBeGreaterThan(0);
     } else {
       expect(asset.valuationAtUnixMs).toBeUndefined();
@@ -690,7 +690,7 @@ describe('asset types and metadata', () => {
 
     act(() => render(<AssetsView assets={[asset]} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
 
-    expect(container.querySelector('li .font-medium')!.textContent).toBe(messages.en[type]);
+    expect(container.querySelector('li .font-medium')!.textContent).toBe(assetTypeName(type, 'en'));
   });
 
   it('searches type names in both languages without changing the saved type until selection', async () => {
@@ -711,12 +711,12 @@ describe('asset types and metadata', () => {
     fill('10');
     await submit();
 
-    expect(saveAssets.mock.lastCall![0][0].type).toBe('cash');
+    expect(saveAssets.mock.lastCall![0][0].type).toBe('CASH');
   });
 
   it('requires positive property quantity and preserves an invalid draft', async () => {
     await draw();
-    choose(messages.en.assetType, 'realEstate');
+    choose(messages.en.assetType, 'REAL_ESTATE');
     fill('100');
     field(messages.en.quantity, '0');
     await submit();
@@ -725,15 +725,21 @@ describe('asset types and metadata', () => {
     expect(container.querySelector('[role="alert"]')!.textContent).toBe(messages.en.positiveQuantityRequired);
 
     field(messages.en.quantity, '52.123456789');
-    choose(messages.en.unitType, 'sqMeter');
+    choose(messages.en.unitType, 'SQ_METER');
     await submit();
 
-    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'realEstate', value: 10000n, quantity: 52123456789n, quantityScale: 9, unitType: 'sqMeter' });
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({
+      type: 'REAL_ESTATE',
+      value: 10000n,
+      quantity: 52123456789n,
+      quantityScale: 9,
+      unitType: 'SQ_METER',
+    });
   });
 
   it('requires a valid market valuation time', async () => {
     await draw();
-    choose(messages.en.assetType, 'securities');
+    choose(messages.en.assetType, 'SECURITIES');
     fill('100');
     field(messages.en.valuationTime, '');
     await submit();
@@ -745,13 +751,13 @@ describe('asset types and metadata', () => {
     field(messages.en.valuationTime, valuationInput(time));
     await submit();
 
-    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'securities', valuationAtUnixMs: time, unitType: 'share' });
+    expect(saveAssets.mock.lastCall![0][0]).toMatchObject({ type: 'SECURITIES', valuationAtUnixMs: time, unitType: 'SHARE' });
   });
 
   it('preserves metadata and stored precision when editing and duplicating a market asset', async () => {
     const original = {
       id: '550e8400-e29b-41d4-a716-446655440000',
-      type: 'securities' as const,
+      type: 'SECURITIES' as const,
       value: 123456789n,
       currency: 'USD' as const,
       currencyScale: 6,
@@ -781,7 +787,7 @@ describe('asset types and metadata', () => {
   it('retains type, quantity, unit, symbol and valuation drafts after persistence fails', async () => {
     saveAssets.mockResolvedValueOnce(false);
     await draw();
-    choose(messages.en.assetType, 'preciousMetalsAndJewelry');
+    choose(messages.en.assetType, 'PRECIOUS_METALS_AND_JEWELRY');
     fill('100');
     field(messages.en.quantity, '12.345678901');
     field(messages.en.assetSymbol, 'GOLD');
@@ -793,10 +799,10 @@ describe('asset types and metadata', () => {
     await submit();
 
     expect(saveAssets.mock.lastCall![0][0]).toMatchObject({
-      type: 'preciousMetalsAndJewelry',
+      type: 'PRECIOUS_METALS_AND_JEWELRY',
       quantity: 12345678901n,
       quantityScale: 9,
-      unitType: 'gram',
+      unitType: 'GRAM',
       symbol: 'GOLD',
     });
   });
@@ -805,10 +811,10 @@ describe('asset types and metadata', () => {
 it('selects named custom types with their default units and preserves existing assets after renaming', async () => {
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Private loan',
     description: 'Family lending',
-    unit: 'percent' as const,
+    unit: 'PERCENT' as const,
   };
 
   act(() =>
@@ -824,13 +830,13 @@ it('selects named custom types with their default units and preserves existing a
 
   const asset = saveAssets.mock.lastCall![0][0];
 
-  expect(asset).toMatchObject({ type: type.id, unitType: 'percent' });
+  expect(asset).toMatchObject({ type: type.id, unitType: 'PERCENT' });
 
   act(() =>
     render(
       <AssetsView
         assets={[asset]}
-        customAssetTypes={[{ ...type, displayName: 'Family loan', unit: 'unit' }]}
+        customAssetTypes={[{ ...type, displayName: 'Family loan', unit: 'UNIT' }]}
         savingVault={false}
         saveVaultError=""
         saveAssets={saveAssets}
@@ -849,14 +855,14 @@ it('selects named custom types with their default units and preserves existing a
 
 it('shows a primary-currency asset type breakdown with shares', () => {
   const cash: Asset = {
-    id: 'cash',
-    type: 'cash',
+    id: 'CASH',
+    type: 'CASH',
     value: 300n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
   };
@@ -867,7 +873,7 @@ it('shows a primary-currency asset type breakdown with shares', () => {
         saveVaultError=""
         savingVault={false}
         saveAssets={saveAssets}
-        assets={[cash, { ...cash, id: 'stock', type: 'securities', currency: 'JPY', currencyScale: 0, value: 100n }]}
+        assets={[cash, { ...cash, id: 'stock', type: 'SECURITIES', currency: 'JPY', currencyScale: 0, value: 100n }]}
         rates={{ JPY: '10000' }}
       />,
       container
@@ -917,13 +923,13 @@ it('selects an institution by native alias and saves its identity with the accou
 it('searches display names and account metadata without modifying saved assets', async () => {
   const asset: Asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash',
+    type: 'CASH',
     currency: 'JPY',
     currencyScale: 0,
     value: 100n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: 'Travel',
     accountName: 'Joint savings',
@@ -958,16 +964,16 @@ it('searches display names and account metadata without modifying saved assets',
 });
 
 it('groups filtered assets by institution with converted subtotals', async () => {
-  const institution = { id: 'bank', displayName: 'Community', regionCode: 'US' };
+  const institution = { id: 'BANK', displayName: 'Community', regionCode: 'US' };
   const asset: Asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash',
+    type: 'CASH',
     currency: 'USD',
     currencyScale: 2,
     value: 100n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: 'Travel',
     institution,
@@ -1077,17 +1083,17 @@ it('places additional details after the note input', async () => {
 it('offers account grouping only for multiple accounts and keeps it available while searching', () => {
   const asset: Asset = {
     id: 'savings',
-    type: 'cash',
+    type: 'CASH',
     currency: 'USD',
     currencyScale: 2,
     value: 100n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: 'Travel',
     accountName: 'Savings',
-    institution: { id: 'bank', displayName: 'Community', regionCode: 'US' },
+    institution: { id: 'BANK', displayName: 'Community', regionCode: 'US' },
   };
   const drawAssets = (assets: readonly Asset[]) =>
     act(() => render(<AssetsView assets={assets} savingVault={false} saveVaultError="" saveAssets={saveAssets} />, container));
@@ -1126,4 +1132,62 @@ it('offers account grouping only for multiple accounts and keeps it available wh
   drawAssets([asset]);
   expect(accountButton()).toBeUndefined();
   expect(container.querySelector('[aria-pressed="true"]')?.textContent).toBe(messages.en.byType);
+});
+
+it('rejects a new asset when its default currency has no exchange rate', async () => {
+  act(() =>
+    render(
+      <AssetsView
+        assets={[]}
+        newAssetCurrency="LOCAL"
+        fiatCurrencies={[{ code: 'LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }]}
+        rates={{}}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+      />,
+      container
+    )
+  );
+  act(() => container.querySelector<HTMLButtonElement>('button')!.click());
+  fill('12.34');
+
+  await submit();
+
+  expect(saveAssets).not.toHaveBeenCalled();
+  expect(container.querySelector('[role="alert"]')?.textContent).toBe(messages.en.currencyRateMissing);
+});
+
+it('keeps an existing asset editable after its currency loses its rate', async () => {
+  const asset: Asset = {
+    id: '550e8400-e29b-41d4-a716-446655440000',
+    type: 'CASH',
+    currency: 'LOCAL',
+    currencyScale: 2,
+    value: 1234n,
+    quantity: 1n,
+    quantityScale: 0,
+    unitType: 'UNIT',
+    symbol: '',
+    note: 'Savings',
+  };
+  act(() =>
+    render(
+      <AssetsView
+        assets={[asset]}
+        fiatCurrencies={[{ code: 'LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }]}
+        rates={{}}
+        savingVault={false}
+        saveVaultError=""
+        saveAssets={saveAssets}
+      />,
+      container
+    )
+  );
+  act(() => container.querySelector<HTMLButtonElement>('li button')!.click());
+  fill('56.78');
+
+  await submit();
+
+  expect(saveAssets).toHaveBeenCalledWith([{ ...asset, value: 5678n }]);
 });

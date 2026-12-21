@@ -25,13 +25,13 @@ afterEach(() => {
 it('shows a converted USD total without the rate date', () => {
   const asset: Asset = {
     id: 'usd',
-    type: 'cash',
+    type: 'CASH',
     value: 123456789n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
   };
@@ -51,13 +51,13 @@ it('shows a converted USD total without the rate date', () => {
 it('shows the total in the selected primary currency', () => {
   const asset: Asset = {
     id: 'usd',
-    type: 'cash',
+    type: 'CASH',
     value: 12345n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
   };
@@ -79,14 +79,14 @@ it('omits currency summaries for an empty portfolio', () => {
 
 it('summarizes asset types in descending value with converted totals and percentages', () => {
   const asset: Asset = {
-    id: 'cash',
-    type: 'cash',
+    id: 'CASH',
+    type: 'CASH',
     value: 2000n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
   };
@@ -94,15 +94,15 @@ it('summarizes asset types in descending value with converted totals and percent
   act(() =>
     render(
       <OverviewView
-        assets={[asset, { ...asset, id: 'euro', value: 800n, currency: 'EUR' }, { ...asset, id: 'custom', type: '_:FUND', value: 7000n }]}
+        assets={[asset, { ...asset, id: 'euro', value: 800n, currency: 'EUR' }, { ...asset, id: 'custom', type: 'FUND', value: 7000n }]}
         rates={{ EUR: '80' }}
         customAssetTypes={[
           {
-            id: '_:FUND',
+            id: 'FUND',
             displayName: 'Family fund',
             description: '',
-            group: 'other',
-            unit: 'unit',
+            group: 'OTHER',
+            unit: 'UNIT',
           },
         ]}
         onAddAsset={() => {}}
@@ -126,7 +126,7 @@ it('summarizes asset types in descending value with converted totals and percent
 
 it('applies custom rates and restores the bundled total when overrides are removed', () => {
   const assets: Asset[] = [
-    { id: 'eur', type: 'cash', value: 8000n, currency: 'EUR', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'unit', symbol: '', note: '' },
+    { id: 'eur', type: 'CASH', value: 8000n, currency: 'EUR', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'UNIT', symbol: '', note: '' },
   ];
 
   act(() => render(<OverviewView assets={assets} rates={{ EUR: '80' }} customRateCodes={['EUR']} onAddAsset={() => {}} />, container));
@@ -178,7 +178,7 @@ it('opens the primary currency picker from the total and applies the selection',
 
 it('allows changing the primary currency when a missing rate makes the total unavailable', async () => {
   const assets: Asset[] = [
-    { id: 'cash', type: 'cash', value: 12345n, currency: 'USD', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'unit', symbol: '', note: '' },
+    { id: 'CASH', type: 'CASH', value: 12345n, currency: 'USD', currencyScale: 2, quantity: 1n, quantityScale: 0, unitType: 'UNIT', symbol: '', note: '' },
   ];
   const onPrimaryCurrencyChange = vi.fn();
 

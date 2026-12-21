@@ -71,8 +71,8 @@ function useAssetTypeSettings({ types, customUnits = [], assets, saving, onSave 
       id: createAssetTypeIdentifier([...types, ...onlineTypes].map((item) => item.id)),
       displayName: '',
       description: '',
-      group: 'other',
-      unit: 'unit',
+      group: 'OTHER',
+      unit: 'UNIT',
     });
   }
 
@@ -134,7 +134,7 @@ export function AssetTypeSettings(props: Props) {
 
 function AssetTypeDialog({ t, language, state, allUnits, usage, saveError }: SettingsState & Pick<Props, 'saveError'>) {
   const draft = state.draft;
-  const unit = draft?.unit ?? 'unit';
+  const unit = draft?.unit ?? 'UNIT';
   const unitOptions = [...new Set([...assetUnits(allUnits), ...(isCustomUnitTypeIdentifier(unit) ? [unit] : [])])];
   const errorState = { ...state, error: state.error ? `${state.error} ${saveError}`.trim() : '' };
 

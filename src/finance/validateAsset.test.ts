@@ -6,13 +6,13 @@ import { validateAsset } from './validateAsset';
 function makeAsset(overrides: Partial<Asset> = {}): Asset {
   return {
     id: '550e8400-e29b-41d4-a716-446655440000',
-    type: 'cash',
+    type: 'CASH',
     value: 12345n,
     currency: 'USD',
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
     ...overrides,
@@ -34,7 +34,7 @@ describe('validateAsset', () => {
       expect(asset).toEqual(original);
     });
 
-    it.each(['_:EQUIPMENT', '_:TOLA', '_:POINTS'] as const)('accepts a non-empty suffix in %j', (identifier) => {
+    it.each(['EQUIPMENT', 'TOLA', 'POINTS'] as const)('accepts a non-empty suffix in %j', (identifier) => {
       expect(validateAsset(makeAsset({ [field]: identifier }))).toEqual([]);
     });
   });
@@ -68,7 +68,7 @@ describe('validateAsset', () => {
     expect(validateAsset(makeAsset())).toEqual([]);
   });
 
-  it.each(['securities', 'crypto'] as const)('requires a valuation time for %s', (type) => {
+  it.each(['SECURITIES', 'CRYPTO'] as const)('requires a valuation time for %s', (type) => {
     expect(validateAsset(makeAsset({ type }))).toEqual([
       {
         field: 'valuationAtUnixMs',
@@ -77,14 +77,14 @@ describe('validateAsset', () => {
     ]);
   });
 
-  it.each(['cash', 'bankAccount', 'realEstate', 'vehicles', 'preciousMetalsAndJewelry', 'electronics', 'collectibles', 'other', 'EQUIPMENT'] as const)(
+  it.each(['CASH', 'BANK_ACCOUNT', 'REAL_ESTATE', 'VEHICLES', 'PRECIOUS_METALS_AND_JEWELRY', 'ELECTRONICS', 'COLLECTIBLES', 'OTHER', 'EQUIPMENT'] as const)(
     'allows %s without a valuation time',
     (type) => {
       expect(validateAsset(makeAsset({ type }))).toEqual([]);
     }
   );
 
-  describe.each(['cash', 'securities', 'crypto'] as const)('valuation time for %s', (type) => {
+  describe.each(['CASH', 'SECURITIES', 'CRYPTO'] as const)('valuation time for %s', (type) => {
     it.each([0, 1795392000000, Number.MAX_SAFE_INTEGER])('accepts %s milliseconds', (valuationAtUnixMs) => {
       expect(validateAsset(makeAsset({ type, valuationAtUnixMs }))).toEqual([]);
     });
@@ -103,7 +103,7 @@ describe('validateAsset', () => {
   });
 
   it.each([undefined, -1, 1795392000000])('does not mutate an asset with valuation time %s', (valuationAtUnixMs) => {
-    const asset = makeAsset({ type: 'securities', valuationAtUnixMs });
+    const asset = makeAsset({ type: 'SECURITIES', valuationAtUnixMs });
     const original = { ...asset };
 
     Object.freeze(asset);

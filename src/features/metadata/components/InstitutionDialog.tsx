@@ -90,7 +90,7 @@ function InstitutionDetails({ institution }: { institution: Institution }) {
       </div>
       <div>
         <dt>{t.institutionCategory}</dt>
-        <dd>{categories[institution.category ?? 'other']}</dd>
+        <dd>{categories[institution.category ?? 'OTHER']}</dd>
       </div>
     </dl>
   );

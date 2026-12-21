@@ -18,13 +18,13 @@ vi.mock('@/storage/vaultRepository', () => ({
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 9007199254740993n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: 'Savings',
 };
@@ -230,10 +230,10 @@ describe('useVault saving', () => {
 it('saves custom metadata atomically, preserves it on asset edits, and blocks referenced deletions', async () => {
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Private loan',
     description: '',
-    unit: 'unit' as const,
+    unit: 'UNIT' as const,
   };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([{ ...asset, type: type.id }], [type]));
   await mount();
@@ -273,10 +273,10 @@ it('keeps both assets and definitions unchanged when a replacement import fails'
   await mount();
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Private loan',
     description: '',
-    unit: 'unit' as const,
+    unit: 'UNIT' as const,
   };
   vi.mocked(saveVaultEnvelope).mockRejectedValueOnce(new Error('Storage full'));
 
@@ -406,8 +406,8 @@ it('renames institution snapshots atomically, preserves failed edits and rejects
 });
 
 it('protects units referenced by assets or custom asset-type defaults', async () => {
-  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: '', group: 'tangible' as const };
-  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'tangible' as const, unit: unit.id };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: '', group: 'TANGIBLE' as const };
+  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'TANGIBLE' as const, unit: unit.id };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([asset], [type], [], [], { unitTypes: [unit] }));
   await mount();
 

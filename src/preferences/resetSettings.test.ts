@@ -17,13 +17,13 @@ describe('resetAllSettings', () => {
   it('clears everything in local storage', () => {
     localStorage.setItem('taproot.primaryCurrency', 'EUR');
     localStorage.setItem('taproot.onlineMetadata.v1', '{}');
-    localStorage.setItem('other', 'value');
+    localStorage.setItem('OTHER', 'value');
 
     resetAllSettings();
 
     expect(localStorage.length).toBe(0);
     expect(localStorage.getItem('taproot.primaryCurrency')).toBeNull();
-    expect(localStorage.getItem('other')).toBeNull();
+    expect(localStorage.getItem('OTHER')).toBeNull();
   });
 
   it('leaves session storage untouched', () => {

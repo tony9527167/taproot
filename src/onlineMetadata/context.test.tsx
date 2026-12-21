@@ -228,8 +228,8 @@ it('retains downloaded asset and unit types and institutions after reloading sto
       new Response(
         JSON.stringify({
           updatedAtUtc: data.updatedAtUtc,
-          assetTypes: [{ id: 'LOAN', unit: 'percent', description: 'Private lending', displayName: { en: 'Loan' }, group: 'other' }],
-          unitTypes: [{ id: 'BARREL', displayName: { en: 'Barrel' }, group: 'tangible' }],
+          assetTypes: [{ id: 'LOAN', unit: 'PERCENT', description: 'Private lending', displayName: { en: 'Loan' }, group: 'OTHER' }],
+          unitTypes: [{ id: 'BARREL', displayName: { en: 'Barrel' }, group: 'TANGIBLE' }],
           institutions: [{ id: 'REMOTE', regionCode: 'US', displayName: { en: 'Remote Bank' } }],
         })
       )
@@ -243,7 +243,7 @@ it('retains downloaded asset and unit types and institutions after reloading sto
   const saved = readOnlineMetadata();
   expect(current.failed).toEqual([]);
   expect(saved.cache.assetTypes?.data.assetTypes).toEqual(current.data.assetTypes);
-  expect(saved.cache.assetTypes?.data.assetTypes?.[0]).toMatchObject({ id: 'LOAN', unit: 'percent', description: 'Private lending' });
+  expect(saved.cache.assetTypes?.data.assetTypes?.[0]).toMatchObject({ id: 'LOAN', unit: 'PERCENT', description: 'Private lending' });
   expect(saved.cache.unitTypes?.data.unitTypes?.[0].id).toBe('BARREL');
   expect(saved.cache.institutions?.data.institutions?.[0].id).toBe('REMOTE');
 });

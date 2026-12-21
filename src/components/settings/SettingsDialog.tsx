@@ -1,3 +1,4 @@
+import type { CurrencyOptionsProps } from '@/components/inputs/useCurrencyOptions';
 import { defaultCurrency } from '@/configs';
 import { DateFormatPicker } from '@/features/settings/components/DateFormatPicker';
 import { PrimaryCurrencyPicker } from '@/features/settings/components/PrimaryCurrencyPicker';
@@ -6,15 +7,18 @@ import type { SettingsViewProps } from '@/features/settings/settingsTypes';
 import type { useSettingsActions } from '@/features/settings/useSettingsActions';
 import { useLanguage } from '@/i18n/language';
 
-interface SettingsDialogProps extends Pick<
-  SettingsViewProps,
-  'savingVault' | 'saveVaultError' | 'primaryCurrency' | 'onPrimaryCurrencyChange' | 'homeRegion' | 'onHomeRegionChange'
-> {
+interface SettingsDialogProps
+  extends
+    CurrencyOptionsProps,
+    Pick<SettingsViewProps, 'savingVault' | 'saveVaultError' | 'primaryCurrency' | 'onPrimaryCurrencyChange' | 'homeRegion' | 'onHomeRegionChange'> {
   actions: ReturnType<typeof useSettingsActions>;
 }
 
 export function SettingsDialog({
   actions,
+  fiatCurrencies,
+  cryptocurrencies,
+  rates,
   savingVault,
   saveVaultError,
   primaryCurrency = defaultCurrency,
@@ -89,6 +93,9 @@ export function SettingsDialog({
               <>
                 <p class="mb-4 text-sm text-base-content/65">{t.primaryCurrencyHint}</p>
                 <PrimaryCurrencyPicker
+                  fiatCurrencies={fiatCurrencies}
+                  cryptocurrencies={cryptocurrencies}
+                  rates={rates}
                   value={primaryCurrency}
                   onChange={(currency) => {
                     onPrimaryCurrencyChange(currency);

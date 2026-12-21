@@ -5,13 +5,13 @@ import { formatAssetTotal, groupAssetsByCurrency } from './currencyGroups';
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 12345n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 100n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: '',
 };
@@ -34,7 +34,7 @@ describe('currency groups', () => {
     expect(groupAssetsByCurrency([])).toEqual([]);
     expect(formatAssetTotal([])).toBe('0');
     expect(formatAssetTotal([{ ...asset, value: 0n, currencyScale: 3 }])).toBe('0.000');
-    expect(groupAssetsByCurrency([{ ...asset, currency: '_:EXAMPLE' }])[0].currency).toBe('_:EXAMPLE');
+    expect(groupAssetsByCurrency([{ ...asset, currency: 'EXAMPLE' }])[0].currency).toBe('EXAMPLE');
     expect(
       formatAssetTotal([
         { ...asset, value: 9223372036854775807n },

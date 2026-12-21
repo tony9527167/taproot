@@ -37,9 +37,9 @@ it.each([0, 1])('converts raw and plain v%s data without losing precision, histo
     const output = await convertLegacyJson(input);
     const document = await importBackupDocument(JSON.stringify(output));
 
-    expect(document.assets[0]).toEqual({ ...asset, value: 9007199254740993n, quantity: 1n });
+    expect(document.assets[0]).toEqual({ ...asset, type: 'CASH', unitType: 'UNIT', value: 9007199254740993n, quantity: 1n });
     expect(document.snapshots).toEqual(previous.snapshots);
-    expect(document.customAssetTypes[0].unit).toBe('unit');
+    expect(document.customAssetTypes[0].unit).toBe('UNIT');
     expect(document.customInstitutions).toEqual([{ ...previous.customInstitutions[0], id: 'IBANK' }]);
     expect(document.catalogs.exchangeRates).toEqual(previous.catalogs.exchangeRates);
     expect(output).toHaveProperty('revision', 0);
@@ -80,7 +80,9 @@ it('converts metadata-only backups and rejects invalid or already converted payl
   const output = await convertLegacyJson({ format: 'taproot-metadata', version: 1, envelope });
 
   expect((await importBackupDocument(JSON.stringify(output))).assets).toEqual([]);
-  await expect(convertLegacyJson({ ...previous, version: 2 })).rejects.toThrow('version');
+  await expect(
+    convertLegacyJson({ version: 2, assets: [], metadata: { assetTypes: [], institutions: [], unitTypes: [], cryptocurrencies: [], exchangeRates: {} } })
+  ).rejects.toThrow('version');
   await expect(convertLegacyJson({ ...previous, assets: [{ ...asset, value: '-1' }] })).rejects.toThrow('value');
 });
 
@@ -106,8 +108,16 @@ it.each(['json', 'tdf'])('converts the original %s fixture without losing intege
 });
 
 it('converts CSV aliases, quoted text, zero quantities and history without rounding', async () => {
-  const source: Asset = { ...asset, accountName: '', unitType: 'sqFoot' as const, value: 9007199254740993n, quantity: 0n, note: 'A "quote", and\nnewline' };
-  const csv = '\uFEFF' + exportAssetCsv([source], previous.snapshots).replace('sqFoot', 'Sq. Foot');
+  const source: Asset = {
+    ...asset,
+    type: 'CASH',
+    accountName: '',
+    unitType: 'SQ_FOOT' as const,
+    value: 9007199254740993n,
+    quantity: 0n,
+    note: 'A "quote", and\nnewline',
+  };
+  const csv = '\uFEFF' + exportAssetCsv([source], previous.snapshots).replace('SQ_FOOT', 'Sq. Foot');
 
   const output = await convertLegacyData(encode(csv));
   const document = await importBackupDocument(JSON.stringify(output));
@@ -162,12 +172,55 @@ it('converts metadata, asset references, and rate keys together without rewritin
   expect(document.assets[0].unitType).toBe('ULOT');
   expect(document.customAssetTypes[0].unit).toBe('ULOT');
   expect(document.catalogs.unitTypes?.[0].id).toBe('ULOT');
-  expect(document.assets[0].currency).toBe('_:POINTS');
-  expect(document.catalogs.cryptocurrencies?.[0].code).toBe('_:POINTS');
+  expect(document.assets[0].currency).toBe('CPOINTS');
+  expect(document.catalogs.cryptocurrencies?.[0].code).toBe('CPOINTS');
   expect(document.catalogs.cryptocurrencies?.[0].displayName).toEqual({ en: 'Points' });
   expect(document.catalogs.cryptocurrencies?.[0].decimals).toBe(2);
-  expect(document.catalogs.exchangeRates).toEqual({ '_:POINTS': '100' });
+  expect(document.catalogs.exchangeRates).toEqual({ CPOINTS: '100' });
   expect(document.assets[0].institution?.id).toBe(document.customInstitutions[0].id);
   expect(document.assets[0].note).toBe(typeId);
   expect(document.assets[0].id).toBe(asset.id);
+});
+
+it('converts previous v2 identifiers, references, aliases and rate keys without changing amounts or prose', async () => {
+  const previousV2 = {
+    version: 2,
+    assets: [{ ...asset, type: 'bankAccount', unitType: 'sqMeter', currency: '_:POINTS', note: 'bankAccount _:POINTS' }],
+    snapshots: [{ at: 123, currency: '_:POINTS', total: '1234.567', rate: '25' }],
+    metadata: {
+      assetTypes: [{ id: 'PRIVATE_LOAN', displayName: 'Loan', displayGroupRawValue: 'market', displayDescription: '', defaultUnitType: 'unit' }],
+      institutions: [{ id: 'LOCAL_BANK', regionCode: 'US', displayName: 'Local bank', category: 'paymentProvider' }],
+      unitTypes: [],
+      fiatCurrencies: [{ code: '_:LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }],
+      cryptocurrencies: [{ code: '_:POINTS', displayName: { en: 'Points' }, decimals: 3 }],
+      exchangeRates: { '_:POINTS': '25', '_:LOCAL': '80' },
+    },
+  };
+
+  const converted = await convertLegacyJson(previousV2);
+  const document = await importBackupDocument(JSON.stringify(converted));
+
+  expect(document.assets[0]).toMatchObject({
+    id: asset.id,
+    type: 'BANK_ACCOUNT',
+    unitType: 'SQ_METER',
+    currency: 'CPOINTS',
+    value: 9007199254740993n,
+    note: 'bankAccount _:POINTS',
+  });
+  expect(document.snapshots[0]).toMatchObject({ currency: 'CPOINTS', total: '1234.567', rate: '25' });
+  expect(document.customAssetTypes[0]).toMatchObject({ group: 'MARKET', unit: 'UNIT' });
+  expect(document.customInstitutions[0].category).toBe('PAYMENT_PROVIDER');
+  expect(document.catalogs.fiatCurrencies?.[0].code).toBe('CLOCAL');
+  expect(document.catalogs.cryptocurrencies?.[0].code).toBe('CPOINTS');
+  expect(document.catalogs.exchangeRates).toEqual({ CPOINTS: '25', CLOCAL: '80' });
+});
+
+it('rejects collisions introduced by converting rate keys', async () => {
+  await expect(
+    convertLegacyJson({
+      ...previous,
+      catalogs: { exchangeRates: { '_:POINTS': '25', 'custom:POINTS': '50' } },
+    })
+  ).rejects.toThrow('Duplicate converted exchange rate code');
 });

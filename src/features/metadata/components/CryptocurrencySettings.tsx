@@ -6,6 +6,8 @@ import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
 import { builtinCryptocurrencies, cryptocurrencyName, decodeCryptocurrencies, type CustomCryptocurrency } from '@/models/cryptocurrency';
 import { cryptocurrencyCatalog, type BuiltinCryptocurrency } from '@/models/cryptocurrencyCatalog';
+import { builtinCurrencies } from '@/models/currency';
+import { createCustomIdentifier } from '@/models/customType';
 import { metadataDisplayName, metadataDisplayNameValues } from '@/models/metadataDisplayName';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
@@ -14,6 +16,7 @@ import { MetadataSection } from './MetadataSection';
 import { OnlineCryptocurrencyDetails } from './OnlineCryptocurrencyDetails';
 
 interface Props {
+  reservedCurrencyCodes?: readonly string[];
   cryptocurrencies: readonly CustomCryptocurrency[];
   assets: readonly Asset[];
   saving: boolean;
@@ -21,7 +24,7 @@ interface Props {
   onBack: () => void;
 }
 
-export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSave, onBack }: Props) {
+export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSave, onBack, reservedCurrencyCodes = [] }: Props) {
   const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
   const onlineCurrencies = (online.data.cryptocurrencies ?? []).filter((item) => !cryptocurrencies.some((custom) => custom.code === item.code));
@@ -156,7 +159,18 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
             setError('');
             setOriginalCode('');
             setOnlineDetail(false);
-            setDraft({ code: '_:' as const, displayName: { en: '' }, decimals: 8 });
+            setDraft({
+              code: createCustomIdentifier([
+                ...reservedCurrencyCodes,
+                ...builtinCurrencies,
+                ...builtinCryptocurrencies,
+                ...cryptocurrencies.map((item) => item.code),
+                ...(online.data.fiatCurrencies ?? []).map((item) => item.code),
+                ...(online.data.cryptocurrencies ?? []).map((item) => item.code),
+              ]),
+              displayName: { en: '' },
+              decimals: 8,
+            });
           }}
         >
           <Plus size={18} />
@@ -276,18 +290,12 @@ export function CryptocurrencySettings({ cryptocurrencies, assets, saving, onSav
                   }}
                 >
                   <fieldset disabled={saving} class="space-y-3">
-                    <label class="fieldset">
-                      <span class="fieldset-label">{t.currencyCode}</span>
-                      <input
-                        class="input w-full"
-                        required
-                        maxLength={14}
-                        pattern="[A-Za-z0-9]{1,10}"
-                        disabled={!!originalCode}
-                        value={draft.code.slice(2)}
-                        onInput={(event) => setDraft({ ...draft, code: `_:${event.currentTarget.value.toUpperCase()}` })}
-                      />
-                    </label>
+                    <dl class="metadata-details">
+                      <div>
+                        <dt>ID</dt>
+                        <dd>{draft.code}</dd>
+                      </div>
+                    </dl>
                     <label class="fieldset">
                       <span class="fieldset-label">{t.metadataName}</span>
                       <input

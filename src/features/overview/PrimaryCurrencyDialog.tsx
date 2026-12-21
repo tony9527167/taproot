@@ -1,16 +1,17 @@
 import { useEffect, useRef } from 'preact/hooks';
 
+import type { CurrencyOptionsProps } from '@/components/inputs/useCurrencyOptions';
 import { PrimaryCurrencyPicker } from '@/features/settings/components/PrimaryCurrencyPicker';
 import { useLanguage } from '@/i18n/language';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 
-interface PrimaryCurrencyDialogProps {
-  value: BuiltinFiatCurrency;
-  onChange: (currency: BuiltinFiatCurrency) => void;
+interface PrimaryCurrencyDialogProps extends CurrencyOptionsProps {
+  value: AssetCurrency;
+  onChange: (currency: AssetCurrency) => void;
   onClose: () => void;
 }
 
-export function PrimaryCurrencyDialog({ value, onChange, onClose }: PrimaryCurrencyDialogProps) {
+export function PrimaryCurrencyDialog({ value, onChange, onClose, ...catalogs }: PrimaryCurrencyDialogProps) {
   const { t } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -42,6 +43,7 @@ export function PrimaryCurrencyDialog({ value, onChange, onClose }: PrimaryCurre
         </h3>
         <p class="mb-4 text-sm text-base-content/65">{t.primaryCurrencyHint}</p>
         <PrimaryCurrencyPicker
+          {...catalogs}
           value={value}
           onChange={(currency) => {
             onChange(currency);

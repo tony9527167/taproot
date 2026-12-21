@@ -6,7 +6,7 @@ import { isCustomAssetTypeIdentifier } from '@/models/assetTypeIdentifier';
 import { builtinCryptocurrencies } from '@/models/cryptocurrency';
 import { builtinCurrencies } from '@/models/currency';
 import type { CustomAssetType } from '@/models/customAssetType';
-import { customIdentifierPrefix, isCustomIdentifier } from '@/models/customType';
+import { isCustomIdentifier } from '@/models/customType';
 import { decodeInstitution, type Institution } from '@/models/institution';
 import { TaprootLimitsV1 } from '@/models/limitsV1';
 import { snapshotTriggers, type Snapshot } from '@/models/snapshot';
@@ -76,10 +76,10 @@ function text(value: unknown, path: string): string {
   return value;
 }
 
-function identifier<T extends string>(value: unknown, builtins: readonly T[], path: string): T | `${typeof customIdentifierPrefix}:${string}` {
+function identifier<T extends string>(value: unknown, builtins: readonly T[], path: string): string {
   const id = text(value, path);
   if (isCustomIdentifier(id)) {
-    return id as `${typeof customIdentifierPrefix}:${string}`;
+    return id;
   }
   if (builtins.includes(id as T)) {
     return id as T;
@@ -137,7 +137,7 @@ function decodeAsset(value: unknown, index: number): Asset {
   const asset: Asset = {
     id,
     // Legacy commodity holdings use the precious metals and jewelry category.
-    type: assetTypeIdentifier(source.type === 'commodities' ? 'preciousMetalsAndJewelry' : source.type, `${path}.type`),
+    type: assetTypeIdentifier(source.type === 'commodities' ? 'PRECIOUS_METALS_AND_JEWELRY' : source.type, `${path}.type`),
     value: integer(source.value, `${path}.value`),
     currency: identifier(source.currency, [...builtinCurrencies, ...builtinCryptocurrencies], `${path}.currency`),
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),

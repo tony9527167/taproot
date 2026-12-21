@@ -144,5 +144,5 @@ export type MetadataTypeSettingsState<T extends MetadataEntry> = ReturnType<type
 
 export function useMetadataTypeGroupNames(): Record<AssetTypeGroup, string> {
   const { t } = useLanguage();
-  return { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
+  return { LIQUID: t.groupLiquid, MARKET: t.groupMarket, TANGIBLE: t.groupTangible, OTHER: t.other };
 }

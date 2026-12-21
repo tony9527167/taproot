@@ -5,13 +5,13 @@ import { formatCurrencyTotal } from './currencyTotal';
 
 const usd: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 12345n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 100n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: '',
 };

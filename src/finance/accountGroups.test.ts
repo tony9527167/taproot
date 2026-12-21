@@ -5,19 +5,19 @@ import { accountKey, groupAssetsByAccount } from './accountGroups';
 
 const asset: Asset = {
   id: 'a',
-  type: 'cash',
+  type: 'CASH',
   currency: 'USD',
   currencyScale: 2,
   value: 100n,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: '',
 };
 
 it('distinguishes accounts by institution and name while combining currencies', () => {
-  const bank = { id: 'bank', displayName: 'Community', regionCode: 'US' };
+  const bank = { id: 'BANK', displayName: 'Community', regionCode: 'US' };
   const savings = { ...asset, institution: bank, accountName: 'Savings' };
   const groups = groupAssetsByAccount(
     [
@@ -39,7 +39,7 @@ it('distinguishes accounts by institution and name while combining currencies', 
 });
 
 it('keeps missing conversion rates visible and localizes unnamed accounts', () => {
-  const groups = groupAssetsByAccount([{ ...asset, currency: '_:TEST' }], {}, 'USD', 'zh-CN');
+  const groups = groupAssetsByAccount([{ ...asset, currency: 'TEST' }], {}, 'USD', 'zh-CN');
 
   expect(groups[0]).toMatchObject({ amount: null, percent: '' });
   expect(groups[0].label).toBeTruthy();

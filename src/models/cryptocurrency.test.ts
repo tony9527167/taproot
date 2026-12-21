@@ -48,39 +48,39 @@ it('resolves crypto aliases and bounded value precision without hiding crypto de
 it('stores crypto amounts exactly and converts using units per 100 USD', () => {
   const asset: Asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash',
+    type: 'CASH',
     currency: 'BTC',
     value: 1n,
     currencyScale: 8,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit',
+    unitType: 'UNIT',
     symbol: '',
     note: '',
   };
 
   expect(decodeVaultPayload(encodeVaultPayload([asset]))).toEqual([asset]);
   expect(formatCurrencyTotal([asset], { BTC: '0.000001' })).toBe('1.00');
-  expect(formatCurrencyTotal([{ ...asset, currency: '_:TEST' }], {})).toBeNull();
+  expect(formatCurrencyTotal([{ ...asset, currency: 'TEST' }], {})).toBeNull();
 });
 
 it('rejects duplicate codes, invalid precision, invalid rates, missing names and built-in collisions', () => {
-  const currency = { code: '_:TEST' as const, displayName: { en: 'Test currency' }, decimals: 8 };
+  const currency = { code: 'TEST' as const, displayName: { en: 'Test currency' }, decimals: 8 };
 
   expect(decodeCryptocurrencies([currency])).toEqual([currency]);
-  expect(decodeCryptocurrencies([{ code: '_:TEST', displayName: { en: 'Test currency' } }])).toEqual([
-    { code: '_:TEST', displayName: { en: 'Test currency' }, decimals: 8 },
+  expect(decodeCryptocurrencies([{ code: 'TEST', displayName: { en: 'Test currency' } }])).toEqual([
+    { code: 'TEST', displayName: { en: 'Test currency' }, decimals: 8 },
   ]);
-  expect(cryptocurrencyName('_:TEST', 'zh-CN', [{ ...currency, displayName: { en: 'Test currency', 'zh-CN': '测试币' } }])).toBe('测试币');
-  expect(cryptocurrencyName('_:TEST', 'zh-TW', [currency])).toBe('Test currency');
+  expect(cryptocurrencyName('TEST', 'zh-CN', [{ ...currency, displayName: { en: 'Test currency', 'zh-CN': '测试币' } }])).toBe('测试币');
+  expect(cryptocurrencyName('TEST', 'zh-TW', [currency])).toBe('Test currency');
 
   for (const invalid of [
-    { code: '_:TEST', name: 'Test currency', decimals: 8 },
-    { code: '_:TEST', displayName: { en: ' ' }, decimals: 8 },
-    { code: '_:TEST', displayName: { en: 'Test currency', 'zh-TW': 1 }, decimals: 8 },
+    { code: 'TEST', name: 'Test currency', decimals: 8 },
+    { code: 'TEST', displayName: { en: ' ' }, decimals: 8 },
+    { code: 'TEST', displayName: { en: 'Test currency', 'zh-TW': 1 }, decimals: 8 },
     { ...currency, decimals: 10 },
-    { ...currency, code: '_:BTC' },
-    { ...currency, code: '_:BAD code' },
+    { ...currency, code: 'BTC' },
+    { ...currency, code: 'BAD code' },
     { ...currency, rate: '0' },
   ]) {
     expect(() => decodeCryptocurrencies([invalid])).toThrow();

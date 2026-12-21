@@ -14,9 +14,11 @@ import { InstitutionSettings } from '@/features/metadata/components/InstitutionS
 import { OnlineMetadataToggle } from '@/features/metadata/components/OnlineMetadataToggle';
 import { UnitTypeSettings } from '@/features/metadata/components/UnitTypeSettings';
 import { SnapshotSettings } from '@/features/settings/components/SnapshotSettings';
+import { effectiveExchangeRates } from '@/finance/effectiveExchangeRates';
 import { useLanguage } from '@/i18n/language';
-import { cryptocurrencyRates } from '@/models/cryptocurrency';
-import { currencyDisplayName } from '@/models/currency';
+import { cryptocurrencyName, cryptocurrencyRates } from '@/models/cryptocurrency';
+import { fiatCurrencyName } from '@/models/currency';
+import { fiatCurrencyRates } from '@/models/fiatCurrency';
 import type { CustomFiatCurrency } from '@/models/fiatCurrency';
 import { assetTypes, assetUnits, cryptocurrencies, currencies, fiatCurrencies, institutions } from '@/models/metadata';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
@@ -146,6 +148,7 @@ export function SettingsView({
   if (showFiat) {
     return (
       <FiatCurrencySettings
+        reservedCurrencyCodes={currencies(effectiveFiatCurrencies, effectiveCryptocurrencies)}
         fiatCurrencies={catalogs?.fiatCurrencies ?? []}
         assets={assets}
         saving={savingVault}
@@ -160,6 +163,7 @@ export function SettingsView({
   if (showCrypto && onSaveCryptocurrencies) {
     return (
       <CryptocurrencySettings
+        reservedCurrencyCodes={currencies(effectiveFiatCurrencies, effectiveCryptocurrencies)}
         cryptocurrencies={catalogs?.cryptocurrencies ?? []}
         assets={assets}
         saving={savingVault}
@@ -175,7 +179,7 @@ export function SettingsView({
     return (
       <ExchangeRateSettings
         rates={customRates}
-        fallbackRates={cryptocurrencyRates(catalogs?.cryptocurrencies)}
+        fallbackRates={{ ...fiatCurrencyRates(catalogs?.fiatCurrencies), ...cryptocurrencyRates(catalogs?.cryptocurrencies) }}
         fiatCurrencies={effectiveFiatCurrencies}
         cryptocurrencies={effectiveCryptocurrencies}
         onSave={onSaveRates}
@@ -238,7 +242,10 @@ export function SettingsView({
               value={
                 <>
                   <Flag code={fiatCurrencyCodeToRegionCode(primaryCurrency) ?? '🏳️'} class="mr-1 inline-block h-5 w-5 align-middle" />{' '}
-                  {currencyDisplayName(primaryCurrency, language)} ({primaryCurrency})
+                  {fiatCurrencyName(primaryCurrency, language, effectiveFiatCurrencies) ??
+                    cryptocurrencyName(primaryCurrency, language, effectiveCryptocurrencies) ??
+                    primaryCurrency}{' '}
+                  ({primaryCurrency})
                 </>
               }
               icon={CircleDollarSign}
@@ -415,6 +422,9 @@ export function SettingsView({
       </section>
 
       <SettingsDialog
+        fiatCurrencies={effectiveFiatCurrencies}
+        cryptocurrencies={effectiveCryptocurrencies}
+        rates={effectiveExchangeRates({ ...catalogs, exchangeRates: customRates }, online.rates)}
         actions={actions}
         savingVault={savingVault}
         saveVaultError={saveVaultError}

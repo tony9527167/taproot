@@ -18,11 +18,11 @@ const data = {
   updatedAtUtc: '2026-12-20 05:36:26',
   fiatCurrencyRates: [{ code: 'EUR', rate: '91' }],
   cryptocurrencyRates: [{ code: 'BTC', rate: '0.0013' }],
-  fiatCurrencies: [{ code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
+  fiatCurrencies: [{ code: 'FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   institutions: [{ id: 'REMOTE', displayName: { en: 'Remote Bank', 'zh-CN': '远程银行' }, regionCode: 'US' }],
-  cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
-  assetTypes: [{ id: 'LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
-  unitTypes: [{ id: 'BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
+  cryptocurrencies: [{ code: 'EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
+  assetTypes: [{ id: 'LOAN', group: 'OTHER', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
+  unitTypes: [{ id: 'BARREL', group: 'TANGIBLE', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
 };
 let container: HTMLDivElement;
 let location = memoryLocation({ path: '/settings', record: true });
@@ -185,7 +185,7 @@ it('shows online cryptocurrencies as read-only and keeps manual save callbacks u
 
   const dialog = container.querySelector('dialog')!;
   expect(dialog.textContent).toContain(t.metadataReadOnly);
-  expect(dialog.textContent).toContain('_:EXAMPLE');
+  expect(dialog.textContent).toContain('EXAMPLE');
   expect(dialog.querySelector('input')).toBeNull();
   expect(save).not.toHaveBeenCalled();
 });

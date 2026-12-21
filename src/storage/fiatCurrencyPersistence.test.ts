@@ -4,7 +4,7 @@ import { mergeVaultDocuments } from './mergeImport';
 import { decodeVaultDocument, encodeVaultPayload } from './vaultCodec';
 
 it('preserves fiat definitions through persistence and import merge', () => {
-  const currency = { code: '_:LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 3 };
+  const currency = { code: 'LOCAL' as const, displayName: { en: 'Local currency' }, minorUnit: 3 };
   const incoming = decodeVaultDocument(encodeVaultPayload([], [], [], [], { fiatCurrencies: [currency] }));
   const current = decodeVaultDocument(encodeVaultPayload([]));
 

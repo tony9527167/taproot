@@ -1,8 +1,7 @@
 // @vitest-environment happy-dom
 import { afterEach, expect, it, vi } from 'vitest';
 
-import { builtinCurrencies } from '@/models/currency';
-import { isPrimaryCurrency, primaryCurrencyCodes, readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
+import { isPrimaryCurrency, readPrimaryCurrency, savePrimaryCurrency } from './primaryCurrency';
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -14,7 +13,6 @@ it('defaults to USD and persists the primary currency', () => {
   expect(readPrimaryCurrency()).toBe('USD');
   savePrimaryCurrency('JPY');
   expect(readPrimaryCurrency()).toBe('JPY');
-  expect(primaryCurrencyCodes).toEqual(builtinCurrencies);
 });
 
 it('rejects unknown currencies and handles unavailable storage', () => {

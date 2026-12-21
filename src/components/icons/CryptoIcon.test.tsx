@@ -18,7 +18,7 @@ it('maps every built-in cryptocurrency to a bundled icon', () => {
 });
 
 it('maps custom codes and falls back to the generic icon', () => {
-  expect(cryptoIconSource('_:FOO')).toBe('/crypto-icons/foo.svg');
+  expect(cryptoIconSource('FOO')).toBe('/crypto-icons/foo.svg');
   expect(cryptoIconSource('_:')).toBe('/crypto-icons/generic.svg');
   expect(cryptoIconSource('bad/code')).toBe('/crypto-icons/generic.svg');
   expect(existsSync(publicFile('/crypto-icons/generic.svg'))).toBe(true);

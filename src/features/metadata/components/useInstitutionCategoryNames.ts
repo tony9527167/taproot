@@ -4,11 +4,11 @@ import type { InstitutionCategory } from '@/models/institution';
 export function useInstitutionCategoryNames(): Record<InstitutionCategory, string> {
   const { t } = useLanguage();
   return {
-    bank: t.institutionBank,
-    brokerage: t.institutionBrokerage,
-    cryptoExchange: t.institutionCryptoExchange,
-    paymentProvider: t.institutionPaymentProvider,
-    wallet: t.institutionWallet,
-    other: t.other,
+    BANK: t.institutionBank,
+    BROKERAGE: t.institutionBrokerage,
+    CRYPTO_EXCHANGE: t.institutionCryptoExchange,
+    PAYMENT_PROVIDER: t.institutionPaymentProvider,
+    WALLET: t.institutionWallet,
+    OTHER: t.other,
   };
 }

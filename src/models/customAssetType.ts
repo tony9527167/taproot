@@ -39,9 +39,9 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
     }
 
     const { id, displayName } = item;
-    const groupValue = Object.hasOwn(item, 'group') ? item.group : item.displayGroupRawValue;
-    const description = Object.hasOwn(item, 'description') ? item.description : item.displayDescription;
-    const unitValue = Object.hasOwn(item, 'unit') ? item.unit : item.defaultUnitType;
+    const groupValue = item.group;
+    const description = item.description;
+    const unitValue = item.unit;
     const group = assetTypeGroups.find((group) => group === groupValue);
 
     if (!isCustomAssetTypeIdentifier(id) || ids.has(id.toLowerCase())) {
@@ -83,7 +83,7 @@ export function decodeOnlineAssetTypes(value: unknown): CustomAssetType[] {
 
     const source = item as Record<string, unknown>;
     const { id, displayName } = source;
-    const group = assetTypeGroups.find((group) => group === (source.group ?? 'other'));
+    const group = assetTypeGroups.find((group) => group === (source.group ?? 'OTHER'));
 
     if (!isCustomAssetTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate custom asset type ID.');
@@ -94,7 +94,7 @@ export function decodeOnlineAssetTypes(value: unknown): CustomAssetType[] {
     }
 
     validateMetadataDisplayName(displayName);
-    const unit = source.unit === undefined ? 'unit' : source.unit;
+    const unit = source.unit === undefined ? 'UNIT' : source.unit;
     const description = source.description === undefined ? '' : source.description;
     if ((!builtinAssetUnits.some((builtin) => builtin === unit) && !isCustomUnitTypeIdentifier(unit)) || typeof description !== 'string') {
       throw new Error('Invalid custom asset type unit or description.');

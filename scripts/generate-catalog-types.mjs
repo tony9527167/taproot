@@ -18,7 +18,7 @@ const definitions = [];
 for (const [typeName, fileName, identifier = 'id'] of catalogs) {
   const records = JSON.parse(await readFile(new URL(`metadata/${fileName}`, root), 'utf8'));
   const codes = records.map((record) => record[identifier]);
-  if (new Set(codes).size !== codes.length || codes.some((code) => typeof code !== 'string' || !code)) {
+  if (new Set(codes).size !== codes.length || codes.some((code) => typeof code !== 'string' || !/^[A-Z][A-Z0-9_]*$/.test(code))) {
     throw new Error(`Invalid catalog identifiers in ${fileName}.`);
   }
   definitions.push(`export type ${typeName} =\n${codes.map((code) => `  | ${JSON.stringify(code)}`).join('\n')};`);

@@ -1,6 +1,8 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useId, useRef, useState } from 'preact/hooks';
 
+import { UnavailableCurrencyHint } from './UnavailableCurrencyHint';
+
 // Approximates the dropdown's max height (max-h-48 = 12rem) for placement decisions.
 const dropdownMaxHeight = 192;
 
@@ -32,12 +34,13 @@ function visibleBounds(element: HTMLElement): { top: number; bottom: number } {
   return { top, bottom };
 }
 
-interface SelectOption<Value extends string> {
+export interface SelectOption<Value extends string> {
   value: Value;
   label: string;
   description?: string;
   searchText?: string;
   leadingContent?: ComponentChildren;
+  disabledReason?: string;
 }
 
 interface SearchableSelectProps<Value extends string> {
@@ -74,6 +77,9 @@ export function SearchableSelect<Value extends string>({
   }, [open, active, query, id]);
 
   function select(code: Value) {
+    if (allOptions.find((option) => option.value === code)?.disabledReason) {
+      return;
+    }
     onChange(code);
     setOpen(false);
     setQuery('');
@@ -163,7 +169,9 @@ export function SearchableSelect<Value extends string>({
               id={`${id}-option-${index}`}
               role="option"
               aria-selected={option.value === value}
-              class={`flex cursor-pointer items-center gap-2 px-3 py-2 ${index === active ? 'bg-base-300' : 'hover:bg-base-200'}`}
+              aria-disabled={!!option.disabledReason}
+              title={option.disabledReason}
+              class={`flex items-center gap-2 px-3 py-2 ${option.disabledReason ? 'cursor-not-allowed text-base-content/65' : 'cursor-pointer'} ${index === active ? 'bg-base-300' : 'hover:bg-base-200'}`}
               onMouseDown={(event) => event.preventDefault()}
               onClick={() => select(option.value)}
             >
@@ -175,6 +183,7 @@ export function SearchableSelect<Value extends string>({
               <span class="min-w-0 flex-1">
                 <span class="font-medium">{option.label}</span> {option.description && <span class="text-base-content/65">{option.description}</span>}
               </span>
+              {option.disabledReason && <UnavailableCurrencyHint reason={option.disabledReason} />}
             </li>
           ))}
           {options.length === 0 && (

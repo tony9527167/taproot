@@ -42,21 +42,31 @@ function convertLegacyCryptocurrencies(value: unknown): unknown {
 }
 
 function convertLegacyMetadata(value: unknown): unknown {
-  if (!isRecord(value) || !Array.isArray(value.cryptocurrencies)) {
+  if (!isRecord(value)) {
     return value;
   }
-  return { ...value, cryptocurrencies: convertLegacyCryptocurrencies(value.cryptocurrencies) };
+  return {
+    ...value,
+    ...(value.metadata === undefined ? {} : { metadata: convertLegacyMetadata(value.metadata) }),
+    ...(Array.isArray(value.cryptocurrencies) ? { cryptocurrencies: convertLegacyCryptocurrencies(value.cryptocurrencies) } : {}),
+  };
 }
 
-/** Rewrite only identity fields and rate keys; preserve user text and asset UUIDs. */
+/** Convert identity fields only; asset UUIDs and human text are preserved. */
 function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
   if (typeof value === 'string') {
-    if (!['id', 'type', 'currency', 'unitType', 'defaultUnitType', 'code'].includes(field) || !value.toLowerCase().startsWith('custom:')) {
+    const identityFields = ['type', 'currency', 'unitType', 'unit', 'code', 'group', 'category', 'institutionId'];
+    const prefixed = /^(custom:|_:)/i.test(value);
+    if (!identityFields.includes(field) && !(field === 'id' && prefixed)) {
       return value;
     }
-    const suffix = value.slice(7).toUpperCase();
-    const prefix = field === 'type' ? 'A' : field === 'unitType' || field === 'defaultUnitType' ? 'U' : field === 'id' ? 'I' : '_:';
-    if (/^[A-Z0-9]{1,14}$/.test(suffix)) {
+    const upper = (text: string) => text.replace(/([a-z])([A-Z])/g, '$1_$2').toUpperCase();
+    if (!prefixed) {
+      return upper(value);
+    }
+    const suffix = value.replace(/^(custom:|_:)/i, '').toUpperCase();
+    const prefix = field === 'type' ? 'A' : field === 'unitType' || field === 'unit' ? 'U' : field === 'id' || field === 'institutionId' ? 'I' : 'C';
+    if (/^[A-Z0-9_]{1,15}$/.test(suffix)) {
       return `${prefix}${suffix}`;
     }
     // Keep arbitrary legacy names distinct, including UUIDs and non-ASCII IDs.
@@ -64,20 +74,29 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
     for (const character of value.toLowerCase()) {
       hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;
     }
-    const converted = `${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 6)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
-    return `${prefix}${converted}`;
+    return `${prefix}${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 7)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
   }
   if (Array.isArray(value)) {
     return value.map((item) => convertLegacyIdentifiers(item, field));
   }
   if (isRecord(value)) {
-    const entries = Object.entries(value).map(
-      ([key, item]) =>
-        [
-          field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : key,
-          convertLegacyIdentifiers(item, key === 'id' && field === 'unitTypes' ? 'unitType' : key === 'id' && field === 'assetTypes' ? 'type' : key),
-        ] as const
-    );
+    const aliases: Record<string, string> = { displayGroupRawValue: 'group', displayDescription: 'description', defaultUnitType: 'unit' };
+    const entries = Object.entries(value)
+      .filter(([key]) => !aliases[key] || !(aliases[key] in value))
+      .map(([key, item]) => {
+        const target = aliases[key] ?? key;
+        const identity =
+          target === 'id'
+            ? field === 'unitTypes'
+              ? 'unitType'
+              : field === 'assetTypes'
+                ? 'type'
+                : field === 'institution' || field === 'institutions'
+                  ? 'institutionId'
+                  : target
+            : target;
+        return [field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : target, convertLegacyIdentifiers(item, identity)] as const;
+      });
     if (new Set(entries.map(([key]) => key)).size !== entries.length) {
       throw new Error('Duplicate converted exchange rate code.');
     }
@@ -86,9 +105,12 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
   return value;
 }
 
-/** Convert a raw legacy (v0/v1) payload object into the current v2 document. */
+/** Convert previous payload shapes and identifiers into the clean v2 document. */
 export function convertLegacyPayload(value: unknown): VaultDocument {
   const payload = asRecord(value, 'vault');
+  if (payload.version === 2) {
+    return decodeVaultDocument(JSON.stringify(convertLegacyIdentifiers(convertLegacyMetadata(payload))));
+  }
   if (!isLegacyVersion(payload.version)) {
     throw new Error('version: expected a legacy vault payload.');
   }
@@ -112,6 +134,7 @@ export function convertLegacyPayload(value: unknown): VaultDocument {
           }),
           institutions: payload.customInstitutions === undefined ? [] : payload.customInstitutions,
           unitTypes: catalogs.unitTypes === undefined ? [] : catalogs.unitTypes,
+          fiatCurrencies: catalogs.fiatCurrencies ?? [],
           cryptocurrencies: convertLegacyCryptocurrencies(catalogs.cryptocurrencies === undefined ? [] : catalogs.cryptocurrencies),
           exchangeRates: catalogs.exchangeRates === undefined ? {} : catalogs.exchangeRates,
         },
@@ -185,10 +208,13 @@ async function convertValue(value: unknown, password: string): Promise<string | 
     payload = value;
   }
 
-  if (!isRecord(payload) || !isLegacyVersion(payload.version)) {
+  if (!isRecord(payload) || (!isLegacyVersion(payload.version) && payload.version !== 2)) {
     return null;
   }
 
+  if (payload.version === 2 && JSON.stringify(convertLegacyIdentifiers(payload)) === JSON.stringify(payload)) {
+    return null;
+  }
   const document = convertLegacyPayload(payload);
   return encrypted ? makeEncryptedEnvelope(document, password) : makePlainEnvelope(document);
 }
@@ -204,31 +230,31 @@ export async function convertLegacyJson(value: unknown, password = ''): Promise<
 
 // Preserve unsupported measurements as distinct custom IDs; never rescale quantity.
 const legacyUnits: Record<string, string> = {
-  unit: 'unit',
-  token: 'unit',
-  share: 'share',
-  gram: 'gram',
-  'gram (g)': 'gram',
-  squaremeter: 'sqMeter',
-  'sq. meter': 'sqMeter',
-  sqmeter: 'sqMeter',
-  sqfoot: 'sqFoot',
-  'sq. foot': 'sqFoot',
-  acre: 'acre',
-  hectare: 'hectare',
-  ping: 'ping',
-  'ping (坪)': 'ping',
-  ownershippercent: 'percent',
-  '% ownership': 'percent',
-  percent: 'percent',
-  other: 'other',
-  item: '_:ITEM',
-  contract: '_:CONTRACT',
-  kilogram: '_:KILOGRAM',
-  'kilogram (kg)': '_:KILOGRAM',
-  troyounce: '_:TROYOUNCE',
-  'troy ounce (ozt)': '_:TROYOUNCE',
-  tael: '_:TAEL',
+  unit: 'UNIT',
+  token: 'UNIT',
+  share: 'SHARE',
+  gram: 'GRAM',
+  'gram (g)': 'GRAM',
+  squaremeter: 'SQ_METER',
+  'sq. meter': 'SQ_METER',
+  sqmeter: 'SQ_METER',
+  sqfoot: 'SQ_FOOT',
+  'sq. foot': 'SQ_FOOT',
+  acre: 'ACRE',
+  hectare: 'HECTARE',
+  ping: 'PING',
+  'ping (坪)': 'PING',
+  ownershippercent: 'PERCENT',
+  '% ownership': 'PERCENT',
+  percent: 'PERCENT',
+  other: 'OTHER',
+  item: 'UITEM',
+  contract: 'UCONTRACT',
+  kilogram: 'UKILOGRAM',
+  'kilogram (kg)': 'UKILOGRAM',
+  troyounce: 'UTROYOUNCE',
+  'troy ounce (ozt)': 'UTROYOUNCE',
+  tael: 'UTAEL',
 };
 
 function legacyUnitIdentifier(raw: string): string {

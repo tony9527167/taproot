@@ -1,9 +1,9 @@
 [
   {
-    "id": "cash",
+    "id": "CASH",
     "icon": "banknote",
-    "group": "liquid",
-    "unit": "unit",
+    "group": "LIQUID",
+    "unit": "UNIT",
     "displayName": {
       "en": "Cash",
       "zh-CN": "现金",
@@ -11,10 +11,10 @@
     }
   },
   {
-    "id": "bankAccount",
+    "id": "BANK_ACCOUNT",
     "icon": "landmark",
-    "group": "liquid",
-    "unit": "unit",
+    "group": "LIQUID",
+    "unit": "UNIT",
     "displayName": {
       "en": "Bank account",
       "zh-CN": "银行账户",
@@ -22,10 +22,10 @@
     }
   },
   {
-    "id": "securities",
+    "id": "SECURITIES",
     "icon": "chart-no-axes-combined",
-    "group": "market",
-    "unit": "share",
+    "group": "MARKET",
+    "unit": "SHARE",
     "displayName": {
       "en": "Securities",
       "zh-CN": "证券",
@@ -33,10 +33,10 @@
     }
   },
   {
-    "id": "crypto",
+    "id": "CRYPTO",
     "icon": "bitcoin",
-    "group": "market",
-    "unit": "unit",
+    "group": "MARKET",
+    "unit": "UNIT",
     "displayName": {
       "en": "Cryptocurrency",
       "zh-CN": "加密货币",
@@ -44,10 +44,10 @@
     }
   },
   {
-    "id": "realEstate",
+    "id": "REAL_ESTATE",
     "icon": "house",
-    "group": "tangible",
-    "unit": "unit",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
     "displayName": {
       "en": "Real estate",
       "zh-CN": "房产",
@@ -55,10 +55,10 @@
     }
   },
   {
-    "id": "vehicles",
+    "id": "VEHICLES",
     "icon": "car",
-    "group": "tangible",
-    "unit": "unit",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
     "displayName": {
       "en": "Vehicles",
       "zh-CN": "车辆",
@@ -66,10 +66,10 @@
     }
   },
   {
-    "id": "preciousMetalsAndJewelry",
+    "id": "PRECIOUS_METALS_AND_JEWELRY",
     "icon": "gem",
-    "group": "tangible",
-    "unit": "gram",
+    "group": "TANGIBLE",
+    "unit": "GRAM",
     "displayName": {
       "en": "Precious metals & jewelry",
       "zh-CN": "贵金属与珠宝",
@@ -77,10 +77,10 @@
     }
   },
   {
-    "id": "electronics",
+    "id": "ELECTRONICS",
     "icon": "laptop",
-    "group": "tangible",
-    "unit": "unit",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
     "displayName": {
       "en": "Electronics",
       "zh-CN": "电子产品",
@@ -88,10 +88,10 @@
     }
   },
   {
-    "id": "collectibles",
+    "id": "COLLECTIBLES",
     "icon": "package",
-    "group": "tangible",
-    "unit": "unit",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
     "displayName": {
       "en": "Collectibles",
       "zh-CN": "收藏品",
@@ -99,10 +99,10 @@
     }
   },
   {
-    "id": "other",
+    "id": "OTHER",
     "icon": "shapes",
-    "group": "other",
-    "unit": "unit",
+    "group": "OTHER",
+    "unit": "UNIT",
     "displayName": {
       "en": "Other",
       "zh-CN": "其他",

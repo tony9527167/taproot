@@ -70,8 +70,7 @@ export function regionSearchNames(code: string): readonly string[] {
   return region ? Object.values(region.displayName) : [];
 }
 
-/** Region code for a fiat currency (custom `_:` codes included), or undefined when unrecognized. */
+/** Region code for a fiat currency, or undefined when unrecognized. */
 export function fiatCurrencyCodeToRegionCode(code: string): string | undefined {
-  const ticker = code.startsWith('_:') ? code.slice(2) : code;
-  return fiatCurrencyCodeToRegionCodeMap[ticker];
+  return fiatCurrencyCodeToRegionCodeMap[code];
 }

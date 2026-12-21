@@ -1,25 +1,25 @@
 # Metadata IDs (v2)
 
-Custom fiat and cryptocurrency codes
-start with `_:`. IDs contain 1–14 uppercase ASCII letters or digits after the
-prefix, with a maximum total length of 16 characters. Keep IDs unchanged when
-names or other metadata change. IDs are unique ignoring case within each catalog.
+Application metadata IDs and groups use uppercase ASCII letters, digits, and
+underscores; camel case becomes upper snake case (`bankAccount` → `BANK_ACCOUNT`).
+Custom IDs match `[A-Z][A-Z0-9_]{0,15}`. The `_:` and `custom:` prefixes are invalid.
+Currency codes cannot reuse any built-in fiat or cryptocurrency code and must be
+unique across both currency catalogs.
 
-Use recognizable abbreviations when assigning IDs manually. Built-in institution IDs
-follow the country and headquarters rules in [institution-ids.md](institution-ids.md).
-Other metadata has no geographic suffix.
-Built-in IDs retain their existing domain formats.
+Custom asset-type, unit-type, institution, fiat-currency, and cryptocurrency IDs
+are generated automatically when opening the add modal and displayed as read-only
+text. Generation avoids existing custom, online, and built-in IDs. Keep IDs stable
+when changing names or other metadata. Institution IDs are unique across regions.
 
-The app reads and writes v2 only. Legacy prefix conversion belongs exclusively to
-`scripts/convert-legacy-data.ts`, which rewrites definitions, references, and rate
-keys together. Arbitrary legacy IDs receive deterministic uppercase IDs; names,
-notes, amounts, and asset UUIDs remain unchanged. Duplicate converted metadata
-is rejected by v2 validation rather than silently merged.
+Built-in institution IDs follow [institution-ids.md](institution-ids.md); external
+BICs, icon names, locale tags, and other external identifiers retain their formats.
+The default institution ID is `DEFAULT`.
 
-Custom asset-type, unit-type, and institution IDs are generated automatically when opening the add modal and
-are displayed as read-only text, without an ID input. New IDs match `[A-Z][A-Z0-9_]{0,15}` (at most 16
-characters). Generation avoids existing custom, online, and built-in IDs within each category,
-ignoring case. Custom and online definitions cannot replace built-in entries.
-Custom institution IDs must also be unique across regions.
-Online institutions use the same ID format and cannot reuse
-any built-in institution ID, including the default institution.
+The app reads and writes clean v2 data only. Run `scripts/convert-legacy-data.ts`
+for previous payloads, including earlier v2 files. It rewrites definitions,
+references, groups, categories, and exchange-rate keys together, preserving asset
+UUIDs, amounts, names, and notes. Converted collisions are rejected.
+
+A currency is selectable only when its definition and an effective positive
+exchange rate both exist. USD is the fixed base (100). Missing rates appear as
+disabled currency options with a warning; existing assets remain editable.

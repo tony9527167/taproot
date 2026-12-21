@@ -78,7 +78,6 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, fiatCurrencies
   const dialog = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const returnCode = useRef<AssetCurrency | null>(null);
-  const names = new Intl.DisplayNames([language], { type: 'currency' });
   const currencyCodes = currencies(fiatCurrencies, cryptocurrencies);
   const isFiat = (currency: AssetCurrency) => builtinCurrencies.some((code) => code === currency) || fiatCurrencies.some((item) => item.code === currency);
   const displayName = (code: AssetCurrency) => {
@@ -88,7 +87,7 @@ export function ExchangeRateSettings({ rates, fallbackRates = {}, fiatCurrencies
       (fiatCurrency ? currencyDisplayName(fiatCurrency, language) : undefined) ??
       fiatCurrencyName(code, language, fiatCurrencies) ??
       cryptocurrencyName(code, language, cryptocurrencies) ??
-      (code.startsWith('_:') ? code.slice(2) : names.of(code))
+      code
     );
   };
   const onlineRateKind = (currency: AssetCurrency): MetadataKind => {

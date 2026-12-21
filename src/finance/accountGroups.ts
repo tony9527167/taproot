@@ -1,6 +1,6 @@
 import { messages, type Language } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import { institutionKey } from '@/models/institution';
 import { institutionDisplayName } from '@/models/institutionCatalog';
 import { hidesFiatDecimals } from '@/preferences/fiatDecimals';
@@ -14,7 +14,7 @@ export function accountKey(asset: Asset): string {
 export function groupAssetsByAccount(
   assets: readonly Asset[],
   rates: Readonly<Record<string, string>> | undefined,
-  currency: BuiltinFiatCurrency,
+  currency: AssetCurrency,
   language: Language,
   showFiatDecimals = true
 ) {

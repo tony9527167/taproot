@@ -13,7 +13,7 @@ node scripts/convert-legacy-data.mjs input.tdf output.json
 
 The same command accepts legacy `.tdf`, `.csv`, and `.json` inputs. It detects
 formats by content and writes a validated v2 JSON backup without overwriting an
-existing output file. JSON inputs support raw v0/v1 payloads, plain or encrypted
+existing output file. JSON inputs support raw v0/v1 payloads and earlier v2 identifiers, plain or encrypted
 backup envelopes, metadata wrappers, and original account-based v1 exports.
 CSV conversion normalizes legacy currency and unit labels while preserving amounts
 and history. TDF conversion authenticates the encrypted container and preserves
@@ -131,21 +131,21 @@ Labels are descriptive; stable identifiers carry identity.
 
 ### Assets
 
-| Field               | Meaning and encoding                                                                                                                                                 |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id`                | UUID string in `8-4-4-4-12` hexadecimal form; unique ignoring case within assets.                                                                                    |
-| `type`              | `cash`, `bankAccount`, `securities`, `crypto`, `realEstate`, `vehicles`, `preciousMetalsAndJewelry`, `electronics`, `collectibles`, `other`, or a custom identifier. |
-| `value`             | Total asset value, a nonnegative integer encoded as a decimal string. It is not a unit price.                                                                        |
-| `currency`          | Built-in currency or cryptocurrency code, or a custom identifier.                                                                                                    |
-| `currencyScale`     | Integer from 0 through 9; value in currency units is `value / 10^currencyScale`.                                                                                     |
-| `quantity`          | Nonnegative integer encoded as a decimal string.                                                                                                                     |
-| `quantityScale`     | Integer from 0 through 18; quantity in measurement units is `quantity / 10^quantityScale`.                                                                           |
-| `unitType`          | `unit`, `share`, `gram`, `ping`, `sqFoot`, `sqMeter`, `acre`, `hectare`, `percent`, `other`, or a custom identifier.                                                 |
-| `symbol`            | String, possibly empty; for example `AAPL`.                                                                                                                          |
-| `note`              | String, possibly empty.                                                                                                                                              |
-| `valuationAtUnixMs` | Optional nonnegative safe integer, Unix milliseconds; required for `securities` and `crypto`.                                                                        |
-| `institution`       | Optional institution object, described below; built-in or custom.                                                                                                    |
-| `accountName`       | Optional string.                                                                                                                                                     |
+| Field               | Meaning and encoding                                                                                                                                                      |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id`                | UUID string in `8-4-4-4-12` hexadecimal form; unique ignoring case within assets.                                                                                         |
+| `type`              | `CASH`, `BANK_ACCOUNT`, `SECURITIES`, `CRYPTO`, `REAL_ESTATE`, `VEHICLES`, `PRECIOUS_METALS_AND_JEWELRY`, `ELECTRONICS`, `COLLECTIBLES`, `OTHER`, or a custom identifier. |
+| `value`             | Total asset value, a nonnegative integer encoded as a decimal string. It is not a unit price.                                                                             |
+| `currency`          | Built-in currency or cryptocurrency code, or a custom identifier.                                                                                                         |
+| `currencyScale`     | Integer from 0 through 9; value in currency units is `value / 10^currencyScale`.                                                                                          |
+| `quantity`          | Nonnegative integer encoded as a decimal string.                                                                                                                          |
+| `quantityScale`     | Integer from 0 through 18; quantity in measurement units is `quantity / 10^quantityScale`.                                                                                |
+| `unitType`          | `UNIT`, `SHARE`, `GRAM`, `PING`, `SQ_FOOT`, `SQ_METER`, `ACRE`, `HECTARE`, `PERCENT`, `OTHER`, or a custom identifier.                                                    |
+| `symbol`            | String, possibly empty; for example `AAPL`.                                                                                                                               |
+| `note`              | String, possibly empty.                                                                                                                                                   |
+| `valuationAtUnixMs` | Optional nonnegative safe integer, Unix milliseconds; required for `SECURITIES` and `CRYPTO`.                                                                             |
+| `institution`       | Optional institution object, described below; built-in or custom.                                                                                                         |
+| `accountName`       | Optional string.                                                                                                                                                          |
 
 Unless marked optional, fields are required. Integer strings match
 `0|[1-9][0-9]*` and must not exceed `9223372036854775807`. Use integer/decimal
@@ -153,7 +153,7 @@ arithmetic, not floating-point conversion. For example, `"123456"` at scale `2`
 means `1234.56`; quantity `"52310000"` at scale `6` means `52.31`. Stored scales
 are authoritative for interpreting amounts, independently of display precision.
 
-Custom currency codes have the case-sensitive prefix `_:` and 1–14 uppercase ASCII letters or digits (16 characters total at most). Custom references should have matching metadata
+Custom currency codes match `[A-Z][A-Z0-9_]{0,15}`; namespaced prefixes are invalid. Custom references should have matching metadata
 definitions so a reader can display their names and units. Current payload
 validation does not enforce reference completeness. Built-in currency codes are
 uppercase stable currency identifiers (for example `USD`, `CNY`, `BTC`, `ETH`);
@@ -163,7 +163,7 @@ can retain codes and interpret stored amounts without knowing their labels.
 ### Snapshots
 
 Each entry has `at` (Unix milliseconds, integer from `0` through
-`8640000000000000`), `currency` (a supported built-in fiat currency code), and
+`8640000000000000`), `currency` (a built-in or custom currency code), and
 `total` (an unscaled nonnegative decimal string, up to 256 integer digits and
 optionally 1–9 fractional digits). `"1234.56"` means exactly 1234.56 currency units.
 This freezes the historical total; do not recalculate it using current rates.
@@ -186,19 +186,19 @@ rate in effect when the frozen total was saved.
 | `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.           |
 
 Custom asset type and unit IDs match `[A-Z][A-Z0-9_]{0,15}`; names must not be blank, descriptions are
-strings (empty allowed), and groups are `liquid`, `market`, `tangible`, or `other`.
+strings (empty allowed), and groups are `LIQUID`, `MARKET`, `TANGIBLE`, or `OTHER`.
 `unit` uses the same identifiers as asset `unitType`. IDs are unique
-ignoring case within each collection. Older `displayGroupRawValue`, `displayDescription`, and `defaultUnitType` fields are accepted on read; saves use `group`, `description`, and `unit`.
+ignoring case within each collection. Only `group`, `description`, and `unit` are accepted; previous field names must be converted with `scripts/convert-legacy-data.ts`.
 
 Institutions require nonempty `id` and `displayName` (whitespace alone is invalid), plus a two-letter ASCII
 `regionCode`, normalized to uppercase. In metadata, IDs match `[A-Z][A-Z0-9_]{0,15}` and
 must be unique ignoring case across regions, without reusing built-in IDs.
 Embedded asset institutions can also use built-in IDs.
-Optional `category` is `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`,
-`wallet`, or `other`; optional `description` is a string.
+Optional `category` is `BANK`, `BROKERAGE`, `CRYPTO_EXCHANGE`, `PAYMENT_PROVIDER`,
+`WALLET`, or `OTHER`; optional `description` is a string.
 
-Custom cryptocurrency codes match `_:[A-Z0-9]{1,14}` and are unique; their
-suffix must not collide with a built-in currency or cryptocurrency code.
+Custom cryptocurrency codes match `[A-Z][A-Z0-9_]{0,15}` and are unique; their
+code must not collide with a built-in currency or cryptocurrency code.
 `displayName` is an object with a nonempty required `en` string; `zh-CN` and
 `zh-TW` are optional strings, with omitted or blank locales falling back to
 English. `decimals` is an optional integer from 0 through 9 (default `8`)

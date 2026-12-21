@@ -5,19 +5,19 @@ import { groupAssetsByInstitution } from './institutionGroups';
 
 const asset: Asset = {
   id: 'a',
-  type: 'cash',
+  type: 'CASH',
   currency: 'USD',
   currencyScale: 2,
   value: 100n,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: '',
 };
 
 it('distinguishes regional institutions and converts subtotals using exact rates', () => {
-  const bank = { id: 'bank', displayName: 'Community', regionCode: 'US' };
+  const bank = { id: 'BANK', displayName: 'Community', regionCode: 'US' };
   const groups = groupAssetsByInstitution(
     [
       { ...asset, institution: bank },
@@ -37,7 +37,7 @@ it('distinguishes regional institutions and converts subtotals using exact rates
 });
 
 it('keeps missing-rate groups visible without a misleading converted subtotal', () => {
-  const groups = groupAssetsByInstitution([{ ...asset, currency: '_:TEST' }], {}, 'USD', 'en');
+  const groups = groupAssetsByInstitution([{ ...asset, currency: 'TEST' }], {}, 'USD', 'en');
 
   expect(groups[0]).toMatchObject({ amount: null, percent: '' });
 });

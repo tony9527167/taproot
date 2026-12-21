@@ -84,7 +84,7 @@ export function decodeCustomCurrencies(
 
     const source = item as Record<string, unknown>;
     const { code, rate } = source;
-    if (!isCustomIdentifier(code) || seen.has(code) || isReservedSymbol(code.slice(2))) {
+    if (!isCustomIdentifier(code) || seen.has(code) || isReservedSymbol(code)) {
       throw new Error(`Invalid or duplicate ${labels.singular} code.`);
     }
 

@@ -6,13 +6,13 @@ import { formatSharePercent, summarizeAssetsByType } from './assetTypeSummary';
 
 const asset = (overrides: Partial<Asset>): Asset => ({
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 100n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: '',
   ...overrides,
@@ -22,9 +22,9 @@ describe('asset type summaries', () => {
   it('groups by localized type, converts totals, and sorts by share', () => {
     const rows = summarizeAssetsByType(
       [
-        asset({ id: 'cash', type: 'cash', value: 300n }),
-        asset({ id: 'stock', type: 'securities', value: 100n, currency: 'JPY', currencyScale: 0 }),
-        asset({ id: 'bond', type: 'securities', value: 100n }),
+        asset({ id: 'CASH', type: 'CASH', value: 300n }),
+        asset({ id: 'stock', type: 'SECURITIES', value: 100n, currency: 'JPY', currencyScale: 0 }),
+        asset({ id: 'bond', type: 'SECURITIES', value: 100n }),
       ],
       { JPY: '10000' },
       'USD',
@@ -32,18 +32,18 @@ describe('asset type summaries', () => {
     );
 
     expect(rows).toMatchObject([
-      { type: 'cash', name: '现金', amount: '3.00', percent: '60%' },
-      { type: 'securities', name: '证券', amount: '2.00', percent: '40%' },
+      { type: 'CASH', name: '现金', amount: '3.00', percent: '60%' },
+      { type: 'SECURITIES', name: '证券', amount: '2.00', percent: '40%' },
     ]);
   });
 
   it('uses custom asset type names', () => {
     const custom: CustomAssetType = {
       id: 'LOAN',
-      group: 'other',
+      group: 'OTHER',
       displayName: 'Private loan',
       description: '',
-      unit: 'unit',
+      unit: 'UNIT',
     };
 
     const rows = summarizeAssetsByType([asset({ type: custom.id, value: 50n })], {}, 'USD', 'en', [custom]);

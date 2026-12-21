@@ -24,12 +24,19 @@ export function decodeMetadata(value: unknown): VaultMetadata {
 
   const source = value as Record<string, unknown>;
 
+  const fiatCurrencies = source.fiatCurrencies === undefined ? [] : decodeFiatCurrencies(source.fiatCurrencies);
+  const cryptocurrencies = decodeCryptocurrencies(source.cryptocurrencies);
+  const codes = [...fiatCurrencies, ...cryptocurrencies].map((currency) => currency.code);
+  if (new Set(codes).size !== codes.length) {
+    throw new Error('Duplicate currency code across fiat and cryptocurrency metadata.');
+  }
+
   return {
     assetTypes: decodeAssetTypes(source.assetTypes),
     institutions: decodeInstitutions(source.institutions),
     unitTypes: decodeUnitTypes(source.unitTypes),
-    ...(source.fiatCurrencies === undefined ? {} : { fiatCurrencies: decodeFiatCurrencies(source.fiatCurrencies) }),
-    cryptocurrencies: decodeCryptocurrencies(source.cryptocurrencies),
+    ...(source.fiatCurrencies === undefined ? {} : { fiatCurrencies }),
+    cryptocurrencies,
     exchangeRates: validateCustomRates(source.exchangeRates),
   };
 }

@@ -5,13 +5,13 @@ import { parseAssetQuantity, parseValuationInput, valuationInput } from './asset
 
 const original: Asset = {
   id: 'asset',
-  type: 'securities',
+  type: 'SECURITIES',
   value: 100n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 123450000n,
   quantityScale: 6,
-  unitType: 'share',
+  unitType: 'SHARE',
   symbol: 'AAPL',
   note: '',
 };

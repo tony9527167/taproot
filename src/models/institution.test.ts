@@ -9,7 +9,7 @@ const bank = { id: 'COMMUNITY', regionCode: 'US', displayName: 'Community bank' 
 
 it('round trips prefix-free custom institution IDs', () => {
   expect(decodeInstitutions([bank])).toEqual([bank]);
-  expect(decodeOnlineInstitution({ ...bank, displayName: { en: bank.displayName } })).toEqual({ ...bank, category: 'other' });
+  expect(decodeOnlineInstitution({ ...bank, displayName: { en: bank.displayName } })).toEqual({ ...bank, category: 'OTHER' });
 });
 
 it.each(['', 'lowercase', 'WITH-DASH', '1BANK', 'ABCDEFGHIJKLMNOPQ', '_:', '_:LOCAL', 'DEFAULT'])(
@@ -62,4 +62,8 @@ it('generates prefix-free IDs and retries collisions with both sources', () => {
   } finally {
     random.mockRestore();
   }
+});
+
+it.each(['local', '_:LOCAL', 'cryptoExchange'])('rejects non-v2 embedded institution ID %s', (id) => {
+  expect(() => decodeInstitution({ ...bank, id })).toThrow('institution ID');
 });

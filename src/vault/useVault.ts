@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { formatCurrencyTotal } from '@/finance/currencyTotal';
 import { validateCustomRates, type CustomExchangeRates } from '@/finance/customExchangeRates';
-import { exchangeRates } from '@/finance/exchange-rates';
+import { effectiveExchangeRates } from '@/finance/effectiveExchangeRates';
 import type { Asset } from '@/models/asset';
-import { cryptocurrencyRates, type CustomCryptocurrency } from '@/models/cryptocurrency';
+import type { CustomCryptocurrency } from '@/models/cryptocurrency';
 import { assertUnusedAssetTypes, type CustomAssetType } from '@/models/customAssetType';
 import type { CustomUnitType } from '@/models/customUnitType';
 import type { CustomFiatCurrency } from '@/models/fiatCurrency';
@@ -134,11 +134,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
     try {
       let history = snapshots;
       if (!automatic && history === undefined && schedule && schedule.interval !== 'off' && assets !== current.assets) {
-        const total = formatCurrencyTotal(
-          assets,
-          { ...exchangeRates, ...schedule.customRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...current.catalogs.exchangeRates },
-          schedule.currency
-        );
+        const total = formatCurrencyTotal(assets, effectiveExchangeRates(current.catalogs, schedule.customRates), schedule.currency);
         if (total !== null) {
           const at = Date.now();
           const start = snapshotPeriodStart(schedule.interval, at, schedule.cycleStartDay);
@@ -298,7 +294,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
       return;
     }
     const snapshot = dueSnapshot(
-      { ...schedule, customRates: { ...schedule.customRates, ...cryptocurrencyRates(current.catalogs.cryptocurrencies), ...current.catalogs.exchangeRates } },
+      { ...schedule, customRates: effectiveExchangeRates(current.catalogs, schedule.customRates) },
       current.assets,
       current.snapshots,
       Date.now(),
@@ -336,7 +332,7 @@ export function useVault(schedule?: SnapshotSchedule, onlineCryptocurrencies: re
           interval,
           currency,
           cycleStartDay,
-          customRates: { ...customRates, ...cryptocurrencyRates(state.catalogs.cryptocurrencies), ...state.catalogs.exchangeRates },
+          customRates: effectiveExchangeRates(state.catalogs, customRates),
         },
         state.assets,
         state.snapshots,

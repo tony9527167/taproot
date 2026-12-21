@@ -18,10 +18,10 @@ afterEach(() => {
 
 it('renders a region flag for fiat currencies', () => {
   expect(iconSource('USD')).toBe('/flags/us.svg');
-  expect(iconSource('_:MYR')).toBe('/flags/my.svg');
+  expect(iconSource('MYR')).toBe('/flags/my.svg');
 });
 
 it('renders a token icon for cryptocurrencies and unknown codes', () => {
   expect(iconSource('BTC')).toBe('/crypto-icons/btc.svg');
-  expect(iconSource('_:FOO')).toBe('/crypto-icons/foo.svg');
+  expect(iconSource('FOO')).toBe('/crypto-icons/foo.svg');
 });

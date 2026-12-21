@@ -8,10 +8,11 @@ import { appName, sourceCodeUrl } from '@/configs';
 import { AssetsView, type AssetGrouping } from '@/features/assets/AssetsView';
 import { OverviewView } from '@/features/overview/OverviewView';
 import { LazySettingsView } from '@/features/settings/LazySettingsView';
-import { exchangeRates } from '@/finance/exchange-rates';
+import { isCurrencyAvailable } from '@/finance/currencyAvailability';
+import { effectiveExchangeRates } from '@/finance/effectiveExchangeRates';
 import { type LanguagePreference } from '@/i18n/i18n';
 import { useLanguage } from '@/i18n/language';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import { cryptocurrencyRates } from '@/models/cryptocurrency';
 import { replaceSnapshotDate } from '@/models/snapshot';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
@@ -75,14 +76,15 @@ export function App() {
   );
 
   const customRates = vaultState.status === 'ready' ? (vaultState.catalogs?.exchangeRates ?? {}) : {};
-  const effectiveRates = {
-    ...exchangeRates,
-    ...online.rates,
-    ...(vaultState.status === 'ready' ? cryptocurrencyRates(vaultState.catalogs?.cryptocurrencies) : {}),
-    ...customRates,
-  };
+  const catalogs = vaultState.status === 'ready' ? vaultState.catalogs : {};
+  const fiatCurrencies = mergeFiatCurrencies(catalogs?.fiatCurrencies, online.data.fiatCurrencies);
+  const cryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
+  const effectiveRates = effectiveExchangeRates(catalogs, online.rates);
   const thisYear = new Date().getFullYear();
-  const changePrimaryCurrency = (currency: BuiltinFiatCurrency) => {
+  const changePrimaryCurrency = (currency: AssetCurrency) => {
+    if (!isCurrencyAvailable(currency, effectiveRates, fiatCurrencies, cryptocurrencies)) {
+      return;
+    }
     setPrimaryCurrency(currency);
     savePrimaryCurrency(currency);
   };
@@ -173,6 +175,8 @@ export function App() {
             )}{' '}
             {activeView === ViewOverview && (
               <OverviewView
+                fiatCurrencies={fiatCurrencies}
+                cryptocurrencies={cryptocurrencies}
                 customAssetTypes={mergeAssetTypes(vaultState.customAssetTypes, online.data.assetTypes)}
                 snapshots={vaultState.snapshots}
                 saving={savingVault}

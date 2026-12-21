@@ -1,4 +1,4 @@
-import { isCustomInstitutionIdentifier } from './institutionIdentifier';
+import { isCustomInstitutionIdentifier, isInstitutionIdentifier } from './institutionIdentifier';
 import { validateMetadataDisplayName } from './metadataDisplayName';
 
 export type InstitutionCategory = (typeof institutionCategories)[number];
@@ -11,7 +11,7 @@ export interface Institution {
   category?: InstitutionCategory;
 }
 
-export const institutionCategories = ['bank', 'brokerage', 'cryptoExchange', 'paymentProvider', 'wallet', 'other'] as const;
+export const institutionCategories = ['BANK', 'BROKERAGE', 'CRYPTO_EXCHANGE', 'PAYMENT_PROVIDER', 'WALLET', 'OTHER'] as const;
 
 // Identity includes region: the same institution may have branches in multiple regions.
 export function institutionKey(institution: Institution): string {
@@ -28,7 +28,7 @@ export function decodeInstitution(value: unknown): Institution {
       throw new Error(`Invalid institution ${key}.`);
     }
   }
-  if ((source.id as string).includes(':')) {
+  if (!isInstitutionIdentifier(source.id)) {
     throw new Error('Invalid institution ID.');
   }
   if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) {
@@ -63,7 +63,7 @@ export function decodeOnlineInstitution(value: unknown): Institution {
   return decodeInstitution({
     ...source,
     displayName: source.displayName.en,
-    category: source.category === undefined ? 'other' : source.category,
+    category: source.category === undefined ? 'OTHER' : source.category,
   });
 }
 

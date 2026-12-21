@@ -23,8 +23,8 @@ export function decodeUnitTypes(value: unknown): CustomUnitType[] {
     }
 
     const { id, displayName } = item;
-    const description = Object.hasOwn(item, 'description') ? item.description : item.displayDescription;
-    const group = Object.hasOwn(item, 'group') ? item.group : item.displayGroupRawValue;
+    const description = item.description;
+    const group = item.group;
     if (!isCustomUnitTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate unit ID.');
     }
@@ -53,7 +53,7 @@ export function decodeOnlineUnitTypes(value: unknown): CustomUnitType[] {
 
     const source = item as Record<string, unknown>;
     const { id, displayName } = source;
-    const group = assetTypeGroups.find((group) => group === (source.group ?? 'other'));
+    const group = assetTypeGroups.find((group) => group === (source.group ?? 'OTHER'));
 
     if (!isCustomUnitTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate unit type ID.');

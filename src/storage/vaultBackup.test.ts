@@ -6,13 +6,13 @@ import { createPlainVault, savePlainVault } from './vaultEnvelope';
 
 const asset: Asset = {
   id: '11111111-1111-4111-8111-111111111111',
-  type: 'cash',
+  type: 'CASH',
   value: 9007199254740993n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 1n,
   quantityScale: 0,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: 'Private savings',
 };
@@ -50,10 +50,10 @@ it.each(['', 'backup password'])('round trips custom asset types with optional e
   const { importBackupDocument } = await import('./vaultBackup');
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Private loan',
     description: 'Family loan',
-    unit: 'percent' as const,
+    unit: 'PERCENT' as const,
   };
   const customAsset = { ...asset, type: type.id };
 
@@ -76,10 +76,10 @@ it('preserves custom definitions when an encrypted session is resealed and hides
   const { createEncryptedVault, unlockVault, sealVault } = await import('./vaultEnvelope');
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Private loan',
     description: '',
-    unit: 'unit' as const,
+    unit: 'UNIT' as const,
   };
   const created = await createEncryptedVault('password', [asset], [type]);
   const saved = await sealVault(created.session, []);
@@ -110,7 +110,7 @@ it('rejects malformed snapshot totals', () => {
 });
 
 it.each(['', 'backup password'])('preserves institutions and account names through backups %j', async (password) => {
-  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Community credit union', category: 'bank' as const };
+  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Community credit union', category: 'BANK' as const };
   const linked = { ...asset, institution, accountName: 'Joint savings' };
 
   const backup = await exportBackup([linked], password, [], [], [institution]);
@@ -127,8 +127,8 @@ it.each(['', 'backup password'])('preserves institutions and account names throu
 });
 
 it.each(['', 'backup password'])('preserves custom units and defaults through backups %j', async (password) => {
-  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: 'Volume', group: 'tangible' as const };
-  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'tangible' as const, unit: unit.id };
+  const unit = { id: 'BARREL' as const, displayName: 'Barrel', description: 'Volume', group: 'TANGIBLE' as const };
+  const type = { id: 'OIL' as const, displayName: 'Oil', description: '', group: 'TANGIBLE' as const, unit: unit.id };
   const linked = { ...asset, unitType: unit.id };
   const catalogs = { unitTypes: [unit] };
 
@@ -147,7 +147,7 @@ it.each(['', 'backup password'])('preserves custom units and defaults through ba
 });
 
 it.each(['', 'backup password'])('preserves custom cryptocurrency precision and rates %j', async (password) => {
-  const currency = { code: '_:TEST' as const, displayName: { en: 'Test currency' }, decimals: 8, rate: '0.001234567890123456789' };
+  const currency = { code: 'TEST' as const, displayName: { en: 'Test currency' }, decimals: 8, rate: '0.001234567890123456789' };
   const catalogs = { cryptocurrencies: [currency] };
   const linked = { ...asset, currency: currency.code, currencyScale: 8 };
 

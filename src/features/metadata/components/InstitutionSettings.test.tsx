@@ -12,7 +12,7 @@ import { InstitutionSettings } from './InstitutionSettings';
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 vi.mock('@/onlineMetadata/context', () => ({ useOnlineMetadata: () => ({ data: { institutions: onlineInstitutions }, cache: {} }) }));
 
-const institution = { id: 'COMMUNITY', regionCode: 'US', displayName: 'Community bank', category: 'bank' as const };
+const institution = { id: 'COMMUNITY', regionCode: 'US', displayName: 'Community bank', category: 'BANK' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
 let onlineInstitutions: Institution[] = [];
@@ -150,13 +150,13 @@ it('requires confirmation for deletion and blocks deletion while referenced', as
   draw([
     {
       id: 'asset',
-      type: 'cash',
+      type: 'CASH',
       currency: 'USD',
       currencyScale: 2,
       value: 100n,
       quantity: 1n,
       quantityScale: 0,
-      unitType: 'unit',
+      unitType: 'UNIT',
       symbol: '',
       note: '',
       institution,
@@ -207,7 +207,7 @@ it('shows a decorative icon before every category option in the add modal', asyn
 it('groups custom, online, and built-in institutions in priority order and keeps online details read-only', async () => {
   onlineInstitutions = [
     { ...institution, displayName: 'Shadowed online bank' },
-    { id: 'ONLINE_BANK', regionCode: 'HK', displayName: 'Remote bank', category: 'bank' },
+    { id: 'ONLINE_BANK', regionCode: 'HK', displayName: 'Remote bank', category: 'BANK' },
   ];
   draw();
 

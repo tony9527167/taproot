@@ -1,7 +1,7 @@
 import { summarizeAssetsByType } from '@/finance/assetTypeSummary';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import type { CustomAssetType } from '@/models/customAssetType';
 import { groupAmountDigits } from '@/preferences/fiatDecimals';
 
@@ -13,7 +13,7 @@ export function AssetSummaryCard({
 }: {
   assets: readonly Asset[];
   rates?: Readonly<Record<string, string>>;
-  currency: BuiltinFiatCurrency;
+  currency: AssetCurrency;
   customAssetTypes: readonly CustomAssetType[];
 }) {
   const { t, language, showFiatDecimals = true } = useLanguage();

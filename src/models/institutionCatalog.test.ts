@@ -25,7 +25,7 @@ it.each([
 
   expect(matches).toHaveLength(1);
   expect(matches[0].regionCode).toBe(regionCode);
-  expect(matches[0].category).toBe('cryptoExchange');
+  expect(matches[0].category).toBe('CRYPTO_EXCHANGE');
   expect(matches[0].id).toMatch(/^_[A-Z0-9]{1,6}[A-Z]{4}$/);
 });
 // cspell:enable
@@ -39,7 +39,7 @@ it.each([
     const matches = institutionCatalog.filter((institution) => institution.regionCode === regionCode && institution.displayName === displayName);
 
     expect(matches).toHaveLength(1);
-    expect(matches[0].category).toBe('brokerage');
+    expect(matches[0].category).toBe('BROKERAGE');
   }
 });
 

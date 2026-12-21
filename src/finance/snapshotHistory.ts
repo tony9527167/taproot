@@ -1,4 +1,4 @@
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 import type { Snapshot } from '@/models/snapshot';
 import { formatCurrencyAmount } from './currencyTotal';
 import { exchangeRateBaseUSD } from './exchange-rates';
@@ -27,12 +27,7 @@ function parseTotal(total: string): Rate | null {
 }
 
 /** Convert a frozen snapshot total with current rates for display only. */
-export function convertSnapshotTotal(
-  total: string,
-  from: BuiltinFiatCurrency,
-  to: BuiltinFiatCurrency,
-  rates: Readonly<Record<string, string>>
-): string | null {
+export function convertSnapshotTotal(total: string, from: AssetCurrency, to: AssetCurrency, rates: Readonly<Record<string, string>>): string | null {
   if (from === to) {
     return total;
   }

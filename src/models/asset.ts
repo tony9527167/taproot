@@ -7,7 +7,7 @@ import type { Institution } from './institution';
 export interface Asset {
   id: UUID;
 
-  // Logical asset category key (for example: "cash", "securities", "crypto").
+  // Logical asset category key (for example: "CASH", "SECURITIES", "CRYPTO").
   type: AssetType;
 
   // Total value stored as a fixed-point integer.
@@ -22,7 +22,7 @@ export interface Asset {
   quantityScale: number;
 
   // Stable unit identifier for quantity measurement.
-  // Example: "share", "gram", "TOLA", "unit".
+  // Example: "SHARE", "GRAM", "TOLA", "UNIT".
   unitType: AssetUnitType;
 
   // Human-readable symbol for the asset (e.g. "QQQ", "AAPL").

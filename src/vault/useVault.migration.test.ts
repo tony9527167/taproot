@@ -11,13 +11,13 @@ const v1Payload = {
   assets: [
     {
       id: '550e8400-e29b-41d4-a716-446655440000',
-      type: 'cash',
+      type: 'CASH',
       value: '12345',
       currency: 'USD',
       currencyScale: 2,
       quantity: '1',
       quantityScale: 0,
-      unitType: 'unit',
+      unitType: 'UNIT',
       symbol: '',
       note: 'legacy asset',
     },

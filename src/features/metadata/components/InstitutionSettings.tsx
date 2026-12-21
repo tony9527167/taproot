@@ -57,7 +57,7 @@ function useInstitutionSettings({ institutions, assets, saving, onSave }: Props)
       displayName: '',
       regionCode: 'US',
       description: '',
-      category: 'other',
+      category: 'OTHER',
     });
   }
 
@@ -93,7 +93,7 @@ export function InstitutionSettings(props: Props) {
       {sections.map((section) => (
         <MetadataSection key={section.source} title={section.title} count={section.rows.length}>
           {section.rows.map((item) => {
-            const category = categories[item.category ?? 'other'];
+            const category = categories[item.category ?? 'OTHER'];
             const title = item.displayName !== category ? `${category} - ${item.displayName}` : item.displayName;
 
             return (

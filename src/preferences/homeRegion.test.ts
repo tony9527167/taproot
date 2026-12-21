@@ -49,13 +49,13 @@ it('maps every built-in currency to a regional flag code', () => {
 it('maps fiat region codes for built-in, plain ISO and custom-prefixed codes', () => {
   expect(fiatCurrencyCodeToRegionCode('USD')).toBe('US');
   expect(fiatCurrencyCodeToRegionCode('MYR')).toBe('MY');
-  expect(fiatCurrencyCodeToRegionCode('_:MYR')).toBe('MY');
-  expect(fiatCurrencyCodeToRegionCode('_:CNH')).toBe('HK');
+  expect(fiatCurrencyCodeToRegionCode('MYR')).toBe('MY');
+  expect(fiatCurrencyCodeToRegionCode('CNH')).toBe('HK');
 });
 
 it('returns undefined for unrecognized or non-fiat codes', () => {
   expect(fiatCurrencyCodeToRegionCode('BTC')).toBeUndefined();
-  expect(fiatCurrencyCodeToRegionCode('_:XYZ')).toBeUndefined();
+  expect(fiatCurrencyCodeToRegionCode('XYZ')).toBeUndefined();
   expect(fiatCurrencyCodeToRegionCode('')).toBeUndefined();
 });
 

@@ -5,13 +5,13 @@ import { decodeVaultDocument, decodeVaultPayload, encodeVaultPayload, isLegacyVe
 
 const asset: Asset = {
   id: '550e8400-e29b-41d4-a716-446655440000',
-  type: 'cash',
+  type: 'CASH',
   value: 9007199254740993n,
   currency: 'USD',
   currencyScale: 2,
   quantity: 9223372036854775807n,
   quantityScale: 18,
-  unitType: 'unit',
+  unitType: 'UNIT',
   symbol: '',
   note: 'blah blah',
 };
@@ -25,7 +25,7 @@ function payload(overrides: Record<string, unknown> = {}): string {
 }
 
 describe('vault codec', () => {
-  it.each(['vehicles', 'preciousMetalsAndJewelry', 'electronics'] as const)('round trips %s holdings', (type) => {
+  it.each(['VEHICLES', 'PRECIOUS_METALS_AND_JEWELRY', 'ELECTRONICS'] as const)('round trips %s holdings', (type) => {
     const holding = { ...asset, type };
 
     expect(decodeVaultPayload(encodeVaultPayload([holding]))).toEqual([holding]);
@@ -34,8 +34,8 @@ describe('vault codec', () => {
   it('migrates legacy commodities without changing holding details', () => {
     const decoded = decodeVaultPayload(payload({ type: 'commodities' }));
 
-    expect(decoded).toEqual([{ ...asset, type: 'preciousMetalsAndJewelry' }]);
-    expect(JSON.parse(encodeVaultPayload(decoded)).assets[0].type).toBe('preciousMetalsAndJewelry');
+    expect(decoded).toEqual([{ ...asset, type: 'PRECIOUS_METALS_AND_JEWELRY' }]);
+    expect(JSON.parse(encodeVaultPayload(decoded)).assets[0].type).toBe('PRECIOUS_METALS_AND_JEWELRY');
   });
 
   it('round trips an empty vault', () => {
@@ -55,8 +55,8 @@ describe('vault codec', () => {
   });
 
   it('preserves custom identifiers and a market valuation timestamp', () => {
-    const custom: Asset = { ...asset, type: 'REWARDS', currency: '_:POINTS', unitType: 'TOLA' };
-    const market: Asset = { ...asset, type: 'securities', valuationAtUnixMs: 1795392000000 };
+    const custom: Asset = { ...asset, type: 'REWARDS', currency: 'POINTS', unitType: 'TOLA' };
+    const market: Asset = { ...asset, type: 'SECURITIES', valuationAtUnixMs: 1795392000000 };
     for (const value of [custom, market]) {
       expect(decodeVaultPayload(encodeVaultPayload([value]))).toEqual([value]);
     }
@@ -106,7 +106,7 @@ describe('vault codec', () => {
   });
 
   it('requires a timestamp for market assets', () => {
-    expect(() => decodeVaultPayload(payload({ type: 'crypto' }))).toThrow('valuationAtUnixMs');
+    expect(() => decodeVaultPayload(payload({ type: 'CRYPTO' }))).toThrow('valuationAtUnixMs');
   });
 
   it('rejects duplicate UUIDs regardless of casing on encode and decode', () => {
@@ -135,12 +135,12 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 });
 
 it('stores all custom metadata in one required container', () => {
-  const unit = { id: 'LOT' as const, displayName: 'Lot', description: '', group: 'market' as const };
-  const type = { id: 'BOND' as const, displayName: 'Bond', description: '', group: 'market' as const, unit: unit.id };
-  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
+  const unit = { id: 'LOT' as const, displayName: 'Lot', description: '', group: 'MARKET' as const };
+  const type = { id: 'BOND' as const, displayName: 'Bond', description: '', group: 'MARKET' as const, unit: unit.id };
+  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Bank', category: 'BANK' as const };
   const catalogs = {
     unitTypes: [unit],
-    cryptocurrencies: [{ code: '_:TEST' as const, displayName: { en: 'Test' }, decimals: 8 }],
+    cryptocurrencies: [{ code: 'TEST' as const, displayName: { en: 'Test' }, decimals: 8 }],
     exchangeRates: { EUR: '85.12345678901234567890' },
   };
 
@@ -196,7 +196,7 @@ it('treats only numeric v0 and v1 payloads as convertible legacy versions', () =
 });
 
 it('round trips new unit IDs with definitions and asset references', () => {
-  const unit = { id: 'OIL_BARREL', displayName: 'Barrel', description: '', group: 'tangible' as const };
+  const unit = { id: 'OIL_BARREL', displayName: 'Barrel', description: '', group: 'TANGIBLE' as const };
   const holding = { ...asset, unitType: unit.id };
   const decoded = decodeVaultDocument(encodeVaultPayload([holding], [], [], [], { unitTypes: [unit] }));
 

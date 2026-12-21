@@ -97,8 +97,8 @@ function InstitutionOptions({ draft, onChange }: { draft: Institution; onChange:
       />
       <SearchableSelect
         label={t.institutionCategory}
-        value={draft.category ?? 'other'}
-        displayValue={categories[draft.category ?? 'other']}
+        value={draft.category ?? 'OTHER'}
+        displayValue={categories[draft.category ?? 'OTHER']}
         options={institutionCategories.map((value) => ({ value, label: categories[value], leadingContent: <InstitutionCategoryIcon category={value} /> }))}
         emptyMessage={t.noInstitutionsFound}
         onChange={(category) => onChange({ ...draft, category })}

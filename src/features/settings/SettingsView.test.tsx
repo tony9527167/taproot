@@ -293,10 +293,10 @@ it('opens a dedicated rates page from Settings and restores focus when returning
 it('previews custom definitions and restores them with assets only after confirmation', async () => {
   const type = {
     id: 'LOAN' as const,
-    group: 'other' as const,
+    group: 'OTHER' as const,
     displayName: 'Family loan',
     description: '',
-    unit: 'unit' as const,
+    unit: 'UNIT' as const,
   };
   vi.mocked(importBackupDocument).mockResolvedValue({ customInstitutions: [], catalogs: {}, assets: [], snapshots: [], customAssetTypes: [type] });
 
@@ -482,13 +482,13 @@ it('shows metadata in Settings and data actions in More', async () => {
 it('confirms removal and shows automatically hidden results without acknowledgment', async () => {
   const asset = {
     id: '550e8400-e29b-41d4-a716-446655440000',
-    type: 'cash' as const,
+    type: 'CASH' as const,
     value: 12345n,
     currency: 'USD' as const,
     currencyScale: 2,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit' as const,
+    unitType: 'UNIT' as const,
     symbol: '',
     note: '',
   };
@@ -611,13 +611,13 @@ it('previews a CSV import without asking for a password and saves only after con
   const { exportAssetCsv } = await import('@/storage/assetCsv');
   const asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash' as const,
+    type: 'CASH' as const,
     currency: 'USD' as const,
     currencyScale: 2,
     value: 100n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit' as const,
+    unitType: 'UNIT' as const,
     symbol: '',
     note: '',
     accountName: '',
@@ -690,13 +690,13 @@ it('rejects unsupported import formats without changing saved data', async () =>
 it('previews merge counts, preserves unrelated assets and keeps failed imports retryable', async () => {
   const asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash' as const,
+    type: 'CASH' as const,
     currency: 'USD' as const,
     currencyScale: 2,
     value: 100n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit' as const,
+    unitType: 'UNIT' as const,
     symbol: '',
     note: 'Current',
   };
@@ -778,13 +778,13 @@ it('browses fiat aliases and precision without changing the selected currency', 
 it('imports companion metadata as a merge without offering asset replacement', async () => {
   const asset = {
     id: '11111111-1111-4111-8111-111111111111',
-    type: 'cash' as const,
+    type: 'CASH' as const,
     currency: 'USD' as const,
     currencyScale: 2,
     value: 123n,
     quantity: 1n,
     quantityScale: 0,
-    unitType: 'unit' as const,
+    unitType: 'UNIT' as const,
     symbol: '',
     note: '',
   };

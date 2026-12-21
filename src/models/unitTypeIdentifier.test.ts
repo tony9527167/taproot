@@ -4,7 +4,7 @@ import { decodeAssetTypes } from './customAssetType';
 import { decodeOnlineUnitTypes, decodeUnitTypes } from './customUnitType';
 import { createUnitTypeIdentifier, isCustomUnitTypeIdentifier } from './unitTypeIdentifier';
 
-const unit = { id: 'OIL_BARREL', displayName: 'Barrel', description: '', group: 'tangible' };
+const unit = { id: 'OIL_BARREL', displayName: 'Barrel', description: '', group: 'TANGIBLE' };
 
 afterEach(() => {
   vi.restoreAllMocks();
@@ -34,7 +34,7 @@ it('decodes unit definitions and default references', () => {
   expect(decodeUnitTypes([unit])).toEqual([unit]);
   expect(decodeOnlineUnitTypes([{ id: unit.id, displayName: { en: 'Barrel' } }])[0].id).toBe(unit.id);
 
-  const types = decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', description: '', group: 'tangible', unit: unit.id }]);
+  const types = decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', description: '', group: 'TANGIBLE', unit: unit.id }]);
 
   expect(types[0].unit).toBe(unit.id);
 });
@@ -55,5 +55,5 @@ it('rejects duplicate definitions', () => {
 });
 
 it('rejects former namespaced default unit references', () => {
-  expect(() => decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', description: '', group: 'tangible', unit: '_:BARREL' }])).toThrow('default asset unit');
+  expect(() => decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', description: '', group: 'TANGIBLE', unit: '_:BARREL' }])).toThrow('default asset unit');
 });

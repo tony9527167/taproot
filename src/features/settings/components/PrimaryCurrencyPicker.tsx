@@ -1,19 +1,22 @@
 import { Search } from 'lucide-preact';
 import { useState } from 'preact/hooks';
 
-import { Flag } from '@/components/icons/Flag';
+import { UnavailableCurrencyHint } from '@/components/inputs/UnavailableCurrencyHint';
+import { useCurrencyOptions, type CurrencyOptionsProps } from '@/components/inputs/useCurrencyOptions';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { useLanguage } from '@/i18n/language';
-import type { BuiltinFiatCurrency } from '@/models/assetCurrency';
-import { currencyDisplayName, currencySearchNames } from '@/models/currency';
-import { fiatCurrencyCodeToRegionCode } from '@/preferences/homeRegion';
-import { primaryCurrencyCodes } from '@/preferences/primaryCurrency';
+import type { AssetCurrency } from '@/models/assetCurrency';
 
-export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinFiatCurrency; onChange: (currency: BuiltinFiatCurrency) => void }) {
-  const { t, language } = useLanguage();
+export function PrimaryCurrencyPicker({
+  value,
+  onChange,
+  ...catalogs
+}: CurrencyOptionsProps & { value: AssetCurrency; onChange: (currency: AssetCurrency) => void }) {
+  const { t } = useLanguage();
   const [query, setQuery] = useState('');
-  const currencies = primaryCurrencyCodes.filter((code) =>
-    [code, currencyDisplayName(code, language ?? 'en'), ...currencySearchNames(code)].join(' ').toLowerCase().includes(query.trim().toLowerCase())
+  const options = useCurrencyOptions(catalogs);
+  const currencies = options.filter((option) =>
+    [option.value, option.description, option.searchText].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -31,13 +34,19 @@ export function PrimaryCurrencyPicker({ value, onChange }: { value: BuiltinFiatC
         />
       </label>
       <ul class="max-h-[50dvh] divide-y divide-base-300 overflow-y-auto rounded-box border border-base-300" aria-label={t.primaryCurrency}>
-        {currencies.map((code) => (
-          <li key={code}>
+        {currencies.map((option) => (
+          <li key={option.value} title={option.disabledReason}>
             <SettingsRow
-              label={currencyDisplayName(code, language ?? 'en')}
-              leadingContent={<Flag code={fiatCurrencyCodeToRegionCode(code) ?? '🏳️'} class="h-full w-full" />}
-              selected={code === value}
-              onClick={() => onChange(code)}
+              label={option.description || option.value}
+              leadingContent={option.leadingContent}
+              disabled={!!option.disabledReason}
+              value={option.disabledReason ? <UnavailableCurrencyHint reason={option.disabledReason} /> : undefined}
+              selected={option.value === value}
+              onClick={() => {
+                if (!option.disabledReason) {
+                  onChange(option.value);
+                }
+              }}
             />
           </li>
         ))}

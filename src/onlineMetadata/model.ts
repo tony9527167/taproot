@@ -107,7 +107,7 @@ function record(value: unknown): Record<string, unknown> {
 }
 
 function isOnlineRateCode(code: string, allowedCodes: readonly string[]): boolean {
-  return allowedCodes.includes(code) || isCustomIdentifier(code);
+  return code !== 'USD' && (allowedCodes.includes(code) || isCustomIdentifier(code));
 }
 
 const fiatRateCodes = builtinCurrencies.filter((code) => code !== 'USD');

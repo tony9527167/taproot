@@ -310,8 +310,8 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
     render(
       <ExchangeRateSettings
         rates={{ BTC: '0.001' }}
-        cryptocurrencies={[{ code: '_:TEST', displayName: { en: 'Demo coin' }, decimals: 8, rate: '50' }]}
-        fallbackRates={{ '_:TEST': '50' }}
+        cryptocurrencies={[{ code: 'TEST', displayName: { en: 'Demo coin' }, decimals: 8, rate: '50' }]}
+        fallbackRates={{ TEST: '50' }}
         onSave={save}
         onBack={() => {}}
       />,
@@ -322,7 +322,7 @@ it('separates fiat and crypto rates and shows overrides in only the custom secti
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="USD"]')).not.toBeNull();
   expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="ETH"]')).toBeNull();
   expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="ETH"]')).not.toBeNull();
-  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="_:TEST"]')?.textContent).toContain('200');
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="TEST"]')?.textContent).toContain('200');
   expect(container.querySelectorAll('[data-rate-code="BTC"]')).toHaveLength(1);
   expect(container.querySelector('[aria-labelledby="custom-rates-title"] [data-rate-code="BTC"]')).not.toBeNull();
 });
@@ -397,8 +397,8 @@ it('shows custom fiat definitions in the fiat section with searchable names', ()
     render(
       <ExchangeRateSettings
         rates={{}}
-        fallbackRates={{ '_:FIAT': '250' }}
-        fiatCurrencies={[{ code: '_:FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
+        fallbackRates={{ FIAT: '250' }}
+        fiatCurrencies={[{ code: 'FIAT', displayName: { en: 'Example Fiat', 'zh-CN': '示例法币' }, minorUnit: 2, rate: '250' }]}
         onSave={save}
         onBack={() => {}}
       />,
@@ -406,11 +406,11 @@ it('shows custom fiat definitions in the fiat section with searchable names', ()
     )
   );
 
-  expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="_:FIAT"]')?.textContent).toContain('250');
-  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="_:FIAT"]')).toBeNull();
+  expect(container.querySelector('[aria-labelledby="fiat-rates-title"] [data-rate-code="FIAT"]')?.textContent).toContain('250');
+  expect(container.querySelector('[aria-labelledby="crypto-rates-title"] [data-rate-code="FIAT"]')).toBeNull();
 
   input('input[type="search"]', 'Example Fiat');
 
-  expect(container.querySelector('[data-rate-code="_:FIAT"]')).not.toBeNull();
+  expect(container.querySelector('[data-rate-code="FIAT"]')).not.toBeNull();
   expect(container.querySelector('[data-rate-code="EUR"]')).toBeNull();
 });
