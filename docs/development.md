@@ -45,8 +45,8 @@ node scripts/fetch-exchange-rates.mjs
 ## Extending the app
 
 - Add domain contracts in `src/models/` and reusable calculations in `src/finance/`.
-- Compose pages in `src/views/`; reuse controls from `src/components/` and translations from `src/i18n.ts`.
-- Register navigation in `src/routing.ts` and connect views through `src/app.tsx`.
+- Compose pages in `src/features/`; reuse controls from `src/components/` and translations from `src/i18n/i18n.ts`.
+- Register navigation in `src/app/routing/routing.ts` and connect views through `src/app/App.tsx`.
 - Update codecs, validation, migration, and import/export tests together when changing stored data. Keep the [vault specification](vault-format.md) aligned.
 - Regenerate bundled catalogs with the matching `scripts/sync-*-catalog.mjs` script. Check each script's source and options before running it; do not edit generated data manually.
 - `metadata/institutions.json` contains banks, brokerages, payment tools, and cryptocurrency exchanges that provide savings or investment services to individuals. Because the full list is vast, default additions focus on representative entities in CN, HK, SG, US, and the UK (region code `GB`). Edit this local catalog directly; no sync script is required.

@@ -5,7 +5,7 @@ import units from '../../metadata/unit-types.json';
 import regions from '../../metadata/regions.json';
 import { fiatCurrencyCatalog } from './fiatCurrencyCatalog';
 import { assetTypeName, assetUnitName, builtinAssetTypes, defaultAssetUnit } from './assetMetadata';
-import { messages } from '../i18n';
+import { messages } from '../i18n/i18n';
 
 it('resolves every asset type to an existing group, unit and localized name', () => {
   for (const id of builtinAssetTypes) {

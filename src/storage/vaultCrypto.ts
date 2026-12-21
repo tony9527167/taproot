@@ -1,4 +1,4 @@
-import { TaprootLimitsV1 } from '../limitsV1';
+import { TaprootLimitsV1 } from '../models/limitsV1';
 
 export interface VaultEnvelopeV1 {
   envelopeVersion: 1;

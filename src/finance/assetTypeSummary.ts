@@ -1,10 +1,10 @@
-import { hidesFiatDecimals } from '../fiatDecimals';
+import { hidesFiatDecimals } from '../preferences/fiatDecimals';
 import type { Asset } from '../models/asset';
 import type { AssetType } from '../models/assetType';
 import type { BuiltinFiatCurrency } from '../models/assetCurrency';
 import type { CustomAssetType } from '../models/customAssetType';
 import { assetTypeName } from '../models/assetMetadata';
-import type { Language } from '../i18n';
+import type { Language } from '../i18n/i18n';
 import { currencyAmount, formatCurrencyAmount, type ExactCurrencyAmount } from './currencyTotal';
 import { exchangeRates } from './exchange-rates';
 

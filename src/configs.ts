@@ -1,4 +1,4 @@
-export { appName } from './brand';
+export { appName } from './app/brand';
 export const defaultCurrency = 'USD';
 export const sourceCodeUrl = 'https://github.com/tony9527167/taproot';
 

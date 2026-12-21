@@ -1,10 +1,10 @@
 import { defaultCurrency } from '../../configs';
-import { useLanguage } from '../../language';
-import { DateFormatPicker } from './DateFormatPicker';
-import { PrimaryCurrencyPicker } from './PrimaryCurrencyPicker';
-import { RegionPicker } from './RegionPicker';
-import type { useSettingsActions } from '../../views/settings/useSettingsActions';
-import type { SettingsViewProps } from '../../views/settings/settingsTypes';
+import { useLanguage } from '../../i18n/language';
+import { DateFormatPicker } from '../../features/settings/components/DateFormatPicker';
+import { PrimaryCurrencyPicker } from '../../features/settings/components/PrimaryCurrencyPicker';
+import { RegionPicker } from '../../features/settings/components/RegionPicker';
+import type { useSettingsActions } from '../../features/settings/useSettingsActions';
+import type { SettingsViewProps } from '../../features/settings/settingsTypes';
 
 interface SettingsDialogProps extends Pick<
   SettingsViewProps,

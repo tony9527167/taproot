@@ -1,4 +1,4 @@
-import { hidesFiatDecimals } from '../fiatDecimals';
+import { hidesFiatDecimals } from '../preferences/fiatDecimals';
 import type { Asset } from '../models/asset';
 import type { BuiltinFiatCurrency } from '../models/assetCurrency';
 import { defaultCurrencyScale } from '../models/currency';

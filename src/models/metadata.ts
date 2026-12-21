@@ -10,7 +10,7 @@ import type { CustomAssetType } from './customAssetType';
 import type { CustomUnitType } from './customUnitType';
 import type { Institution } from './institution';
 import { mergeInstitutions } from '../onlineMetadata/merge';
-import type { Language } from '../i18n';
+import type { Language } from '../i18n/i18n';
 
 // Local catalogs contain full built-in records; application lists combine
 // those records or their stable identifiers with the vault's custom entries.

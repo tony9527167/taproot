@@ -3,7 +3,7 @@ import { decodeMetadata, type VaultMetadata, type VaultCatalogs } from '../model
 import { decodeInstitution, type Institution } from '../models/institution';
 import { snapshotTriggers, type Snapshot } from '../models/snapshot';
 import type { CustomAssetType } from '../models/customAssetType';
-import { TaprootLimitsV1 } from '../limitsV1';
+import { TaprootLimitsV1 } from '../models/limitsV1';
 import type { Asset } from '../models/asset';
 import { builtinCurrencies } from '../models/currency';
 import { builtinAssetTypes, builtinAssetUnits } from '../models/assetMetadata';
@@ -11,7 +11,7 @@ import { isCustomIdentifier, customIdentifierPrefix } from '../models/customType
 import { validateAsset } from '../finance/validateAsset';
 import { validExchangeRate } from '../finance/customExchangeRates';
 
-import { isPrimaryCurrency } from '../primaryCurrency';
+import { isPrimaryCurrency } from '../preferences/primaryCurrency';
 
 function decodeSnapshots(value: unknown): Snapshot[] {
   if (value === undefined) {
