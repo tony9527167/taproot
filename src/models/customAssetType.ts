@@ -1,8 +1,8 @@
 import type { Asset } from './asset';
 import { assetGroupCatalog } from './assetGroupCatalog';
 import { builtinAssetUnits } from './assetMetadata';
+import { isCustomAssetTypeIdentifier } from './assetTypeIdentifier';
 import type { AssetUnitType } from './assetUnitType';
-import { isCustomIdentifier } from './customType';
 import { validateMetadataDisplayName } from './metadataDisplayName';
 import { isCustomUnitTypeIdentifier } from './unitTypeIdentifier';
 
@@ -11,7 +11,7 @@ export const assetTypeGroups = Object.keys(assetGroupCatalog) as AssetTypeGroup[
 
 // Custom asset types include a default unit for newly created assets.
 export interface CustomAssetType {
-  id: `_:${string}`;
+  id: string;
   displayGroupRawValue: AssetTypeGroup;
   displayName: string;
   displayDescription: string;
@@ -41,7 +41,7 @@ export function decodeAssetTypes(value: unknown): CustomAssetType[] {
     const { id, displayGroupRawValue, displayName, displayDescription, defaultUnitType } = item;
     const group = assetTypeGroups.find((group) => group === displayGroupRawValue);
 
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+    if (!isCustomAssetTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate custom asset type ID.');
     }
 
@@ -82,7 +82,7 @@ export function decodeOnlineAssetTypes(value: unknown): CustomAssetType[] {
     const { id, displayName } = source;
     const group = assetTypeGroups.find((group) => group === (source.group ?? 'other'));
 
-    if (!isCustomIdentifier(id) || ids.has(id.toLowerCase())) {
+    if (!isCustomAssetTypeIdentifier(id) || ids.has(id.toLowerCase())) {
       throw new Error('Invalid or duplicate custom asset type ID.');
     }
 

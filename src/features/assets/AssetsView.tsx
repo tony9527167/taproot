@@ -21,6 +21,7 @@ import type { Asset } from '@/models/asset';
 import type { AssetCurrency, BuiltinFiatCurrency } from '@/models/assetCurrency';
 import { assetTypeName, assetTypeSearchNames, assetUnitName, defaultAssetUnit, requiresQuantity, requiresValuation } from '@/models/assetMetadata';
 import type { AssetType } from '@/models/assetType';
+import { isCustomAssetTypeIdentifier } from '@/models/assetTypeIdentifier';
 import type { AssetUnitType } from '@/models/assetUnitType';
 import type { CustomCryptocurrency } from '@/models/cryptocurrency';
 import { currencySearchNames, defaultCurrencyScale } from '@/models/currency';
@@ -164,7 +165,9 @@ export function AssetsView({
   const [fieldError, setFieldError] = useState<{ field: string; message: string } | null>(null);
   const [formDirty, setFormDirty] = useState(false);
   const original = editingAsset && editingAsset !== 'new' ? editingAsset : undefined;
-  const types: readonly AssetType[] = [...new Set<AssetType>([...assetTypes(customAssetTypes), ...(assetType.startsWith('_:') ? [assetType] : [])])];
+  const types: readonly AssetType[] = [
+    ...new Set<AssetType>([...assetTypes(customAssetTypes), ...(isCustomAssetTypeIdentifier(assetType) ? [assetType] : [])]),
+  ];
   const units: readonly AssetUnitType[] = [...new Set([...assetUnits(customUnits), ...(isCustomUnitTypeIdentifier(unitType) ? [unitType] : [])])];
 
   const [invalidAmount, setInvalidAmount] = useState(false);
@@ -520,7 +523,7 @@ export function AssetsView({
 
                 <details
                   key={requiresQuantity(assetType) ? 'required' : 'optional'}
-                  open={requiresQuantity(assetType) || assetType === 'other' || assetType.startsWith('_:')}
+                  open={requiresQuantity(assetType) || assetType === 'other' || isCustomAssetTypeIdentifier(assetType)}
                   class="rounded-box border border-base-300 p-3 sm:col-span-2"
                 >
                   <summary class="cursor-pointer font-medium">{requiresQuantity(assetType) ? t.quantity : t.assetMetadata}</summary>

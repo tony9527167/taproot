@@ -158,7 +158,7 @@ it('converts metadata, asset references, and rate keys together without rewritin
   const document = await importBackupDocument(JSON.stringify(output));
 
   expect(document.assets[0].type).toBe(document.customAssetTypes[0].id);
-  expect(document.customAssetTypes[0].id).toMatch(/^_:[A-Z0-9]{1,14}$/);
+  expect(document.customAssetTypes[0].id).toMatch(/^[A-Z][A-Z0-9_]{0,15}$/);
   expect(document.assets[0].unitType).toBe('ULOT');
   expect(document.customAssetTypes[0].defaultUnitType).toBe('ULOT');
   expect(document.catalogs.unitTypes?.[0].id).toBe('ULOT');

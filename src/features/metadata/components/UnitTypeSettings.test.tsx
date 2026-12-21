@@ -79,7 +79,7 @@ it('keeps the failed draft retryable and preserves identity on rename', async ()
 it('creates a stable custom identity and opens built-ins read-only', async () => {
   await click(messages.en.add);
   expect(container.querySelectorAll('dialog input')).toHaveLength(1);
-  expect(container.querySelector('dialog dt')?.textContent).not.toBe('ID');
+  expect(container.querySelector('dialog dt')?.textContent).toBe('ID');
 
   name('Crate');
   save.mockResolvedValueOnce(false);

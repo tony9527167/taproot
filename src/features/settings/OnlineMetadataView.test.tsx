@@ -21,7 +21,7 @@ const data = {
   fiatCurrencies: [{ code: '_:FIAT', displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' }],
   institutions: [{ id: '_:REMOTE', displayName: { en: 'Remote Bank', 'zh-CN': '远程银行' }, regionCode: 'US' }],
   cryptocurrencies: [{ code: '_:EXAMPLE', displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' }],
-  assetTypes: [{ id: '_:LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
+  assetTypes: [{ id: 'LOAN', group: 'other', displayName: { en: 'Private loan', 'zh-CN': '私人贷款' } }],
   unitTypes: [{ id: 'BARREL', group: 'tangible', displayName: { en: 'Barrel', 'zh-CN': '桶' } }],
 };
 let container: HTMLDivElement;
@@ -196,7 +196,7 @@ it('shows online assets types and unit types as read-only with their source', as
 
   const typeDialog = container.querySelector('dialog')!;
   expect(typeDialog.textContent).toContain(t.metadataReadOnly);
-  expect(typeDialog.textContent).toContain('_:LOAN');
+  expect(typeDialog.textContent).toContain('LOAN');
   expect(typeDialog.textContent).toContain(url);
   expect(typeDialog.querySelector('input')).toBeNull();
   expect(save).not.toHaveBeenCalled();

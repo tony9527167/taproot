@@ -1,5 +1,6 @@
 import type { Asset } from '@/models/asset';
-import { builtinAssetUnits, requiresValuation } from '@/models/assetMetadata';
+import { builtinAssetTypes, builtinAssetUnits, requiresValuation } from '@/models/assetMetadata';
+import { isCustomAssetTypeIdentifier } from '@/models/assetTypeIdentifier';
 import { customIdentifierPrefix, isCustomIdentifier } from '@/models/customType';
 import { isCustomUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 
@@ -25,16 +26,13 @@ export function validateAsset(asset: Asset): AssetValidationError[] {
     });
   }
 
-  (['type', 'currency'] as const).forEach((field) => {
-    if (asset[field].startsWith(`${customIdentifierPrefix}:`)) {
-      if (!isCustomIdentifier(asset[field])) {
-        errors.push({
-          field,
-          message: 'Invalid custom identifier.',
-        });
-      }
-    }
-  });
+  if (asset.currency.startsWith(`${customIdentifierPrefix}:`) && !isCustomIdentifier(asset.currency)) {
+    errors.push({ field: 'currency', message: 'Invalid custom identifier.' });
+  }
+
+  if (!builtinAssetTypes.some((type) => type === asset.type) && !isCustomAssetTypeIdentifier(asset.type)) {
+    errors.push({ field: 'type', message: 'Invalid custom identifier.' });
+  }
 
   if (!builtinAssetUnits.some((unit) => unit === asset.unitType) && !isCustomUnitTypeIdentifier(asset.unitType)) {
     errors.push({ field: 'unitType', message: 'Invalid custom identifier.' });

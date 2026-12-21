@@ -34,7 +34,7 @@ it('decodes unit definitions and default references', () => {
   expect(decodeUnitTypes([unit])).toEqual([unit]);
   expect(decodeOnlineUnitTypes([{ id: unit.id, displayName: { en: 'Barrel' } }])[0].id).toBe(unit.id);
 
-  const types = decodeAssetTypes([{ id: '_:OIL', displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible', defaultUnitType: unit.id }]);
+  const types = decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible', defaultUnitType: unit.id }]);
 
   expect(types[0].defaultUnitType).toBe(unit.id);
 });
@@ -56,6 +56,6 @@ it('rejects duplicate definitions', () => {
 
 it('rejects former namespaced default unit references', () => {
   expect(() =>
-    decodeAssetTypes([{ id: '_:OIL', displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible', defaultUnitType: '_:BARREL' }])
+    decodeAssetTypes([{ id: 'OIL', displayName: 'Oil', displayDescription: '', displayGroupRawValue: 'tangible', defaultUnitType: '_:BARREL' }])
   ).toThrow('default asset unit');
 });

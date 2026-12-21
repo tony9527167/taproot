@@ -292,7 +292,7 @@ it('opens a dedicated rates page from Settings and restores focus when returning
 
 it('previews custom definitions and restores them with assets only after confirmation', async () => {
   const type = {
-    id: '_:LOAN' as const,
+    id: 'LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Family loan',
     displayDescription: '',

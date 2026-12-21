@@ -55,8 +55,9 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
       return value;
     }
     const suffix = value.slice(7).toUpperCase();
+    const prefix = field === 'type' ? 'A' : field === 'unitType' || field === 'defaultUnitType' ? 'U' : '_:';
     if (/^[A-Z0-9]{1,14}$/.test(suffix)) {
-      return field === 'unitType' || field === 'defaultUnitType' ? `U${suffix}` : `_:${suffix}`;
+      return `${prefix}${suffix}`;
     }
     // Keep arbitrary legacy names distinct, including UUIDs and non-ASCII IDs.
     let hash = 2166136261;
@@ -64,7 +65,7 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
       hash = Math.imul(hash ^ character.charCodeAt(0), 16777619) >>> 0;
     }
     const converted = `${suffix.replace(/[^A-Z0-9]/g, '').slice(0, 6)}${hash.toString(16).padStart(8, '0').toUpperCase()}`;
-    return field === 'unitType' || field === 'defaultUnitType' ? `U${converted}` : `_:${converted}`;
+    return `${prefix}${converted}`;
   }
   if (Array.isArray(value)) {
     return value.map((item) => convertLegacyIdentifiers(item, field));
@@ -74,7 +75,7 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
       ([key, item]) =>
         [
           field === 'exchangeRates' ? String(convertLegacyIdentifiers(key, 'currency')) : key,
-          convertLegacyIdentifiers(item, field === 'unitTypes' && key === 'id' ? 'unitType' : key),
+          convertLegacyIdentifiers(item, key === 'id' && field === 'unitTypes' ? 'unitType' : key === 'id' && field === 'assetTypes' ? 'type' : key),
         ] as const
     );
     if (new Set(entries.map(([key]) => key)).size !== entries.length) {

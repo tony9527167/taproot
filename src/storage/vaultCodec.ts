@@ -2,6 +2,7 @@ import { validExchangeRate } from '@/finance/customExchangeRates';
 import { validateAsset } from '@/finance/validateAsset';
 import type { Asset } from '@/models/asset';
 import { builtinAssetTypes, builtinAssetUnits } from '@/models/assetMetadata';
+import { isCustomAssetTypeIdentifier } from '@/models/assetTypeIdentifier';
 import { builtinCryptocurrencies } from '@/models/cryptocurrency';
 import { builtinCurrencies } from '@/models/currency';
 import type { CustomAssetType } from '@/models/customAssetType';
@@ -86,6 +87,15 @@ function identifier<T extends string>(value: unknown, builtins: readonly T[], pa
   throw new Error(`${path}: unsupported identifier or empty custom suffix.`);
 }
 
+function assetTypeIdentifier(value: unknown, path: string): string {
+  const id = text(value, path);
+  if (builtinAssetTypes.some((type) => type === id) || isCustomAssetTypeIdentifier(id)) {
+    return id;
+  }
+
+  throw new Error(`${path}: unsupported asset type identifier.`);
+}
+
 function unitIdentifier(value: unknown, path: string): string {
   const id = text(value, path);
   if (builtinAssetUnits.some((unit) => unit === id) || isCustomUnitTypeIdentifier(id)) {
@@ -127,7 +137,7 @@ function decodeAsset(value: unknown, index: number): Asset {
   const asset: Asset = {
     id,
     // Legacy commodity holdings use the precious metals and jewelry category.
-    type: identifier(source.type === 'commodities' ? 'preciousMetalsAndJewelry' : source.type, builtinAssetTypes, `${path}.type`),
+    type: assetTypeIdentifier(source.type === 'commodities' ? 'preciousMetalsAndJewelry' : source.type, `${path}.type`),
     value: integer(source.value, `${path}.value`),
     currency: identifier(source.currency, [...builtinCurrencies, ...builtinCryptocurrencies], `${path}.currency`),
     currencyScale: scale(source.currencyScale, TaprootLimitsV1.minCurrencyScale, TaprootLimitsV1.maxCurrencyScale, `${path}.currencyScale`),

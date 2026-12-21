@@ -10,7 +10,7 @@ import { AssetTypeSettings } from './AssetTypeSettings';
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
 
 const type = {
-  id: '_:LOAN' as const,
+  id: 'LOAN' as const,
   displayGroupRawValue: 'other' as const,
   displayName: 'Private loan',
   displayDescription: 'For family',
@@ -81,10 +81,26 @@ it('shows a decorative leading icon for every built-in and custom asset type', (
 
 it('adds a custom type in a modal with a generated stable ID', async () => {
   await click(messages.en.add);
+  expect(container.querySelector('form dt')?.textContent).toBe('ID');
+  expect(container.querySelector('form dl input')).toBeNull();
+  expect(Array.from(container.querySelectorAll('form label')).some((label) => label.textContent?.trim() === 'ID')).toBe(false);
+
+  field(messages.en.metadataName, 'Venture investment');
+  save.mockResolvedValueOnce(false);
+  await submit();
+
+  const generatedId = save.mock.lastCall![0][1].id;
+  expect(container.querySelector('form dd')?.textContent).toBe(generatedId);
   field(messages.en.metadataName, 'Venture investment');
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Venture investment', defaultUnitType: 'unit' });
+  expect(save.mock.lastCall![0][1].id).toBe(generatedId);
+
+  expect(save.mock.lastCall![0][1]).toMatchObject({
+    id: expect.stringMatching(/^[A-Z][A-Z0-9_]{0,15}$/),
+    displayName: 'Venture investment',
+    defaultUnitType: 'unit',
+  });
   expect(container.querySelector('dialog')).toBeNull();
 });
 

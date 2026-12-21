@@ -8,7 +8,7 @@ import type { CustomAssetType } from './customAssetType';
 import { assertUnusedAssetTypes } from './customAssetType';
 
 const type: CustomAssetType = {
-  id: '_:LOAN',
+  id: 'LOAN',
   displayGroupRawValue: 'other',
   displayName: 'Private loan',
   displayDescription: 'Loan to friends',
@@ -66,7 +66,7 @@ it.each(
     [{ ...type, displayName: '  ' }],
     [{ ...type, displayGroupRawValue: 'unknown' }],
     [{ ...type, defaultUnitType: 'invalid' }],
-    [type, { ...type, id: '_:LOAN' }],
+    [type, { ...type, id: 'LOAN' }],
   ].map((customAssetTypes) => ({ customAssetTypes }))
 )('rejects malformed definitions and duplicate IDs', ({ customAssetTypes }) => {
   expect(() =>

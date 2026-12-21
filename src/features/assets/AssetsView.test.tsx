@@ -804,7 +804,7 @@ describe('asset types and metadata', () => {
 
 it('selects named custom types with their default units and preserves existing assets after renaming', async () => {
   const type = {
-    id: '_:LOAN' as const,
+    id: 'LOAN' as const,
     displayGroupRawValue: 'other' as const,
     displayName: 'Private loan',
     displayDescription: 'Family lending',

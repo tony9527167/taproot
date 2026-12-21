@@ -7,12 +7,12 @@ import { activeMetadata, decodeMetadataResponse, decodeOnlineConfig, defaultOnli
 const coin = { code: '_:EXAMPLE' as const, displayName: { en: 'Example Coin' }, decimals: 8, rate: '250' };
 const fiat = { code: '_:EXAMPLE' as const, displayName: { en: 'Example Fiat' }, minorUnit: 2, rate: '250' };
 const assetType = {
-  id: '_:LOAN' as const,
+  id: 'LOAN' as const,
   group: 'other' as const,
   displayName: { en: 'Private loan', 'zh-CN': '私人贷款' },
 };
 const decodedAssetType = {
-  id: '_:LOAN' as const,
+  id: 'LOAN' as const,
   displayName: 'Private loan',
   displayDescription: '',
   displayGroupRawValue: 'other' as const,
@@ -58,8 +58,8 @@ describe('online metadata contracts', () => {
     ).toEqual([{ code: '_:COIN', displayName: { en: 'Example Coin', 'zh-CN': '示例币' }, decimals: 8 }]);
     expect(decodeMetadataResponse('assetTypes', [assetType], false).data.assetTypes).toEqual([decodedAssetType]);
     expect(decodeMetadataResponse('unitTypes', [unitType], false).data.unitTypes).toEqual([decodedUnitType]);
-    expect(decodeMetadataResponse('assetTypes', [{ id: '_:DEFAULT', displayName: { en: 'Default' } }], false).data.assetTypes).toEqual([
-      { ...decodedAssetType, id: '_:DEFAULT', displayName: 'Default' },
+    expect(decodeMetadataResponse('assetTypes', [{ id: 'DEFAULT', displayName: { en: 'Default' } }], false).data.assetTypes).toEqual([
+      { ...decodedAssetType, id: 'DEFAULT', displayName: 'Default' },
     ]);
     expect(decodeMetadataResponse('unitTypes', [{ id: 'DEFAULT', displayName: { en: 'Default' } }], false).data.unitTypes).toEqual([
       { ...decodedUnitType, id: 'DEFAULT', displayName: 'Default', displayGroupRawValue: 'other' },

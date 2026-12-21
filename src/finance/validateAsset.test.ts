@@ -20,7 +20,7 @@ function makeAsset(overrides: Partial<Asset> = {}): Asset {
 }
 
 describe('validateAsset', () => {
-  describe.each(['type', 'currency'] as const)('custom identifier suffix for %s', (field) => {
+  describe.each(['currency'] as const)('custom identifier suffix for %s', (field) => {
     it.each(['_:', '_: ', '_:\t\n'] as const)('rejects an empty or whitespace-only suffix in %j', (identifier) => {
       const asset = makeAsset({ [field]: identifier });
       const original = { ...asset };
@@ -77,7 +77,7 @@ describe('validateAsset', () => {
     ]);
   });
 
-  it.each(['cash', 'bankAccount', 'realEstate', 'vehicles', 'preciousMetalsAndJewelry', 'electronics', 'collectibles', 'other', '_:EQUIPMENT'] as const)(
+  it.each(['cash', 'bankAccount', 'realEstate', 'vehicles', 'preciousMetalsAndJewelry', 'electronics', 'collectibles', 'other', 'EQUIPMENT'] as const)(
     'allows %s without a valuation time',
     (type) => {
       expect(validateAsset(makeAsset({ type }))).toEqual([]);

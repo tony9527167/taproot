@@ -175,7 +175,6 @@ export const zhCN: Messages = {
   groupMarket: groups.market.displayName['zh-CN'],
   groupTangible: groups.tangible.displayName['zh-CN'],
   defaultQuantityUnit: '默认数量单位',
-  stableAssetTypeIdHint: 'ID 固定不变，修改名称不会影响已有资产的引用。',
   assetTypeInUse: '已有 {count} 项资产使用此类型，请先移除引用再删除。',
   assetTypeNameRequired: '请输入资产类型名称。',
   assetTypeSaveFailed: '无法保存资产类型，草稿已保留，请重试。',

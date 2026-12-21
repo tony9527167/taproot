@@ -1,22 +1,18 @@
 import { ArrowLeft, Plus } from 'lucide-preact';
-import { useEffect, useRef, useState } from 'preact/hooks';
 
-import { useModalDialog } from '@/hooks/useModalDialog';
-import { useTransientNotice } from '@/hooks/useTransientNotice';
 import { useLanguage } from '@/i18n/language';
 import type { Asset } from '@/models/asset';
-import { assetUnitSearchNames, builtinAssetUnits, type UnitTypeMetadata } from '@/models/assetMetadata';
+import { assetUnitSearchNames, builtinAssetUnits } from '@/models/assetMetadata';
 import type { CustomAssetType } from '@/models/customAssetType';
 import type { CustomUnitType } from '@/models/customUnitType';
 import { unitTypeMetadata } from '@/models/metadata';
 import { createUnitTypeIdentifier } from '@/models/unitTypeIdentifier';
 import { useOnlineMetadata } from '@/onlineMetadata/context';
 import { mergeUnitTypes } from '@/onlineMetadata/merge';
-import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { MetadataRow } from './MetadataRow';
 import { MetadataSection } from './MetadataSection';
-import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { UnitTypeEditor } from './UnitTypeEditor';
+import { MetadataTypeDialog } from './MetadataTypeDialog';
+import { useMetadataTypeGroupNames, useMetadataTypeSettings } from './useMetadataTypeSettings';
 
 interface Props {
   unitTypes: readonly CustomUnitType[];
@@ -27,151 +23,63 @@ interface Props {
   onBack: () => void;
 }
 
-function useUnitTypeSettings({ unitTypes: units, assets, assetTypes, saving, onSave }: Props) {
+function useUnitTypeSettings({ unitTypes, assets, assetTypes, saving, onSave }: Props) {
   const { t, language = 'en' } = useLanguage();
   const online = useOnlineMetadata();
-
-  const [query, setQuery] = useState('');
-  const [draft, setDraft] = useState<CustomUnitType | null>(null);
-  const [builtin, setBuiltin] = useState<(UnitTypeMetadata & { online?: boolean }) | null>(null);
-  const [deleting, setDeleting] = useState(false);
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
-
-  const working = useRef(false);
-  const dialog = useRef<HTMLDialogElement>(null);
-  const heading = useRef<HTMLHeadingElement>(null);
-
-  const onlineUnits = (online.data.unitTypes ?? []).filter((item) => !units.some((custom) => custom.id === item.id));
-  const allUnits = mergeUnitTypes(units, onlineUnits);
-  const open = draft !== null || builtin !== null;
-  const inUse = draft && (assets.some((asset) => asset.unitType === draft.id) || assetTypes.some((type) => type.defaultUnitType === draft.id));
-  const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
-
-  useEffect(() => {
-    heading.current?.focus();
-  }, [heading]);
-
-  useModalDialog(open, dialog, heading);
-  useTransientNotice(notice, setNotice);
-
-  function close() {
-    if (working.current || saving) {
-      return;
-    }
-    setDraft(null);
-    setBuiltin(null);
-    setDeleting(false);
-    setError('');
-  }
-
-  async function persist(remove = false) {
-    if (!draft || saving || working.current || (remove && inUse)) {
-      return;
-    }
-    if (!remove && !draft.displayName.trim()) {
-      setError(t.metadataNameRequired);
-      return;
-    }
-    const next = units.filter((item) => item.id !== draft.id);
-    if (!remove) {
-      next.push({ ...draft, displayName: draft.displayName.trim() });
-    }
-    working.current = true;
-    try {
-      if (await onSave(next)) {
-        setDraft(null);
-        setDeleting(false);
-        setError('');
-        setNotice(t.metadataSaved);
-      } else {
-        setDeleting(false);
-        setError(t.metadataSaveFailed);
-      }
-    } catch {
-      setDeleting(false);
-      setError(t.metadataSaveFailed);
-    } finally {
-      working.current = false;
-    }
-  }
-
+  const state = useMetadataTypeSettings({
+    entries: unitTypes,
+    saving,
+    onSave,
+    isInUse: (unit) => assets.some((asset) => asset.unitType === unit.id) || assetTypes.some((type) => type.defaultUnitType === unit.id),
+    nameRequired: t.metadataNameRequired,
+    saveFailed: t.metadataSaveFailed,
+    saved: t.metadataSaved,
+  });
+  const onlineUnits = (online.data.unitTypes ?? []).filter((item) => !unitTypes.some((custom) => custom.id === item.id));
+  const allUnits = mergeUnitTypes(unitTypes, onlineUnits);
+  const groups = useMetadataTypeGroupNames();
   const rows = unitTypeMetadata(language, allUnits).filter((item) => {
-    const aliases = builtinAssetUnits.filter((id) => id === item.id).map((id) => assetUnitSearchNames(id).join(' '));
+    const aliases = builtinAssetUnits.filter((id) => id === item.id).flatMap(assetUnitSearchNames);
     return `${item.id} ${item.name} ${item.description ?? ''} ${item.group} ${groups[item.group]} ${aliases.join(' ')}`
       .toLowerCase()
-      .includes(query.trim().toLowerCase());
+      .includes(state.query.trim().toLowerCase());
   });
+  const customIds = new Set(unitTypes.map((unit) => unit.id));
+  const onlineIds = new Set(onlineUnits.map((unit) => unit.id));
+  const sections = [
+    { title: t.customRate, source: 'custom' as const, rows: rows.filter((item) => customIds.has(item.id)) },
+    { title: t.online, source: 'online' as const, rows: rows.filter((item) => onlineIds.has(item.id)) },
+    { title: t.builtinTypes, source: 'builtin' as const, rows: rows.filter((item) => !customIds.has(item.id) && !onlineIds.has(item.id)) },
+  ];
 
-  return {
-    t,
-    heading,
-    setError,
-    setDraft,
-    query,
-    setQuery,
-    notice,
-    rows,
-    groups,
-    setBuiltin,
-    open,
-    dialog,
-    deleting,
-    setDeleting,
-    close,
-    builtin,
-    draft,
-    inUse,
-    persist,
-    error,
-    units,
-    onlineUnits,
-  };
+  function add() {
+    state.open({
+      id: createUnitTypeIdentifier([...unitTypes, ...onlineUnits].map((unit) => unit.id)),
+      displayName: '',
+      displayDescription: '',
+      displayGroupRawValue: 'tangible',
+    });
+  }
+
+  return { t, state, sections, add, rows };
 }
 
 export function UnitTypeSettings(props: Props) {
-  const state = useUnitTypeSettings(props);
-  return <UnitTypeSettingsContent {...props} {...state} />;
-}
-
-type ContentProps = ReturnType<typeof useUnitTypeSettings> & Pick<Props, 'unitTypes' | 'saving' | 'onBack'>;
-
-function UnitTypeSettingsContent(props: ContentProps) {
-  const { t, heading, saving, setError, setDraft, query, setQuery, notice, rows, unitTypes, onlineUnits, setBuiltin, onBack } = props;
-  const customIds = new Set<UnitTypeMetadata['id']>(unitTypes.map((unit) => unit.id));
-  const onlineIds = new Set<UnitTypeMetadata['id']>(onlineUnits.map((unit) => unit.id));
-  const sections = [
-    { title: t.customRate, rows: rows.filter((item) => customIds.has(item.id)) },
-    { title: t.online, rows: rows.filter((item) => onlineIds.has(item.id)) },
-    { title: t.builtinTypes, rows: rows.filter((item) => !customIds.has(item.id) && !onlineIds.has(item.id)) },
-  ];
+  const { t, state, sections, add, rows } = useUnitTypeSettings(props);
 
   return (
     <>
       <header class="page-header">
         <div class="flex items-center gap-3">
-          <button type="button" class="btn btn-ghost btn-square" aria-label={t.back} onClick={onBack}>
-            <ArrowLeft size={20} />
+          <button type="button" class="btn btn-ghost btn-square" aria-label={t.back} onClick={props.onBack}>
+            <ArrowLeft size={20} aria-hidden="true" />
           </button>
-          <h2 ref={heading} tabIndex={-1}>
+          <h2 ref={state.heading} tabIndex={-1}>
             {t.unitTypes}
           </h2>
         </div>
-        <button
-          type="button"
-          class="btn btn-primary"
-          disabled={saving}
-          onClick={() => {
-            setError('');
-            setDraft({
-              id: createUnitTypeIdentifier([...unitTypes, ...onlineUnits].map((unit) => unit.id)),
-              displayName: '',
-              displayDescription: '',
-              displayGroupRawValue: 'tangible',
-            });
-          }}
-        >
-          <Plus size={18} />
+        <button type="button" class="btn btn-primary" disabled={state.busy} onClick={add}>
+          <Plus size={18} aria-hidden="true" />
           {t.add}
         </button>
       </header>
@@ -180,134 +88,36 @@ function UnitTypeSettingsContent(props: ContentProps) {
         class="input mb-6 w-full"
         aria-label={t.search}
         placeholder={t.search}
-        value={query}
-        onInput={(event) => setQuery(event.currentTarget.value)}
+        value={state.query}
+        onInput={(event) => state.setQuery(event.currentTarget.value)}
       />
-      {notice && <p role="status">{notice}</p>}
+      {state.notice && <p role="status">{state.notice}</p>}
       {sections.map((section) => (
-        <MetadataSection key={section.title} title={section.title} count={section.rows.length}>
+        <MetadataSection key={section.source} title={section.title} count={section.rows.length}>
           {section.rows.map((item) => (
             <MetadataRow
               key={item.id}
               title={item.name}
-              onClick={() => {
-                setError('');
-
-                const custom = unitTypes.find((unit) => unit.id === item.id);
-                if (custom) {
-                  setDraft({ ...custom });
-                } else {
-                  setBuiltin({ ...item, online: onlineUnits.some((unit) => unit.id === item.id) });
-                }
-              }}
+              onClick={() =>
+                state.open(
+                  { id: item.id, displayName: item.name, displayDescription: item.description ?? '', displayGroupRawValue: item.group },
+                  section.source
+                )
+              }
             />
           ))}
         </MetadataSection>
       ))}
       {!rows.length && <p role="status">{t.noUnitsFound}</p>}
-      <UnitTypeDialog {...props} />
-    </>
-  );
-}
-
-function UnitTypeDialog({
-  t,
-  saving,
-  unitTypes,
-  open,
-  dialog,
-  deleting,
-  setDeleting,
-  close,
-  builtin,
-  draft,
-  inUse,
-  persist,
-  error,
-  setDraft,
-}: Pick<
-  ContentProps,
-  't' | 'saving' | 'unitTypes' | 'open' | 'dialog' | 'deleting' | 'setDeleting' | 'close' | 'builtin' | 'draft' | 'inUse' | 'persist' | 'error' | 'setDraft'
->) {
-  const groups = { liquid: t.groupLiquid, market: t.groupMarket, tangible: t.groupTangible, other: t.other };
-  return (
-    <>
-      {open && (
-        <dialog
-          ref={dialog}
-          class="modal modal-middle"
-          aria-labelledby="units-dialog-title"
-          onCancel={(event) => {
-            event.preventDefault();
-            if (deleting) {
-              setDeleting(false);
-            } else {
-              close();
-            }
-          }}
-        >
-          <div class="modal-box bg-base-200">
-            <h3 id="units-dialog-title" class="mb-4 text-lg font-semibold">
-              {deleting ? t.delete : t.unitType}
-            </h3>
-
-            {builtin ? (
-              <>
-                <dl class="metadata-details">
-                  <div>
-                    <dt>ID</dt>
-                    <dd>{builtin.id}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t.metadataName}</dt>
-                    <dd>{builtin.name}</dd>
-                  </div>
-
-                  <div>
-                    <dt>{t.assetTypeGroup}</dt>
-                    <dd>{groups[builtin.group]}</dd>
-                  </div>
-                </dl>
-                {builtin.online ? <OnlineMetadataDetails kind="unitTypes" /> : <BuiltInMetadataReadOnlyHint />}
-                <div class="modal-action">
-                  <button type="button" class="btn" onClick={close}>
-                    {t.close}
-                  </button>
-                </div>
-              </>
-            ) : (
-              draft &&
-              (deleting ? (
-                <>
-                  <p>{t.metadataDeleteConfirm.replace('{name}', draft.displayName)}</p>
-                  <div class="modal-action">
-                    <button type="button" class="btn" disabled={saving} onClick={() => setDeleting(false)}>
-                      {t.cancel}
-                    </button>
-
-                    <button type="button" class="btn btn-error" disabled={saving || !!inUse} onClick={() => void persist(true)}>
-                      {t.confirm}
-                    </button>
-                  </div>
-                </>
-              ) : (
-                <UnitTypeEditor
-                  draft={draft}
-                  saving={saving}
-                  inUse={!!inUse}
-                  existing={unitTypes.some((unit) => unit.id === draft.id)}
-                  error={error}
-                  onChange={setDraft}
-                  onSave={persist}
-                  onDelete={() => setDeleting(true)}
-                  onClose={close}
-                />
-              ))
-            )}
-          </div>
-        </dialog>
-      )}
+      <MetadataTypeDialog
+        state={state}
+        kind="unitTypes"
+        title={t.unitType}
+        deleteMessage={t.metadataDeleteConfirm.replace('{name}', state.draft?.displayName ?? '')}
+        inUseMessage={t.metadataInUse}
+        confirmLabel={t.confirm}
+        closeLabel={t.close}
+      />
     </>
   );
 }

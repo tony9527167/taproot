@@ -39,7 +39,7 @@ describe('asset type summaries', () => {
 
   it('uses custom asset type names', () => {
     const custom: CustomAssetType = {
-      id: '_:LOAN',
+      id: 'LOAN',
       displayGroupRawValue: 'other',
       displayName: 'Private loan',
       displayDescription: '',

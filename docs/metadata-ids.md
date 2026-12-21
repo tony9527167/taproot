@@ -1,6 +1,6 @@
 # Metadata IDs (v2)
 
-Custom asset type IDs, institution IDs, and cryptocurrency codes
+Custom institution IDs and fiat and cryptocurrency codes
 start with `_:`. IDs contain 1–14 uppercase ASCII letters or digits after the
 prefix, with a maximum total length of 16 characters. Keep IDs unchanged when
 names or other metadata change. IDs are unique ignoring case within each catalog;
@@ -17,7 +17,8 @@ keys together. Arbitrary legacy IDs receive deterministic uppercase IDs; names,
 notes, amounts, and asset UUIDs remain unchanged. Duplicate converted metadata
 is rejected by v2 validation rather than silently merged.
 
-Custom unit-type IDs are generated automatically when opening the add modal and
-are not displayed in its form. New IDs match `[A-Z][A-Z0-9_]{0,15}` (at most 16
-characters). Generation avoids existing custom, online, and built-in unit IDs,
-ignoring case. Custom and online definitions cannot replace built-in units.
+Custom asset-type and unit-type IDs are generated automatically when opening the add modal and
+are displayed as read-only text, without an ID input. New IDs match `[A-Z][A-Z0-9_]{0,15}` (at most 16
+characters). Generation avoids existing custom, online, and built-in IDs within each category,
+ignoring case. Custom and online definitions cannot replace built-in entries.
+Former `_:CODE` asset-type and unit-type IDs are rejected in definitions and references.

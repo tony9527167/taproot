@@ -175,7 +175,6 @@ export const zhTW: Messages = {
   groupMarket: groups.market.displayName['zh-TW'],
   groupTangible: groups.tangible.displayName['zh-TW'],
   defaultQuantityUnit: '預設數量單位',
-  stableAssetTypeIdHint: 'ID 固定不變，修改名稱不會影響現有資產的引用。',
   assetTypeInUse: '已有 {count} 項資產使用此類型，請先移除引用再刪除。',
   assetTypeNameRequired: '請輸入資產類型名稱。',
   assetTypeSaveFailed: '無法儲存資產類型，草稿已保留，請重試。',

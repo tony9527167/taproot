@@ -175,7 +175,6 @@ export const en = {
   groupMarket: groups.market.displayName['en'],
   groupTangible: groups.tangible.displayName['en'],
   defaultQuantityUnit: 'Default quantity unit',
-  stableAssetTypeIdHint: 'This ID is fixed. Renaming keeps existing asset references intact.',
   assetTypeInUse: 'Used by {count} assets. Remove those references before deleting this type.',
   assetTypeNameRequired: 'Enter an asset type name.',
   assetTypeSaveFailed: 'Unable to save asset types. Your draft is preserved; try again.',

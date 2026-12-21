@@ -55,7 +55,7 @@ describe('vault codec', () => {
   });
 
   it('preserves custom identifiers and a market valuation timestamp', () => {
-    const custom: Asset = { ...asset, type: '_:REWARDS', currency: '_:POINTS', unitType: 'TOLA' };
+    const custom: Asset = { ...asset, type: 'REWARDS', currency: '_:POINTS', unitType: 'TOLA' };
     const market: Asset = { ...asset, type: 'securities', valuationAtUnixMs: 1795392000000 };
     for (const value of [custom, market]) {
       expect(decodeVaultPayload(encodeVaultPayload([value]))).toEqual([value]);
@@ -136,7 +136,7 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 
 it('stores all custom metadata in one required container', () => {
   const unit = { id: 'LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
-  const type = { id: '_:BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
+  const type = { id: 'BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
   const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
     unitTypes: [unit],
@@ -207,4 +207,9 @@ it('round trips new unit IDs with definitions and asset references', () => {
 it('rejects former namespaced unit references', () => {
   expect(() => decodeVaultPayload(payload({ unitType: '_:BARREL' }))).toThrow('unitType');
   expect(() => encodeVaultPayload([{ ...asset, unitType: '_:BARREL' }])).toThrow('unitType');
+});
+
+it('rejects former namespaced asset type references', () => {
+  expect(() => decodeVaultPayload(payload({ type: '_:LOAN' }))).toThrow('type');
+  expect(() => encodeVaultPayload([{ ...asset, type: '_:LOAN' }])).toThrow('type');
 });

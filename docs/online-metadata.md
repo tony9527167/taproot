@@ -24,7 +24,7 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
   "cryptocurrencies": [{ "code": "_:EXAMPLE", "decimals": 8, "displayName": { "en": "Example Coin" } }],
   "assetTypes": [
     {
-      "id": "_:LOAN",
+      "id": "LOAN",
       "group": "other",
       "displayName": { "en": "Private loan", "zh-CN": "私人贷款", "zh-TW": "私人貸款" }
     }
@@ -59,7 +59,7 @@ A category URL accepts either the same object containing its category field, or 
 | `cryptocurrencies[].decimals`       | Optional integer decimal precision, 0–9; defaults to `8`. Keep the code and precision stable.                                                                                                                   |
 | `cryptocurrencies[].displayName.en` | Required nonempty English display name.                                                                                                                                                                         |
 | `cryptocurrencies[].displayName.*`  | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
-| `assetTypes[].id`                   | Required. Unique custom identifier: `_:`, followed by 1–14 uppercase ASCII letters or digits. Must not duplicate a built-in asset type.                                                                         |
+| `assetTypes[].id`                   | Required. Unique asset-type identifier matching `[A-Z][A-Z0-9_]{0,15}` (at most 16 characters). Must not duplicate a built-in asset type, ignoring case.                                                        |
 | `assetTypes[].group`                | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
 | `assetTypes[].displayName.en`       | Required nonempty English display name.                                                                                                                                                                         |
 | `assetTypes[].displayName.*`        | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
