@@ -201,7 +201,7 @@ export const zhTW: Messages = {
   unitAcre: unitTypes.acre.displayName['zh-TW'],
   unitHectare: unitTypes.hectare.displayName['zh-TW'],
   unitPercent: unitTypes.percent.displayName['zh-TW'],
-  unitType: '數量單位',
+  unitType: '計量單位',
   noUnitsFound: '找不到單位。',
   assetSymbol: '代碼（選填）',
   assetMetadata: '其他資訊',

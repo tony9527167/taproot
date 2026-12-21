@@ -201,7 +201,7 @@ export const zhCN: Messages = {
   unitAcre: unitTypes.acre.displayName['zh-CN'],
   unitHectare: unitTypes.hectare.displayName['zh-CN'],
   unitPercent: unitTypes.percent.displayName['zh-CN'],
-  unitType: '数量单位',
+  unitType: '计量单位',
   noUnitsFound: '未找到单位。',
   assetSymbol: '代码（选填）',
   assetMetadata: '附加信息',

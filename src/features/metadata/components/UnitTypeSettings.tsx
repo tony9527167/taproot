@@ -245,6 +245,7 @@ function UnitTypeDialog({
             <h3 id="units-dialog-title" class="mb-4 text-lg font-semibold">
               {deleting ? t.delete : t.unitType}
             </h3>
+
             {builtin ? (
               <>
                 <dl class="metadata-details">
@@ -252,10 +253,12 @@ function UnitTypeDialog({
                     <dt>ID</dt>
                     <dd>{builtin.id}</dd>
                   </div>
+
                   <div>
                     <dt>{t.metadataName}</dt>
                     <dd>{builtin.name}</dd>
                   </div>
+
                   <div>
                     <dt>{t.assetTypeGroup}</dt>
                     <dd>{groups[builtin.group]}</dd>
@@ -277,6 +280,7 @@ function UnitTypeDialog({
                     <button type="button" class="btn" disabled={saving} onClick={() => setDeleting(false)}>
                       {t.cancel}
                     </button>
+
                     <button type="button" class="btn btn-error" disabled={saving || !!inUse} onClick={() => void persist(true)}>
                       {t.confirm}
                     </button>

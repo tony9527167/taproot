@@ -201,7 +201,7 @@ export const en = {
   unitAcre: unitTypes.acre.displayName['en'],
   unitHectare: unitTypes.hectare.displayName['en'],
   unitPercent: unitTypes.percent.displayName['en'],
-  unitType: 'Quantity unit',
+  unitType: 'Unit type',
   noUnitsFound: 'No units found.',
   assetSymbol: 'Symbol (optional)',
   assetMetadata: 'Additional details',
