@@ -271,15 +271,10 @@ it('exposes the residential region setting and sends changes to the app', async 
   expect(container.querySelector('dialog')).toBeNull();
 });
 
-it('opens a dedicated rates page from Metadata More and restores focus when returning', () => {
+it('opens a dedicated rates page from Settings and restores focus when returning', () => {
   act(() =>
     render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} customRates={{}} onSaveRates={() => {}} />, container)
   );
-  const metadataEntry = Array.from(container.querySelectorAll('button'))
-    .filter((button) => button.textContent === messages.en.more)
-    .at(0)!;
-
-  act(() => metadataEntry.click());
   const ratesButton = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.exchangeRates))!;
 
   act(() => ratesButton.click());
@@ -290,13 +285,8 @@ it('opens a dedicated rates page from Metadata More and restores focus when retu
 
   act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
 
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
-  expect(document.activeElement?.textContent).toContain(messages.en.exchangeRates);
-
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
-
   expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
-  expect(document.activeElement?.textContent).toBe(metadataEntry.textContent);
+  expect(document.activeElement?.textContent).toContain(messages.en.exchangeRates);
 });
 
 it('previews custom definitions and restores them with assets only after confirmation', async () => {
@@ -449,7 +439,7 @@ it('opens More from Data, disables removal for an empty vault, and restores focu
   expect(document.activeElement?.textContent).toBe(entry.textContent);
 });
 
-it('keeps the metadata and data More lists distinct', async () => {
+it('shows metadata in Settings and data actions in More', async () => {
   act(() =>
     render(
       <SettingsView
@@ -467,9 +457,7 @@ it('keeps the metadata and data More lists distinct', async () => {
   const moreButtons = () => Array.from(container.querySelectorAll('button')).filter((button) => button.textContent === messages.en.more);
   const has = (label: string) => Array.from(container.querySelectorAll('button')).some((button) => button.textContent?.includes(label));
 
-  await act(async () => moreButtons().at(0)!.click());
-
-  expect(container.querySelector('h2')!.textContent).toBe(messages.en.more);
+  expect(container.querySelector('h2')!.textContent).toBe(messages.en.settings);
   expect(has(messages.en.unitTypes)).toBe(true);
   expect(has(messages.en.fiatCurrencies)).toBe(true);
   expect(has(messages.en.cryptocurrencies)).toBe(true);
@@ -481,7 +469,6 @@ it('keeps the metadata and data More lists distinct', async () => {
   expect(has(messages.en.assetTypes)).toBe(false);
   expect(has(messages.en.institutions)).toBe(false);
 
-  act(() => container.querySelector<HTMLButtonElement>(`[aria-label="${messages.en.back}"]`)!.click());
   await act(async () => moreButtons().at(-1)!.click());
 
   const dataItems = Array.from(container.querySelectorAll('button'))
@@ -738,13 +725,8 @@ it('previews merge counts, preserves unrelated assets and keeps failed imports r
   expect(container.querySelector('dialog')).toBeNull();
 });
 
-it('opens cryptocurrency management from Metadata More and restores focus on return', async () => {
+it('opens cryptocurrency management from Settings and restores focus on return', async () => {
   act(() => render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} onSaveCryptocurrencies={vi.fn()} />, container));
-  const metadataEntry = Array.from(container.querySelectorAll('button'))
-    .filter((button) => button.textContent === messages.en.more)
-    .at(0)!;
-
-  await act(async () => metadataEntry.click());
   const entry = Array.from(container.querySelectorAll('button')).find((button) => button.textContent?.includes(messages.en.cryptocurrencies))!;
 
   await act(async () => entry.click());
@@ -754,25 +736,14 @@ it('opens cryptocurrency management from Metadata More and restores focus on ret
 
   await act(async () => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.back}"]`)!.click());
 
-  expect(container.querySelector('h2')?.textContent).toBe(messages.en.more);
-  expect(document.activeElement?.textContent).toContain(messages.en.cryptocurrencies);
-
-  await act(async () => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.back}"]`)!.click());
-
   expect(container.querySelector('h2')?.textContent).toBe(messages.en.settings);
-  expect(document.activeElement?.textContent).toBe(metadataEntry.textContent);
+  expect(document.activeElement?.textContent).toContain(messages.en.cryptocurrencies);
 });
 
 it('browses fiat aliases and precision without changing the selected currency', async () => {
   const change = vi.fn();
   act(() => render(<SettingsView assets={[]} savingVault={false} saveVaultError="" saveAssets={saveAssets} onPrimaryCurrencyChange={change} />, container));
 
-  await act(async () =>
-    Array.from(container.querySelectorAll('button'))
-      .filter((button) => button.textContent === messages.en.more)
-      .at(0)!
-      .click()
-  );
   await act(async () =>
     Array.from(container.querySelectorAll('button'))
       .find((button) => button.textContent?.includes(messages.en.fiatCurrencies))!

@@ -12,15 +12,20 @@ import { defaultDateFormat } from '../../dateFormat';
 import { Flag } from '../../components/icons/Flag';
 import { fiatCurrencyCodeToRegionCode, regionDisplayName } from '../../homeRegion';
 import { currencyDisplayName } from '../../models/currency';
-import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis } from 'lucide-preact';
+import { CalendarDays, Download, Upload, CircleDollarSign, Globe, Shapes, Landmark, Hash, Ellipsis, ArrowLeftRight } from 'lucide-preact';
 import { useRouteFocus } from '../../useRouteFocus';
 import { useLanguage } from '../../language';
-import { institutions, assetTypes } from '../../models/metadata';
-import { mergeAssetTypes } from '../../onlineMetadata/merge';
+import { institutions, assetTypes, assetUnits, fiatCurrencies, cryptocurrencies, currencies } from '../../models/metadata';
+import { mergeAssetTypes, mergeCryptocurrencies, mergeFiatCurrencies, mergeUnitTypes } from '../../onlineMetadata/merge';
 import { useSettingsActions } from './useSettingsActions';
 import { DataMoreView } from './DataMoreView';
-import { MetadataMoreView } from './MetadataMoreView';
 import type { SettingsViewProps } from './settingsTypes';
+import type { CustomFiatCurrency } from '../../models/fiatCurrency';
+import { UnitTypeSettings } from '../../components/metadata/UnitTypeSettings';
+import { FiatCurrencySettings } from '../../components/metadata/FiatCurrencySettings';
+import { CryptocurrencySettings } from '../../components/metadata/CryptocurrencySettings';
+import { ExchangeRateSettings } from '../../components/metadata/ExchangeRateSettings';
+import { cryptocurrencyRates } from '../../models/cryptocurrency';
 
 export function SettingsView({
   assets,
@@ -52,24 +57,37 @@ export function SettingsView({
   const [route, navigate] = useAppRoute();
   const online = useOnlineMetadata();
   const effectiveAssetTypes = mergeAssetTypes(customAssetTypes, online.data.assetTypes);
+
+  const effectiveCryptocurrencies = mergeCryptocurrencies(catalogs?.cryptocurrencies, online.data.cryptocurrencies);
+  const effectiveFiatCurrencies: readonly CustomFiatCurrency[] = mergeFiatCurrencies(catalogs?.fiatCurrencies, online.data.fiatCurrencies);
+  const effectiveUnitTypes = mergeUnitTypes(catalogs?.unitTypes, online.data.unitTypes);
+
   const showOnline = route === routes.onlineMetadata;
   const onlineButton = useRouteFocus(showOnline);
+
   const showSnapshots = route === routes.snapshots;
   const snapshotsButton = useRouteFocus(showSnapshots);
 
   const showInstitutions = route === routes.institutions;
   const institutionButton = useRouteFocus(showInstitutions);
 
-  const moreView = [routes.metadata, routes.units, routes.fiat, routes.cryptocurrencies, routes.exchangeRates].some((path) => path === route)
-    ? 'metadata'
-    : route === routes.data
-      ? 'data'
-      : null;
-  const moreButton = useRouteFocus(moreView === 'data');
-  const metadataMoreButton = useRouteFocus(moreView === 'metadata');
-
   const showTypes = route === routes.assetTypes;
   const typesButton = useRouteFocus(showTypes);
+
+  const showUnitTypes = route === routes.unitTypes;
+  const unitsButton = useRouteFocus(showUnitTypes);
+
+  const showFiat = route === routes.fiatCurrencies;
+  const fiatButton = useRouteFocus(showFiat);
+
+  const showCrypto = route === routes.cryptocurrencies;
+  const cryptoButton = useRouteFocus(showCrypto);
+
+  const showRates = route === routes.exchangeRates;
+  const ratesButton = useRouteFocus(showRates);
+
+  const showDataMore = route === routes.data;
+  const moreButton = useRouteFocus(showDataMore);
 
   const actions = useSettingsActions({ assets, savingVault, saveAssets, customAssetTypes, snapshots, customInstitutions, catalogs });
   const { action, setAction, setPassword, busy, error, setError, fileInput, selectFile } = actions;
@@ -109,24 +127,65 @@ export function SettingsView({
     );
   }
 
-  if (moreView === 'metadata') {
+  if (showUnitTypes && onSaveUnits) {
     return (
-      <MetadataMoreView
+      <UnitTypeSettings
+        units={catalogs?.unitTypes ?? []}
         assets={assets}
-        catalogs={catalogs}
-        customAssetTypes={customAssetTypes}
-        customRates={customRates}
-        savingVault={savingVault}
-        onSaveUnits={onSaveUnits}
-        onSaveFiatCurrencies={onSaveFiatCurrencies}
-        onSaveCryptocurrencies={onSaveCryptocurrencies}
-        onSaveRates={onSaveRates}
-        onBack={() => navigate(routes.settings)}
+        assetTypes={effectiveAssetTypes}
+        saving={savingVault}
+        onSave={onSaveUnits}
+        onBack={() => {
+          navigate(routes.settings);
+        }}
       />
     );
   }
 
-  if (moreView === 'data') {
+  if (showFiat) {
+    return (
+      <FiatCurrencySettings
+        fiatCurrencies={catalogs?.fiatCurrencies ?? []}
+        assets={assets}
+        saving={savingVault}
+        onSave={onSaveFiatCurrencies}
+        onBack={() => {
+          navigate(routes.settings);
+        }}
+      />
+    );
+  }
+
+  if (showCrypto && onSaveCryptocurrencies) {
+    return (
+      <CryptocurrencySettings
+        cryptocurrencies={catalogs?.cryptocurrencies ?? []}
+        assets={assets}
+        saving={savingVault}
+        onSave={onSaveCryptocurrencies}
+        onBack={() => {
+          navigate(routes.settings);
+        }}
+      />
+    );
+  }
+
+  if (showRates && onSaveRates) {
+    return (
+      <ExchangeRateSettings
+        rates={customRates}
+        fallbackRates={cryptocurrencyRates(catalogs?.cryptocurrencies)}
+        fiatCurrencies={effectiveFiatCurrencies}
+        cryptocurrencies={effectiveCryptocurrencies}
+        onSave={onSaveRates}
+        onBack={() => {
+          navigate(routes.settings);
+        }}
+      />
+    );
+  }
+
+  if (showDataMore) {
     return (
       <DataMoreView
         assets={assets}
@@ -165,6 +224,7 @@ export function SettingsView({
           {t.settings}
         </h2>
       </header>
+
       {(onPrimaryCurrencyChange || onHomeRegionChange) && (
         <div class="mb-6 divide-y divide-base-300 overflow-hidden rounded-box border border-base-300 bg-base-200">
           {onPrimaryCurrencyChange && (
@@ -218,6 +278,7 @@ export function SettingsView({
         </label>
         <OnlineMetadataToggle buttonRef={onlineButton} onOpen={() => navigate(routes.onlineMetadata)} />
       </div>
+
       {onSnapshotIntervalChange && onSnapshotCycleDayChange && onClearHistory && (
         <div class="mb-6 rounded-box border border-base-300 bg-base-200">
           <SettingsRow
@@ -230,6 +291,7 @@ export function SettingsView({
           />
         </div>
       )}
+
       <section class="mb-6" aria-labelledby="rates-section-title">
         <h3 id="rates-section-title" class="mb-3 text-lg font-semibold">
           {t.metadata}
@@ -245,6 +307,7 @@ export function SettingsView({
               label={t.assetTypes}
             />
           )}
+
           {onSaveInstitutions && (
             <SettingsRow
               ref={institutionButton}
@@ -255,17 +318,51 @@ export function SettingsView({
               label={t.institutions}
             />
           )}
+
+          {onSaveUnits && (
+            <SettingsRow
+              ref={unitsButton}
+              disabled={savingVault}
+              onClick={() => navigate(routes.unitTypes)}
+              value={assetUnits(effectiveUnitTypes).length}
+              icon={Hash}
+              label={t.unitTypes}
+            />
+          )}
+
           <SettingsRow
-            ref={metadataMoreButton}
-            disabled={busy || savingVault}
-            onClick={() => {
-              navigate(routes.metadata);
-            }}
-            icon={Ellipsis}
-            label={t.more}
+            ref={fiatButton}
+            disabled={savingVault}
+            onClick={() => navigate(routes.fiatCurrencies)}
+            icon={Globe}
+            label={t.fiatCurrencies}
+            value={fiatCurrencies(effectiveFiatCurrencies).length}
           />
+
+          {onSaveCryptocurrencies && (
+            <SettingsRow
+              ref={cryptoButton}
+              disabled={savingVault}
+              onClick={() => navigate(routes.cryptocurrencies)}
+              icon={CircleDollarSign}
+              label={t.cryptocurrencies}
+              value={cryptocurrencies(effectiveCryptocurrencies).length}
+            />
+          )}
+
+          {onSaveRates && (
+            <SettingsRow
+              ref={ratesButton}
+              disabled={savingVault}
+              onClick={() => navigate(routes.exchangeRates)}
+              value={currencies(effectiveFiatCurrencies, effectiveCryptocurrencies).length}
+              icon={ArrowLeftRight}
+              label={t.exchangeRates}
+            />
+          )}
         </div>
       </section>
+
       <section aria-labelledby="data-title">
         <h3 id="data-title" class="mb-3 text-lg font-semibold">
           {t.data}
@@ -315,6 +412,7 @@ export function SettingsView({
           }}
         />
       </section>
+
       <SettingsDialog
         actions={actions}
         savingVault={savingVault}
@@ -324,7 +422,9 @@ export function SettingsView({
         homeRegion={homeRegion}
         onHomeRegionChange={onHomeRegionChange}
       />
+
       {(busy || savingVault) && <p role="status">{t.loading}</p>}
+
       {action === null && error && <p role="alert">{error}</p>}
     </>
   );

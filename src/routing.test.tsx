@@ -48,13 +48,13 @@ it('opens a mixed-case cryptocurrency deep link and preserves it on remount', ()
   expect(container.querySelector('h2')?.textContent).toBe(messages.en.cryptocurrencies);
 });
 
-it('returns to Metadata and responds to history hash changes with restored focus', () => {
+it('returns to Settings and responds to history hash changes with restored focus', () => {
   window.history.replaceState(null, '', '/#/settings/cryptocurrencies');
   openSettings();
 
   act(() => container.querySelector<HTMLButtonElement>(`button[aria-label="${messages.en.back}"]`)!.click());
 
-  expect(window.location.hash).toBe('#/settings/metadata');
+  expect(window.location.hash).toBe('#/settings');
   expect(document.activeElement?.textContent).toContain(messages.en.cryptocurrencies);
 
   act(() => {
@@ -65,7 +65,7 @@ it('returns to Metadata and responds to history hash changes with restored focus
   expect(container.querySelector('h2')?.textContent).toBe(messages.en.cryptocurrencies);
 
   act(() => {
-    window.history.replaceState(null, '', '/#/settings/metadata');
+    window.history.replaceState(null, '', '/#/settings');
     window.dispatchEvent(new HashChangeEvent('hashchange'));
   });
 
