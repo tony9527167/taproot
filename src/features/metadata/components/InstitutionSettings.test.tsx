@@ -6,13 +6,16 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { messages } from '@/i18n/i18n';
 import type { Asset } from '@/models/asset';
+import type { Institution } from '@/models/institution';
 import { InstitutionSettings } from './InstitutionSettings';
 
 vi.mock('@/i18n/language', () => ({ useLanguage: () => ({ t: messages.en, language: 'en' }) }));
+vi.mock('@/onlineMetadata/context', () => ({ useOnlineMetadata: () => ({ data: { institutions: onlineInstitutions }, cache: {} }) }));
 
-const institution = { id: '_:COMMUNITY', regionCode: 'US', displayName: 'Community bank', category: 'bank' as const };
+const institution = { id: 'COMMUNITY', regionCode: 'US', displayName: 'Community bank', category: 'bank' as const };
 const save = vi.fn().mockResolvedValue(true);
 let container: HTMLDivElement;
+let onlineInstitutions: Institution[] = [];
 
 function draw(assets: Asset[] = []) {
   act(() => render(<InstitutionSettings institutions={[institution]} assets={assets} saving={false} onSave={save} onBack={() => {}} />, container));
@@ -20,6 +23,7 @@ function draw(assets: Asset[] = []) {
 
 beforeEach(() => {
   save.mockReset().mockResolvedValue(true);
+  onlineInstitutions = [];
   container = document.createElement('div');
   document.body.append(container);
   draw();
@@ -118,7 +122,7 @@ it('creates a stable custom identity and opens built-ins read-only', async () =>
   name('Private bank');
   await submit();
 
-  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^_:/), displayName: 'Private bank' });
+  expect(save.mock.lastCall![0][1]).toMatchObject({ id: expect.stringMatching(/^I[A-Z0-9]{15}$/), displayName: 'Private bank' });
 
   await open(`${messages.en.institutionBank} - ICBC`);
 
@@ -192,4 +196,49 @@ it('shows a decorative icon before every category option in the add modal', asyn
     expect(option.firstElementChild?.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(option.lastElementChild?.textContent?.trim()).not.toBe('');
   }
+});
+
+it('groups custom, online, and built-in institutions in priority order and keeps online details read-only', async () => {
+  onlineInstitutions = [
+    { ...institution, displayName: 'Shadowed online bank' },
+    { id: 'ONLINE_BANK', regionCode: 'HK', displayName: 'Remote bank', category: 'bank' },
+  ];
+  draw();
+
+  expect(Array.from(container.querySelectorAll('section h3')).map((heading) => heading.textContent)).toEqual([
+    messages.en.customRate,
+    messages.en.online,
+    messages.en.builtinTypes,
+  ]);
+  expect(container.textContent).not.toContain('Shadowed online bank');
+
+  await open(`${messages.en.institutionBank} - Remote bank`);
+
+  expect(container.querySelector('dialog')?.textContent).toContain(messages.en.metadataReadOnly);
+  expect(container.querySelector('fieldset')).toBeNull();
+  expect(container.querySelector('button[type="submit"]')).toBeNull();
+  expect(save).not.toHaveBeenCalled();
+});
+
+it('prevents duplicate saves and keeps an unsaved draft open while saving', async () => {
+  let resolveSave!: (saved: boolean) => void;
+  save.mockImplementationOnce(
+    () =>
+      new Promise<boolean>((resolve) => {
+        resolveSave = resolve;
+      })
+  );
+  await click(messages.en.add);
+  name('Pending bank');
+  await submit();
+  await submit();
+
+  expect(save).toHaveBeenCalledTimes(1);
+  expect(container.querySelector('fieldset')?.disabled).toBe(true);
+
+  await act(async () => {
+    resolveSave(true);
+  });
+
+  expect(container.querySelector('dialog')).toBeNull();
 });

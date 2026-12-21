@@ -4,11 +4,15 @@ import { useModalDialog } from '@/hooks/useModalDialog';
 import { useTransientNotice } from '@/hooks/useTransientNotice';
 import { useLanguage } from '@/i18n/language';
 import type { AssetTypeGroup } from '@/models/customAssetType';
-import type { CustomUnitType } from '@/models/customUnitType';
 
 type MetadataSource = 'custom' | 'online' | 'builtin';
 
-interface Options<T extends CustomUnitType> {
+interface MetadataEntry {
+  id: string;
+  displayName: string;
+}
+
+interface Options<T extends MetadataEntry> {
   entries: readonly T[];
   saving: boolean;
   onSave: (entries: readonly T[]) => Promise<boolean>;
@@ -18,7 +22,7 @@ interface Options<T extends CustomUnitType> {
   saved: string;
 }
 
-function useMetadataTypeDialog<T extends CustomUnitType>(saving: boolean) {
+function useMetadataTypeDialog<T extends MetadataEntry>(saving: boolean) {
   const [selection, setSelection] = useState<{ draft: T; source: MetadataSource } | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState('');
@@ -70,7 +74,7 @@ function useMetadataTypeDialog<T extends CustomUnitType>(saving: boolean) {
   return { selection, setSelection, deleting, setDeleting, error, setError, setPending, working, dialog, heading, busy, close, open, change, cancel };
 }
 
-export function useMetadataTypeSettings<T extends CustomUnitType>({ entries, saving, onSave, isInUse, nameRequired, saveFailed, saved }: Options<T>) {
+export function useMetadataTypeSettings<T extends MetadataEntry>({ entries, saving, onSave, isInUse, nameRequired, saveFailed, saved }: Options<T>) {
   const state = useMetadataTypeDialog<T>(saving);
   const [query, setQuery] = useState('');
   const [notice, setNotice] = useState('');
@@ -119,7 +123,7 @@ export function useMetadataTypeSettings<T extends CustomUnitType>({ entries, sav
   return { ...state, draft, source, inUse, existing, query, setQuery, notice, persist };
 }
 
-export type MetadataTypeSettingsState<T extends CustomUnitType> = ReturnType<typeof useMetadataTypeSettings<T>>;
+export type MetadataTypeSettingsState<T extends MetadataEntry> = ReturnType<typeof useMetadataTypeSettings<T>>;
 
 export function useMetadataTypeGroupNames(): Record<AssetTypeGroup, string> {
   const { t } = useLanguage();

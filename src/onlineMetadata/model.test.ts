@@ -20,8 +20,8 @@ const decodedAssetType = {
 };
 const unitType = { id: 'BARREL' as const, group: 'tangible' as const, displayName: { en: 'Barrel', 'zh-CN': '桶' } };
 const decodedUnitType = { id: 'BARREL' as const, displayName: 'Barrel', displayDescription: '', displayGroupRawValue: 'tangible' as const };
-const bank = { id: 'example-bank', displayName: 'Example Bank', regionCode: 'US' };
-const onlineBank = { id: 'example-bank', displayName: { en: 'Example Bank', 'zh-CN': '示例银行' }, regionCode: 'US' };
+const bank = { id: 'EXAMPLE_BANK', displayName: 'Example Bank', regionCode: 'US' };
+const onlineBank = { id: 'EXAMPLE_BANK', displayName: { en: 'Example Bank', 'zh-CN': '示例银行' }, regionCode: 'US' };
 const updatedAtUtc = '2026-12-20 05:36:26';
 
 describe('online metadata contracts', () => {

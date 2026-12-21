@@ -1,4 +1,4 @@
-import { isCustomIdentifier } from './customType';
+import { isCustomInstitutionIdentifier } from './institutionIdentifier';
 import { validateMetadataDisplayName } from './metadataDisplayName';
 
 export type InstitutionCategory = (typeof institutionCategories)[number];
@@ -28,7 +28,7 @@ export function decodeInstitution(value: unknown): Institution {
       throw new Error(`Invalid institution ${key}.`);
     }
   }
-  if ((source.id as string).includes(':') && !isCustomIdentifier(source.id)) {
+  if ((source.id as string).includes(':')) {
     throw new Error('Invalid institution ID.');
   }
   if (!/^[A-Za-z]{2}$/.test(source.regionCode as string)) {
@@ -55,6 +55,9 @@ export function decodeOnlineInstitution(value: unknown): Institution {
   }
 
   const source = value as Record<string, unknown>;
+  if (!isCustomInstitutionIdentifier(source.id)) {
+    throw new Error('Invalid custom institution ID.');
+  }
   validateMetadataDisplayName(source.displayName);
 
   return decodeInstitution({
@@ -72,7 +75,7 @@ export function decodeInstitutions(value: unknown): Institution[] {
   return value.map((item) => {
     const institution = decodeInstitution(item);
     const key = institution.id.toLowerCase();
-    if (!isCustomIdentifier(institution.id) || seen.has(key)) {
+    if (!isCustomInstitutionIdentifier(institution.id) || seen.has(key)) {
       throw new Error('Invalid or duplicate custom institution ID.');
     }
     seen.add(key);

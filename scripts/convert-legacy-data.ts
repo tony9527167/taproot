@@ -55,7 +55,7 @@ function convertLegacyIdentifiers(value: unknown, field = ''): unknown {
       return value;
     }
     const suffix = value.slice(7).toUpperCase();
-    const prefix = field === 'type' ? 'A' : field === 'unitType' || field === 'defaultUnitType' ? 'U' : '_:';
+    const prefix = field === 'type' ? 'A' : field === 'unitType' || field === 'defaultUnitType' ? 'U' : field === 'id' ? 'I' : '_:';
     if (/^[A-Z0-9]{1,14}$/.test(suffix)) {
       return `${prefix}${suffix}`;
     }

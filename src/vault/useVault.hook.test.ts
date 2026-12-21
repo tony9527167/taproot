@@ -379,7 +379,7 @@ describe('automatic snapshots', () => {
 });
 
 it('renames institution snapshots atomically, preserves failed edits and rejects deletion in use', async () => {
-  const institution = { id: '_:COMMUNITY', regionCode: 'US', displayName: 'Community bank' };
+  const institution = { id: 'COMMUNITY', regionCode: 'US', displayName: 'Community bank' };
   const linked = { ...asset, institution, accountName: 'Joint savings' };
   vi.mocked(loadVaultEnvelope).mockResolvedValue(createPlainVault([linked], [], [], [institution]));
   await mount();

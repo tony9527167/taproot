@@ -127,7 +127,7 @@ describe('vault codec', () => {
 });
 
 it('rejects malformed institution metadata and duplicate custom identities', () => {
-  const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Community bank' };
+  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Community bank' };
 
   expect(() => decodeVaultPayload(payload({ institution: { ...institution, regionCode: 'USA' } }))).toThrow('region');
   expect(() => decodeVaultPayload(payload({ accountName: 12 }))).toThrow('accountName');
@@ -137,7 +137,7 @@ it('rejects malformed institution metadata and duplicate custom identities', () 
 it('stores all custom metadata in one required container', () => {
   const unit = { id: 'LOT' as const, displayName: 'Lot', displayDescription: '', displayGroupRawValue: 'market' as const };
   const type = { id: 'BOND' as const, displayName: 'Bond', displayDescription: '', displayGroupRawValue: 'market' as const, defaultUnitType: unit.id };
-  const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
+  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Bank', category: 'bank' as const };
   const catalogs = {
     unitTypes: [unit],
     cryptocurrencies: [{ code: '_:TEST' as const, displayName: { en: 'Test' }, decimals: 8 }],

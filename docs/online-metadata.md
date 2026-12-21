@@ -32,7 +32,7 @@ The all-metadata URL returns an object with the relevant fields below. Each enab
   "unitTypes": [{ "id": "BARREL", "group": "tangible", "displayName": { "en": "Barrel", "zh-CN": "桶", "zh-TW": "桶" } }],
   "institutions": [
     {
-      "id": "example-bank",
+      "id": "EXAMPLE_BANK",
       "regionCode": "US",
       "displayName": { "en": "Example Bank", "zh-CN": "示例银行", "zh-TW": "示例銀行" },
       "category": "bank",
@@ -67,7 +67,7 @@ A category URL accepts either the same object containing its category field, or 
 | `unitTypes[].group`                 | Optional `liquid`, `market`, `tangible`, or `other`; defaults to `other`.                                                                                                                                       |
 | `unitTypes[].displayName.en`        | Required nonempty English display name.                                                                                                                                                                         |
 | `unitTypes[].displayName.*`         | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
-| `institutions[].id`                 | Required. Stable institution ID; unique together with `regionCode`, ignoring case. IDs containing `:` must follow the custom `_:CODE` format.                                                                   |
+| `institutions[].id`                 | Required. Stable ID matching `[A-Z][A-Z0-9_]{0,15}`. Unique together with `regionCode`, ignoring case. Built-in institution IDs are reserved across all regions.                                                |
 | `institutions[].regionCode`         | Required. Two ASCII letters, normalized to uppercase.                                                                                                                                                           |
 | `institutions[].displayName.en`     | Required nonempty English display name.                                                                                                                                                                         |
 | `institutions[].displayName.*`      | Optional `zh-CN` and `zh-TW` display names; omitted or blank locales fall back to English.                                                                                                                      |
@@ -75,6 +75,10 @@ A category URL accepts either the same object containing its category field, or 
 | `institutions[].category`           | Optional `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`, `wallet`, or `other`; defaults to `other`.                                                                                                   |
 
 Empty arrays clear that category's online records. Each successful update replaces its category atomically; malformed categories keep their previous cache while valid categories can update. Records are merged by currency code, asset type or unit type ID, or institution `(regionCode, id)`, with priority **manual custom → online → built-in**. A manual quote overrides an online quote. Metadata lists show online records as read-only, with source, download time, and `updatedAtUtc` when present.
+
+Institution definitions cannot replace built-ins. Their settings list groups custom,
+online, and built-in entries in that order. Custom entries take priority over online
+entries with the same `(regionCode, id)`; removing a custom entry reveals the online entry.
 
 ## Storage and requests
 

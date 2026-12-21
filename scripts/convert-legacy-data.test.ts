@@ -40,7 +40,7 @@ it.each([0, 1])('converts raw and plain v%s data without losing precision, histo
     expect(document.assets[0]).toEqual({ ...asset, value: 9007199254740993n, quantity: 1n });
     expect(document.snapshots).toEqual(previous.snapshots);
     expect(document.customAssetTypes[0].defaultUnitType).toBe('unit');
-    expect(document.customInstitutions).toEqual([{ ...previous.customInstitutions[0], id: '_:BANK' }]);
+    expect(document.customInstitutions).toEqual([{ ...previous.customInstitutions[0], id: 'IBANK' }]);
     expect(document.catalogs.exchangeRates).toEqual(previous.catalogs.exchangeRates);
     expect(output).toHaveProperty('revision', 0);
   }

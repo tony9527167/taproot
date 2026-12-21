@@ -153,7 +153,7 @@ arithmetic, not floating-point conversion. For example, `"123456"` at scale `2`
 means `1234.56`; quantity `"52310000"` at scale `6` means `52.31`. Stored scales
 are authoritative for interpreting amounts, independently of display precision.
 
-Custom identifiers have the case-sensitive prefix `_:` and 1–14 uppercase ASCII letters or digits (16 characters total at most). Custom references should have matching metadata
+Custom currency codes have the case-sensitive prefix `_:` and 1–14 uppercase ASCII letters or digits (16 characters total at most). Custom references should have matching metadata
 definitions so a reader can display their names and units. Current payload
 validation does not enforce reference completeness. Built-in currency codes are
 uppercase stable currency identifiers (for example `USD`, `CNY`, `BTC`, `ETH`);
@@ -185,14 +185,15 @@ rate in effect when the frozen total was saved.
 | `cryptocurrencies` | `code`, `displayName`, `decimals`; optional `rate`.                                   |
 | `exchangeRates`    | Object mapping currency codes to positive decimal rate strings.                       |
 
-Asset type and unit IDs use `_:`; names must not be blank, descriptions are
+Custom asset type and unit IDs match `[A-Z][A-Z0-9_]{0,15}`; names must not be blank, descriptions are
 strings (empty allowed), and groups are `liquid`, `market`, `tangible`, or `other`.
 `defaultUnitType` uses the same identifiers as asset `unitType`. IDs are unique
 ignoring case within each collection.
 
 Institutions require nonempty `id` and `displayName` (whitespace alone is invalid), plus a two-letter ASCII
-`regionCode`, normalized to uppercase. In metadata, IDs must use `_:` and
-be unique ignoring case. Embedded asset institutions can also use built-in IDs.
+`regionCode`, normalized to uppercase. In metadata, IDs match `[A-Z][A-Z0-9_]{0,15}` and
+must be unique ignoring case across regions, without reusing built-in IDs.
+Embedded asset institutions can also use built-in IDs.
 Optional `category` is `bank`, `brokerage`, `cryptoExchange`, `paymentProvider`,
 `wallet`, or `other`; optional `description` is a string.
 

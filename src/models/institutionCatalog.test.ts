@@ -269,5 +269,5 @@ it('resolves built-in institution display names by language with English fallbac
   expect(institutionDisplayName(institution, 'zh-CN')).toBe('中国工商银行');
   expect(institutionDisplayName(institution, 'zh-TW')).toBe('中國工商銀行');
   expect(institutionDisplayName(institution, 'fr')).toBe('ICBC');
-  expect(institutionDisplayName({ id: '_:LOCAL', regionCode: 'US', displayName: 'Local bank' }, 'zh-CN')).toBe('Local bank');
+  expect(institutionDisplayName({ id: 'LOCAL', regionCode: 'US', displayName: 'Local bank' }, 'zh-CN')).toBe('Local bank');
 });

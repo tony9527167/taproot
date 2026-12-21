@@ -11,10 +11,11 @@ import type { CustomUnitType } from './customUnitType';
 import type { CustomFiatCurrency } from './fiatCurrency';
 import type { Institution } from './institution';
 import { institutionCatalog, localizedInstitutionCatalog } from './institutionCatalog';
+import { defaultInstitutionId, isCustomInstitutionIdentifier } from './institutionIdentifier';
 
 // Local catalogs contain full built-in records; application lists combine
 // those records or their stable identifiers with the vault's custom entries.
-export const defaultInstitution: Institution = { id: 'default', regionCode: 'ZZ', displayName: 'default' };
+export const defaultInstitution: Institution = { id: defaultInstitutionId, regionCode: 'ZZ', displayName: 'default' };
 export const builtinInstitutions: readonly Institution[] = [...institutionCatalog, defaultInstitution];
 
 export function assetTypes(customAssetTypes: readonly CustomAssetType[] = []): AssetType[] {
@@ -34,7 +35,9 @@ export function institutions(
   onlineInstitutions: readonly Institution[] = [],
   language: string = 'en'
 ): Institution[] {
-  return mergeInstitutions(mergeInstitutions(customInstitutions, onlineInstitutions), [...localizedInstitutionCatalog(language), defaultInstitution]);
+  const custom = customInstitutions.filter((item) => isCustomInstitutionIdentifier(item.id));
+  const online = onlineInstitutions.filter((item) => isCustomInstitutionIdentifier(item.id));
+  return [...mergeInstitutions(custom, online), ...localizedInstitutionCatalog(language), defaultInstitution];
 }
 
 export function cryptocurrencies(customCryptocurrencies: readonly CustomCryptocurrency[] = []): AssetCurrency[] {

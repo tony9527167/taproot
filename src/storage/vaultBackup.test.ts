@@ -110,7 +110,7 @@ it('rejects malformed snapshot totals', () => {
 });
 
 it.each(['', 'backup password'])('preserves institutions and account names through backups %j', async (password) => {
-  const institution = { id: '_:BANK', regionCode: 'US', displayName: 'Community credit union', category: 'bank' as const };
+  const institution = { id: 'BANK', regionCode: 'US', displayName: 'Community credit union', category: 'bank' as const };
   const linked = { ...asset, institution, accountName: 'Joint savings' };
 
   const backup = await exportBackup([linked], password, [], [], [institution]);

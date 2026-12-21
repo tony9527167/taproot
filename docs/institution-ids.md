@@ -11,24 +11,22 @@ Shared custom metadata rules: [metadata-ids.md](metadata-ids.md).
 
 ## Formats
 
-| Type               | Format                                                        | Example                                       |
-| ------------------ | ------------------------------------------------------------- | --------------------------------------------- |
-| Official BIC/SWIFT | Verified 11-character BIC; append `XXX` to an 8-character BIC | `CHASUS33XXX`                                 |
-| Built-in internal  | `_` + entity (1–6) + country (2) + location (2)               | `_USMARTHKHK` a Hong Kong broker uSMART       |
-| Custom             | `_:` + entity (1–10) + country (2) + location (2)             | `_:TENCENTHKHK` a payment provider WeChat Pay |
+| Type               | Format                                                        | Example                                 |
+| ------------------ | ------------------------------------------------------------- | --------------------------------------- |
+| Official BIC/SWIFT | Verified 11-character BIC; append `XXX` to an 8-character BIC | `CHASUS33XXX`                           |
+| Built-in internal  | `_` + entity (1–6) + country (2) + location (2)               | `_USMARTHKHK` a Hong Kong broker uSMART |
+| Custom             | `[A-Z][A-Z0-9_]{0,15}`, generated automatically               | `I123456789ABCDEF`                      |
 
-Check `_:` before `_` when identifying the type. Unprefixed IDs require BIC
-verification; matching the format alone is insufficient.
+Built-in unprefixed IDs require BIC verification; matching the format alone is
+insufficient. Custom and online IDs do not imply a BIC or headquarters location.
 
 - Entity: recognizable abbreviation using `A–Z` and `0–9`.
 - Country/region: uppercase **ISO 3166-1 alpha-2** code, such as `CN`, `HK`, or `US`.
 - Location: common two-letter uppercase headquarters abbreviation, such as `BJ`
   for Beijing, `NY` for New York, `HK` for Hong Kong, or `SG` for Singapore.
 - Use the specific legal entity's registered country and actual headquarters.
-  Keep abbreviations consistent. Internal and custom IDs have no branch suffix.
+  Keep abbreviations consistent. Built-in internal IDs have no branch suffix.
 - For official BICs, preserve the verified country, location, and branch fields.
-
-The custom example illustrates the format, not a verified Tencent entity location.
 
 ## Choosing IDs
 
@@ -37,8 +35,8 @@ The custom example illustrates the format, not a verified Tencent entity locatio
    legal entity, relationship, and source.
 3. If neither is available, or associated-code reuse causes a regional identity
    collision, assign a built-in internal ID. Keep the BIC for its owning entry.
-4. For account-defined institutions, assign a custom ID. Resolve collisions with
-   a different recognizable entity abbreviation within the length limit.
+4. For account-defined institutions, the app generates a stable custom ID while
+   avoiding custom, online, and built-in IDs. The ID is read-only in the editor.
 
 Catalog identity is `regionCode:id`, compared without case. Distinct entries in
 one region must not share it. Custom IDs must also be unique across regions on
