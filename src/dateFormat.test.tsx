@@ -5,7 +5,7 @@ import { expect, it, vi, afterEach } from 'vitest';
 import { LanguageProvider } from './language';
 import { messages } from './i18n';
 import { SettingsView } from './views/settings/SettingsView';
-import { formatDate, readDateFormat, type DateFormat } from './dateFormat';
+import { formatDate, localDateTimeFromUtc, readDateFormat, type DateFormat } from './dateFormat';
 import { valuationInput, parseValuationInput } from './finance/assetForm';
 
 afterEach(() => {
@@ -23,6 +23,26 @@ const examples: [DateFormat, string][] = [
   ['YYYY年MM月DD日', '2026年04月30日'],
   ['YYYY/MM/DD', '2026/04/30'],
 ];
+
+it.each([
+  { offset: -480, value: '2026-12-31 20:15:30', expected: '2027-01-01 04:15:30' },
+  { offset: 300, value: '2026-01-01 02:15:30', expected: '2025-12-31 21:15:30' },
+  { offset: 0, value: '2026-12-18 00:00:00', expected: '2026-12-18 00:00:00' },
+])('converts UTC metadata across date boundaries with timezone offset $offset', ({ offset, value, expected }) => {
+  vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(offset);
+
+  expect(localDateTimeFromUtc(value)).toBe(expected);
+});
+
+it.each(examples)('formats UTC metadata using %s', (pattern, example) => {
+  vi.spyOn(Date.prototype, 'getTimezoneOffset').mockReturnValue(-480);
+
+  expect(localDateTimeFromUtc('2026-04-29 23:14:15', pattern)).toBe(`${example} 07:14:15`);
+});
+
+it('returns an empty display for an invalid UTC timestamp', () => {
+  expect(localDateTimeFromUtc('invalid')).toBe('');
+});
 
 it.each(examples)('displays and accepts %s without changing stored precision', (pattern, example) => {
   const at = new Date(2026, 3, 30, 13, 14, 15, 123).getTime();

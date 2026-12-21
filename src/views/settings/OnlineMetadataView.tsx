@@ -5,9 +5,10 @@ import { MetadataSourceDialog } from '../../components/metadata/MetadataSourceDi
 import { useLanguage } from '../../language';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import { metadataKinds, sourceUrl, type MetadataKind } from '../../onlineMetadata/model';
+import { localDateTime, localDateTimeFromUtc } from '../../dateFormat';
 
 export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
-  const { t, language } = useLanguage();
+  const { t, dateFormat } = useLanguage();
   const { config, cache, refresh, busy, failed, storageFailed, notice } = useOnlineMetadata();
   const [editing, setEditing] = useState<MetadataKind | 'all' | null>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -35,7 +36,8 @@ export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
         {metadataKinds.map((kind) => {
           const source = config.sources[kind];
           const entry = cache[kind]?.url === sourceUrl(config, kind) ? cache[kind] : undefined;
-          const updated = entry ? new Date(entry.fetchedAt).toLocaleString(language) : t.metadataNeverUpdated;
+          const updated = entry ? localDateTime(entry.fetchedAt, dateFormat) : t.metadataNeverUpdated;
+
           return (
             <div key={kind}>
               <SettingsRow
@@ -49,13 +51,15 @@ export function OnlineMetadataView({ onBack }: { onBack: () => void }) {
                   <p>
                     {t.metadataLastUpdated}: {updated}
                   </p>
+
                   {entry?.updatedAtUtc && (
                     <p>
-                      {t.metadataUpdatedAtUtc}: {entry.updatedAtUtc}
+                      {t.metadataUpdatedAtUtc}: {localDateTimeFromUtc(entry.updatedAtUtc, dateFormat)}
                     </p>
                   )}
                   {failed.includes(kind) && <p role="alert">{t.metadataUpdateFailed}</p>}
                 </div>
+
                 <button
                   class="btn btn-ghost btn-square btn-sm shrink-0"
                   type="button"

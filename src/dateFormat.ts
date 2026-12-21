@@ -42,3 +42,9 @@ export function localDateTime(timestamp: number, pattern?: DateFormat) {
   const local = new Date(timestamp - date.getTimezoneOffset() * 60000).toISOString();
   return formatDate(local.slice(0, 10), pattern) + ' ' + local.slice(11, 19);
 }
+
+export function localDateTimeFromUtc(value: string, pattern?: DateFormat): string {
+  const timestamp = Date.parse(`${value.replace(' ', 'T')}Z`);
+
+  return localDateTime(timestamp, pattern);
+}

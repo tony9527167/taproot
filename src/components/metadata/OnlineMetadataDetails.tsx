@@ -2,9 +2,10 @@ import { LockKeyhole } from 'lucide-preact';
 import { useLanguage } from '../../language';
 import { useOnlineMetadata } from '../../onlineMetadata/context';
 import type { MetadataKind } from '../../onlineMetadata/model';
+import { localDateTime, localDateTimeFromUtc } from '../../dateFormat';
 
 export function OnlineMetadataDetails({ kind }: { kind: MetadataKind }) {
-  const { t, language } = useLanguage();
+  const { t, dateFormat } = useLanguage();
   const { cache } = useOnlineMetadata();
   const entry = cache[kind];
 
@@ -16,14 +17,16 @@ export function OnlineMetadataDetails({ kind }: { kind: MetadataKind }) {
             <dt>{t.metadataSource}</dt>
             <dd>{entry.url}</dd>
           </div>
+
           <div>
             <dt>{t.metadataLastUpdated}</dt>
-            <dd>{new Date(entry.fetchedAt).toLocaleString(language)}</dd>
+            <dd>{localDateTime(entry.fetchedAt, dateFormat)}</dd>
           </div>
+
           {entry.updatedAtUtc && (
             <div>
               <dt>{t.metadataUpdatedAtUtc}</dt>
-              <dd>{entry.updatedAtUtc}</dd>
+              <dd>{localDateTimeFromUtc(entry.updatedAtUtc, dateFormat)}</dd>
             </div>
           )}
         </dl>
