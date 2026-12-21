@@ -46,12 +46,15 @@
   },
   {
     "code": "HK",
-    "currencies": ["HKD", "CNH"],
+    "currencies": [
+      "HKD",
+      "CNH"
+    ],
     "defaultCurrency": "HKD",
     "displayName": {
       "en": "Hong Kong SAR China",
-      "zh-CN": "中国香港特别行政区",
-      "zh-TW": "中國香港特別行政區"
+      "zh-CN": "香港",
+      "zh-TW": "香港"
     }
   },
   {
@@ -158,8 +161,8 @@
     "defaultCurrency": "AED",
     "displayName": {
       "en": "United Arab Emirates",
-      "zh-CN": "阿拉伯联合酋长国",
-      "zh-TW": "阿拉伯聯合大公國"
+      "zh-CN": "阿联酋",
+      "zh-TW": "阿聯酋"
     }
   },
   {
@@ -284,8 +287,8 @@
     "defaultCurrency": "MOP",
     "displayName": {
       "en": "Macao SAR China",
-      "zh-CN": "中国澳门特别行政区",
-      "zh-TW": "中國澳門特別行政區"
+      "zh-CN": "澳门",
+      "zh-TW": "澳門"
     }
   },
   {
