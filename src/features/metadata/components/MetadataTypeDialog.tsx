@@ -6,13 +6,13 @@ import type { CustomUnitType } from '@/models/customUnitType';
 import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { MetadataTypeEditor } from './MetadataTypeEditor';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
-import { useMetadataTypeGroupNames } from './useMetadataTypeSettings';
+import { metadataDialogTitle, useMetadataTypeGroupNames } from './useMetadataTypeSettings';
 import type { MetadataTypeSettingsState } from './useMetadataTypeSettings';
 
 interface Props<T extends CustomUnitType> {
   state: MetadataTypeSettingsState<T>;
   kind: 'assetTypes' | 'unitTypes';
-  title: string;
+  singularName: string;
   deleteMessage: string;
   inUseMessage: string;
   confirmLabel: string;
@@ -24,7 +24,7 @@ interface Props<T extends CustomUnitType> {
 export function MetadataTypeDialog<T extends CustomUnitType>({
   state,
   kind,
-  title,
+  singularName,
   deleteMessage,
   inUseMessage,
   confirmLabel,
@@ -35,6 +35,7 @@ export function MetadataTypeDialog<T extends CustomUnitType>({
   const { t } = useLanguage();
   const { draft, source, deleting, busy, error } = state;
   const titleId = `${kind}-dialog-title`;
+  const title = metadataDialogTitle(t, singularName, state);
 
   if (!draft) {
     return null;
@@ -53,7 +54,7 @@ export function MetadataTypeDialog<T extends CustomUnitType>({
       <div class={`modal-box bg-base-200 ${kind === 'assetTypes' ? 'w-11/12 max-w-xl' : ''}`}>
         <div class="mb-4 flex items-center justify-between gap-3">
           <h3 id={titleId} class="text-lg font-semibold">
-            {deleting ? t.delete : title}
+            {title}
           </h3>
           {kind === 'assetTypes' && (
             <button type="button" class="btn btn-ghost btn-sm btn-square" aria-label={t.close} disabled={busy} onClick={state.close}>

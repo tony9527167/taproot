@@ -159,4 +159,24 @@ describe.each(['asset', 'unit'] as const)('shared %s type editing', (kind) => {
     expect(container.querySelector('button[type="submit"]')).toBeNull();
     expect(save).not.toHaveBeenCalled();
   });
+
+  it('titles the dialog by mode: Add, Edit, singular type name when read-only, and Delete', async () => {
+    const singular = kind === 'asset' ? messages.en.assetType : messages.en.unitType;
+    const dialogTitle = () => container.querySelector('dialog h3')?.textContent;
+
+    draw();
+    await click(messages.en.add);
+    expect(dialogTitle()).toBe(messages.en.add);
+    escape();
+
+    await click(entry.displayName);
+    expect(dialogTitle()).toBe(messages.en.edit);
+    await click(messages.en.delete);
+    expect(dialogTitle()).toBe(messages.en.delete);
+    escape();
+    escape();
+
+    await click(kind === 'asset' ? 'Online asset' : 'Online unit');
+    expect(dialogTitle()).toBe(singular);
+  });
 });

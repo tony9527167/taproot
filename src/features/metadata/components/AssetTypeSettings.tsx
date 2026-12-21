@@ -136,14 +136,13 @@ function AssetTypeDialog({ t, language, state, allUnits, usage, saveError }: Set
   const draft = state.draft;
   const unit = draft?.unit ?? 'unit';
   const unitOptions = [...new Set([...assetUnits(allUnits), ...(isCustomUnitTypeIdentifier(unit) ? [unit] : [])])];
-  const title = state.source !== 'custom' ? t.assetType : state.existing ? t.edit : t.add;
   const errorState = { ...state, error: state.error ? `${state.error} ${saveError}`.trim() : '' };
 
   return (
     <MetadataTypeDialog
       state={errorState}
       kind="assetTypes"
-      title={title}
+      singularName={t.assetType}
       deleteMessage={t.deleteAssetTypeConfirmation.replace('{name}', draft?.displayName ?? '')}
       inUseMessage={t.assetTypeInUse.replace('{count}', String(usage))}
       confirmLabel={t.delete}

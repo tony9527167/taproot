@@ -107,7 +107,7 @@ export function UnitTypeSettings(props: Props) {
       <MetadataTypeDialog
         state={state}
         kind="unitTypes"
-        title={t.unitType}
+        singularName={t.unitType}
         deleteMessage={t.metadataDeleteConfirm.replace('{name}', state.draft?.displayName ?? '')}
         inUseMessage={t.metadataInUse}
         confirmLabel={t.confirm}

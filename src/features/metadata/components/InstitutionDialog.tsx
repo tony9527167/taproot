@@ -5,6 +5,7 @@ import { BuiltInMetadataReadOnlyHint } from './BuiltInMetadataReadOnlyHint';
 import { InstitutionEditor } from './InstitutionEditor';
 import { OnlineMetadataDetails } from './OnlineMetadataDetails';
 import { useInstitutionCategoryNames } from './useInstitutionCategoryNames';
+import { metadataDialogTitle } from './useMetadataTypeSettings';
 import type { MetadataTypeSettingsState } from './useMetadataTypeSettings';
 
 export function InstitutionDialog({ state }: { state: MetadataTypeSettingsState<Institution> }) {
@@ -27,7 +28,7 @@ export function InstitutionDialog({ state }: { state: MetadataTypeSettingsState<
     >
       <div class="modal-box bg-base-200">
         <h3 id="institution-dialog-title" class="mb-4 text-lg font-semibold">
-          {deleting ? t.delete : source !== 'custom' ? t.financialInstitution : state.existing ? t.edit : t.add}
+          {metadataDialogTitle(t, t.financialInstitution, state)}
         </h3>
         {source !== 'custom' ? (
           <>

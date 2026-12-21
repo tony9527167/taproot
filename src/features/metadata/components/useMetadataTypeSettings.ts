@@ -2,14 +2,31 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 
 import { useModalDialog } from '@/hooks/useModalDialog';
 import { useTransientNotice } from '@/hooks/useTransientNotice';
+import type { Messages } from '@/i18n/i18n';
 import { useLanguage } from '@/i18n/language';
 import type { AssetTypeGroup } from '@/models/customAssetType';
 
-type MetadataSource = 'custom' | 'online' | 'builtin';
+export type MetadataSource = 'custom' | 'online' | 'builtin';
 
 interface MetadataEntry {
   id: string;
   displayName: string;
+}
+
+export interface MetadataDialogMode {
+  source?: MetadataSource;
+  existing: boolean;
+  deleting: boolean;
+}
+
+export function metadataDialogTitle(t: Messages, singularName: string, { source, existing, deleting }: MetadataDialogMode): string {
+  if (deleting) {
+    return t.delete;
+  }
+  if (source !== 'custom') {
+    return singularName;
+  }
+  return existing ? t.edit : t.add;
 }
 
 interface Options<T extends MetadataEntry> {

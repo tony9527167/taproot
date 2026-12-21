@@ -64,6 +64,12 @@ async function submit() {
   });
 }
 
+function escape() {
+  act(() => {
+    container.querySelector('dialog')!.dispatchEvent(new Event('cancel', { cancelable: true }));
+  });
+}
+
 it('centers the region flag within the title line before the institution category', () => {
   const buttons = Array.from(container.querySelectorAll<HTMLButtonElement>('li button'));
   const customTitle = `${messages.en.institutionBank} - ${institution.displayName}`;
@@ -218,6 +224,24 @@ it('groups custom, online, and built-in institutions in priority order and keeps
   expect(container.querySelector('fieldset')).toBeNull();
   expect(container.querySelector('button[type="submit"]')).toBeNull();
   expect(save).not.toHaveBeenCalled();
+});
+
+it('titles the dialog by mode: Add, Edit, singular metadata name when read-only, and Delete', async () => {
+  const title = () => container.querySelector('dialog h3')?.textContent;
+
+  await click(messages.en.add);
+  expect(title()).toBe(messages.en.add);
+  escape();
+
+  await open(`${messages.en.institutionBank} - ${institution.displayName}`);
+  expect(title()).toBe(messages.en.edit);
+  await click(messages.en.delete);
+  expect(title()).toBe(messages.en.delete);
+  escape();
+  escape();
+
+  await open(`${messages.en.institutionBank} - ICBC`);
+  expect(title()).toBe(messages.en.financialInstitution);
 });
 
 it('prevents duplicate saves and keeps an unsaved draft open while saving', async () => {
