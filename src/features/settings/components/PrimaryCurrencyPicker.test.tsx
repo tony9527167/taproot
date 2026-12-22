@@ -42,13 +42,10 @@ it('shows the catalog name and selects CNH when the browser only returns its cod
   }
 });
 
-it.each(['fiat', 'crypto'])('requires rates for a custom %s primary currency and updates after a rate is added', (kind) => {
+it('requires rates for a custom fiat primary currency and updates after a rate is added', () => {
   const container = document.createElement('div');
   const onChange = vi.fn();
-  const catalogs =
-    kind === 'fiat'
-      ? { fiatCurrencies: [{ code: 'LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }] }
-      : { cryptocurrencies: [{ code: 'LOCAL', displayName: { en: 'Local currency' }, decimals: 6 }] };
+  const catalogs = { fiatCurrencies: [{ code: 'LOCAL', displayName: { en: 'Local currency' }, minorUnit: 2 }] };
 
   try {
     act(() => render(<PrimaryCurrencyPicker value="USD" onChange={onChange} {...catalogs} rates={{}} />, container));
@@ -68,6 +65,44 @@ it.each(['fiat', 'crypto'])('requires rates for a custom %s primary currency and
     expect(container.querySelector('button')!.disabled).toBe(false);
     act(() => container.querySelector('button')!.click());
     expect(onChange).toHaveBeenCalledWith('LOCAL');
+  } finally {
+    act(() => render(null, container));
+  }
+});
+
+it('excludes built-in and custom cryptocurrencies, including search results', () => {
+  const container = document.createElement('div');
+  const onChange = vi.fn();
+
+  try {
+    act(() =>
+      render(
+        <PrimaryCurrencyPicker
+          value="USD"
+          onChange={onChange}
+          cryptocurrencies={[{ code: 'LOCAL', displayName: { en: 'Local token' }, decimals: 6 }]}
+          rates={{ BTC: '1', LOCAL: '25', USD: '100' }}
+        />,
+        container
+      )
+    );
+
+    expect(container.textContent).toContain(fiatCurrencyCatalog.USD.displayName.en);
+    expect(container.textContent).not.toContain('Bitcoin');
+    expect(container.textContent).not.toContain('Local token');
+
+    for (const query of ['BTC', 'Bitcoin', 'LOCAL', 'Local token']) {
+      act(() => {
+        const input = container.querySelector('input')!;
+        input.value = query;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+
+      expect(container.querySelectorAll('button')).toHaveLength(0);
+      expect(container.querySelector('[role="status"]')?.textContent).toBe(messages.en.noCurrenciesFound);
+    }
+
+    expect(onChange).not.toHaveBeenCalled();
   } finally {
     act(() => render(null, container));
   }

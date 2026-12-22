@@ -6,6 +6,7 @@ import { useCurrencyOptions, type CurrencyOptionsProps } from '@/components/inpu
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { useLanguage } from '@/i18n/language';
 import type { AssetCurrency } from '@/models/assetCurrency';
+import { fiatCurrencies } from '@/models/metadata';
 
 export function PrimaryCurrencyPicker({
   value,
@@ -14,7 +15,8 @@ export function PrimaryCurrencyPicker({
 }: CurrencyOptionsProps & { value: AssetCurrency; onChange: (currency: AssetCurrency) => void }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
-  const options = useCurrencyOptions(catalogs);
+  const fiatCodes = new Set(fiatCurrencies(catalogs.fiatCurrencies));
+  const options = useCurrencyOptions(catalogs).filter((option) => fiatCodes.has(option.value));
   const currencies = options.filter((option) =>
     [option.value, option.description, option.searchText].join(' ').toLowerCase().includes(query.trim().toLowerCase())
   );
