@@ -67,7 +67,20 @@ function Chart({ items }: { items: Snapshot[] }) {
           <line key={y} x1="0" x2="600" y1={y} y2={y} stroke="currentColor" opacity=".18" />
         ))}
         <polyline points={points.map(({ x, y }) => x + ',' + y).join(' ')} stroke="currentColor" strokeWidth="3" fill="none" />
-        <circle cx={points.at(-1)!.x} cy={points.at(-1)!.y} r="6" fill="currentColor" />
+        {points.map(({ x, y }, index) => (
+          <g key={index}>
+            <circle cx={x} cy={y} r="6" fill="currentColor" />
+            <rect
+              x={index ? (points[index - 1].x + x) / 2 : 0}
+              y="0"
+              width={(index === points.length - 1 ? 600 : (x + points[index + 1].x) / 2) - (index ? (points[index - 1].x + x) / 2 : 0)}
+              height="180"
+              fill="transparent"
+            >
+              <title>{`${localDateTime(items[index].at, dateFormat)}: ${displayFiatAmount(items[index].total, items[index].currency, showFiatDecimals, LIST_RATE_MAX_FRACTION_DIGITS)} ${items[index].currency}`}</title>
+            </rect>
+          </g>
+        ))}
       </svg>
       <div class="flex justify-between text-xs opacity-70">
         <span>{date(first.at)}</span>
