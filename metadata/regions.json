@@ -46,10 +46,7 @@
   },
   {
     "code": "HK",
-    "currencies": [
-      "HKD",
-      "CNH"
-    ],
+    "currencies": ["HKD", "CNH"],
     "defaultCurrency": "HKD",
     "displayName": {
       "en": "Hong Kong SAR China",
