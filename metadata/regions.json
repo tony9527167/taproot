@@ -1,0 +1,300 @@
+[
+  {
+    "code": "US",
+    "defaultCurrency": "USD",
+    "displayName": {
+      "en": "United States",
+      "zh-CN": "美国",
+      "zh-TW": "美國"
+    }
+  },
+  {
+    "code": "EU",
+    "defaultCurrency": "EUR",
+    "displayName": {
+      "en": "European Union",
+      "zh-CN": "欧盟",
+      "zh-TW": "歐盟"
+    }
+  },
+  {
+    "code": "JP",
+    "defaultCurrency": "JPY",
+    "displayName": {
+      "en": "Japan",
+      "zh-CN": "日本",
+      "zh-TW": "日本"
+    }
+  },
+  {
+    "code": "GB",
+    "defaultCurrency": "GBP",
+    "displayName": {
+      "en": "United Kingdom",
+      "zh-CN": "英国",
+      "zh-TW": "英國"
+    }
+  },
+  {
+    "code": "CN",
+    "defaultCurrency": "CNY",
+    "displayName": {
+      "en": "China",
+      "zh-CN": "中国",
+      "zh-TW": "中國"
+    }
+  },
+  {
+    "code": "HK",
+    "currencies": ["HKD", "CNH"],
+    "defaultCurrency": "HKD",
+    "displayName": {
+      "en": "Hong Kong SAR China",
+      "zh-CN": "香港",
+      "zh-TW": "香港"
+    }
+  },
+  {
+    "code": "AU",
+    "defaultCurrency": "AUD",
+    "displayName": {
+      "en": "Australia",
+      "zh-CN": "澳大利亚",
+      "zh-TW": "澳洲"
+    }
+  },
+  {
+    "code": "CA",
+    "defaultCurrency": "CAD",
+    "displayName": {
+      "en": "Canada",
+      "zh-CN": "加拿大",
+      "zh-TW": "加拿大"
+    }
+  },
+  {
+    "code": "CH",
+    "defaultCurrency": "CHF",
+    "displayName": {
+      "en": "Switzerland",
+      "zh-CN": "瑞士",
+      "zh-TW": "瑞士"
+    }
+  },
+  {
+    "code": "SG",
+    "defaultCurrency": "SGD",
+    "displayName": {
+      "en": "Singapore",
+      "zh-CN": "新加坡",
+      "zh-TW": "新加坡"
+    }
+  },
+  {
+    "code": "NZ",
+    "defaultCurrency": "NZD",
+    "displayName": {
+      "en": "New Zealand",
+      "zh-CN": "新西兰",
+      "zh-TW": "紐西蘭"
+    }
+  },
+  {
+    "code": "KR",
+    "defaultCurrency": "KRW",
+    "displayName": {
+      "en": "South Korea",
+      "zh-CN": "韩国",
+      "zh-TW": "南韓"
+    }
+  },
+  {
+    "code": "TH",
+    "defaultCurrency": "THB",
+    "displayName": {
+      "en": "Thailand",
+      "zh-CN": "泰国",
+      "zh-TW": "泰國"
+    }
+  },
+  {
+    "code": "PH",
+    "defaultCurrency": "PHP",
+    "displayName": {
+      "en": "Philippines",
+      "zh-CN": "菲律宾",
+      "zh-TW": "菲律賓"
+    }
+  },
+  {
+    "code": "IN",
+    "defaultCurrency": "INR",
+    "displayName": {
+      "en": "India",
+      "zh-CN": "印度",
+      "zh-TW": "印度"
+    }
+  },
+  {
+    "code": "ID",
+    "defaultCurrency": "IDR",
+    "displayName": {
+      "en": "Indonesia",
+      "zh-CN": "印度尼西亚",
+      "zh-TW": "印尼"
+    }
+  },
+  {
+    "code": "SA",
+    "defaultCurrency": "SAR",
+    "displayName": {
+      "en": "Saudi Arabia",
+      "zh-CN": "沙特阿拉伯",
+      "zh-TW": "沙烏地阿拉伯"
+    }
+  },
+  {
+    "code": "AE",
+    "defaultCurrency": "AED",
+    "displayName": {
+      "en": "United Arab Emirates",
+      "zh-CN": "阿联酋",
+      "zh-TW": "阿聯酋"
+    }
+  },
+  {
+    "code": "KW",
+    "defaultCurrency": "KWD",
+    "displayName": {
+      "en": "Kuwait",
+      "zh-CN": "科威特",
+      "zh-TW": "科威特"
+    }
+  },
+  {
+    "code": "SE",
+    "defaultCurrency": "SEK",
+    "displayName": {
+      "en": "Sweden",
+      "zh-CN": "瑞典",
+      "zh-TW": "瑞典"
+    }
+  },
+  {
+    "code": "NO",
+    "defaultCurrency": "NOK",
+    "displayName": {
+      "en": "Norway",
+      "zh-CN": "挪威",
+      "zh-TW": "挪威"
+    }
+  },
+  {
+    "code": "DK",
+    "defaultCurrency": "DKK",
+    "displayName": {
+      "en": "Denmark",
+      "zh-CN": "丹麦",
+      "zh-TW": "丹麥"
+    }
+  },
+  {
+    "code": "PL",
+    "defaultCurrency": "PLN",
+    "displayName": {
+      "en": "Poland",
+      "zh-CN": "波兰",
+      "zh-TW": "波蘭"
+    }
+  },
+  {
+    "code": "HU",
+    "defaultCurrency": "HUF",
+    "displayName": {
+      "en": "Hungary",
+      "zh-CN": "匈牙利",
+      "zh-TW": "匈牙利"
+    }
+  },
+  {
+    "code": "CZ",
+    "defaultCurrency": "CZK",
+    "displayName": {
+      "en": "Czechia",
+      "zh-CN": "捷克",
+      "zh-TW": "捷克"
+    }
+  },
+  {
+    "code": "IL",
+    "defaultCurrency": "ILS",
+    "displayName": {
+      "en": "Israel",
+      "zh-CN": "以色列",
+      "zh-TW": "以色列"
+    }
+  },
+  {
+    "code": "TR",
+    "defaultCurrency": "TRY",
+    "displayName": {
+      "en": "Türkiye",
+      "zh-CN": "土耳其",
+      "zh-TW": "土耳其"
+    }
+  },
+  {
+    "code": "ZA",
+    "defaultCurrency": "ZAR",
+    "displayName": {
+      "en": "South Africa",
+      "zh-CN": "南非",
+      "zh-TW": "南非"
+    }
+  },
+  {
+    "code": "BR",
+    "defaultCurrency": "BRL",
+    "displayName": {
+      "en": "Brazil",
+      "zh-CN": "巴西",
+      "zh-TW": "巴西"
+    }
+  },
+  {
+    "code": "MX",
+    "defaultCurrency": "MXN",
+    "displayName": {
+      "en": "Mexico",
+      "zh-CN": "墨西哥",
+      "zh-TW": "墨西哥"
+    }
+  },
+  {
+    "code": "RU",
+    "defaultCurrency": "RUB",
+    "displayName": {
+      "en": "Russia",
+      "zh-CN": "俄罗斯",
+      "zh-TW": "俄羅斯"
+    }
+  },
+  {
+    "code": "MO",
+    "defaultCurrency": "MOP",
+    "displayName": {
+      "en": "Macao SAR China",
+      "zh-CN": "澳门",
+      "zh-TW": "澳門"
+    }
+  },
+  {
+    "code": "TW",
+    "defaultCurrency": "TWD",
+    "displayName": {
+      "en": "Taiwan",
+      "zh-CN": "台湾",
+      "zh-TW": "台灣"
+    }
+  }
+]

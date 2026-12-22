@@ -1,0 +1,285 @@
+.app-shell {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'sidebar'
+    'main'
+    'footer';
+  min-height: 100svh;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    'brand preferences'
+    'navigation navigation';
+  align-items: center;
+  gap: 8px 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--color-base-300);
+}
+
+.sidebar .brand {
+  grid-area: brand;
+  min-width: 0;
+}
+
+.sidebar .brand span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sidebar nav {
+  grid-area: navigation;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.brand img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.sidebar .preference-switches {
+  grid-area: preferences;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.sidebar .preference-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 8px;
+  border: 1px solid var(--color-base-300);
+  border-radius: 10px;
+  color: var(--color-base-content);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.sidebar .preference-control:focus-within {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.sidebar .preference-icon {
+  flex: none;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+}
+
+.sidebar .preference-value {
+  min-width: 1.75rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.sidebar .preference-select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.sidebar .menu {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: 100%;
+  padding: 0;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.sidebar .menu a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  color: var(--color-base-content);
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.sidebar .menu a[aria-current='page'] {
+  background: var(--color-primary);
+  color: var(--color-primary-content);
+}
+
+.main-content {
+  grid-area: main;
+  min-width: 0;
+  padding: 16px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.page-header h2 {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.page-header > button {
+  margin-left: auto;
+}
+
+.page-header p {
+  margin: 6px 0 0;
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  font-size: 1.125rem;
+}
+
+.net-worth-value {
+  font-size: clamp(1.5rem, 4vw, 3rem);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.currency-picker-trigger {
+  border-radius: 0.25rem;
+  cursor: pointer;
+  text-decoration: underline dotted;
+  text-underline-offset: 0.15em;
+}
+
+.currency-picker-trigger:hover {
+  color: var(--color-base-content);
+}
+
+.currency-picker-trigger:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.page-footer {
+  grid-area: footer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  padding: 16px 28px;
+  border-top: 1px solid var(--color-base-300);
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  font-size: 0.875rem;
+}
+
+.page-footer-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+
+.metadata-details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.metadata-details dt {
+  color: color-mix(in oklab, var(--color-base-content) 65%, transparent);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm--line-height);
+}
+
+.metadata-details dt,
+.metadata-details dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.metadata-details dd {
+  text-align: right;
+}
+
+@media (min-width: 768px) {
+  .app-shell {
+    grid-template-columns:
+      /* `240px` sets sidebar width. */
+      240px
+      /* `minmax(0, 1fr)` lets the main column fill the remaining space without forcing overflow. */
+      minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    grid-template-areas:
+      'sidebar main'
+      /* Repeating `footer` makes it span both columns. */
+      'footer footer';
+  }
+
+  .sidebar {
+    display: block;
+    padding: 28px 16px;
+    border-right: 1px solid var(--color-base-300);
+    border-bottom: 0;
+  }
+
+  .brand {
+    margin: 0 16px 24px;
+    gap: 12px;
+    font-size: 1.875rem;
+    letter-spacing: -0.04em;
+  }
+
+  .brand img {
+    width: 36px;
+    height: 36px;
+  }
+
+  .sidebar .preference-switches {
+    justify-content: flex-start;
+    margin-bottom: 24px;
+  }
+
+  .sidebar .menu {
+    grid-template-columns: minmax(0, 1fr);
+    margin-top: 0;
+  }
+
+  .sidebar .menu a {
+    min-height: 48px;
+    padding: 12px 16px;
+    justify-content: flex-start;
+    font-size: 1rem;
+  }
+
+  .main-content {
+    padding: 24px;
+  }
+}

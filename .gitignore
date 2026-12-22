@@ -11,6 +11,7 @@ node_modules
 dist
 dist-ssr
 *.local
+/public/metadata/
 
 # Editor directories and files
 .vscode/*
@@ -27,4 +28,13 @@ dist-ssr
 
 .DS_Store
 
+# Git pre-commit hooks
+!.husky/
+
+# Miscllaneous
 .*
+!.github/
+
+# Temporary files
+*.diff
+*.patch

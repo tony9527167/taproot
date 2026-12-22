@@ -1,0 +1,112 @@
+[
+  {
+    "id": "CASH",
+    "icon": "banknote",
+    "group": "LIQUID",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Cash",
+      "zh-CN": "现金",
+      "zh-TW": "現金"
+    }
+  },
+  {
+    "id": "BANK_ACCOUNT",
+    "icon": "landmark",
+    "group": "LIQUID",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Bank account",
+      "zh-CN": "银行账户",
+      "zh-TW": "銀行帳戶"
+    }
+  },
+  {
+    "id": "SECURITIES",
+    "icon": "chart-no-axes-combined",
+    "group": "MARKET",
+    "unit": "SHARE",
+    "displayName": {
+      "en": "Securities",
+      "zh-CN": "证券",
+      "zh-TW": "證券"
+    }
+  },
+  {
+    "id": "CRYPTO",
+    "icon": "bitcoin",
+    "group": "MARKET",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Cryptocurrency",
+      "zh-CN": "加密货币",
+      "zh-TW": "加密貨幣"
+    }
+  },
+  {
+    "id": "REAL_ESTATE",
+    "icon": "house",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Real estate",
+      "zh-CN": "房产",
+      "zh-TW": "房產"
+    }
+  },
+  {
+    "id": "VEHICLES",
+    "icon": "car",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Vehicles",
+      "zh-CN": "车辆",
+      "zh-TW": "車輛"
+    }
+  },
+  {
+    "id": "PRECIOUS_METALS_AND_JEWELRY",
+    "icon": "gem",
+    "group": "TANGIBLE",
+    "unit": "GRAM",
+    "displayName": {
+      "en": "Precious metals & jewelry",
+      "zh-CN": "贵金属与珠宝",
+      "zh-TW": "貴金屬與珠寶"
+    }
+  },
+  {
+    "id": "ELECTRONICS",
+    "icon": "laptop",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Electronics",
+      "zh-CN": "电子产品",
+      "zh-TW": "電子產品"
+    }
+  },
+  {
+    "id": "COLLECTIBLES",
+    "icon": "package",
+    "group": "TANGIBLE",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Collectibles",
+      "zh-CN": "收藏品",
+      "zh-TW": "收藏品"
+    }
+  },
+  {
+    "id": "OTHER",
+    "icon": "shapes",
+    "group": "OTHER",
+    "unit": "UNIT",
+    "displayName": {
+      "en": "Other",
+      "zh-CN": "其他",
+      "zh-TW": "其他"
+    }
+  }
+]

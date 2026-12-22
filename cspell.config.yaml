@@ -13,13 +13,25 @@ dictionaries:
   - node
   - bash
   - vscode
+  - my-ts
   - taproot
 
 dictionaryDefinitions:
   - name: vscode
     path: ./dictionaries/vscode.dic
+  - name: my-ts
+    path: ./dictionaries/my-ts.dic
   - name: taproot
     path: ./dictionaries/taproot.dic
+
+files:
+  - 'src/**/*.{ts,tsx,css}'
+  - '*.{md,json,ts,js.yaml}'
+
+overrides:
+  - filename: package.json
+    ignoreRegExpList:
+      - '@ianvs/prettier-plugin-sort-imports'
 
 ignorePaths:
   - /dist/**

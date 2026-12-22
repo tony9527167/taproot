@@ -1,0 +1,119 @@
+[
+  {
+    "code": "BTC",
+    "decimals": 8,
+    "displayName": {
+      "en": "Bitcoin",
+      "zh-CN": "比特币",
+      "zh-TW": "比特幣"
+    }
+  },
+  {
+    "code": "USDT",
+    "decimals": 6,
+    "displayName": {
+      "en": "Tether USD",
+      "zh-CN": "泰达币",
+      "zh-TW": "泰達幣"
+    }
+  },
+  {
+    "code": "USDC",
+    "decimals": 6,
+    "displayName": {
+      "en": "USD Coin",
+      "zh-CN": "",
+      "zh-TW": ""
+    }
+  },
+  {
+    "code": "ETH",
+    "decimals": 18,
+    "displayName": {
+      "en": "Ethereum",
+      "zh-CN": "以太坊",
+      "zh-TW": "以太坊"
+    }
+  },
+  {
+    "code": "XRP",
+    "decimals": 6,
+    "displayName": {
+      "en": "XRP",
+      "zh-CN": "瑞波币",
+      "zh-TW": "瑞波幣"
+    }
+  },
+  {
+    "code": "BNB",
+    "decimals": 18,
+    "displayName": {
+      "en": "BNB",
+      "zh-CN": "币安币",
+      "zh-TW": "幣安幣"
+    }
+  },
+  {
+    "code": "SOL",
+    "decimals": 9,
+    "displayName": {
+      "en": "Solana",
+      "zh-CN": "索拉纳",
+      "zh-TW": "索拉納"
+    }
+  },
+  {
+    "code": "DOGE",
+    "decimals": 8,
+    "displayName": {
+      "en": "Dogecoin",
+      "zh-CN": "狗狗币",
+      "zh-TW": "狗狗幣"
+    }
+  },
+  {
+    "code": "ADA",
+    "decimals": 6,
+    "displayName": {
+      "en": "Cardano",
+      "zh-CN": "艾达币",
+      "zh-TW": "艾達幣"
+    }
+  },
+  {
+    "code": "TRX",
+    "decimals": 6,
+    "displayName": {
+      "en": "TRON",
+      "zh-CN": "波场",
+      "zh-TW": "波場"
+    }
+  },
+  {
+    "code": "XMR",
+    "decimals": 12,
+    "displayName": {
+      "en": "Monero",
+      "zh-CN": "门罗币",
+      "zh-TW": "門羅幣"
+    }
+  },
+  {
+    "code": "ETC",
+    "decimals": 18,
+    "displayName": {
+      "en": "Ethereum Classic",
+      "zh-CN": "以太经典",
+      "zh-TW": "以太經典"
+    }
+  },
+  {
+    "code": "RVN",
+    "decimals": 8,
+    "displayName": {
+      "en": "Ravencoin",
+      "zh-CN": "渡鸦币",
+      "zh-TW": "渡鴉幣"
+    }
+  }
+]

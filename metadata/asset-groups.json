@@ -1,0 +1,34 @@
+[
+  {
+    "id": "LIQUID",
+    "displayName": {
+      "en": "Liquid",
+      "zh-CN": "流动资产",
+      "zh-TW": "流動資產"
+    }
+  },
+  {
+    "id": "MARKET",
+    "displayName": {
+      "en": "Market",
+      "zh-CN": "市场投资",
+      "zh-TW": "市場投資"
+    }
+  },
+  {
+    "id": "TANGIBLE",
+    "displayName": {
+      "en": "Tangible",
+      "zh-CN": "实物资产",
+      "zh-TW": "實物資產"
+    }
+  },
+  {
+    "id": "OTHER",
+    "displayName": {
+      "en": "Other",
+      "zh-CN": "其他",
+      "zh-TW": "其他"
+    }
+  }
+]
